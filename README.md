@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Naveide conventional model v0.2
 
 Weekly biological baseline model for locality 11611 Naveide.
@@ -38,3 +39,7 @@ Outputs:
 - `outputs/model_vs_observed_fallow.png`
 
 Important: v0.2 treats each detected cycle as an independent replay using the same initial stocking assumption. It does not yet infer actual smolt release dates, multiple cohorts, partial harvests, treatment mortality, disease, or actual biomass per cage.
+=======
+# MasterThesis2
+Site-specific biological and economic modelling of salmon production systems for master thesis.
+>>>>>>> 7fb4585b1acf1668aef597a087cc49db6435d301
