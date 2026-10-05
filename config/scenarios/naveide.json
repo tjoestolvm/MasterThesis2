@@ -1,0 +1,33 @@
+[
+  {
+    "scenario_id": "conventional_matched",
+    "technology": "conventional",
+    "temperature_source": "preventlice",
+    "depth_min_m": 1,
+    "depth_max_m": 15
+  },
+  {
+    "scenario_id": "submerged",
+    "technology": "submerged",
+    "temperature_source": "preventlice",
+    "depth_min_m": 15,
+    "depth_max_m": 30,
+    "assume_reported_delousing_indication": true,
+    "minimum_site_depth_m": 60,
+    "air_access_assumed": true,
+    "retained_episode_parity": 1
+  },
+  {
+    "scenario_id": "semi_closed",
+    "technology": "semi_closed",
+    "temperature_source": "preventlice",
+    "depth_min_m": 35,
+    "depth_max_m": 35,
+    "assume_reported_delousing_indication": true,
+    "minimum_site_depth_m": 60,
+    "adequate_oxygen_assumed": true,
+    "max_density_kg_m3": 45,
+    "cage_volume_m3": 60000,
+    "baseline_cycle_mortality": 0.02
+  }
+]

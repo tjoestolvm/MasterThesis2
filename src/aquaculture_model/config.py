@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class ModelConfig:
+    # Legacy smooth-U mortality shape and numerical calibration settings.
+    mortality_shape_floor: float = 0.65
+    mortality_early_amplitude: float = 1.35
+    mortality_early_decay_weeks: float = 5.0
+    mortality_late_amplitude: float = 0.85
+    mortality_late_midpoint_weeks: float = 60.0
+    mortality_late_scale_weeks: float = 7.0
+    mortality_scale_upper_bound: float = 0.2
+    mortality_probability_ceiling: float = 0.99
+    mortality_calibration_iterations: int = 80
+    constraint_tolerance: float = 1e-9
+
+    # Site / production setup
+    locality_id: int = 11611
+    cages: int = 8
+    cage_volume_m3: float = 60_806.0
+    max_fish_per_cage: int = 200_000
+    max_density_kg_m3: float = 25.0
+    site_mab_kg: float = 3_120_000.0
+
+    # Stocking / harvest
+    initial_weight_g: float = 150.0
+    initial_fish: int = 690_000
+    harvest_weight_g: float = 5_000.0
+    # Shared operational policy only; diagnostic biology ignores these settings.
+    harvest_policy: str = "final_only"  # or "capacity_partial", "cage_by_cage"
+    minimum_partial_harvest_weight_g: float = 4_500.0
+    operational_harvest_weight_g: float = 5_500.0
+
+    # Cage harvest planning assumptions, shared across technologies.
+    harvest_cages_per_week: int = 1
+    harvest_fasting_days: float = 3.0
+    # None means unverified/unconstrained transport, not infinite real capacity.
+    harvest_max_batch_biomass_kg: float | None = None
+
+    # Growth
+    tgc_base: float = 2.5
+    temperature_cap_c: float = 14.0
+
+    # Feed
+    fcr: float = 1.25
+
+    # Background mortality.
+    # 10% is an explicit modelling assumption for mortality excluding
+    # treatment and disease effects. It is calibrated over 78 weeks.
+    baseline_cycle_mortality: float = 0.10
+    mortality_reference_weeks: int = 78
+    mortality_profile: str = "smooth_u"  # "smooth_u" or "constant"
+
+    # Treatment assumptions. Days without feed are intentionally explicit
+    # so they can be replaced by better method-specific evidence later.
+    fasting_days_thermal: float = 4.0
+    fasting_days_mechanical: float = 4.0
+    fasting_days_freshwater: float = 4.0
+    fasting_days_bath: float = 4.0
+
+    # One-week post-treatment TGC reductions.
+    delta_tgc_thermal: float = -0.415
+    delta_tgc_mechanical: float = -0.395
+    delta_tgc_freshwater: float = -0.365
+    delta_tgc_bath: float = -0.365
+
+    # Unknown "parts of site" treatment coverage.
+    partial_site_coverage: float = 0.50
+
+    # When several treatment records occur in one week and cage overlap is
+    # unknown, use the largest covered fraction and the strongest penalty.
+    overlap_policy: str = "max"
+
+    # Walde et al. (2023), Table 2, doi:10.1016/j.prevetmed.2023.106062.
+    # Listed daily excess rates used as fixed scenario coefficients, not claimed
+    # to be observed means/medians. Seven-day losses are applied once per event.
+    treatment_mortality_mode: str = "method_specific"  # or "legacy"
+    treatment_mortality_days: float = 7.0
+    mortality_daily_thermal: float = 0.000766
+    mortality_daily_mechanical: float = 0.000646
+    mortality_daily_hydrogen_peroxide: float = 0.000727
+    mortality_daily_freshwater: float = 0.0000905
+    mortality_daily_medicinal: float = 0.0000105
+    # Legacy scalar probability is used ONLY in legacy mode (zero reproduces v0.2).
+    treatment_mortality_rate: float = 0.0
+
+
+METHOD_RULES = {
+    "termisk": ("thermal", "fasting_days_thermal", "delta_tgc_thermal"),
+    "mekanisk": ("mechanical", "fasting_days_mechanical", "delta_tgc_mechanical"),
+    "ferskvann": ("freshwater", "fasting_days_freshwater", "delta_tgc_freshwater"),
+    "badebehandling": ("bath", "fasting_days_bath", "delta_tgc_bath"),
+}
