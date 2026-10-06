@@ -108,6 +108,11 @@ def run_simulation(data: pd.DataFrame, cfg: ModelConfig, *, stop_at_harvest: boo
             }
         )
 
+        if cfg.growth_engine == "skretting_table":
+            from .table_growth import weekly_table_growth
+            _, audit = weekly_table_growth(start_weight_g, temp, cfg)
+            rows[-1].update(audit, growth_engine=cfg.growth_engine)
+
         # Current treatment affects next week's TGC.
         post_effect_coverage = treatment["coverage"]
         post_effect_delta_tgc = treatment["post_delta_tgc"]

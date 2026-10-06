@@ -1,8 +1,9 @@
 ﻿"""Stable output locations and explicit placement of generated supporting files."""
 from pathlib import Path
 
-COMPARISON = Path('outputs/comparisons/naveide')
-STRATEGY_DIAGNOSTIC = Path('outputs/diagnostics/strategies/naveide')
+# Per-site subfolders, named by the config/sites.json key.
+COMPARISONS = Path('outputs/comparisons')
+STRATEGY_DIAGNOSTICS = Path('outputs/diagnostics/strategies')
 HISTORICAL = Path('outputs/diagnostics/historical')
 LOCALITIES = Path('outputs/diagnostics/localities')
 GROWTH = Path('outputs/diagnostics/growth_plausibility')

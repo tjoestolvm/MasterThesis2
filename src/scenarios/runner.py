@@ -2,19 +2,58 @@
 import pandas as pd
 from aquaculture_model import detect_cycles, validate_cycles
 from production_strategies import conventional, submerged, semi_closed, staged
+from production_strategies.submerged import INTERVENTION_FIELDS
 
 
-def compare(site, profile, cfg, strategies, *, operational=False):
+def extension_weeks(site, profile, cycle, max_weeks):
+    """Weeks after the last observed active week, so production can reach harvest.
+
+    Weeks must be consecutive and fully covered by the environmental profile; the
+    extension stops at the first gap. The site was fallow (or holding another
+    cohort), so no intervention records are carried into this cohort's extension.
+    """
+    later = site.loc[site.date.gt(cycle.cycle_last_active_week)].sort_values("date")
+    if profile is not None and not profile.empty:
+        later = later.loc[later.date + pd.Timedelta(days=6) <= profile.date.max()]
+    rows, previous = [], cycle.cycle_last_active_week
+    for _, row in later.iterrows():
+        if len(rows) >= max_weeks or row.date - previous != pd.Timedelta(days=7):
+            break
+        rows.append(row)
+        previous = row.date
+    extension = pd.DataFrame(rows, columns=site.columns)
+    extension["intervention_count"] = 0
+    for field in INTERVENTION_FIELDS:
+        if field in extension:
+            extension[field] = ""
+    return extension
+
+
+def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None, max_extension_weeks=0):
+    """Compare strategies over complete cycles.
+
+    Operational runs may continue up to `max_extension_weeks` beyond the observed
+    fallowing boundary so that every strategy can reach harvest; diagnostic runs
+    always stop at the observed boundary.
+    """
     ids = [s.scenario_id for s in strategies]
     if len(ids) != len(set(ids)):
         raise ValueError("Scenario IDs must be unique")
     summaries, weekly, audits, exclusions = [], [], [], []
     cage_rows = []
     transfer_rows = []
-    for cycle in detect_cycles(site).itertuples(index=False):
+    cycles = detect_cycles(site)
+    if cycle_id is not None:
+        cycles = cycles.loc[cycles.cycle_id.eq(cycle_id) & cycles.complete_cycle]
+        if cycles.empty:
+            raise ValueError(f"Cycle {cycle_id} is not an observed complete cycle")
+    for cycle in cycles.itertuples(index=False):
         if not cycle.complete_cycle:
             continue
         active = site.loc[site.date.between(cycle.cycle_start, cycle.cycle_last_active_week)].copy()
+        if operational and max_extension_weeks:
+            active = pd.concat([active, extension_weeks(site, profile, cycle, max_extension_weeks)],
+                               ignore_index=True)
         prepared = []
         for strategy in strategies:
             try:
@@ -60,7 +99,9 @@ def compare(site, profile, cfg, strategies, *, operational=False):
             else:
                 result, summary = validate_cycles(replay, scenario_cfg)
             result["cycle_id"] = cycle.cycle_id
+            result["beyond_observed_fallow"] = result.date.gt(cycle.cycle_last_active_week)
             summary["cycle_id"] = cycle.cycle_id
+            summary["weeks_beyond_observed_fallow"] = int(result.beyond_observed_fallow.sum())
             for frame in (result, summary):
                 frame.insert(0, "scenario_id", strategy.scenario_id)
                 frame.insert(1, "locality_id", cfg.locality_id)

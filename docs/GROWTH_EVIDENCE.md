@@ -1,3 +1,5 @@
+> Historical evidence review: the TGC benchmark and recommendations below are superseded by the user-selected Skretting 2012 table. See [current growth specification](SKRETTING_GROWTH.md). This review remains source context, not the current numerical model.
+
 # Temperature-growth evidence register
 
 Research preparation, 2026-09-30. This file does not change model parameters.

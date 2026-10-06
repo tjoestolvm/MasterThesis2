@@ -57,7 +57,7 @@ def apply_final_harvest(replay, cfg):
 
 
 def run_operational(data, cfg):
-    if cfg.harvest_policy == "cage_by_cage":
+    if cfg.harvest_policy in ("whole_cohort", "cage_by_cage"):
         from .cage_harvest import run_cage_harvest
         return run_cage_harvest(data, cfg)
     if cfg.harvest_policy == "capacity_partial":

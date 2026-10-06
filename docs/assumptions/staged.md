@@ -1,3 +1,5 @@
+> Current growth: Skretting 2012 table; see [specification](../SKRETTING_GROWTH.md). Numerical results and dated run accounts below describe earlier runs and are superseded by [current cycle 5](../../outputs/comparisons/naveide/cycle_5/REPORT.md). Technology and harvest assumptions otherwise remain unchanged.
+
 ﻿# Semi-closed nursery to open grow-out (specification revision 0.11)
 
 The operational runner now adds `semi_closed_to_open`, composed from the existing

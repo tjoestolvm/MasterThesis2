@@ -1,0 +1,35 @@
+{
+  "retrieved_on": "2026-10-05",
+  "source_page": "https://www.havbrukslare.no/foring-for-a-sikre-en-lonnsom-naering",
+  "image_url": "https://www.havbrukslare.no/wp-content/uploads/2025/01/image-5-1024x911.png",
+  "attribution_on_source_page": "Skretting (2012), Table 1",
+  "publisher": "Havbrukslare, developed by NMBU with FHF funding",
+  "status": "Public reproduction; not retrieved from Skretting directly; not the same values as thesis-attributed 2018 table",
+  "visible_range": "30-5250 g and 1-20 degrees C",
+  "sha256": "ef348ef6031e5e2fd4db6c9b00bf4d2331fe63086af1f04fc7e38c3ceaa830cc",
+  "spot_checks_percent_per_day": [
+    {
+      "weight_g": 1000,
+      "temperature_c": 10,
+      "online_2012": 0.95,
+      "thesis_2018": 0.97
+    },
+    {
+      "weight_g": 2000,
+      "temperature_c": 10,
+      "online_2012": 0.67,
+      "thesis_2018": 0.71
+    },
+    {
+      "weight_g": 5000,
+      "temperature_c": 10,
+      "online_2012": 0.42,
+      "thesis_2018": 0.44
+    }
+  ],
+  "model_changes": "Selected sole growth engine on 2026-10-05; replaces capped TGC growth. FCR remains 1.25; relative treatment-recovery mapping retained.",
+  "transcription_notes": "34 rows x 20 temperatures, visually checked against source. FCR columns preserved literally and unused, including published 0.12 at 5250 g (interpretation unresolved; no correction assumed). Daily percentage increment interpretation and interpolation are modelling assumptions.",
+  "csv_sha256": "1ef14aaa5a0f84e6294f4d10874b73851eb13ad490dfe883f2cbc89089ed240d",
+  "source_image_path": "docs/sources/skretting_2012_havbrukslare.png",
+  "feed_model_decision": "Retain shared constant FCR 1.25 as a provisional assumption. Both source FCR columns are inactive pending verification of definitions and values."
+}

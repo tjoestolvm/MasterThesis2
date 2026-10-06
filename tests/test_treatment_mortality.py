@@ -78,8 +78,8 @@ def test_end_week_deaths_feed_and_no_carryover_mortality():
 
 
 def test_pre_mortality_diagnostic_does_not_change_stopping_policy():
-    cfg = replace(ModelConfig(), initial_fish=100, initial_weight_g=1000, site_mab_kg=105.2,
-                  max_density_kg_m3=105.2/(8*60806), fasting_days_thermal=0)
+    cfg = replace(ModelConfig(), initial_fish=100, initial_weight_g=1000, site_mab_kg=106.5,
+                  max_density_kg_m3=106.5/(8*60806), fasting_days_thermal=0)
     data = pd.DataFrame(dict(date=[pd.Timestamp('2020-01-06')], temperature_celsius=[10],
         intervention_count=[1], intervention_methods=['termisk'], intervention_notes=['hele lokaliteten']))
     row = run_simulation(data,cfg).iloc[0]

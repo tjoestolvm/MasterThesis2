@@ -168,7 +168,7 @@ def write_report(summary, groups, output):
         "# Current growth-model plausibility across localities", "",
         "## Scope and assumptions", "",
         "This is a conditional consistency check against fallowing, not direct validation of fish growth. "
-        "All sites use the unchanged TGC 2.5, 14 C cap, 150 g initial weight, treatment penalties and "
+        "All sites use the Skretting 2012 table, audited boundary holding, 150 g initial weight, treatment penalties and "
         "eight-cage treatment-coverage assumption. The same model runs through every last active week "
         "without harvest/constraint stopping. No coefficients are fitted to these outcomes.", "",
         "Eight cages are a declared reference scenario, not a claim about each site's infrastructure. "
@@ -196,17 +196,10 @@ def write_report(summary, groups, output):
         "The current model gives production-scale endpoint weights for several localities, "
         "but the shared 150 g-to-5 kg interpretation is not consistently compatible with the "
         "observed active periods. It is a useful benchmark, not an established transferable predictor.", "",
-        "Mortensnes has low predictions even in its 60–61 week runs (about 1.57–1.86 kg); "
-        "removing treatment penalties only raises these to about 1.64–1.93 kg. Excessive modeled "
-        "treatment losses therefore do not explain that discrepancy. Hestholmen spans about "
-        "2.33–9.65 kg, so one blanket increase in growth would worsen the already high endpoints. "
-        "Stocking/transfer/harvest interpretation and temperature response need to be investigated "
-        "separately; endpoint agreement cannot identify which assumption is wrong.", "",
-        "Prioritise checking whether each active run represents a full grow-out cohort, "
-        "especially the shorter northern periods. Then compare a literature-specified temperature "
-        "response against this fixed benchmark. Adding high-temperature suppression alone cannot "
-        "resolve low predictions at cold sites. Do not calibrate a universal growth increase from "
-        "these timing mismatches.", "",
+        "Endpoint differences cannot identify whether temperature response, initial stocking weight, "
+        "transfer history or activity-period interpretation is wrong. Inspect the generated tables "
+        "and boundary audit before interpreting site differences. No previous-engine numerical "
+        "assessment is carried forward.", "",
         "## Diagnostic checks", "",
         f"- Total treatment records parsed: {int(summary.treatment_event_count.sum())}; "
         f"{int(summary.cage_count_scope_event_count.sum())} explicitly mention cage counts, "
@@ -215,16 +208,16 @@ def write_report(summary, groups, output):
         f"- Across the {len(regular)} non-isolated runs, removing treatment penalties increases endpoint "
         f"weight by a median {regular.treatment_weight_difference_kg.median():.3f} kg "
         f"(maximum {regular.treatment_weight_difference_kg.max():.3f} kg).",
-        f"- {int(summary.observed_weeks_above_14c.sum())} observed active weeks exceed the 14 C cap; "
+        f"- {int(summary.observed_weeks_above_14c.sum())} observed active weeks exceed 14 C (a descriptive reference, not a growth cap); "
         f"{int(summary.observed_weeks_at_or_above_18c.sum())} are at least 18 C. "
-        "The current model flattens temperature effects there; it does not model heat suppression.",
+        "The table supplies a size-dependent warm-temperature response up to 20 C; boundary holding outside the table is an assumption.",
         f"- {int(summary.temperature_imputed_weeks.sum())} replay weeks use interpolated temperatures.", "",
         "## Interpretation limits", "",
         "A prediction close to 5 kg at fallowing is compatible with the assumed production history. "
         "It is not proof of the growth curve. Low endpoints can arise from stocking larger fish, "
         "transfers, early harvest or lower modeled growth. High endpoints can arise from partial "
         "harvests, different cohort timing or higher modeled growth. These data cannot distinguish "
-        "the explanations. Do not tune a separate TGC/stocking weight to each endpoint.", "",
+        "the explanations. Do not tune a separate growth coefficient/stocking weight to each endpoint.", "",
         "The Hestholmen 2024 large-post-smolt cohort documented in the study protocol is not a "
         "complete fallow-bracketed cycle in the present export. Other complete cycles may still "
         "have differing stocking strategies. Mortensnes' short cycles remain in the non-isolated "

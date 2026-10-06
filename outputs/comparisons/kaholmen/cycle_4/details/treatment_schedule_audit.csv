@@ -1,0 +1,13 @@
+scenario_id,cycle_id,date,eligible_episode_number,eligible,eligibility_reason,retained,source_event_count,source_methods,source_notes,source_products,stage
+submerged,4,2021-06-21,,False,unresolved_method_or_indication,True,1,fôrbehandling,Omfang: hele lokaliteten,Emamectin benzoat,
+submerged,4,2021-08-30,1.0,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,
+submerged,4,2021-10-04,2.0,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,
+submerged,4,2021-10-11,3.0,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,
+semi_closed,4,2021-06-21,,False,unresolved_method_or_indication,True,1,fôrbehandling,Omfang: hele lokaliteten,Emamectin benzoat,
+semi_closed,4,2021-08-30,1.0,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,
+semi_closed,4,2021-10-04,2.0,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,
+semi_closed,4,2021-10-11,3.0,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,
+semi_closed_to_open,4,2021-06-21,,False,open_stage_historical_episode_retained,True,1,fôrbehandling,Omfang: hele lokaliteten,Emamectin benzoat,growout
+semi_closed_to_open,4,2021-08-30,1.0,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,growout
+semi_closed_to_open,4,2021-10-04,2.0,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,growout
+semi_closed_to_open,4,2021-10-11,3.0,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,growout

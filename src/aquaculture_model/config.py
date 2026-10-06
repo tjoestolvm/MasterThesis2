@@ -29,21 +29,26 @@ class ModelConfig:
     initial_fish: int = 690_000
     harvest_weight_g: float = 5_000.0
     # Shared operational policy only; diagnostic biology ignores these settings.
-    harvest_policy: str = "final_only"  # or "capacity_partial", "cage_by_cage"
+    harvest_policy: str = "final_only"  # comparisons use "whole_cohort"; legacy: "capacity_partial", "cage_by_cage"
     minimum_partial_harvest_weight_g: float = 4_500.0
     operational_harvest_weight_g: float = 5_500.0
 
-    # Cage harvest planning assumptions, shared across technologies.
+    # Fasting shared across technologies; slots/upper window apply only to legacy cage harvesting.
     harvest_cages_per_week: int = 1
     harvest_fasting_days: float = 3.0
     # None means unverified/unconstrained transport, not infinite real capacity.
     harvest_max_batch_biomass_kg: float | None = None
 
     # Growth
+    growth_engine: str = "skretting_table"  # sole supported engine, Skretting 2012
+    growth_table_path: str = "data/growth/skretting_2012_sgr.csv"
+    growth_table_boundary_policy: str = "clamp"  # "clamp" is an explicit scenario assumption
+    # Reference coefficients ONLY for mapping published treatment delta-TGC losses.
     tgc_base: float = 2.5
     temperature_cap_c: float = 14.0
 
-    # Feed
+    # Feed: provisional shared feed-per-biomass-gain assumption.
+    # Source-table FFbio columns are preserved for provenance, not applied.
     fcr: float = 1.25
 
     # Background mortality.
@@ -83,7 +88,7 @@ class ModelConfig:
     mortality_daily_hydrogen_peroxide: float = 0.000727
     mortality_daily_freshwater: float = 0.0000905
     mortality_daily_medicinal: float = 0.0000105
-    # Legacy scalar probability is used ONLY in legacy mode (zero reproduces v0.2).
+    # Legacy scalar probability is used ONLY in legacy mode (zero disables this mortality component).
     treatment_mortality_rate: float = 0.0
 
 

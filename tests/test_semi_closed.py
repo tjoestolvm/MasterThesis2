@@ -71,7 +71,8 @@ def test_full_cycle_operational_semiclosed_preserves_shared_policy_and_reports_f
     from aquaculture_model.io import load_site_data
     from scenarios.runner import compare
     root=Path(__file__).resolve().parents[1]
-    settings=[StrategyConfig(**x) for x in json.loads((root/'config/scenarios/naveide.json').read_text())]
+    # Regression of the earlier setup: semi-closed shared the site cage count.
+    settings=[replace(StrategyConfig(**x),cages=None) for x in json.loads((root/'config/scenarios/naveide.json').read_text())]
     cfg=replace(ModelConfig(),harvest_policy='cage_by_cage',harvest_weight_g=5500)
     site=load_site_data(root/'data/lusekoordinering/naveide_timeseries.csv',11611)
     profile=pd.read_csv(root/'data/PreventLice/site_11611_raw.csv',parse_dates=['date'])
@@ -88,7 +89,8 @@ def test_full_cycle_operational_semiclosed_preserves_shared_policy_and_reports_f
     assert not rows.pre_mortality_mab_ok.all() and rows.pre_mortality_density_ok.all()
     assert rows.harvest_cage_count.max()==0 and rows.treatment_deaths.sum()==0
     assert abs(semi_summary.accounting_residual_fish).max()<1e-8
-    assert summary.loc[summary.scenario_id.ne('semi_closed') & summary.cycle_id.eq(5),'policy_status'].eq('harvested').all()
+    assert summary.loc[summary.scenario_id.eq('conventional_matched') & summary.cycle_id.eq(5),'policy_status'].eq('harvested').all()
+    assert summary.loc[summary.scenario_id.eq('submerged') & summary.cycle_id.eq(5),'policy_status'].eq('harvest_window_infeasible').all()
 
 @pytest.mark.parametrize('value',[0.02,0.10,0.0])
 def test_background_mortality_calibrates_over_shared_reference(value):
@@ -107,7 +109,7 @@ def test_invalid_mortality_override_rejected(value):
     with pytest.raises(ValueError,match='baseline_cycle_mortality'):
         semi(baseline_cycle_mortality=value)
 
-def test_selected_six_cage_setup_completes_all_technologies():
+def test_selected_six_cage_setup_reports_semi_closed_window_failure():
     import json
     from pathlib import Path
     from aquaculture_model.io import load_site_data
@@ -115,15 +117,20 @@ def test_selected_six_cage_setup_completes_all_technologies():
     root=Path(__file__).resolve().parents[1]
     setup=json.loads((root/'config/scenarios/naveide_setup.json').read_text())
     cfg=replace(ModelConfig(),**setup,harvest_policy='cage_by_cage',harvest_weight_g=5500)
-    strategies=[StrategyConfig(**s) for s in json.loads((root/'config/scenarios/naveide.json').read_text())]
+    # Regression of the earlier setup: semi-closed shared the site cage count.
+    strategies=[replace(StrategyConfig(**s),cages=None) for s in json.loads((root/'config/scenarios/naveide.json').read_text())]
     site=load_site_data(root/'data/lusekoordinering/naveide_timeseries.csv',11611)
     profile=pd.read_csv(root/'data/PreventLice/site_11611_raw.csv',parse_dates=['date'])
     summary,weekly,_,_=compare(site,profile,cfg,strategies,operational=True)
     assert (summary.initial_fish==600000).all() and (summary.cages==6).all()
     complete=summary.loc[summary.cycle_id.eq(5)]
-    assert complete.policy_status.eq('harvested').all()
-    assert complete.harvest_operation_count.eq(6).all()
-    assert complete.remaining_fish.eq(0).all()
+    semi_row=complete.loc[complete.scenario_id.eq('semi_closed')].iloc[0]
+    assert semi_row.policy_status=='harvest_window_infeasible'
+    assert semi_row.harvest_operation_count==5 and semi_row.remaining_fish>0
+    others=complete.loc[complete.scenario_id.ne('semi_closed')]
+    assert others.policy_status.eq('harvested').all()
+    assert others.harvest_operation_count.eq(6).all()
+    assert others.remaining_fish.eq(0).all()
     assert weekly.pre_mortality_mab_ok.all() and weekly.pre_mortality_density_ok.all()
     assert abs(summary.accounting_residual_fish).max()<1e-8
     assert ModelConfig().initial_fish==690000 and ModelConfig().cages==8

@@ -87,7 +87,8 @@ def historical():
     cfg=ModelConfig()
     site=load_site_data(ROOT/"data/lusekoordinering/naveide_timeseries.csv",11611)
     profile=pd.read_csv(ROOT/"data/PreventLice/site_11611_raw.csv",parse_dates=["date"])
-    strategies=[StrategyConfig(**x) for x in json.loads((ROOT/"config/scenarios/naveide.json").read_text())]
+    # Regression of the earlier setup: semi-closed shared the site cage count.
+    strategies=[replace(StrategyConfig(**x),cages=None) for x in json.loads((ROOT/"config/scenarios/naveide.json").read_text())]
     return site, compare(site,profile,cfg,strategies)
 
 

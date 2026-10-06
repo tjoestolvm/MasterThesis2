@@ -82,7 +82,8 @@ def test_treatment_growth_penalty_and_one_week_carryover(method, delta):
     assert first.actual_gain_g == pytest.approx(first.potential_gain_g * (1 - .5 * 4 / 7))
     second = result.iloc[1]
     penalized = tgc_weight_next(second.weight_start_g, 10, 2.5 + delta, 14) - second.weight_start_g
-    assert second.actual_gain_g == pytest.approx(.5 * second.potential_gain_g + .5 * penalized)
+    reference = tgc_weight_next(second.weight_start_g, 10, 2.5, 14) - second.weight_start_g
+    assert second.actual_gain_g == pytest.approx(second.potential_gain_g * (.5 + .5 * penalized/reference))
     assert result.iloc[2].actual_gain_g == result.iloc[2].potential_gain_g
 
 
@@ -138,9 +139,9 @@ def test_harvest_threshold_and_continuation():
 
 
 def test_harvest_exact_boundary():
-    data = weekly([False], temperature=0)
-    assert run_simulation(data, replace(ModelConfig(), initial_weight_g=512, harvest_weight_g=512)).iloc[0].harvest_reached
-    assert not run_simulation(data, replace(ModelConfig(), initial_weight_g=511, harvest_weight_g=512)).iloc[0].harvest_reached
+    cfg = replace(ModelConfig(), harvest_weight_g=512)
+    assert constraint_status(100, 512, cfg)['harvest_reached']
+    assert not constraint_status(100, 511, cfg)['harvest_reached']
 
 
 def test_feed_uses_start_fish_and_fcr():
@@ -228,15 +229,13 @@ def test_historical_cycles_and_shared_stocking(site):
         assert group.iloc[0].post_effect_from_previous_week_coverage == 0
 
 
-def test_refactored_model_matches_entire_legacy_replay(site):
+def test_compatibility_replay_matches_shared_engine_prefix(site):
     from naveide_model.model import run_multiple_cycles
-    expected = pd.read_csv(ROOT / "tests/fixtures/legacy_replay.csv", parse_dates=["date"], keep_default_na=False)
-    cfg = replace(ModelConfig(), treatment_mortality_mode="legacy")
+    cfg = ModelConfig()
     actual, _ = run_multiple_cycles(site, cfg)
-    assert_frame_equal(actual[expected.columns], expected, check_exact=False, rtol=1e-13, atol=1e-10)
     diagnostic, _ = validate_cycles(site, cfg)
-    prefix = diagnostic.merge(expected[["cycle_id", "week_index"]], on=["cycle_id", "week_index"])
-    assert_frame_equal(prefix[expected.columns], expected, check_exact=False, rtol=1e-13, atol=1e-10)
+    prefix = diagnostic.merge(actual[['cycle_id', 'week_index']], on=['cycle_id', 'week_index'])
+    assert_frame_equal(prefix[actual.columns], actual, check_exact=False, rtol=1e-13, atol=1e-10)
 
 
 def test_loader_duplicate_and_interpolation_flags(tmp_path):

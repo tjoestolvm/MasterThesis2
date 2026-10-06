@@ -1,0 +1,175 @@
+{
+  "_comment": "Infrastructure per site and per cage. Submerged also carries the conventional per-cage components (BASE in cashflows.py).",
+  "site": {
+    "feed_barge": {
+      "investment_nok": {
+        "value": 25352480,
+        "unit": "NOK (2024)",
+        "source": "User-approved 2026-10-05. Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK); indexed 2017->2024 with SSB CPI annual averages 76.6 -> 97.1 (factor 1.2676)",
+        "status": "literature"
+      },
+      "economic_life_years": {
+        "value": 10,
+        "unit": "years",
+        "source": "Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK)",
+        "status": "literature"
+      }
+    },
+    "workboat": {
+      "investment_nok": {
+        "value": 570431,
+        "unit": "NOK (2024)",
+        "source": "User-approved 2026-10-05. Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK); indexed 2017->2024 with SSB CPI annual averages 76.6 -> 97.1 (factor 1.2676)",
+        "status": "literature"
+      },
+      "economic_life_years": {
+        "value": 10,
+        "unit": "years",
+        "source": "Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK)",
+        "status": "literature"
+      }
+    }
+  },
+  "site_maintenance_share_of_investment_per_year": {
+    "value": 0.05,
+    "unit": "fraction of investment per year",
+    "source": "User-approved 2026-10-05. Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK), Table 3",
+    "status": "literature"
+  },
+  "conventional": {
+    "per_cage": {
+      "ring_and_mooring": {
+        "investment_nok": {
+          "value": 2853451,
+          "unit": "NOK (2024)",
+          "source": "User-approved 2026-10-05. Approx. 3.0 MNOK (2017) per 160 m / 60,800 m3 cage, scaled from 1.83 MNOK for a 130 m cage and split as in Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK); indexed 2017->2024 with SSB CPI annual averages 76.6 -> 97.1 (factor 1.2676)",
+          "status": "assumption"
+        },
+        "economic_life_years": {
+          "value": 8,
+          "unit": "years",
+          "source": "Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK), Table 11",
+          "status": "literature"
+        }
+      },
+      "net": {
+        "investment_nok": {
+          "value": 622571,
+          "unit": "NOK (2024)",
+          "source": "User-approved 2026-10-05. Approx. 3.0 MNOK (2017) per 160 m / 60,800 m3 cage, scaled from 1.83 MNOK for a 130 m cage and split as in Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK); indexed 2017->2024 with SSB CPI annual averages 76.6 -> 97.1 (factor 1.2676)",
+          "status": "assumption"
+        },
+        "economic_life_years": {
+          "value": 3,
+          "unit": "years",
+          "source": "Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK), Table 11",
+          "status": "literature"
+        }
+      },
+      "equipment": {
+        "investment_nok": {
+          "value": 326850,
+          "unit": "NOK (2024)",
+          "source": "User-approved 2026-10-05. Approx. 3.0 MNOK (2017) per 160 m / 60,800 m3 cage, scaled from 1.83 MNOK for a 130 m cage and split as in Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK); indexed 2017->2024 with SSB CPI annual averages 76.6 -> 97.1 (factor 1.2676)",
+          "status": "assumption"
+        },
+        "economic_life_years": {
+          "value": 3,
+          "unit": "years",
+          "source": "Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK), Table 11",
+          "status": "literature"
+        }
+      }
+    },
+    "maintenance_share_of_investment_per_year": {
+      "value": 0.05,
+      "unit": "fraction of investment per year",
+      "source": "User-approved 2026-10-05. Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK), Table 3",
+      "status": "literature"
+    },
+    "energy_kwh_per_cage_year": {
+      "value": 0,
+      "unit": "kWh per cage-year",
+      "source": "User-approved 2026-10-05. Feed-barge energy (51 kWh + 21 l diesel per t feed, Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK), Table 3) is approx. 0.4 NOK/kg and equal across strategies; omitted",
+      "status": "assumption"
+    },
+    "extra_fte_per_site": {
+      "value": 0,
+      "unit": "FTE",
+      "source": "User-approved 2026-10-05. No extra staffing assumed",
+      "status": "assumption"
+    }
+  },
+  "submerged": {
+    "per_cage": {
+      "submergence_extra": {
+        "investment_nok": {
+          "value": 1000000,
+          "unit": "NOK per cage, on top of conventional components",
+          "source": "User-approved 2026-10-05, based on Nofima rapport 24/2017 (Iversen et al.), section 3.4.1: approx. 1 MNOK extra per cage vs a comparable 160 m pen",
+          "status": "assumption"
+        },
+        "economic_life_years": {
+          "value": 10,
+          "unit": "years",
+          "source": "Nofima rapport 24/2017, section 3.4.1",
+          "status": "literature"
+        }
+      }
+    },
+    "maintenance_share_of_investment_per_year": {
+      "value": 0.05,
+      "unit": "fraction of investment per year",
+      "source": "User-approved 2026-10-05. Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK), Table 3",
+      "status": "literature"
+    },
+    "energy_kwh_per_cage_year": {
+      "value": 0,
+      "unit": "kWh per cage-year",
+      "source": "User-approved 2026-10-05. No published energy figure for air supply (Atlantis Subsea Farming final report 2021 is qualitative); omitted and flagged as a limitation",
+      "status": "assumption"
+    },
+    "extra_fte_per_site": {
+      "value": 0,
+      "unit": "FTE",
+      "source": "User-approved 2026-10-05. No extra staffing assumed",
+      "status": "assumption"
+    }
+  },
+  "semi_closed": {
+    "per_cage": {
+      "cage": {
+        "investment_nok": {
+          "value": 58260000,
+          "unit": "NOK per cage incl. mooring (2024)",
+          "source": "User-approved 2026-10-05. Manufacturer budget price approx. 1,000 NOK/m3 x 60,000 m3 (Seafarming Systems, Aquatraz C2 product page, 2025), indexed 2025->2024 with SSB CPI (97.1/100). Consistent with Aquatraz final report 2022 (Sandstad et al.): conventional cage + 49 MNOK. Inclusion of mooring not stated",
+          "status": "assumption"
+        },
+        "economic_life_years": {
+          "value": 15,
+          "unit": "years",
+          "source": "Aquatraz project final report 2022 (Sandstad et al.), NPV assumptions pp. 67-68; design life 20 years",
+          "status": "literature"
+        }
+      }
+    },
+    "maintenance_share_of_investment_per_year": {
+      "value": 0.02,
+      "unit": "fraction of investment per year",
+      "source": "Assistant proposal, confirmed by user 2026-10-06: steel hull with 20-year design life (Aquatraz final report 2022), closer to ship maintenance (approx. 1.5-3% per year) than plastic pens (5%, Bjørndal et al. 2018). Sensitivity 5%",
+      "status": "assumption"
+    },
+    "energy_kwh_per_cage_year": {
+      "value": 459900,
+      "unit": "kWh per cage-year",
+      "source": "User-approved 2026-10-05. Midpoint of 45-60 kW pump power (Seafarming Systems Aquatraz C2 specification) x 8,760 h",
+      "status": "assumption"
+    },
+    "extra_fte_per_site": {
+      "value": 1,
+      "unit": "FTE",
+      "source": "User-approved 2026-10-05. Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK), Part III ch. 4, Table 5 (+1 FTE per site for closed/semi-closed)",
+      "status": "literature"
+    }
+  }
+}

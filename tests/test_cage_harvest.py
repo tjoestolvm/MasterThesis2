@@ -129,7 +129,7 @@ def test_invalid_schedule_rejected(changes):
 
 
 def test_exact_upper_threshold_with_zero_growth_still_triggers_collection():
-    r,s=run_operational(inputs(1,temp=0),config(cages=1,initial_fish=100,initial_weight_g=5500))
+    r,s=run_operational(inputs(1,temp=0),config(cages=1,initial_fish=100,initial_weight_g=5500,harvest_fasting_days=7))
     assert s.policy_status.iloc[0]=='harvested'
     assert r.harvest_cage_count.iloc[0]==1
 

@@ -44,7 +44,7 @@ def test_same_week_threshold_and_capacity_gives_failure_precedence():
 
 
 def test_pre_mortality_peak_cannot_be_hidden_by_deaths():
-    cfg=replace(ModelConfig(),initial_fish=100,initial_weight_g=1000,site_mab_kg=105.2,
+    cfg=replace(ModelConfig(),initial_fish=100,initial_weight_g=1000,site_mab_kg=106.5,
                 fasting_days_thermal=0)
     x=data()
     x.loc[0,"intervention_count"]=1

@@ -1,7 +1,17 @@
+> Current growth: Skretting 2012 table; see [specification](../SKRETTING_GROWTH.md). Numerical results and dated run accounts below describe earlier runs and are superseded by [current cycle 5](../../outputs/comparisons/naveide/cycle_5/REPORT.md). Technology and harvest assumptions otherwise remain unchanged.
+
 # Semi-closed full-cycle reference: revision 0.10
 
-The selected scenario is an Aquatraz S1-inspired full-cycle system, not a
-post-smolt transfer strategy or a certified installation design. No transfer,
+The selected scenario is an Aquatraz-inspired full-cycle system, not a
+post-smolt transfer strategy or a certified installation design. The S1 and C2
+are both listed at 60,000 m3 and 160-163 m; the 30-40 m pumped intake, 45-60 kW
+pump power and budget price used in the economics come from the C2
+specification (https://seafarmingsystems.com/en/aquatraz-semi-closed-fish-cage/).
+
+**Current comparison (2026-10-05): three semi-closed cages.** 600,000 fish at
+200,000 fish per cage, about 16.5 kg/m3 at peak biomass (limit 45). With six
+cages the units would hold about 8 kg/m3 and capital cost per kg would roughly
+double. Earlier revisions below used the site cage count (8, later 6). No transfer,
 extra cohorts, costs or sensitivity analysis are implemented.
 
 | Setting | Selected value | Evidence / status |
@@ -34,7 +44,7 @@ is added; the separately declared mortality target is now 2% over 78 weeks, and 
 ## Equations and treatment logic
 
 T[t] = mean of the seven daily PreventLice meanTemp values at depth 35 m.
-Require every day; no filling or extrapolation. Apply the shared 14 C growth cap.
+Require every day; no filling or extrapolation. Apply the shared Skretting 2012 table and audited boundary holding.
 
 For each weekly episode, reuse the existing lice-indication eligibility rules.
 If eligible, clear the entire episode before running the shared biology. Its

@@ -27,10 +27,11 @@ def data(n=70):
         temperature_celsius=10,intervention_count=0))
 
 
-def test_complete_staged_run_conserves_fish_and_biomass_at_both_levels():
-    r,s=run((data(),data()),strategy(),config())
+@pytest.mark.parametrize('policy,target,operations',[('cage_by_cage',5500,6),('whole_cohort',5000,1)])
+def test_complete_staged_run_conserves_fish_and_biomass_at_both_levels(policy,target,operations):
+    r,s=run((data(),data()),strategy(),config(harvest_policy=policy,harvest_weight_g=target))
     assert s.policy_status.iloc[0]=='harvested'
-    assert s.harvest_operation_count.iloc[0]==6
+    assert s.harvest_operation_count.iloc[0]==operations
     assert r.transfer_occurred.sum()==1
     assert s.transfer_weight_kg.iloc[0]>=1
     assert r.loc[r.stage.eq('nursery'),'harvested_fish'].sum()==0

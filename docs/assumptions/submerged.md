@@ -1,3 +1,5 @@
+> Current growth: Skretting 2012 table; see [specification](../SKRETTING_GROWTH.md). Numerical results and dated run accounts below describe earlier runs and are superseded by [current cycle 5](../../outputs/comparisons/naveide/cycle_5/REPORT.md). Technology and harvest assumptions otherwise remain unchanged.
+
 # Submerged scenario assumptions: first Naveide comparison
 
 This is a conditional biological comparison, not a validated technology forecast
@@ -11,7 +13,7 @@ or a feasible harvest plan. No costs or parameter sensitivity analysis are added
 | Air access | Functioning underwater air access throughout | Required biological assumption |
 | Oxygen | Adequate, no explicit penalty | Unverified; major conditional limitation |
 | Treatment frequency | Drop eligible episodes 1,3,5,...; retain 2,4,6,... | Interview assumption, not literature-estimated universal effect |
-| TGC, FCR, baseline mortality | Shared unchanged ModelConfig | No intrinsic submergence bonus or penalty |
+| Growth table, FCR, baseline mortality | Shared unchanged ModelConfig | No intrinsic submergence bonus or penalty |
 | Stocking and capacity | Existing Naveide assumptions in both strategies | Equal-capacity comparison, not an engineered cage design |
 
 ## Evidence and limits
@@ -37,7 +39,7 @@ export provenance should still be confirmed. Values are not measured fish exposu
 Use the same PreventLice source for both strategies so source differences do not
 masquerade as technology effects. Depth means are uniform over integer depths,
 then averaged across all seven days of each original reporting week. The shared
-engine applies its existing 14 C cap to the weekly mean. Fish depth preference,
+engine applies the shared Skretting 2012 table to the weekly mean. Fish depth preference,
 oxygen avoidance and within-week temperature dynamics are not modelled.
 
 Require complete finite data at every selected day/depth; no filling or

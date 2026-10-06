@@ -18,7 +18,7 @@ def differences(summary):
     return result
 
 
-def plot_comparison(weekly, summary, cfg, output):
+def plot_comparison(weekly, summary, cfg, output, *, site_name):
     cycles = sorted(summary.cycle_id.unique())
     fig, axes = plt.subplots(len(cycles), 3, figsize=(16, 4*len(cycles)), squeeze=False)
     for i, cycle_id in enumerate(cycles):
@@ -35,7 +35,7 @@ def plot_comparison(weekly, summary, cfg, output):
             fallow = summary.loc[summary.cycle_id.eq(cycle_id),"observed_fallow_start"].iloc[0]
             axes[i,j].axvline(fallow,color="grey",ls=":")
     fig.legend(*axes[0,0].get_legend_handles_labels(),loc="upper center",bbox_to_anchor=(.5,.96),ncol=3,fontsize=9)
-    fig.suptitle("Conditional strategy comparison: 60 m site requirement unverified; dotted lines = fallowing",y=.995)
+    fig.suptitle(f"{site_name}: conditional strategy comparison: 60 m site requirement unverified; dotted lines = fallowing",y=.995)
     fig.tight_layout(rect=(0,0,1,.87))
     fig.savefig(output/"performance_comparison.png",dpi=160,bbox_inches="tight")
     plt.close(fig)
@@ -59,7 +59,7 @@ def plot_comparison(weekly, summary, cfg, output):
         for scenario,label,color in zip(ORDER,LABELS,COLORS):
             g=weekly.loc[weekly.cycle_id.eq(cycle_id)&weekly.scenario_id.eq(scenario)]
             axes[i,0].plot(g.date,g.temperature_c,color=color,label=label)
-        axes[i,0].axhline(cfg.temperature_cap_c,color="red",ls="--",label="Growth cap")
+        axes[i,0].axhline(20,color="red",ls="--",label="Table upper temperature boundary")
         axes[i,0].set(title=f"Cycle {cycle_id}: weekly exposure temperatures",ylabel="Degrees C")
     axes[0,0].legend(fontsize=8,ncol=2)
     fig.tight_layout()
@@ -67,12 +67,12 @@ def plot_comparison(weekly, summary, cfg, output):
     plt.close(fig)
 
 
-def write_report(summary, exclusions, output):
-    lines=["# Naveide full-cycle technology comparison", "",
+def write_report(summary, exclusions, output, *, site_name):
+    lines=[f"# {site_name} full-cycle technology comparison", "",
         f"Shared setup: {int(summary.initial_fish.iloc[0]):,} fish in {int(summary.cages.iloc[0])} cages.",
-        "Conditional unharvested trajectories. Identical initial fish, weight, TGC, FCR and MAB. Background mortality is assumed 2% for semi-closed versus 10% for the others, over 78 weeks. Semi-closed uses 60,000 m3/cage and a 45 kg/m3 density ceiling; others retain 60,806 m3 and 25 kg/m3.",
+        "Conditional unharvested trajectories. Identical initial fish, weight, Skretting 2012 growth table, FCR and MAB. Background mortality is assumed 2% for semi-closed versus 10% for the others, over 78 weeks. Semi-closed uses 60,000 m3/cage and a 45 kg/m3 density ceiling; others retain 60,806 m3 and 25 kg/m3.",
         "The 1-15 m conventional and 15-30 m submerged uniform exposure bands are provisional scenario choices, not verified fish distributions or cage geometry.",
-        "Air access and adequate oxygen are assumed. The 60 m installation requirement is unverified at Naveide; results do not establish feasibility.",
+        f"Air access and adequate oxygen are assumed. The 60 m installation requirement is unverified at {site_name}; results do not establish feasibility.",
         "No costs, lice population dynamics or parameter sensitivity analysis are included.", "",
         "| Cycle | Scenario | Weight at fallow (kg) | Survival (%) | Treatment deaths | Biomass (t) | Feed (t) | 5 kg date | First MAB exceedance | Removed episodes |",
         "|---|---|---:|---:|---:|---:|---:|---|---|---:|"]
@@ -87,7 +87,7 @@ def write_report(summary, exclusions, output):
         "Growth and survival benefits can bring MAB forward. Biomass after a violation is diagnostic and is not an achievable harvest forecast. No partial harvesting is simulated.",
         "Unreached 5 kg dates are not extrapolated beyond observed fallowing. No averaged threshold date is invented.",
         "", "## Coverage and provenance", "",
-        "Every selected day/depth is required; there is no interpolation or extrapolation. Weekly temperature is the mean of daily uniform-depth means, then the existing growth cap is applied by the engine.",
+        "Every selected day/depth is required; there is no interpolation or extrapolation. Weekly temperature is the mean of daily uniform-depth means, then table interpolation and explicitly audited boundary holding are applied.",
         "PreventLice is a model-derived environmental source, not observed fish exposure. Its exact export provenance and reference depth mapping need confirmation.",
         "Only complete cycles covered by every scenario are compared. Excluded cycle/scenario pairs are recorded in excluded_cycles.csv.",
         "See ../../../../docs/assumptions/submerged.md and semi_closed.md for evidence and limitations.",

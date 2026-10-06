@@ -84,10 +84,11 @@ def run(prepared, strategy, cfg):
         raise ValueError("Stage inputs require nonempty matching weekly dates")
     configs=strategy.stage_configs(cfg)
     nursery_cfg,open_cfg=configs['nursery'],configs['growout']
-    if not cfg.initial_weight_g < strategy.transfer_weight_g < cfg.minimum_partial_harvest_weight_g:
+    harvest_minimum = cfg.harvest_weight_g if cfg.harvest_policy == 'whole_cohort' else cfg.minimum_partial_harvest_weight_g
+    if not cfg.initial_weight_g < strategy.transfer_weight_g < harvest_minimum:
         raise ValueError('Transfer target must be above initial weight and below harvest minimum')
-    if cfg.harvest_policy != 'cage_by_cage':
-        raise ValueError('Staged operations require the shared cage-by-cage harvest policy')
+    if cfg.harvest_policy not in ('whole_cohort', 'cage_by_cage'):
+        raise ValueError('Staged operations require whole-cohort or cage-by-cage harvest policy')
     fish,weight=float(cfg.initial_fish),float(cfg.initial_weight_g)
     post_q=post_delta=0.
     sources=[]
@@ -191,7 +192,7 @@ def run(prepared, strategy, cfg):
     for column in ['baseline_deaths','treatment_deaths','harvested_fish','harvested_biomass_kg','feed_kg']:
         result['cumulative_'+column]=result[column].cumsum()
     last=result.iloc[-1]
-    summary.loc[0,'policy']='staged_cage_by_cage'
+    summary.loc[0,'policy']='staged_'+cfg.harvest_policy
     summary.loc[0,'observed_start_date']=result.date.iloc[0]
     summary.loc[0,'simulated_weeks']=len(result)
     for name in ['baseline_deaths','treatment_deaths','feed_kg']:

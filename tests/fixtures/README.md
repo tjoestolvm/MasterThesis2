@@ -1,3 +1,5 @@
+> Historical TGC fixture, retained only for provenance. The current growth engine is Skretting 2012; tests no longer require equality to this superseded trajectory.
+
 # Legacy numerical baseline
 
 `legacy_replay.csv` was generated from the original, unmodified

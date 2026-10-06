@@ -1,0 +1,18 @@
+{
+  "naveide": {
+    "locality_id": 11611,
+    "name": "Naveide",
+    "lusedata": "data/lusekoordinering/naveide_timeseries.csv",
+    "preventlice": "data/PreventLice/site_11611_raw.csv",
+    "setup": "config/scenarios/naveide_setup.json",
+    "provenance": "Shared comparison setup (600,000 fish, six cages of 60,806 m3); MAB 3,120 t from the existing Naveide baseline."
+  },
+  "kaholmen": {
+    "locality_id": 12348,
+    "name": "Kåholmen",
+    "lusedata": "data/lusekoordinering/12348_timeseries.csv",
+    "preventlice": "data/PreventLice/site_12348_raw.csv",
+    "setup": "config/scenarios/kaholmen_setup.json",
+    "provenance": "Naveide comparison setup (600,000 fish, six cages of 60,806 m3) by user decision 2026-10-05; actual cage count and volume are not public. MAB 3,900 t from Fiskeridirektoratet API (api.fiskeridir.no/pub-aqua/api/v1/sites/12348), retrieved 2026-10-05."
+  }
+}

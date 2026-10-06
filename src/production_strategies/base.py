@@ -18,12 +18,13 @@ class StrategyConfig:
 
     max_density_kg_m3: float | None = None
     cage_volume_m3: float | None = None
+    cages: int | None = None
 
     baseline_cycle_mortality: float | None = None
 
     def model_config(self, shared):
         """Derive explicit scenario parameters; keep shared defaults immutable."""
-        changes = {name: getattr(self, name) for name in ("max_density_kg_m3", "cage_volume_m3", "baseline_cycle_mortality")
+        changes = {name: getattr(self, name) for name in ("max_density_kg_m3", "cage_volume_m3", "cages", "baseline_cycle_mortality")
                    if getattr(self, name) is not None}
         return replace(shared, **changes)
 
@@ -41,6 +42,8 @@ class StrategyConfig:
             value = getattr(self, name)
             if value is not None and (not math.isfinite(value) or value <= 0):
                 raise ValueError(f"{name} must be positive and finite")
+        if self.cages is not None and (isinstance(self.cages, bool) or not isinstance(self.cages, int) or self.cages < 1):
+            raise ValueError("cages must be a positive integer")
         mortality = self.baseline_cycle_mortality
         if mortality is not None and (not math.isfinite(mortality) or not 0 <= mortality < 1):
             raise ValueError("baseline_cycle_mortality must be finite and in [0, 1)")

@@ -28,6 +28,7 @@
     "adequate_oxygen_assumed": true,
     "max_density_kg_m3": 45,
     "cage_volume_m3": 60000,
-    "baseline_cycle_mortality": 0.02
+    "baseline_cycle_mortality": 0.02,
+    "cages": 3
   }
 ]

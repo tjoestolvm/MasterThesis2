@@ -1,0 +1,21 @@
+{
+  "_comment": "Site-specific economic parameters.",
+  "sites": {
+    "naveide": {
+      "fallow_weeks": {
+        "value": 33,
+        "unit": "weeks",
+        "source": "User-approved 2026-10-05. Median of observed fallow periods in the Lusedata export for 11611, 2015-2025 (30, 51, 33, 41, 19 weeks). Sensitivity: 9 weeks (legal minimum, akvakulturdriftsforskriften §40)",
+        "status": "data"
+      }
+    },
+    "kaholmen": {
+      "fallow_weeks": {
+        "value": 24,
+        "unit": "weeks",
+        "source": "User-approved 2026-10-05. Median of observed fallow periods in the Lusedata export for 12348, 2015-2025 (23, 14, 24, 33, 45 weeks). Sensitivity: 9 weeks (legal minimum)",
+        "status": "data"
+      }
+    }
+  }
+}
