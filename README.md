@@ -1,5 +1,7 @@
 # Site-specific salmon production model
 
+The thesis analysis has three stages. **Stage 1** ([stage1/](stage1/README.md)) is the national regression of lice-related burden under conventional farming on public site characteristics. **Stage 2** (this folder's `src/`, `config/` and `run_*.py`) is the simulation of production and cost by technology at selected sites. **Stage 3** (planned) links the two.
+
 Current growth engine: **Skretting 2012 weight-by-temperature table**, publicly reproduced by Havbrukslare (NMBU). All technologies use the same engine. TGC remains only as a reference for converting treatment recovery penalties.
 
 ## Current analysis

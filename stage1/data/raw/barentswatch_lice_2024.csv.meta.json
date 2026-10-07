@@ -1,0 +1,29 @@
+{
+  "artefact": "barentswatch_lice_2024.csv",
+  "source_name": "BarentsWatch fishhealth Lice",
+  "endpoint_url": "https://www.barentswatch.no/bwapi/v1/geodata/download/fishhealth",
+  "request_params": {
+    "reporttype": "Lice",
+    "filetype": "Csv",
+    "fromyear": 2024,
+    "fromweek": 1,
+    "toyear": 2024,
+    "toweek": 52
+  },
+  "fetched_at_utc": "2026-09-17T11:41:56+00:00",
+  "git_commit": "37bf9c917e727f4234e903e7f59716ac25a461e1",
+  "sha256": "7d69b92b8fd144df3390f9ce2db1dc5916cb3f4497dd655a8c028e9c27a97911",
+  "bytes": 6543763,
+  "n_records": 55654,
+  "columns": null,
+  "auth_required": true,
+  "script": "src/fetch/barentswatch.py",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "3.0.5",
+    "requests": "2.34.2",
+    "pyarrow": "25.0.1",
+    "geopandas": "1.1.4"
+  },
+  "note": "Response bytes verbatim. Do not re-serialise via pandas."
+}

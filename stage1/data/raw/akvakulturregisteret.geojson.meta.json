@@ -1,0 +1,46 @@
+{
+  "artefact": "akvakulturregisteret.geojson",
+  "source_name": "Fiskeridirektoratet Yggdrasil Akvakulturregisteret layer 0",
+  "endpoint_url": "https://gis.fiskeridir.no/server/rest/services/Yggdrasil/Akvakulturregisteret/MapServer/0/query",
+  "request_params": {
+    "where": "1=1",
+    "outFields": "loknr,navn,status_lokalitet,plassering,vannmiljo,til_formaal,til_arter,til_produksjonsform,kapasitet_lok,tempcapacity,kapasitet_unittype,til_innehavere,til_tillatelser,prodareacode,fylke,kommune,lat,lon,klareringsdato,klareringstype"
+  },
+  "fetched_at_utc": "2026-09-17T13:02:20+00:00",
+  "git_commit": "4733345d6526f828891699d621a0035f67e7167e",
+  "sha256": "4253cbd698be34eab59b21731df2ff9b602a576f993fe746cd27f83d6c6d8662",
+  "bytes": 1298486,
+  "n_records": 1782,
+  "columns": [
+    "loknr",
+    "navn",
+    "status_lokalitet",
+    "plassering",
+    "vannmiljo",
+    "til_formaal",
+    "til_arter",
+    "til_produksjonsform",
+    "kapasitet_lok",
+    "tempcapacity",
+    "kapasitet_unittype",
+    "til_innehavere",
+    "til_tillatelser",
+    "prodareacode",
+    "fylke",
+    "kommune",
+    "lat",
+    "lon",
+    "klareringsdato",
+    "klareringstype"
+  ],
+  "auth_required": false,
+  "script": "src/fetch/akvakulturregisteret.py",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "3.0.5",
+    "requests": "2.34.2",
+    "pyarrow": "25.0.1",
+    "geopandas": "1.1.4"
+  },
+  "note": null
+}

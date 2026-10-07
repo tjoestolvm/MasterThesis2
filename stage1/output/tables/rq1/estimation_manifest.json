@@ -1,0 +1,131 @@
+{
+  "spec_version": "1.0",
+  "spec_fingerprint": "5203f741c57a975b",
+  "preregistration_commit": "",
+  "estimation_commit": "5b99025e27cf34070d615d0c9351bb78e474730c",
+  "code_matches_commit": false,
+  "run_at_utc": "2026-10-07T11:33:56+00:00",
+  "command": "python run_stage1.py --stages analysis",
+  "environment": {
+    "python": "3.13.7",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.2",
+    "pandas": "3.0.5",
+    "statsmodels": "0.15.0",
+    "scipy": "1.18.1",
+    "patsy": "1.0.3",
+    "matplotlib": "3.11.1",
+    "tabulate": "0.10.0",
+    "pyarrow": "25.0.1"
+  },
+  "inputs": {
+    "site_year_burden": "9a6209d9a2ef345b9162cdc6a2c923183f9223c56fc326ed0d5788583cbadbd9",
+    "site_geography": "be66a8d65df23575751dbaff70c242d1e6f7e823462205a8ffede5acd7da59b6",
+    "site_norkyst_year": "d668f623ac5de349f6e302dd1db0f11de52c8949d23947d24a6be2fc22347a8a",
+    "site_norkyst_clim": "c968062048a3e80e46c07110f54c2b897db489ff5ed289d695cc215bfa41f140",
+    "site_depth": "51b39f8373c6107a27a1d844a94228aa73354d0553f128b584a37a6b59e47e80",
+    "nytek_sites": "0277572a122ee9d182ee499e381022ff70de74b163169fd814fc42e2f7c323a3",
+    "population_frame": "6e3940f4ecdf122b47a8608cef5fd69154ce21127203d407fc33f3e13a3eec69"
+  },
+  "input_lineage": {
+    "site_year_burden": {
+      "producer": "src/build/site_year_burden.py",
+      "producer_last_commit": "",
+      "producer_uncommitted_changes": false,
+      "file_modified_utc": "2026-10-07T11:33:29+00:00",
+      "bytes": 1699872
+    },
+    "site_geography": {
+      "producer": "src/build/site_geography.py",
+      "producer_last_commit": "",
+      "producer_uncommitted_changes": false,
+      "file_modified_utc": "2026-10-07T11:33:30+00:00",
+      "bytes": 434329
+    },
+    "site_norkyst_year": {
+      "producer": "src/build/site_norkyst.py",
+      "producer_last_commit": "",
+      "producer_uncommitted_changes": false,
+      "file_modified_utc": "2026-10-07T11:33:37+00:00",
+      "bytes": 1086921
+    },
+    "site_norkyst_clim": {
+      "producer": "src/build/site_norkyst.py",
+      "producer_last_commit": "",
+      "producer_uncommitted_changes": false,
+      "file_modified_utc": "2026-10-07T11:33:38+00:00",
+      "bytes": 282704
+    },
+    "site_depth": {
+      "producer": "src/build/site_depth.py",
+      "producer_last_commit": "",
+      "producer_uncommitted_changes": false,
+      "file_modified_utc": "2026-10-07T11:33:32+00:00",
+      "bytes": 155632
+    },
+    "nytek_sites": {
+      "producer": "src/fetch/nytek.py",
+      "producer_last_commit": "",
+      "producer_uncommitted_changes": true,
+      "file_modified_utc": "2026-10-07T11:31:40+00:00",
+      "bytes": 340267
+    },
+    "population_frame": {
+      "producer": "src/build/population_frame.py",
+      "producer_last_commit": "",
+      "producer_uncommitted_changes": false,
+      "file_modified_utc": "2026-10-07T11:32:31+00:00",
+      "bytes": 6261007
+    }
+  },
+  "conley_min_eigenvalue": {
+    "treat": 8.138441240584187e-07,
+    "lice": 1.8747297200787413e-07
+  },
+  "sds": {
+    "treat": {
+      "temp": 1.4150180878037155,
+      "sal": 2.1959119990223805,
+      "log_curr": 0.6205440920158537,
+      "log_nn": 0.6928785477136893,
+      "kernel": 1.0804981883929963,
+      "log_depth": 0.571841042424345,
+      "design_curr15": 0.19372351115402722,
+      "design_hs": 0.7876651910613849,
+      "design_wind": 2.4659137214843985,
+      "log1p_ice": 1.6477059441854658,
+      "log1p_strat": 0.5953733024609719,
+      "temp_rcs_lin": null,
+      "temp_rcs_nl": null
+    },
+    "lice": {
+      "temp": 1.4150180878037155,
+      "sal": 2.1959119990223805,
+      "log_curr": 0.6205440920158537,
+      "log_nn": 0.6928785477136893,
+      "kernel": 1.0804981883929963,
+      "log_depth": 0.571841042424345,
+      "design_curr15": 0.19372351115402722,
+      "design_hs": 0.7876651910613849,
+      "design_wind": 2.4659137214843985,
+      "log1p_ice": 1.6477059441854658,
+      "log1p_strat": 0.5953733024609719,
+      "temp_rcs_lin": null,
+      "temp_rcs_nl": null
+    }
+  },
+  "spline_knots": {
+    "treat": [
+      7.54896875,
+      9.6015625,
+      11.32275
+    ],
+    "lice": [
+      7.54896875,
+      9.6015625,
+      11.32275
+    ]
+  },
+  "n_models_fitted": 32,
+  "n_not_converged": 0
+}

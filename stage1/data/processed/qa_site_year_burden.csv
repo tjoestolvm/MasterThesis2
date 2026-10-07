@@ -1,0 +1,6 @@
+﻿iso_year,n_locality_years,n_localities,n_weeks_fish_reported,n_weeks_lice_counted,n_trtrec_weeks,n_trtrec_medicinal,n_trtrec_nonmedicinal,n_trtrec_handling,n_trtrec_infeed,n_zero_fish_years,n_zero_treatment_years,n_null_lice_level,n_counted_gt_fish,n_qa_fish_count_conflict,n_qa_treatment_without_fish,n_temp_implausible,n_with_nytek,n_special_purpose,n_eligible_ge1_fish_weeks,n_eligible_ge4_fish_weeks,n_eligible_ge13_fish_weeks,n_eligible_ge26_fish_weeks
+2021,971,971,29210,28502,3552,915,2704,2922,648,141,146,141,0,0,6,0,495,248,830,820,781,639
+2022,974,974,28522,27702,3926,973,3032,3341,604,138,159,138,0,0,4,0,500,248,836,830,775,611
+2023,973,973,29337,28695,3705,995,2773,3109,619,142,129,142,0,0,2,2,503,247,831,819,789,629
+2024,978,978,29491,28492,3779,754,3080,3358,445,130,159,130,0,0,3,17,510,244,848,842,799,647
+2025,981,981,29606,29257,4419,610,3836,4027,406,122,123,122,27,33,7,23,514,245,859,853,810,645
