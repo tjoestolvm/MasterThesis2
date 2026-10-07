@@ -1,0 +1,2810 @@
+[
+ {
+  "licenseId": 10626,
+  "versionId": 32167,
+  "licenseNr": "HH-HH-0001",
+  "originalLicenseNr": "HH-HH-0001",
+  "legacyLicenseNr": "HHHH0001",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "0CE70725E1A926230F4EF038F998ED22",
+  "openLegalEntityNr": "918035893",
+  "legalEntityName": "MARICULTURE AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "HH-HH-0001|45196",
+    "licenseId": 10626,
+    "licenseNr": "HH-HH-0001",
+    "siteId": 9519,
+    "siteNr": "45196",
+    "siteName": "FRØYA",
+    "validFrom": "2024-09-25T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-09-24T22:00:00Z",
+    "registeredTime": "2024-09-26T13:21:53Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1573",
+   "municipalityName": "SMØLA",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": null,
+   "prodAreaName": null,
+   "prodAreaStatus": null
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-09-24T22:00:00Z",
+   "legalEntityNrId": "6263671E7B109E28BC9959A7A30A02D2",
+   "openLegalEntityNr": "923534717",
+   "legalEntityName": "SALMAR OCEAN AS"
+  },
+  "version": {
+   "validFrom": "2024-09-25T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-09-24T22:00:00Z",
+   "registeredTime": "2024-09-26T13:21:53Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10627,
+  "versionId": 32168,
+  "licenseNr": "HH-HH-0002",
+  "originalLicenseNr": "HH-HH-0002",
+  "legacyLicenseNr": "HHHH0002",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "0CE70725E1A926230F4EF038F998ED22",
+  "openLegalEntityNr": "918035893",
+  "legalEntityName": "MARICULTURE AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "HH-HH-0002|45196",
+    "licenseId": 10627,
+    "licenseNr": "HH-HH-0002",
+    "siteId": 9519,
+    "siteNr": "45196",
+    "siteName": "FRØYA",
+    "validFrom": "2024-09-25T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-09-24T22:00:00Z",
+    "registeredTime": "2024-09-26T13:22:47Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1573",
+   "municipalityName": "SMØLA",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": null,
+   "prodAreaName": null,
+   "prodAreaStatus": null
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-09-24T22:00:00Z",
+   "legalEntityNrId": "6263671E7B109E28BC9959A7A30A02D2",
+   "openLegalEntityNr": "923534717",
+   "legalEntityName": "SALMAR OCEAN AS"
+  },
+  "version": {
+   "validFrom": "2024-09-25T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-09-24T22:00:00Z",
+   "registeredTime": "2024-09-26T13:22:47Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10628,
+  "versionId": 32169,
+  "licenseNr": "HH-HH-0003",
+  "originalLicenseNr": "HH-HH-0003",
+  "legacyLicenseNr": "HHHH0003",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "0CE70725E1A926230F4EF038F998ED22",
+  "openLegalEntityNr": "918035893",
+  "legalEntityName": "MARICULTURE AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "HH-HH-0003|45196",
+    "licenseId": 10628,
+    "licenseNr": "HH-HH-0003",
+    "siteId": 9519,
+    "siteNr": "45196",
+    "siteName": "FRØYA",
+    "validFrom": "2024-09-25T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-09-24T22:00:00Z",
+    "registeredTime": "2024-09-26T13:22:22Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1573",
+   "municipalityName": "SMØLA",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": null,
+   "prodAreaName": null,
+   "prodAreaStatus": null
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-09-24T22:00:00Z",
+   "legalEntityNrId": "6263671E7B109E28BC9959A7A30A02D2",
+   "openLegalEntityNr": "923534717",
+   "legalEntityName": "SALMAR OCEAN AS"
+  },
+  "version": {
+   "validFrom": "2024-09-25T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-09-24T22:00:00Z",
+   "registeredTime": "2024-09-26T13:22:22Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10629,
+  "versionId": 32170,
+  "licenseNr": "HH-HH-0004",
+  "originalLicenseNr": "HH-HH-0004",
+  "legacyLicenseNr": "HHHH0004",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "0CE70725E1A926230F4EF038F998ED22",
+  "openLegalEntityNr": "918035893",
+  "legalEntityName": "MARICULTURE AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "HH-HH-0004|45196",
+    "licenseId": 10629,
+    "licenseNr": "HH-HH-0004",
+    "siteId": 9519,
+    "siteNr": "45196",
+    "siteName": "FRØYA",
+    "validFrom": "2024-09-25T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-09-24T22:00:00Z",
+    "registeredTime": "2024-09-26T13:23:12Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1573",
+   "municipalityName": "SMØLA",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": null,
+   "prodAreaName": null,
+   "prodAreaStatus": null
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-09-24T22:00:00Z",
+   "legalEntityNrId": "6263671E7B109E28BC9959A7A30A02D2",
+   "openLegalEntityNr": "923534717",
+   "legalEntityName": "SALMAR OCEAN AS"
+  },
+  "version": {
+   "validFrom": "2024-09-25T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-09-24T22:00:00Z",
+   "registeredTime": "2024-09-26T13:23:12Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10630,
+  "versionId": 32171,
+  "licenseNr": "HH-HH-0005",
+  "originalLicenseNr": "HH-HH-0005",
+  "legacyLicenseNr": "HHHH0005",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "0CE70725E1A926230F4EF038F998ED22",
+  "openLegalEntityNr": "918035893",
+  "legalEntityName": "MARICULTURE AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "HH-HH-0005|45196",
+    "licenseId": 10630,
+    "licenseNr": "HH-HH-0005",
+    "siteId": 9519,
+    "siteNr": "45196",
+    "siteName": "FRØYA",
+    "validFrom": "2024-09-25T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-09-24T22:00:00Z",
+    "registeredTime": "2024-09-26T13:21:15Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1573",
+   "municipalityName": "SMØLA",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": null,
+   "prodAreaName": null,
+   "prodAreaStatus": null
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-09-24T22:00:00Z",
+   "legalEntityNrId": "6263671E7B109E28BC9959A7A30A02D2",
+   "openLegalEntityNr": "923534717",
+   "legalEntityName": "SALMAR OCEAN AS"
+  },
+  "version": {
+   "validFrom": "2024-09-25T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-09-24T22:00:00Z",
+   "registeredTime": "2024-09-26T13:21:15Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10631,
+  "versionId": 32172,
+  "licenseNr": "HH-HH-0006",
+  "originalLicenseNr": "HH-HH-0006",
+  "legacyLicenseNr": "HHHH0006",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "0CE70725E1A926230F4EF038F998ED22",
+  "openLegalEntityNr": "918035893",
+  "legalEntityName": "MARICULTURE AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "HH-HH-0006|45196",
+    "licenseId": 10631,
+    "licenseNr": "HH-HH-0006",
+    "siteId": 9519,
+    "siteNr": "45196",
+    "siteName": "FRØYA",
+    "validFrom": "2024-09-25T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-09-24T22:00:00Z",
+    "registeredTime": "2024-09-26T13:20:35Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1573",
+   "municipalityName": "SMØLA",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": null,
+   "prodAreaName": null,
+   "prodAreaStatus": null
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-09-24T22:00:00Z",
+   "legalEntityNrId": "6263671E7B109E28BC9959A7A30A02D2",
+   "openLegalEntityNr": "923534717",
+   "legalEntityName": "SALMAR OCEAN AS"
+  },
+  "version": {
+   "validFrom": "2024-09-25T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-09-24T22:00:00Z",
+   "registeredTime": "2024-09-26T13:20:35Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10632,
+  "versionId": 32173,
+  "licenseNr": "HH-HH-0007",
+  "originalLicenseNr": "HH-HH-0007",
+  "legacyLicenseNr": "HHHH0007",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "0CE70725E1A926230F4EF038F998ED22",
+  "openLegalEntityNr": "918035893",
+  "legalEntityName": "MARICULTURE AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "HH-HH-0007|45196",
+    "licenseId": 10632,
+    "licenseNr": "HH-HH-0007",
+    "siteId": 9519,
+    "siteNr": "45196",
+    "siteName": "FRØYA",
+    "validFrom": "2024-09-25T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-09-24T22:00:00Z",
+    "registeredTime": "2024-09-26T13:20:04Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1573",
+   "municipalityName": "SMØLA",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": null,
+   "prodAreaName": null,
+   "prodAreaStatus": null
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-09-24T22:00:00Z",
+   "legalEntityNrId": "6263671E7B109E28BC9959A7A30A02D2",
+   "openLegalEntityNr": "923534717",
+   "legalEntityName": "SALMAR OCEAN AS"
+  },
+  "version": {
+   "validFrom": "2024-09-25T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-09-24T22:00:00Z",
+   "registeredTime": "2024-09-26T13:20:04Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10633,
+  "versionId": 32174,
+  "licenseNr": "HH-HH-0008",
+  "originalLicenseNr": "HH-HH-0008",
+  "legacyLicenseNr": "HHHH0008",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "0CE70725E1A926230F4EF038F998ED22",
+  "openLegalEntityNr": "918035893",
+  "legalEntityName": "MARICULTURE AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "HH-HH-0008|45196",
+    "licenseId": 10633,
+    "licenseNr": "HH-HH-0008",
+    "siteId": 9519,
+    "siteNr": "45196",
+    "siteName": "FRØYA",
+    "validFrom": "2024-09-25T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-09-24T22:00:00Z",
+    "registeredTime": "2024-09-26T13:19:25Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1573",
+   "municipalityName": "SMØLA",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": null,
+   "prodAreaName": null,
+   "prodAreaStatus": null
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-09-24T22:00:00Z",
+   "legalEntityNrId": "6263671E7B109E28BC9959A7A30A02D2",
+   "openLegalEntityNr": "923534717",
+   "legalEntityName": "SALMAR OCEAN AS"
+  },
+  "version": {
+   "validFrom": "2024-09-25T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-09-24T22:00:00Z",
+   "registeredTime": "2024-09-26T13:19:25Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10505,
+  "versionId": 29711,
+  "licenseNr": "M-M-0009",
+  "originalLicenseNr": "M-M-0009",
+  "legacyLicenseNr": "M M 0009",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "A8155C5CC59B411D8E59315709D04A8E",
+  "openLegalEntityNr": "928957489",
+  "legalEntityName": "SALMAR OPPDRETT AS",
+  "capacity": {
+   "accumulated": 550.0,
+   "current": 550.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "M-M-0009|12844",
+    "licenseId": 10505,
+    "licenseNr": "M-M-0009",
+    "siteId": 2820,
+    "siteNr": "12844",
+    "siteName": "SETERNESET",
+    "validFrom": "2023-07-31T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2030-07-31T22:00:00Z",
+    "registeredTime": "2023-08-01T10:31:58Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1506",
+   "municipalityName": "MOLDE",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": "5",
+   "prodAreaName": "Stadt til Hustadvika",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 550.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-07-31T22:00:00Z",
+   "legalEntityNrId": "A8155C5CC59B411D8E59315709D04A8E",
+   "openLegalEntityNr": "928957489",
+   "legalEntityName": "SALMAR OPPDRETT AS"
+  },
+  "version": {
+   "validFrom": "2023-07-31T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2030-07-31T22:00:00Z",
+   "registeredTime": "2023-08-01T10:31:58Z",
+   "versionCauseType": "NEW_LICENSE",
+   "versionCauseTypeValue": "VERSJON_NY_TILLATELSE",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10506,
+  "versionId": 29712,
+  "licenseNr": "M-M-0010",
+  "originalLicenseNr": "M-M-0010",
+  "legacyLicenseNr": "M M 0010",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "A8155C5CC59B411D8E59315709D04A8E",
+  "openLegalEntityNr": "928957489",
+  "legalEntityName": "SALMAR OPPDRETT AS",
+  "capacity": {
+   "accumulated": 550.0,
+   "current": 550.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "M-M-0010|12844",
+    "licenseId": 10506,
+    "licenseNr": "M-M-0010",
+    "siteId": 2820,
+    "siteNr": "12844",
+    "siteName": "SETERNESET",
+    "validFrom": "2023-07-31T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2030-07-31T22:00:00Z",
+    "registeredTime": "2023-08-01T10:58:51Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1506",
+   "municipalityName": "MOLDE",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": "5",
+   "prodAreaName": "Stadt til Hustadvika",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 550.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-07-31T22:00:00Z",
+   "legalEntityNrId": "A8155C5CC59B411D8E59315709D04A8E",
+   "openLegalEntityNr": "928957489",
+   "legalEntityName": "SALMAR OPPDRETT AS"
+  },
+  "version": {
+   "validFrom": "2023-07-31T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2030-07-31T22:00:00Z",
+   "registeredTime": "2023-08-01T10:58:51Z",
+   "versionCauseType": "NEW_LICENSE",
+   "versionCauseTypeValue": "VERSJON_NY_TILLATELSE",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10205,
+  "versionId": 30874,
+  "licenseNr": "M-VS-0031",
+  "originalLicenseNr": "M-VS-0031",
+  "legacyLicenseNr": "M VS0031",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "720B4FDDB33EC8E5A3F8FA33A76C5848",
+  "openLegalEntityNr": "928699994",
+  "legalEntityName": "HOFSETH DEVELOPMENT AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "M-VS-0031|13852",
+    "licenseId": 10205,
+    "licenseNr": "M-VS-0031",
+    "siteId": 3727,
+    "siteNr": "13852",
+    "siteName": "GJERMUNDNES",
+    "validFrom": "2023-03-23T23:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2029-03-23T23:00:00Z",
+    "registeredTime": "2023-03-24T10:53:14Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1535",
+   "municipalityName": "VESTNES",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": "5",
+   "prodAreaName": "Stadt til Hustadvika",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2023-03-23T23:00:00Z",
+   "legalEntityNrId": "949F5F75CF91AD90032B2195048395B4",
+   "openLegalEntityNr": "928957519",
+   "legalEntityName": "HAUGE AQUA INNOVATION AS"
+  },
+  "version": {
+   "validFrom": "2024-02-21T23:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2029-03-23T23:00:00Z",
+   "registeredTime": "2024-02-27T07:12:37Z",
+   "versionCauseType": "NEW_LEGAL_ENTITY",
+   "versionCauseTypeValue": "VERSJON_NY_EIER",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10885,
+  "versionId": 31039,
+  "licenseNr": "N-H-0063",
+  "originalLicenseNr": "N-H-0063",
+  "legacyLicenseNr": "N H 0063",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "288461813B80601831C41B6406FF5901",
+  "openLegalEntityNr": "955750802",
+  "legalEntityName": "NORDLAKS OPPDRETT AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "STANDARD",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "STANDARD",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "N-H-0063|13936",
+    "licenseId": 10885,
+    "licenseNr": "N-H-0063",
+    "siteId": 3811,
+    "siteNr": "13936",
+    "siteName": "SØRVIKA",
+    "validFrom": "2024-03-19T23:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2030-03-19T23:00:00Z",
+    "registeredTime": "2024-03-20T14:25:40Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1866",
+   "municipalityName": "HADSEL",
+   "countyCode": "18",
+   "countyName": "NORDLAND",
+   "prodAreaCode": "9",
+   "prodAreaName": "Vestfjorden og Vesterålen",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2024-03-19T23:00:00Z",
+   "legalEntityNrId": "674BC86BA25A3429A03006705BC35336",
+   "openLegalEntityNr": "929911946",
+   "legalEntityName": "NORDLAKS HAVBRUK AS"
+  },
+  "version": {
+   "validFrom": "2024-04-10T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2030-03-19T23:00:00Z",
+   "registeredTime": "2024-04-22T07:11:22Z",
+   "versionCauseType": "NEW_LEGAL_ENTITY",
+   "versionCauseTypeValue": "VERSJON_NY_EIER",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10886,
+  "versionId": 31040,
+  "licenseNr": "N-H-0064",
+  "originalLicenseNr": "N-H-0064",
+  "legacyLicenseNr": "N H 0064",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "288461813B80601831C41B6406FF5901",
+  "openLegalEntityNr": "955750802",
+  "legalEntityName": "NORDLAKS OPPDRETT AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "STANDARD",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "STANDARD",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "N-H-0064|13936",
+    "licenseId": 10886,
+    "licenseNr": "N-H-0064",
+    "siteId": 3811,
+    "siteNr": "13936",
+    "siteName": "SØRVIKA",
+    "validFrom": "2024-03-19T23:01:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2030-03-19T23:00:00Z",
+    "registeredTime": "2024-03-20T14:35:14Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1866",
+   "municipalityName": "HADSEL",
+   "countyCode": "18",
+   "countyName": "NORDLAND",
+   "prodAreaCode": "9",
+   "prodAreaName": "Vestfjorden og Vesterålen",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2024-03-19T23:00:00Z",
+   "legalEntityNrId": "674BC86BA25A3429A03006705BC35336",
+   "openLegalEntityNr": "929911946",
+   "legalEntityName": "NORDLAKS HAVBRUK AS"
+  },
+  "version": {
+   "validFrom": "2024-04-10T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2030-03-19T23:00:00Z",
+   "registeredTime": "2024-04-22T07:11:25Z",
+   "versionCauseType": "NEW_LEGAL_ENTITY",
+   "versionCauseTypeValue": "VERSJON_NY_EIER",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10887,
+  "versionId": 31041,
+  "licenseNr": "N-H-0065",
+  "originalLicenseNr": "N-H-0065",
+  "legacyLicenseNr": "N H 0065",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "288461813B80601831C41B6406FF5901",
+  "openLegalEntityNr": "955750802",
+  "legalEntityName": "NORDLAKS OPPDRETT AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "STANDARD",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "STANDARD",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "N-H-0065|13936",
+    "licenseId": 10887,
+    "licenseNr": "N-H-0065",
+    "siteId": 3811,
+    "siteNr": "13936",
+    "siteName": "SØRVIKA",
+    "validFrom": "2024-03-19T23:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2030-03-19T23:00:00Z",
+    "registeredTime": "2024-03-20T14:28:53Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1866",
+   "municipalityName": "HADSEL",
+   "countyCode": "18",
+   "countyName": "NORDLAND",
+   "prodAreaCode": "9",
+   "prodAreaName": "Vestfjorden og Vesterålen",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2024-03-19T23:00:00Z",
+   "legalEntityNrId": "674BC86BA25A3429A03006705BC35336",
+   "openLegalEntityNr": "929911946",
+   "legalEntityName": "NORDLAKS HAVBRUK AS"
+  },
+  "version": {
+   "validFrom": "2024-04-10T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2030-03-19T23:00:00Z",
+   "registeredTime": "2024-04-22T07:11:26Z",
+   "versionCauseType": "NEW_LEGAL_ENTITY",
+   "versionCauseTypeValue": "VERSJON_NY_EIER",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 10888,
+  "versionId": 31042,
+  "licenseNr": "N-H-0066",
+  "originalLicenseNr": "N-H-0066",
+  "legacyLicenseNr": "N H 0066",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "288461813B80601831C41B6406FF5901",
+  "openLegalEntityNr": "955750802",
+  "legalEntityName": "NORDLAKS OPPDRETT AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "STANDARD",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "STANDARD",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "N-H-0066|13936",
+    "licenseId": 10888,
+    "licenseNr": "N-H-0066",
+    "siteId": 3811,
+    "siteNr": "13936",
+    "siteName": "SØRVIKA",
+    "validFrom": "2024-03-19T23:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2030-03-19T23:00:00Z",
+    "registeredTime": "2024-03-20T14:30:44Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1866",
+   "municipalityName": "HADSEL",
+   "countyCode": "18",
+   "countyName": "NORDLAND",
+   "prodAreaCode": "9",
+   "prodAreaName": "Vestfjorden og Vesterålen",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2024-03-19T23:00:00Z",
+   "legalEntityNrId": "674BC86BA25A3429A03006705BC35336",
+   "openLegalEntityNr": "929911946",
+   "legalEntityName": "NORDLAKS HAVBRUK AS"
+  },
+  "version": {
+   "validFrom": "2024-04-10T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2030-03-19T23:00:00Z",
+   "registeredTime": "2024-04-22T07:11:28Z",
+   "versionCauseType": "NEW_LEGAL_ENTITY",
+   "versionCauseTypeValue": "VERSJON_NY_EIER",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 7472,
+  "versionId": 41664,
+  "licenseNr": "TR-F-0020",
+  "originalLicenseNr": "TR-F-0020",
+  "legacyLicenseNr": "TRF 0020",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "84EB75F995A31D1E59ABDBA11C2C3DAA",
+  "openLegalEntityNr": "994300474",
+  "legalEntityName": "MÅSØVAL LISENS AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "TR-F-0020|37437",
+    "licenseId": 7472,
+    "licenseNr": "TR-F-0020",
+    "siteId": 5766,
+    "siteNr": "37437",
+    "siteName": "FAGERHOLMEN",
+    "validFrom": "2025-12-14T23:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-11-29T23:00:00Z",
+    "registeredTime": "2025-12-15T09:45:59Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "5014",
+   "municipalityName": "FRØYA",
+   "countyCode": "50",
+   "countyName": "TRØNDELAG",
+   "prodAreaCode": "6",
+   "prodAreaName": "Nordmøre og Sør-Trøndelag",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2020-11-29T23:00:00Z",
+   "legalEntityNrId": "58DC786ADDED18BAA91B270DD777F346",
+   "openLegalEntityNr": "933792854",
+   "legalEntityName": "MÅSØVAL AS"
+  },
+  "version": {
+   "validFrom": "2025-12-14T23:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-11-29T23:00:00Z",
+   "registeredTime": "2025-12-15T09:45:59Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 7473,
+  "versionId": 41665,
+  "licenseNr": "TR-F-0021",
+  "originalLicenseNr": "TR-F-0021",
+  "legacyLicenseNr": "TRF 0021",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "84EB75F995A31D1E59ABDBA11C2C3DAA",
+  "openLegalEntityNr": "994300474",
+  "legalEntityName": "MÅSØVAL LISENS AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "TR-F-0021|37437",
+    "licenseId": 7473,
+    "licenseNr": "TR-F-0021",
+    "siteId": 5766,
+    "siteNr": "37437",
+    "siteName": "FAGERHOLMEN",
+    "validFrom": "2025-12-14T23:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-11-29T23:00:00Z",
+    "registeredTime": "2025-12-15T09:47:40Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "5014",
+   "municipalityName": "FRØYA",
+   "countyCode": "50",
+   "countyName": "TRØNDELAG",
+   "prodAreaCode": "6",
+   "prodAreaName": "Nordmøre og Sør-Trøndelag",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2020-11-29T23:00:00Z",
+   "legalEntityNrId": "58DC786ADDED18BAA91B270DD777F346",
+   "openLegalEntityNr": "933792854",
+   "legalEntityName": "MÅSØVAL AS"
+  },
+  "version": {
+   "validFrom": "2025-12-14T23:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-11-29T23:00:00Z",
+   "registeredTime": "2025-12-15T09:47:40Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 7474,
+  "versionId": 41666,
+  "licenseNr": "TR-F-0022",
+  "originalLicenseNr": "TR-F-0022",
+  "legacyLicenseNr": "TRF 0022",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "84EB75F995A31D1E59ABDBA11C2C3DAA",
+  "openLegalEntityNr": "994300474",
+  "legalEntityName": "MÅSØVAL LISENS AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "TR-F-0022|37437",
+    "licenseId": 7474,
+    "licenseNr": "TR-F-0022",
+    "siteId": 5766,
+    "siteNr": "37437",
+    "siteName": "FAGERHOLMEN",
+    "validFrom": "2025-12-14T23:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-11-29T23:00:00Z",
+    "registeredTime": "2025-12-15T09:49:33Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "5014",
+   "municipalityName": "FRØYA",
+   "countyCode": "50",
+   "countyName": "TRØNDELAG",
+   "prodAreaCode": "6",
+   "prodAreaName": "Nordmøre og Sør-Trøndelag",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2020-11-29T23:00:00Z",
+   "legalEntityNrId": "58DC786ADDED18BAA91B270DD777F346",
+   "openLegalEntityNr": "933792854",
+   "legalEntityName": "MÅSØVAL AS"
+  },
+  "version": {
+   "validFrom": "2025-12-14T23:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-11-29T23:00:00Z",
+   "registeredTime": "2025-12-15T09:49:33Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 7475,
+  "versionId": 41667,
+  "licenseNr": "TR-F-0023",
+  "originalLicenseNr": "TR-F-0023",
+  "legacyLicenseNr": "TRF 0023",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "84EB75F995A31D1E59ABDBA11C2C3DAA",
+  "openLegalEntityNr": "994300474",
+  "legalEntityName": "MÅSØVAL LISENS AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "TR-F-0023|37437",
+    "licenseId": 7475,
+    "licenseNr": "TR-F-0023",
+    "siteId": 5766,
+    "siteNr": "37437",
+    "siteName": "FAGERHOLMEN",
+    "validFrom": "2025-12-14T23:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2032-11-29T23:00:00Z",
+    "registeredTime": "2025-12-15T09:51:13Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "5014",
+   "municipalityName": "FRØYA",
+   "countyCode": "50",
+   "countyName": "TRØNDELAG",
+   "prodAreaCode": "6",
+   "prodAreaName": "Nordmøre og Sør-Trøndelag",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2020-11-29T23:00:00Z",
+   "legalEntityNrId": "58DC786ADDED18BAA91B270DD777F346",
+   "openLegalEntityNr": "933792854",
+   "legalEntityName": "MÅSØVAL AS"
+  },
+  "version": {
+   "validFrom": "2025-12-14T23:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-11-29T23:00:00Z",
+   "registeredTime": "2025-12-15T09:51:13Z",
+   "versionCauseType": "GRANT_EXTENDED",
+   "versionCauseTypeValue": "VERSJON_TILDELING_FORLENGET",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 8908,
+  "versionId": 42124,
+  "licenseNr": "VL-A-0002",
+  "originalLicenseNr": "VL-A-0002",
+  "legacyLicenseNr": "VLA 0002",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "1CDDC462BE1CC275F0EBCC6A0101C319",
+  "openLegalEntityNr": "995633892",
+  "legalEntityName": "NEKST AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "VL-A-0002|12839",
+    "licenseId": 8908,
+    "licenseNr": "VL-A-0002",
+    "siteId": 2815,
+    "siteNr": "12839",
+    "siteName": "VINDSNES",
+    "validFrom": "2026-01-25T23:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": null,
+    "registeredTime": "2026-01-26T07:32:42Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1578",
+   "municipalityName": "FJORD",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": "5",
+   "prodAreaName": "Stadt til Hustadvika",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2022-03-07T23:00:00Z",
+   "legalEntityNrId": "1CDDC462BE1CC275F0EBCC6A0101C319",
+   "openLegalEntityNr": "995633892",
+   "legalEntityName": "NEKST AS"
+  },
+  "version": {
+   "validFrom": "2026-01-25T23:30:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-03-07T23:00:00Z",
+   "registeredTime": "2026-02-05T09:12:12Z",
+   "versionCauseType": "CAPACITY_ADJUSTMENT_ENDED",
+   "versionCauseTypeValue": "VERSJON_KAPASITETSJUSTERING_OPPHØRT",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 8909,
+  "versionId": 42125,
+  "licenseNr": "VL-A-0003",
+  "originalLicenseNr": "VL-A-0003",
+  "legacyLicenseNr": "VLA 0003",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "1CDDC462BE1CC275F0EBCC6A0101C319",
+  "openLegalEntityNr": "995633892",
+  "legalEntityName": "NEKST AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 780.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "VL-A-0003|12839",
+    "licenseId": 8909,
+    "licenseNr": "VL-A-0003",
+    "siteId": 2815,
+    "siteNr": "12839",
+    "siteName": "VINDSNES",
+    "validFrom": "2026-01-25T23:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": null,
+    "registeredTime": "2026-01-26T07:35:36Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "1578",
+   "municipalityName": "FJORD",
+   "countyCode": "15",
+   "countyName": "MØRE OG ROMSDAL",
+   "prodAreaCode": "5",
+   "prodAreaName": "Stadt til Hustadvika",
+   "prodAreaStatus": "GUL"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2022-03-07T23:00:00Z",
+   "legalEntityNrId": "1CDDC462BE1CC275F0EBCC6A0101C319",
+   "openLegalEntityNr": "995633892",
+   "legalEntityName": "NEKST AS"
+  },
+  "version": {
+   "validFrom": "2026-01-25T23:30:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2032-03-07T23:00:00Z",
+   "registeredTime": "2026-02-05T09:10:58Z",
+   "versionCauseType": "CAPACITY_ADJUSTMENT_ENDED",
+   "versionCauseTypeValue": "VERSJON_KAPASITETSJUSTERING_OPPHØRT",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 9608,
+  "versionId": 32130,
+  "licenseNr": "VL-KM-0001",
+  "originalLicenseNr": "VL-KM-0001",
+  "legacyLicenseNr": "VLKM0001",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "14257336FD1721463CA13F01D6C2F3C0",
+  "openLegalEntityNr": "917155682",
+  "legalEntityName": "STADION LAKS AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 733.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "VL-KM-0001|10338",
+    "licenseId": 9608,
+    "licenseNr": "VL-KM-0001",
+    "siteId": 314,
+    "siteNr": "10338",
+    "siteName": "DJUPEVIK",
+    "validFrom": "2022-08-17T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2031-08-17T22:00:00Z",
+    "registeredTime": "2022-08-18T07:55:34Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "4622",
+   "municipalityName": "KVAM",
+   "countyCode": "46",
+   "countyName": "VESTLAND",
+   "prodAreaCode": "3",
+   "prodAreaName": "Karmøy til Sotra",
+   "prodAreaStatus": "RØD"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2022-08-17T22:00:00Z",
+   "legalEntityNrId": "14257336FD1721463CA13F01D6C2F3C0",
+   "openLegalEntityNr": "917155682",
+   "legalEntityName": "STADION LAKS AS"
+  },
+  "version": {
+   "validFrom": "2024-09-18T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2031-08-17T22:00:00Z",
+   "registeredTime": "2024-09-19T07:52:47Z",
+   "versionCauseType": "CAPACITY_ADJUSTMENT",
+   "versionCauseTypeValue": "VERSJON_KAPASITETSJUSTERT",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 9609,
+  "versionId": 32131,
+  "licenseNr": "VL-KM-0002",
+  "originalLicenseNr": "VL-KM-0002",
+  "legacyLicenseNr": "VLKM0002",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "14257336FD1721463CA13F01D6C2F3C0",
+  "openLegalEntityNr": "917155682",
+  "legalEntityName": "STADION LAKS AS",
+  "capacity": {
+   "accumulated": 780.0,
+   "current": 733.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "VL-KM-0002|10338",
+    "licenseId": 9609,
+    "licenseNr": "VL-KM-0002",
+    "siteId": 314,
+    "siteNr": "10338",
+    "siteName": "DJUPEVIK",
+    "validFrom": "2022-08-17T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2031-08-17T22:00:00Z",
+    "registeredTime": "2022-08-18T07:57:36Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "4622",
+   "municipalityName": "KVAM",
+   "countyCode": "46",
+   "countyName": "VESTLAND",
+   "prodAreaCode": "3",
+   "prodAreaName": "Karmøy til Sotra",
+   "prodAreaStatus": "RØD"
+  },
+  "grantInformation": {
+   "capacity": 780.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2022-08-17T22:00:00Z",
+   "legalEntityNrId": "14257336FD1721463CA13F01D6C2F3C0",
+   "openLegalEntityNr": "917155682",
+   "legalEntityName": "STADION LAKS AS"
+  },
+  "version": {
+   "validFrom": "2024-09-18T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2031-08-17T22:00:00Z",
+   "registeredTime": "2024-09-19T07:53:29Z",
+   "versionCauseType": "CAPACITY_ADJUSTMENT",
+   "versionCauseTypeValue": "VERSJON_KAPASITETSJUSTERT",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ },
+ {
+  "licenseId": 9610,
+  "versionId": 32132,
+  "licenseNr": "VL-KM-0003",
+  "originalLicenseNr": "VL-KM-0003",
+  "legacyLicenseNr": "VLKM0003",
+  "portfolioType": {
+   "value": "NONE",
+   "apiSearchValue": "master",
+   "name": "Uavhengig"
+  },
+  "portfolioMasterLicenseId": null,
+  "legalEntityNrId": "14257336FD1721463CA13F01D6C2F3C0",
+  "openLegalEntityNr": "917155682",
+  "legalEntityName": "STADION LAKS AS",
+  "capacity": {
+   "accumulated": 289.0,
+   "current": 272.0,
+   "unit": "TN",
+   "type": "MTK"
+  },
+  "type": {
+   "intention": "DEVELOPMENT",
+   "intentionValue": "UTVIKLING",
+   "produces": "Consumption",
+   "producesValue": "Konsum",
+   "productionStage": "Tablefish",
+   "productionStageValue": "Matfisk",
+   "tag": "UTV-MATF",
+   "allocationInformation": "INGEN",
+   "stocking": "RELEASE",
+   "stockingValue": "UTSETT",
+   "temporal": "LONG_TERM",
+   "temporalValue": "LANG_PERIODE",
+   "feeding": "FEED",
+   "feedingValue": "FORING",
+   "templateId": 11
+  },
+  "species": {
+   "compositionId": 2,
+   "fishCodes": [
+    {
+     "code": "071101",
+     "latinName": "Salmo salar",
+     "nbNoName": "Laks",
+     "nnNoName": "Laks",
+     "enGbName": "Atlantic salmon",
+     "faoAlpha3Code": "SAL"
+    },
+    {
+     "code": "071301",
+     "latinName": "Salmo trutta",
+     "nbNoName": "Ørret",
+     "nnNoName": "Aure",
+     "enGbName": "Sea trout",
+     "faoAlpha3Code": "TRS"
+    },
+    {
+     "code": "071401",
+     "latinName": "Oncorhynchus mykiss/ Salmo gairdneri",
+     "nbNoName": "Regnbueørret",
+     "nnNoName": "Regnbogeaure",
+     "enGbName": "Rainbow trout",
+     "faoAlpha3Code": "TRR"
+    }
+   ]
+  },
+  "productionRegime": "INGEN",
+  "productionModel": "STANDARD",
+  "connections": [
+   {
+    "key": "VL-KM-0003|10338",
+    "licenseId": 9610,
+    "licenseNr": "VL-KM-0003",
+    "siteId": 314,
+    "siteNr": "10338",
+    "siteName": "DJUPEVIK",
+    "validFrom": "2022-08-17T22:00:00Z",
+    "validUntil": "9999-12-30T00:00:00Z",
+    "temporaryUntil": "2031-08-17T22:00:00Z",
+    "registeredTime": "2022-08-18T07:59:04Z",
+    "active": true,
+    "status": "ACTIVE",
+    "statusValue": "AKTIV"
+   }
+  ],
+  "placement": {
+   "municipalityCode": "4622",
+   "municipalityName": "KVAM",
+   "countyCode": "46",
+   "countyName": "VESTLAND",
+   "prodAreaCode": "3",
+   "prodAreaName": "Karmøy til Sotra",
+   "prodAreaStatus": "RØD"
+  },
+  "grantInformation": {
+   "capacity": 289.0,
+   "capacityUnit": "TN",
+   "capacityType": "MTK",
+   "grantedTime": "2022-08-17T22:00:00Z",
+   "legalEntityNrId": "14257336FD1721463CA13F01D6C2F3C0",
+   "openLegalEntityNr": "917155682",
+   "legalEntityName": "STADION LAKS AS"
+  },
+  "version": {
+   "validFrom": "2024-09-18T22:00:00Z",
+   "validUntil": "9999-12-30T00:00:00Z",
+   "temporaryUntil": "2031-08-17T22:00:00Z",
+   "registeredTime": "2024-09-19T07:54:21Z",
+   "versionCauseType": "CAPACITY_ADJUSTMENT",
+   "versionCauseTypeValue": "VERSJON_KAPASITETSJUSTERT",
+   "status": "APPROVED",
+   "statusValue": "AKTIV",
+   "versionableStatus": "VERSIONED",
+   "versionableStatusValue": "VERSJONSENDRING_GJENNOMFØRT"
+  }
+ }
+]

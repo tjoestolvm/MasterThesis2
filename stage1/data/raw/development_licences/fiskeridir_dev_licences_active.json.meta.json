@@ -1,0 +1,24 @@
+{
+  "artefact": "fiskeridir_dev_licences_active.json",
+  "source_name": "Fiskeridirektoratet",
+  "endpoint_url": "https://api.fiskeridir.no/pub-aqua/api/v1/licenses",
+  "request_params": {
+    "intention": "UTVIKLING"
+  },
+  "fetched_at_utc": "2026-10-07T12:13:08+00:00",
+  "git_commit": "d7cc48038f4a1827e050cc495b398dd14d248c50",
+  "sha256": "0bcd9e8114c2d915b6517cc9f5a22e58d47c8d2b09d76ef635e42450caf8e119",
+  "bytes": 74006,
+  "n_records": 24,
+  "columns": null,
+  "auth_required": false,
+  "script": "src/fetch/development_licences.py",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "2.3.3",
+    "requests": "2.33.1",
+    "pyarrow": "25.0.1",
+    "geopandas": "1.2.0"
+  },
+  "note": null
+}

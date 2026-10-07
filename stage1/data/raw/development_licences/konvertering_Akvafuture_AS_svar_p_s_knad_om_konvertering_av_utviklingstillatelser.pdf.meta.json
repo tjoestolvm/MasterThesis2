@@ -1,0 +1,22 @@
+{
+  "artefact": "konvertering_Akvafuture_AS_svar_p_s_knad_om_konvertering_av_utviklingstillatelser.pdf",
+  "source_name": "Fiskeridirektoratet",
+  "endpoint_url": "https://www.fiskeridir.no/akvakultur/utviklingstillatelser/_/attachment/inline/d33bdcb6-ada6-4eac-97c3-a9c8425e10d9:2c1643fcfddf1a180349d585481007df00a330c9/Akvafuture%20AS%20-%20svar%20p%C3%A5%20s%C3%B8knad%20om%20konvertering%20av%20utviklingstillatelser.pdf",
+  "request_params": null,
+  "fetched_at_utc": "2026-10-07T12:13:11+00:00",
+  "git_commit": "d7cc48038f4a1827e050cc495b398dd14d248c50",
+  "sha256": "47b92b2233ac18dcd1c09a1c57fe02fa0f620ebf3d5024c762dc5e96810ca4a3",
+  "bytes": 648573,
+  "n_records": null,
+  "columns": null,
+  "auth_required": false,
+  "script": "src/fetch/development_licences.py",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "2.3.3",
+    "requests": "2.33.1",
+    "pyarrow": "25.0.1",
+    "geopandas": "1.2.0"
+  },
+  "note": "Conversion decision"
+}

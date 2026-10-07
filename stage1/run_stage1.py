@@ -33,7 +33,8 @@ FETCH = [
     "src/fetch/nytek.py",
     "src/fetch/barentswatch.py",          # national; 2021-2025 window is a named constant
     "src/fetch/akvakulturregisteret.py",  # layers 0 and 1 -- the frame needs both
-    "src/fetch/rensefisk.py",             # cleaner-fish stocking; not in the primary models
+    "src/fetch/rensefisk.py",             # cleaner-fish stocking; robustness check only
+    "src/fetch/development_licences.py",  # Fiskeridirektoratet development licences and conversions
     "src/fetch/envreportreg.py --resume",  # measured station depth; long-running
     "src/fetch/norkyst_sites.py --resume", # NorKyst-800 at every locality; long-running
 ]
@@ -46,6 +47,9 @@ BUILD = [
     "src/build/site_geography.py",        # time-varying neighbour geometry
     "src/build/site_depth.py",            # measured locality depth
     "src/build/site_norkyst.py",          # temperature, salinity, current summaries
+    "src/build/nonconventional_sites.py", # localities excluded as non-conventional (revision 2026-10-07)
+    "src/build/active_neighbours.py",     # neighbour density over farms holding fish
+    "src/build/other_only_treatments.py", # 'other treatment'-only weeks, 2024-25 robustness
 ]
 
 ANALYSIS = [
@@ -53,6 +57,7 @@ ANALYSIS = [
     "src/analysis/rq1_estimate.py",       # refuses to run unless the pre-registered fingerprint matches
     "src/analysis/rq1_robustness_flags.py",
     "src/analysis/rq1_figures.py",
+    "src/analysis/stage1_model.py",       # revised stage 1 model (2026-10-07): the thesis results
 ]
 
 STAGES = {"fetch": FETCH, "build": BUILD, "analysis": ANALYSIS}

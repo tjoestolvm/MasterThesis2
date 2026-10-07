@@ -1,0 +1,22 @@
+{
+  "artefact": "driftsplaner_aktive_2026-10-06.json",
+  "source_name": "Mattilsynet open aquaculture API, active driftsplaner",
+  "endpoint_url": "https://akvakultur-offentlig-api.fisk.mattilsynet.io/docs/",
+  "request_params": null,
+  "fetched_at_utc": "2026-10-07T12:13:46+00:00",
+  "git_commit": "d7cc48038f4a1827e050cc495b398dd14d248c50",
+  "sha256": "19e5a3ee34e6b0a1afdaecd05008c2dabaa280aed1143611ab07820216bc18cd",
+  "bytes": 283028,
+  "n_records": null,
+  "columns": null,
+  "auth_required": false,
+  "script": "<stdin>",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "2.3.3",
+    "requests": "2.33.1",
+    "pyarrow": "25.0.1",
+    "geopandas": "1.2.0"
+  },
+  "note": "Copied verbatim from ../data/mattilsynet (fetched 2026-10-06 by ../fetch_mattilsynet_driftsplaner.py); plans for 2027, used only for the technology field"
+}

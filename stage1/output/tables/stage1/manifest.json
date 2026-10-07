@@ -1,0 +1,53 @@
+{
+  "run_at_utc": "2026-10-07T12:19:50+00:00",
+  "input_sha256": {
+    "site_year_burden.csv": "9a6209d9a2ef345b9162cdc6a2c923183f9223c56fc326ed0d5788583cbadbd9",
+    "site_geography.csv": "be66a8d65df23575751dbaff70c242d1e6f7e823462205a8ffede5acd7da59b6",
+    "site_norkyst_year.csv": "d668f623ac5de349f6e302dd1db0f11de52c8949d23947d24a6be2fc22347a8a",
+    "site_norkyst_clim.csv": "c968062048a3e80e46c07110f54c2b897db489ff5ed289d695cc215bfa41f140",
+    "site_depth.csv": "51b39f8373c6107a27a1d844a94228aa73354d0553f128b584a37a6b59e47e80",
+    "nytek_sites.csv": "0277572a122ee9d182ee499e381022ff70de74b163169fd814fc42e2f7c323a3",
+    "population_frame.csv": "6e3940f4ecdf122b47a8608cef5fd69154ce21127203d407fc33f3e13a3eec69",
+    "active_neighbours.csv": "e651314bc09801b18d82c6ad432491a539ce0b3a52532e37a5f1ee902cea5e08",
+    "other_only_treatments.csv": "f9ed256f91458e394db17743deb99d568f9e8e906f029bf696e4954bd7e988af",
+    "rensefisk_site_year.csv": "87619c199dbcfc74bb05067ee0684669b1dce591abc06e5c41e63dc8b1c09750",
+    "nonconventional_sites.csv": "fe146bf8eb792bd734681d30ba2b9a5ce14686e5f0d6d66a4535e4118b83e29b"
+  },
+  "models": {
+    "treat|Main": {
+      "n": 3961,
+      "sites": 895,
+      "clusters": 80
+    },
+    "treat|R1 excl. 'other' weeks": {
+      "n": 3961,
+      "sites": 895,
+      "clusters": 80
+    },
+    "treat|R2 + latitude": {
+      "n": 3961,
+      "sites": 895,
+      "clusters": 80
+    },
+    "treat|R3 + cleaner fish": {
+      "n": 3961,
+      "sites": 895,
+      "clusters": 80
+    },
+    "lice|Main": {
+      "n": 3961,
+      "sites": 895,
+      "clusters": 80
+    },
+    "lice|R2 + latitude": {
+      "n": 3961,
+      "sites": 895,
+      "clusters": 80
+    },
+    "lice|R3 + cleaner fish": {
+      "n": 3961,
+      "sites": 895,
+      "clusters": 80
+    }
+  }
+}

@@ -32,4 +32,6 @@ python -m pytest
 
 Moved on 2026-10-07 from the `Master_thesis` repository (commit `a4a79cb`, branch `thesis-v2-framework`), where it ran as phases 1–2 of `run_all.py`. The code was not changed. After the move, the rebuilt input tables were byte-identical to those recorded in the original estimation manifest, and every regression table (coefficients, Holm, robustness, diagnostics) was identical to the original run.
 
-Planned revisions (to be logged as deviations from the pre-registration in `docs/PREREGISTRATION_RQ1.md`): exclude non-conventional production systems; spatially robust inference (Conley) as confirmatory; robustness to the 2024 "annen behandling" reporting change, latitude and cycle stage, and active-only neighbours.
+## Revised model (2026-10-07) — the thesis results
+
+`src/analysis/stage1_model.py` writes `output/tables/stage1/` and `output/figures/stage1/`: sample flow, descriptive statistics, main results (rate ratios, two outcomes), three robustness checks and a coefficient figure. Changes from the pre-registered model and their reasons are listed in [docs/REVISION_2026-10.md](docs/REVISION_2026-10.md); the pre-registered analysis still runs and writes `output/tables/rq1/`. Thesis text for this stage (data, cleaning, model): [docs/thesis_draft_stage1.tex](docs/thesis_draft_stage1.tex).

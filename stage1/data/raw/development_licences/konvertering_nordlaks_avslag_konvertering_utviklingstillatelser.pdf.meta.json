@@ -1,0 +1,22 @@
+{
+  "artefact": "konvertering_nordlaks_avslag_konvertering_utviklingstillatelser.pdf",
+  "source_name": "Fiskeridirektoratet",
+  "endpoint_url": "https://www.fiskeridir.no/akvakultur/utviklingstillatelser/_/attachment/inline/a8990fc1-fa8d-4a86-a17b-407f1cf73788:6679aec29dfea0f3d37b178fb69737233faa19eb/nordlaks-avslag-konvertering-utviklingstillatelser.pdf",
+  "request_params": null,
+  "fetched_at_utc": "2026-10-07T12:13:10+00:00",
+  "git_commit": "d7cc48038f4a1827e050cc495b398dd14d248c50",
+  "sha256": "194979f34e41798ffaaf59948b296003e5b46d4b26dd4dbd3135583feb558d91",
+  "bytes": 423798,
+  "n_records": null,
+  "columns": null,
+  "auth_required": false,
+  "script": "src/fetch/development_licences.py",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "2.3.3",
+    "requests": "2.33.1",
+    "pyarrow": "25.0.1",
+    "geopandas": "1.2.0"
+  },
+  "note": "Conversion decision"
+}

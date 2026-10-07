@@ -1,0 +1,67 @@
+% ===== Stage 1: data and empirical model (draft, 2026-10-07) =====
+% Pasteable text for the thesis. Every number is produced by stage1/run_stage1.py:
+%   sample flow   -> output/tables/stage1/sample_flow.csv
+%   descriptives  -> output/tables/stage1/descriptives.csv
+%   results       -> output/tables/stage1/main_results.tex, robustness.tex
+% New bibliography keys are in docs/thesis_refs_stage1.bib.
+% TODO before submission: verify the kernel constants (0.618, 0.568) against Aldrin et al. (2013).
+
+\subsection{Data}\label{sec:s1-data}
+
+The first stage uses only public data. Table~\ref{tab:s1-sources} lists the sources. All files were downloaded through the providers' open interfaces in September and October 2026 and are stored unchanged, each with its download address, time and a checksum, so that every result can be traced back to the exact files it was built from.
+
+\begin{table}[H]
+\centering
+\caption{Data sources for stage 1.}
+\label{tab:s1-sources}
+\small
+\begin{tabular}{p{3.4cm}p{3.6cm}p{6.6cm}}
+\hline
+Source & Provider & Used for \\
+\hline
+Weekly lice counts & BarentsWatch \parencite{barentswatch2026} & Adult female lice per fish, whether fish are present, whether lice were counted, 2021--2025 (277{,}966 locality-weeks) \\
+Lice treatments & BarentsWatch \parencite{barentswatch2026} & Weeks with a recorded lice treatment and its type, 2021--2025 (25{,}403 records) \\
+Aquaculture register & Fiskeridirektoratet \parencite{fiskeridir2026register} & Population of localities, purpose, species, position, clearance and withdrawal dates \\
+NorKyst-800 ocean model & Norwegian Meteorological Institute \parencite{albretsen2011norkyst} & Temperature, salinity and current speed at 3~m depth at each locality \\
+NYTEK certificates & Fiskeridirektoratet \parencite{fiskeridir2026nytek} & Cage construction: closed or open, submersible net, net design \\
+Development licences & Fiskeridirektoratet \parencite{fiskeridir2026devlicences} & Localities farmed with development-licence technology \\
+Operating plans & Mattilsynet \parencite{mattilsynet2026} & Planned production technology per locality \\
+Cleaner-fish stocking & Fiskeridirektoratet \parencite{fiskeridir2026rensefisk} & Whether cleaner fish were stocked in the year (robustness check) \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Population.} The population consists of marine localities registered for commercial grow-out of Atlantic salmon (purpose \emph{kommersiell}, production form \emph{matfisk}, salmon among the permitted species, not a slaughter cage). A locality belongs to the population in a year if it was cleared for use by the end of the year and not withdrawn before it. The population is taken from the register rather than from the lice reports, so that localities are not included or excluded because of their reporting. Both the active and the withdrawn register layers are used, which gives 4{,}877 locality-years at 1{,}013 localities over 2021--2025.
+
+\paragraph{Weekly panel.} The lice and treatment reports are combined into one row per locality and calendar week (ISO weeks; every year in the period has 52). Three states are kept apart that are easily confused: whether fish were present (BarentsWatch's own flag), whether lice were counted, and whether a treatment was recorded. A missing report is never read as zero lice or as no treatment. Treatment records often appear several times for the same locality and week; exact duplicates are removed (3{,}745 rows), and a week counts as a treatment week if at least one treatment record remains.
+
+\paragraph{Outcomes.} Two yearly outcomes describe lice burden under conventional farming. The \emph{treatment outcome} is the number of weeks with a recorded lice treatment while fish were present, related to the number of weeks with fish (the exposure). The \emph{lice outcome} is the mean number of adult female lice per fish over the weeks in which lice were counted. The two measure different things: treatments are the farmer's response to lice, while lice counts are what remains after that response, so a locality can have few lice precisely because it treats often. Two features of the treatment outcome should be kept in mind. It counts weeks with treatment rather than separate treatments, so an in-feed course over two weeks counts twice; and a week counts whether the whole locality or only some cages were treated.
+
+\paragraph{Site characteristics.} Temperature and salinity are yearly means at 3~m depth over weeks 1--40, taken from the NorKyst-800 ocean model \parencite{albretsen2011norkyst} at the model cell nearest each locality, using one day per week and eight three-hourly values per day. Current speed is the mean at 3~m over 2021--2024. Where the nearest model cell is on land, the nearest sea cell is used (103 of 1{,}013 localities, at most about 3~km away). Neighbour density measures exposure to lice from other farms. It is the sum, over all other farms holding fish that year, of a weight that falls with distance, $\exp(-0.618\,d^{0.568})$ with $d$ in kilometres, following the distance decay estimated by \textcite{aldrin2013}. A farm 1~km away counts about one half, one 10~km away about one tenth. Distances are straight-line rather than by sea.
+
+\paragraph{Conventional localities.} Stage 1 describes burden under conventional open-net farming, so localities farmed with another production system are excluded. They are identified from four sources: NYTEK certificates (closed or semi-closed construction, submerged net designs such as Nautilus or Subsea), Mattilsynet's operating plans, Fiskeridirektoratet's development licences, including those later converted to ordinary licences, and the purpose field in the register. This removes 51 localities (235 locality-years), for example the offshore structure Ocean Farm~1, Aquatraz semi-closed cages and submerged cages. Thirteen localities whose certificates disagree on whether the net can be submerged are kept, as they are most likely open cages with a submersion option. Because the certificates mostly date from 2024--2026, excluded localities are excluded in every year. Excluded localities still count as neighbours of others, since their fish host lice.
+
+\paragraph{Estimation sample.} Table~\ref{tab:s1-sample} shows how the sample is reached. Locality-years without fish are dropped, as are eight locality-years at three localities where the ocean model gives no usable values. The final sample has 3{,}961 locality-years at 895 localities. Descriptive statistics are given in Table~\ref{tab:s1-descriptives}.
+
+% \input{tables/sample_flow.tex}       (output/tables/stage1/sample_flow.tex)
+% \input{tables/descriptives.tex}      (output/tables/stage1/descriptives.tex)
+
+\subsection{Empirical model}\label{sec:s1-model}
+
+For locality $i$ in year $t$, both outcomes are modelled as rates:
+\begin{equation}
+\mathrm{E}[T_{it}] = F_{it}\exp(\alpha_t + \mathbf{x}_{it}'\boldsymbol\beta), \qquad
+\mathrm{E}[S_{it}] = C_{it}\exp(\alpha_t + \mathbf{x}_{it}'\boldsymbol\gamma),
+\label{eq:s1-model}
+\end{equation}
+where $T_{it}$ is the number of treatment weeks, $F_{it}$ the number of weeks with fish, $S_{it}$ the sum of the weekly mean adult female lice counts over the $C_{it}$ counted weeks (so that $S_{it}/C_{it}$ is the yearly mean), $\alpha_t$ is a year effect and $\mathbf{x}_{it}$ contains temperature, salinity, the base-2 logarithm of current speed and neighbour density. The exposures $F_{it}$ and $C_{it}$ make the models describe treatment weeks per week with fish and lice per counted week, so localities observed for part of a year are not mistaken for localities with low burden. The year effects absorb changes common to all localities, such as reporting rules and national lice pressure.
+
+The models are estimated by Poisson pseudo-maximum likelihood. This requires only that the expected value is correctly specified, not that the outcomes follow a Poisson distribution, and it is consistent when the variance is larger than the mean, as it is here. Each coefficient is reported as a rate ratio, $\exp(\beta_k)$: the factor by which expected burden changes when the characteristic increases by one unit, holding the others fixed. A rate ratio of 1.10 for temperature means 10\% more treatment weeks per degree.
+
+Observations are not independent. The same locality appears in up to five years, and nearby localities share water masses, lice and weather. Standard errors are therefore clustered by geographic cell (0.5$^\circ$ latitude by 1$^\circ$ longitude; 80 cells), which allows any correlation within a cell. Clustering only by locality would understate the uncertainty: its standard errors are 10--50\% smaller, most for temperature and neighbour density.
+
+The estimates describe associations between site characteristics and burden across localities, not causal effects. Characteristics vary together along the coast (temperature and latitude have a rank correlation of $-0.92$), and farmers' management responds to lice.
+
+\subsection{Robustness}\label{sec:s1-robustness}
+
+Three checks address the most obvious objections, one at a time. (R1) From 2024 BarentsWatch reports more detailed treatment types, including an unspecified ``other treatment''; weeks recorded only as other treatment (820 in 2024 and 498 in 2025) are removed from the treatment outcome. (R2) Latitude is added, to see whether the temperature association is a north--south pattern in disguise. (R3) Whether cleaner fish were stocked in the year is added. Cleaner fish are a response to lice, so this check conditions on management and its coefficient is not an effect of cleaner fish.

@@ -1,0 +1,1091 @@
+[
+ {
+  "licence_nr": "HH-HH-0001",
+  "holder": "MARICULTURE AS",
+  "intention": "UTVIKLING",
+  "site_nr": 45196,
+  "site_name": "FRØYA",
+  "valid_from": "2024-09-25T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "HH-HH-0002",
+  "holder": "MARICULTURE AS",
+  "intention": "UTVIKLING",
+  "site_nr": 45196,
+  "site_name": "FRØYA",
+  "valid_from": "2024-09-25T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "HH-HH-0003",
+  "holder": "MARICULTURE AS",
+  "intention": "UTVIKLING",
+  "site_nr": 45196,
+  "site_name": "FRØYA",
+  "valid_from": "2024-09-25T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "HH-HH-0004",
+  "holder": "MARICULTURE AS",
+  "intention": "UTVIKLING",
+  "site_nr": 45196,
+  "site_name": "FRØYA",
+  "valid_from": "2024-09-25T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "HH-HH-0005",
+  "holder": "MARICULTURE AS",
+  "intention": "UTVIKLING",
+  "site_nr": 45196,
+  "site_name": "FRØYA",
+  "valid_from": "2024-09-25T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "HH-HH-0006",
+  "holder": "MARICULTURE AS",
+  "intention": "UTVIKLING",
+  "site_nr": 45196,
+  "site_name": "FRØYA",
+  "valid_from": "2024-09-25T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "HH-HH-0007",
+  "holder": "MARICULTURE AS",
+  "intention": "UTVIKLING",
+  "site_nr": 45196,
+  "site_name": "FRØYA",
+  "valid_from": "2024-09-25T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "HH-HH-0008",
+  "holder": "MARICULTURE AS",
+  "intention": "UTVIKLING",
+  "site_nr": 45196,
+  "site_name": "FRØYA",
+  "valid_from": "2024-09-25T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "M-M-0009",
+  "holder": "SALMAR OPPDRETT AS",
+  "intention": "UTVIKLING",
+  "site_nr": 12844,
+  "site_name": "SETERNESET",
+  "valid_from": "2023-07-31T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "M-M-0010",
+  "holder": "SALMAR OPPDRETT AS",
+  "intention": "UTVIKLING",
+  "site_nr": 12844,
+  "site_name": "SETERNESET",
+  "valid_from": "2023-07-31T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "M-VS-0031",
+  "holder": "HOFSETH DEVELOPMENT AS",
+  "intention": "UTVIKLING",
+  "site_nr": 13852,
+  "site_name": "GJERMUNDNES",
+  "valid_from": "2023-03-23T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-H-0063",
+  "holder": "NORDLAKS OPPDRETT AS",
+  "intention": "UTVIKLING",
+  "site_nr": 13936,
+  "site_name": "SØRVIKA",
+  "valid_from": "2024-03-19T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-H-0064",
+  "holder": "NORDLAKS OPPDRETT AS",
+  "intention": "UTVIKLING",
+  "site_nr": 13936,
+  "site_name": "SØRVIKA",
+  "valid_from": "2024-03-19T23:01:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-H-0065",
+  "holder": "NORDLAKS OPPDRETT AS",
+  "intention": "UTVIKLING",
+  "site_nr": 13936,
+  "site_name": "SØRVIKA",
+  "valid_from": "2024-03-19T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-H-0066",
+  "holder": "NORDLAKS OPPDRETT AS",
+  "intention": "UTVIKLING",
+  "site_nr": 13936,
+  "site_name": "SØRVIKA",
+  "valid_from": "2024-03-19T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0020",
+  "holder": "MÅSØVAL LISENS AS",
+  "intention": "UTVIKLING",
+  "site_nr": 37437,
+  "site_name": "FAGERHOLMEN",
+  "valid_from": "2025-12-14T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0021",
+  "holder": "MÅSØVAL LISENS AS",
+  "intention": "UTVIKLING",
+  "site_nr": 37437,
+  "site_name": "FAGERHOLMEN",
+  "valid_from": "2025-12-14T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0022",
+  "holder": "MÅSØVAL LISENS AS",
+  "intention": "UTVIKLING",
+  "site_nr": 37437,
+  "site_name": "FAGERHOLMEN",
+  "valid_from": "2025-12-14T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0023",
+  "holder": "MÅSØVAL LISENS AS",
+  "intention": "UTVIKLING",
+  "site_nr": 37437,
+  "site_name": "FAGERHOLMEN",
+  "valid_from": "2025-12-14T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "VL-A-0002",
+  "holder": "NEKST AS",
+  "intention": "UTVIKLING",
+  "site_nr": 12839,
+  "site_name": "VINDSNES",
+  "valid_from": "2026-01-25T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "VL-A-0003",
+  "holder": "NEKST AS",
+  "intention": "UTVIKLING",
+  "site_nr": 12839,
+  "site_name": "VINDSNES",
+  "valid_from": "2026-01-25T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "VL-KM-0001",
+  "holder": "STADION LAKS AS",
+  "intention": "UTVIKLING",
+  "site_nr": 10338,
+  "site_name": "DJUPEVIK",
+  "valid_from": "2022-08-17T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "VL-KM-0002",
+  "holder": "STADION LAKS AS",
+  "intention": "UTVIKLING",
+  "site_nr": 10338,
+  "site_name": "DJUPEVIK",
+  "valid_from": "2022-08-17T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "VL-KM-0003",
+  "holder": "STADION LAKS AS",
+  "intention": "UTVIKLING",
+  "site_nr": 10338,
+  "site_name": "DJUPEVIK",
+  "valid_from": "2022-08-17T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0012",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45239,
+  "site_name": "FROVÆR",
+  "valid_from": "2025-01-27T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0012",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 33757,
+  "site_name": "HÅBRANDEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0012",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 28636,
+  "site_name": "RATAREN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0013",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 28636,
+  "site_name": "RATAREN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0013",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 33757,
+  "site_name": "HÅBRANDEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0013",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45239,
+  "site_name": "FROVÆR",
+  "valid_from": "2025-01-27T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0014",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 28636,
+  "site_name": "RATAREN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0014",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45239,
+  "site_name": "FROVÆR",
+  "valid_from": "2025-01-27T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0014",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 33757,
+  "site_name": "HÅBRANDEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0015",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45239,
+  "site_name": "FROVÆR",
+  "valid_from": "2025-01-27T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0015",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 28636,
+  "site_name": "RATAREN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0015",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 33757,
+  "site_name": "HÅBRANDEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0016",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45239,
+  "site_name": "FROVÆR",
+  "valid_from": "2025-01-27T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0016",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 24115,
+  "site_name": "SINGSHOLMEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0016",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 33757,
+  "site_name": "HÅBRANDEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0017",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45239,
+  "site_name": "FROVÆR",
+  "valid_from": "2025-01-27T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0017",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 33757,
+  "site_name": "HÅBRANDEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0017",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 24115,
+  "site_name": "SINGSHOLMEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0018",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45239,
+  "site_name": "FROVÆR",
+  "valid_from": "2025-01-27T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0018",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 33757,
+  "site_name": "HÅBRANDEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0018",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 24115,
+  "site_name": "SINGSHOLMEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0019",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45239,
+  "site_name": "FROVÆR",
+  "valid_from": "2025-01-27T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0019",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 33757,
+  "site_name": "HÅBRANDEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "TR-F-0019",
+  "holder": "OCEAN FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 24115,
+  "site_name": "SINGSHOLMEN",
+  "valid_from": "2020-10-27T23:00:01Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-VS-0013",
+  "holder": "AKVAFUTURE AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 38057,
+  "site_name": "HAMNSUNDET I",
+  "valid_from": "2021-04-08T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-VS-0013",
+  "holder": "AKVAFUTURE AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 38037,
+  "site_name": "ANDALSVÅGEN I",
+  "valid_from": "2021-04-08T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-VS-0013",
+  "holder": "AKVAFUTURE AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35737,
+  "site_name": "SÆTEROSEN",
+  "valid_from": "2021-04-08T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-VS-0014",
+  "holder": "AKVAFUTURE AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35737,
+  "site_name": "SÆTEROSEN",
+  "valid_from": "2021-04-08T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-VS-0014",
+  "holder": "AKVAFUTURE AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 38057,
+  "site_name": "HAMNSUNDET I",
+  "valid_from": "2021-04-08T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-VS-0014",
+  "holder": "AKVAFUTURE AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 38037,
+  "site_name": "ANDALSVÅGEN I",
+  "valid_from": "2021-04-08T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-VS-0015",
+  "holder": "AKVAFUTURE AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 38057,
+  "site_name": "HAMNSUNDET I",
+  "valid_from": "2022-11-21T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-VS-0015",
+  "holder": "AKVAFUTURE AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 38037,
+  "site_name": "ANDALSVÅGEN I",
+  "valid_from": "2022-11-21T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "N-VS-0015",
+  "holder": "AKVAFUTURE AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35737,
+  "site_name": "SÆTEROSEN",
+  "valid_from": "2022-11-21T23:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0078",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36757,
+  "site_name": "LUBBEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0078",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 10724,
+  "site_name": "KLOKKSTEIN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0078",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 31398,
+  "site_name": "FINNVIK",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0078",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35337,
+  "site_name": "SMÅVÆR",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0078",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 37297,
+  "site_name": "LARSTANGEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0078",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 40217,
+  "site_name": "FELLESHOLMEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0078",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45154,
+  "site_name": "LANGNESET",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0078",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36797,
+  "site_name": "KORSNES",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0079",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 10724,
+  "site_name": "KLOKKSTEIN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0079",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 31398,
+  "site_name": "FINNVIK",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0079",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45154,
+  "site_name": "LANGNESET",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0079",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 40217,
+  "site_name": "FELLESHOLMEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0079",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 37297,
+  "site_name": "LARSTANGEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0079",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35337,
+  "site_name": "SMÅVÆR",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0079",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36757,
+  "site_name": "LUBBEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0079",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36797,
+  "site_name": "KORSNES",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0080",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35337,
+  "site_name": "SMÅVÆR",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0080",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36757,
+  "site_name": "LUBBEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0080",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36797,
+  "site_name": "KORSNES",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0080",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 37297,
+  "site_name": "LARSTANGEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0080",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 10724,
+  "site_name": "KLOKKSTEIN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0080",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 40217,
+  "site_name": "FELLESHOLMEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0080",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 31398,
+  "site_name": "FINNVIK",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0080",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45154,
+  "site_name": "LANGNESET",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0081",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 37297,
+  "site_name": "LARSTANGEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0081",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36797,
+  "site_name": "KORSNES",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0081",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36757,
+  "site_name": "LUBBEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0081",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35337,
+  "site_name": "SMÅVÆR",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0081",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 31398,
+  "site_name": "FINNVIK",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0081",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 10724,
+  "site_name": "KLOKKSTEIN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0081",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 40217,
+  "site_name": "FELLESHOLMEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0081",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45154,
+  "site_name": "LANGNESET",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0082",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36797,
+  "site_name": "KORSNES",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0082",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36757,
+  "site_name": "LUBBEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0082",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35337,
+  "site_name": "SMÅVÆR",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0082",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 31398,
+  "site_name": "FINNVIK",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0082",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 10724,
+  "site_name": "KLOKKSTEIN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0082",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 37297,
+  "site_name": "LARSTANGEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0082",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 40217,
+  "site_name": "FELLESHOLMEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0082",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45154,
+  "site_name": "LANGNESET",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0083",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45154,
+  "site_name": "LANGNESET",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0083",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 40217,
+  "site_name": "FELLESHOLMEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0083",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 37297,
+  "site_name": "LARSTANGEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0083",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36797,
+  "site_name": "KORSNES",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0083",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 10724,
+  "site_name": "KLOKKSTEIN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0083",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 31398,
+  "site_name": "FINNVIK",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0083",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36757,
+  "site_name": "LUBBEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0083",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35337,
+  "site_name": "SMÅVÆR",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0084",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 10724,
+  "site_name": "KLOKKSTEIN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0084",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 31398,
+  "site_name": "FINNVIK",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0084",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35337,
+  "site_name": "SMÅVÆR",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0084",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36757,
+  "site_name": "LUBBEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0084",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36797,
+  "site_name": "KORSNES",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0084",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 40217,
+  "site_name": "FELLESHOLMEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0084",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45154,
+  "site_name": "LANGNESET",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0084",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 37297,
+  "site_name": "LARSTANGEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0085",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 31398,
+  "site_name": "FINNVIK",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0085",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 35337,
+  "site_name": "SMÅVÆR",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0085",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36757,
+  "site_name": "LUBBEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0085",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 36797,
+  "site_name": "KORSNES",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0085",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 37297,
+  "site_name": "LARSTANGEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0085",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 40217,
+  "site_name": "FELLESHOLMEN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0085",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 45154,
+  "site_name": "LANGNESET",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ },
+ {
+  "licence_nr": "T-T-0085",
+  "holder": "ARCTIC OFFSHORE FARMING AS",
+  "intention": "KOMMERSIELL",
+  "site_nr": 10724,
+  "site_name": "KLOKKSTEIN",
+  "valid_from": "2026-05-20T22:00:00Z",
+  "valid_until": "9999-12-30T00:00:00Z"
+ }
+]

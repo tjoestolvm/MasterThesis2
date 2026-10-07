@@ -1,0 +1,22 @@
+{
+  "artefact": "konvertering_atlantis_subsea_farming_as_916661398_soknad_om_konvertering_av_utviklingstillatelse_L_4614807_.pdf",
+  "source_name": "Fiskeridirektoratet",
+  "endpoint_url": "https://www.fiskeridir.no/akvakultur/utviklingstillatelser/_/attachment/inline/a3c57dd7-0e04-457d-adc7-0c463d3d40e3:5a29a2df1c1443c0027e0f023f4bc444ba4f8cfb/atlantis-subsea-farming-as-%20916661398-soknad-om-konvertering-av-utviklingstillatelse-(L)(4614807).pdf",
+  "request_params": null,
+  "fetched_at_utc": "2026-10-07T12:13:10+00:00",
+  "git_commit": "d7cc48038f4a1827e050cc495b398dd14d248c50",
+  "sha256": "caaceeba785b568dd8fba6c762c7d7375d3d8cb3e76bd329d76cbe990285cc8e",
+  "bytes": 923941,
+  "n_records": null,
+  "columns": null,
+  "auth_required": false,
+  "script": "src/fetch/development_licences.py",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "2.3.3",
+    "requests": "2.33.1",
+    "pyarrow": "25.0.1",
+    "geopandas": "1.2.0"
+  },
+  "note": "Conversion decision"
+}

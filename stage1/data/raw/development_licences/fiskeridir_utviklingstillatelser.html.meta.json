@@ -1,0 +1,22 @@
+{
+  "artefact": "fiskeridir_utviklingstillatelser.html",
+  "source_name": "Fiskeridirektoratet",
+  "endpoint_url": "https://www.fiskeridir.no/akvakultur/utviklingstillatelser",
+  "request_params": null,
+  "fetched_at_utc": "2026-10-07T12:13:02+00:00",
+  "git_commit": "d7cc48038f4a1827e050cc495b398dd14d248c50",
+  "sha256": "6b349119840ea7c496ea8cead7bbcadaf9ba2105d4a19a584023ed3ccec85cc3",
+  "bytes": 185000,
+  "n_records": null,
+  "columns": null,
+  "auth_required": false,
+  "script": "src/fetch/development_licences.py",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "2.3.3",
+    "requests": "2.33.1",
+    "pyarrow": "25.0.1",
+    "geopandas": "1.2.0"
+  },
+  "note": "Decision overview for development licence applications"
+}
