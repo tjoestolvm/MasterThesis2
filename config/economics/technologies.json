@@ -98,6 +98,12 @@
       "unit": "FTE",
       "source": "User-approved 2026-10-05. No extra staffing assumed",
       "status": "assumption"
+    },
+    "meets_closed_unit_conditions": {
+      "value": 0,
+      "unit": "1 = qualifies, 0 = does not",
+      "source": "Open net cage: no tight barrier. Produksjonsomraadeforskriften (FOR-2017-01-16-61) §§ 14-15, in force 10 Oct 2025: capacity cut in a red area may be used only in units with at least one tight barrier, an intake preventing lice eggs and larvae, sludge collection, double escape protection and independent verification",
+      "status": "data"
     }
   },
   "submerged": {
@@ -134,6 +140,12 @@
       "unit": "FTE",
       "source": "User-approved 2026-10-05. No extra staffing assumed",
       "status": "assumption"
+    },
+    "meets_closed_unit_conditions": {
+      "value": 0,
+      "unit": "1 = qualifies, 0 = does not",
+      "source": "Submerged net cage: no tight barrier. Produksjonsomraadeforskriften (FOR-2017-01-16-61) §§ 14-15, in force 10 Oct 2025: capacity cut in a red area may be used only in units with at least one tight barrier, an intake preventing lice eggs and larvae, sludge collection, double escape protection and independent verification",
+      "status": "data"
     }
   },
   "semi_closed": {
@@ -170,6 +182,12 @@
       "unit": "FTE",
       "source": "User-approved 2026-10-05. Bjørndal, Holte, Hilmarsen & Tusvik (2018), Analyse av lukka oppdrett av laks, FHF 901442, Part III Tables 2/11 (2017 NOK), Part III ch. 4, Table 5 (+1 FTE per site for closed/semi-closed)",
       "status": "literature"
+    },
+    "meets_closed_unit_conditions": {
+      "value": 1,
+      "unit": "1 = qualifies, 0 = does not",
+      "source": "User decision 2026-10-07: Aquatraz-type unit (tarpaulin barrier, 35 m intake, sludge collection) assumed to qualify; whether a deep intake 'prevents' lice larvae intake is not verified. Produksjonsomraadeforskriften (FOR-2017-01-16-61) §§ 14-15, in force 10 Oct 2025: capacity cut in a red area may be used only in units with at least one tight barrier, an intake preventing lice eggs and larvae, sludge collection, double escape protection and independent verification",
+      "status": "assumption"
     }
   }
 }

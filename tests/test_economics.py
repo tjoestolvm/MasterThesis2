@@ -21,21 +21,23 @@ def write_params(tmp_path, *, r=0.0, prices=(80,)):
               "smolt_price_nok_per_fish": p(10), "harvest_cost_nok_per_kg_gutted": p(5),
               "insurance_nok_per_kg_gutted": p(.5), "other_operating_cost_nok_per_kg_gutted": p(2),
               "treatment_cost_nok_per_cage_treatment": p(100_000), "site_fte": p(5),
-              "labour_cost_nok_per_fte": p(1_040_000), "electricity_price_nok_per_kwh": p(1)}
+              "labour_cost_nok_per_fte": p(1_040_000), "electricity_price_nok_per_kwh": p(1),
+              "mtb_price_nok_per_tonne": p(200_000)}
     def item(i, n): return {"investment_nok": p(i), "economic_life_years": p(n)}
-    def opex(fte=0, kwh=0): return {"maintenance_share_of_investment_per_year": p(.05),
-                                    "energy_kwh_per_cage_year": p(kwh), "extra_fte_per_site": p(fte)}
+    def opex(fte=0, kwh=0, closed=0): return {"maintenance_share_of_investment_per_year": p(.05),
+                                              "energy_kwh_per_cage_year": p(kwh), "extra_fte_per_site": p(fte),
+                                              "meets_closed_unit_conditions": p(closed)}
     tech = {"site": {"feed_barge": item(20_000_000, 10)}, "site_maintenance_share_of_investment_per_year": p(.05),
             "conventional": {"per_cage": {"ring": item(2_000_000, 8), "net": item(300_000, 3)}, **opex()},
             "submerged": {"per_cage": {"extra": item(1_000_000, 10)}, **opex()},
-            "semi_closed": {"per_cage": {"cage": item(60_000_000, 15)}, **opex(fte=1, kwh=520_000)}}
+            "semi_closed": {"per_cage": {"cage": item(60_000_000, 15)}, **opex(fte=1, kwh=520_000, closed=1)}}
     (tmp_path / "shared.json").write_text(json.dumps(shared))
     (tmp_path / "tech.json").write_text(json.dumps(tech))
     return load_parameters(tmp_path / "shared.json", tmp_path / "tech.json")
 
 
 def rows(weeks=10, harvest_kg=1_000_000.0, treated_cages=0.0):
-    df = pd.DataFrame(dict(week_index=range(weeks), smolts_stocked=0.0, feed_kg=1000.0,
+    df = pd.DataFrame(dict(week_index=range(weeks), smolts_stocked=0.0, feed_kg=1000.0, biomass_start_kg=520_000.0,
                            treated_cages=0.0, harvested_live_biomass_kg=0.0))
     df.loc[0, "smolts_stocked"] = 100_000
     df.loc[weeks - 1, "harvested_live_biomass_kg"] = harvest_kg
@@ -161,3 +163,62 @@ def test_sensitivity_cases_override_one_thing_at_a_time(tmp_path):
     assert out.loc["c", "lcop_infrastructure_capital"] > out.loc["base", "lcop_infrastructure_capital"]
     with pytest.raises(KeyError):
         apply_case(params, {"id": "bad", "label": "", "parameters": {"nope": 1}})
+
+
+def test_licence_charged_on_standing_biomass_in_production_weeks_only(tmp_path):
+    params = write_params(tmp_path, r=0.07)
+    book = ledger(rows(), [("conventional", 2)], params, fallow_weeks=4)
+    weekly = weekly_from_annual(200_000 * 0.07, 0.07)
+    assert book.licence.iloc[1:11].tolist() == pytest.approx([520 * weekly] * 10)
+    assert book.licence.iloc[11:].sum() == 0 and book.licence.iloc[0] == 0  # fallow frees MTB
+    result = evaluate(book, params)
+    # 10 weeks x 520 t = 100 tonne-years; 1,000 t live harvested.
+    assert result["mtb_tonne_years"] == pytest.approx(100)
+    assert result["live_t_per_mtb_tonne_year"] == pytest.approx(10)
+    assert result["lcop_licence"] > 0
+
+
+def test_staged_cohort_charges_each_site_only_while_occupied(tmp_path):
+    params = write_params(tmp_path)
+    staged = rows(weeks=10).assign(stage=["nursery"] * 4 + ["growout"] * 6)
+    plant = [("semi_closed", 1), ("conventional", 2)]
+    book = ledger(staged, plant, params, fallow_weeks=3)
+    nursery_capital, _, _ = annual_plant_costs([plant[0]], params)
+    growout_capital, _, _ = annual_plant_costs([plant[1]], params)
+    # Nursery site: weeks 1-7 (4 production + 3 fallow); grow-out site: weeks 5-13.
+    assert book.infrastructure_capital.sum() == pytest.approx((nursery_capital * 7 + growout_capital * 9) / 52)
+    assert book.labour.sum() == pytest.approx((annual_labour([plant[0]], params) * 7
+                                               + annual_labour([plant[1]], params) * 9) / 52)
+    result = evaluate(book, params)
+    # The cohort repeats when the grow-out site is free: 6 production + 3 fallow weeks.
+    assert result["cycle_weeks"] == 9
+    assert result["gutted_t_per_year"] == pytest.approx(800 * 52 / 9)
+
+
+def test_red_area_capacity_is_free_only_in_qualifying_units(tmp_path):
+    params = write_params(tmp_path, r=0.07)
+    weekly = weekly_from_annual(200_000 * 0.07, 0.07)
+    closed = ledger(rows(), [("semi_closed", 1)], params, fallow_weeks=0, protected_t=100)
+    open_ = ledger(rows(), [("conventional", 2)], params, fallow_weeks=0, protected_t=100)
+    assert closed.licence.iloc[1:11].tolist() == pytest.approx([(520 - 100) * weekly] * 10)
+    assert open_.licence.iloc[1:11].tolist() == pytest.approx([520 * weekly] * 10)
+    assert evaluate(closed, params)["protected_mtb_tonne_years"] == pytest.approx(1000 / 52)
+    staged = rows().assign(stage=["nursery"] * 4 + ["growout"] * 6)
+    book = ledger(staged, [("semi_closed", 1), ("conventional", 2)], params, fallow_weeks=0, protected_t=100)
+    assert book.protected_mtb_t.iloc[1:11].tolist() == [100] * 4 + [0] * 6
+
+
+def test_unntak_criteria():
+    from economics.regulation import unntak_eligibility
+    dates = pd.date_range("2023-03-27", periods=12, freq="7D")  # ISO weeks 13-24
+    base = pd.DataFrame(dict(date=dates, medicinal_treatment=0.0, nonmedicinal_treatment=0.0,
+                             adult_female_lice_proxy=0.05))
+    assert unntak_eligibility(base)["unntak_eligible"]
+    assert not unntak_eligibility(base.assign(nonmedicinal_treatment=[1.0] * 7 + [0.0] * 5))["unntak_eligible"]
+    assert not unntak_eligibility(base.assign(medicinal_treatment=[1.0] * 2 + [0.0] * 10))["unntak_eligible"]
+    one_high = base.copy(); one_high.loc[3, "adult_female_lice_proxy"] = 0.2
+    assert unntak_eligibility(one_high)["unntak_lice_ok"]  # tolerated: one count >= 0.17
+    run = base.copy(); run.loc[2:5, "adult_female_lice_proxy"] = 0.12
+    assert not unntak_eligibility(run)["unntak_lice_ok"]  # four consecutive counts >= 0.10
+    winter = base.assign(date=pd.date_range("2023-10-09", periods=12, freq="7D"), adult_female_lice_proxy=0.5)
+    assert unntak_eligibility(winter)["unntak_lice_ok"]  # only weeks 13-39 count

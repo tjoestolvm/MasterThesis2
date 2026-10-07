@@ -1,23 +1,24 @@
 {
   "status": "complete",
-  "finished_utc": "2026-10-06T13:49:56.030739+00:00",
+  "finished_utc": "2026-10-07T10:40:29.147397+00:00",
   "site": "kaholmen",
   "cycle_id": 4,
-  "biology_manifest_sha256": "4ab2bc5b76d52b1ecebc3755cc1341043a40534504a31599efd77d9b0c7e5d22",
-  "economic_input_sha256": "83d2e1e9c85e78265946c66bfea0ee703369cb6ecd122252cf4f1061bfb0a0cb",
+  "biology_manifest_sha256": "1e24c217612d4fc935907acd6676c2f0097b7bd7ce852b91af6743e60c2c3efd",
+  "economic_input_sha256": "11199d81a658f8a7d81217e265639418ac5de6f94c713f81233e60e4c350e350",
   "parameter_sha256": {
-    "shared.json": "139d9f2efd98b54885d2df2edd20abf14ebf3565bcfac4f2df1b10e3a16f982f",
-    "technologies.json": "ad34852ac78db338bfe5000bcd5f4df71302d9acac030bff04f4074f4c03165f",
-    "sites.json": "bcea07be9837c3d79685a395a40e9c0f95eb8c7faee65f4dae93c9e4710680e5",
+    "shared.json": "c50719f8796410d38486f48ff79b2072ec8440afd219d09c8757b3cea0733f99",
+    "technologies.json": "36da1d582da865922655a771a9763df875ad176abd78a4e30f6ed922c5400ad9",
+    "sites.json": "3975c6952f52aad33f411f982bd440b1438f479eebb3bc56f52d3db30d6ed59b",
     "sensitivity.json": "29f082b129bc88e16883ed0f2098512b682df2086ee950632f1dfbb1dc095496"
   },
   "code_sha256": {
-    "run_economic_comparison.py": "7933e421b8a0641898d5b3f4f7d16b3ca579a9102bd5cc2f05878feb8fe73ba9",
+    "run_economic_comparison.py": "7085b6b6d1ccae7790c6e3a9ab328e264517ba6f6d4de89e51f706b2a391afb5",
     "src\\economics\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "src\\economics\\cashflows.py": "6d976352593dca605c95266f2a1ca8c66c4d52f16bbdbce2504415318d45a0df",
+    "src\\economics\\cashflows.py": "0904cb479b165a1709087d6b45176cbd18b29915a8e09cce17f2953c09a3afb4",
     "src\\economics\\metrics.py": "fdda1b8708ca5710a36ce4d6fd83609076fd4f3b4b1f627fb15161ff0d50877a",
     "src\\economics\\parameters.py": "2e85fbee59ab5b487194e57eaaa48c3c65f239352e40d09c08d98f65210e8234",
-    "src\\economics\\report.py": "630ef678f41892da5d29668268cbf8f341e3a4ee7a4a0b7c6fed088d055afaa5",
-    "src\\economics\\sensitivity.py": "eef772a6c16fa923dd57117a04f45b047338644c35f03934fca3b20ec71159a0"
+    "src\\economics\\regulation.py": "44b335e60fd7f5aa28a7b2638ef9564316165605ee3abed17fda208f66eecd59",
+    "src\\economics\\report.py": "5298afcb30c680d5325abc3f5f46ee88308eb402b32a9e5fcc89770afdd4b9a2",
+    "src\\economics\\sensitivity.py": "95e345204ebfeb332e877b40b3e31580309bc0a507ee0e6ff826e55b52aa979a"
   }
 }

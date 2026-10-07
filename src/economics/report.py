@@ -8,9 +8,9 @@ from .cashflows import CATEGORIES
 
 LABELS = {"feed": "Feed", "smolts": "Smolts", "treatments": "Treatments", "harvest": "Harvest and slaughter",
           "other_operating": "Other operating", "labour": "Labour", "infrastructure_capital": "Infrastructure capital",
-          "infrastructure_operation": "Maintenance and energy"}
+          "infrastructure_operation": "Maintenance and energy", "licence": "Licence capacity (MTB)"}
 # Validated categorical palette, fixed order (adjacent pairs pass CVD separation).
-COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948']
+COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948', '#8a8780']
 
 
 def parameter_register(params):
@@ -77,7 +77,8 @@ def sensitivity_figure(sensitivity, title, path):
 def write_report(summary, register, params_text, title, output, sensitivity=None):
     assumptions = register.loc[register.status.isin(["assumption", "scenario"]), "parameter"].tolist()
     eav = [c for c in summary.columns if c.startswith("eav_")]
-    shown = summary[["scenario_id", "status", "cycle_weeks", "gutted_t_per_year", "lcop_nok_per_kg_gutted", *eav]]
+    shown = summary[["scenario_id", "status", "cycle_weeks", "gutted_t_per_year", "live_t_per_mtb_tonne_year",
+                     "protected_mtb_tonne_years", "unntak_eligible", "lcop_nok_per_kg_gutted", *eav]]
 
     def md(frame):
         cells = lambda x: '—' if pd.isna(x) else (f'{x:,.2f}' if isinstance(x, float) else str(x))
@@ -86,6 +87,11 @@ def write_report(summary, register, params_text, title, output, sensitivity=None
     lines = [f'# {title}: economic comparison', '',
              'Levelised production cost (LCOP) = present value of all costs / present value of gutted kg over one '
              'repeating cycle (stocking, production, fallow). EAV = equivalent annual profit at each price scenario. '
+             'Licence capacity (MTB) is charged at price x discount rate per tonne-year of standing biomass; '
+             'live_t_per_mtb_tonne_year = live harvest per tonne-year of standing biomass. '
+             'cycle_weeks = weeks the (grow-out) site is occupied per cohort; output and EAV are per site-year. '
+             'protected_mtb_tonne_years = red-area capacity used in closed units (no MTB charge). '
+             'unntak_eligible = meets the § 12 treatment and lice criteria (lice by proxy). '
              'Prices are scenarios, not forecasts.', '',
              md(shown), '', '![Cost breakdown](cost_breakdown.png)', '',
              *([] if sensitivity is None else [

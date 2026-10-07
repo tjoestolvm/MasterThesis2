@@ -75,5 +75,11 @@
     "unit": "NOK per kWh incl. grid rent and electricity tax (2024)",
     "source": "Assistant proposal, confirmed by user 2026-10-06: SSB table 09364, 2024 quarterly prices excl. taxes for manufacturing excl. energy-intensive (73.4, 51.0, 34.2, 51.7 øre/kWh; mean approx. 0.53 NOK/kWh) plus approx. 0.30 NOK/kWh for grid rent and electricity tax (unverified)",
     "status": "assumption"
+  },
+  "mtb_price_nok_per_tonne": {
+    "value": 270000,
+    "unit": "NOK per tonne MTB (2026 price, not deflated)",
+    "source": "User-approved 2026-10-07. Fixed price per tonne for capacity growth and unntaksvekst in the 2026 round, set by Naerings- og fiskeridepartementet (regjeringen.no, 10 Sep 2026, https://www.regjeringen.no/no/aktuelt/ny-side8/id3172358/). Opportunity cost of licensed capacity: MTB is standing biomass at any time, capped per holder per production area (akvakulturdriftsforskriften §§ 4 nr. 8 and 47). Charged as price x real discount rate per tonne-year of standing biomass in production weeks (perpetual licence); fallow weeks free MTB for the holder's other sites",
+    "status": "data"
   }
 }

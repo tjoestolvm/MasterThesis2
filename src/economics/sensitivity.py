@@ -29,7 +29,7 @@ def apply_case(params, case):
     return out
 
 
-def run_cases(rows, plant, params, cases, site):
+def run_cases(rows, plant, params, cases, site, protected_t=0.0):
     """Base plus each case: LCOP and EAV per scenario, in long format."""
     results = []
     for case in [{"id": "base", "label": "Base case", "parameters": {}, "cages": {}}, *cases]:
@@ -45,5 +45,5 @@ def run_cases(rows, plant, params, cases, site):
                 installed = [(technology, new)]
                 g = g.assign(treated_cages=g.treated_cages * new / cages)
             results.append(dict(case_id=case["id"], case=case["label"], scenario_id=scenario_id,
-                                **evaluate(ledger(g, installed, p, fallow), p)))
+                                **evaluate(ledger(g, installed, p, fallow, protected_t), p)))
     return pd.DataFrame(results)

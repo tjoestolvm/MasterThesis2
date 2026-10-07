@@ -75,7 +75,8 @@ def main(*, site="naveide", operational=False, cycle_id=5, table_boundary_policy
             cage_results.loc[cage_results.harvested_fish.gt(0)].to_csv(output/"harvest_events.csv", index=False)
             pd.DataFrame(weekly.attrs.pop("transfer_events", [])).to_csv(output/"transfer_events.csv", index=False)
             from scenarios.economic_input import economic_input
-            economic_input(weekly, summary, strategies, cfg).to_csv(output/"economic_input.csv", index=False)
+            lice = pd.to_numeric(site.set_index("date")["adult_female_lice"], errors="coerce")
+            economic_input(weekly, summary, strategies, cfg, site_lice=lice).to_csv(output/"economic_input.csv", index=False)
             from scenarios.cycle_report import write_cycle_report
             write_cycle_report(weekly, summary, cfg, strategies, output, site_name=entry["name"], site_key=site)
             (output / "details").mkdir(exist_ok=True)

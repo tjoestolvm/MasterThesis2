@@ -18,11 +18,11 @@ Every value is `{"value", "unit", "source", "status"}` with status `literature`,
 
 | File | Parameters |
 |---|---|
-| `shared.json` | real discount rate, live-to-gutted yield, price scenarios, feed price, smolt price, harvest cost and insurance per kg gutted, other operating cost per kg gutted, treatment cost per treated cage, site staffing (FTE) and cost per FTE, electricity price |
+| `shared.json` | real discount rate, live-to-gutted yield, price scenarios, feed price, smolt price, harvest cost and insurance per kg gutted, other operating cost per kg gutted, treatment cost per treated cage, site staffing (FTE) and cost per FTE, electricity price, MTB price |
 | `technologies.json` | site components (feed barge, workboat) and per-cage components per technology, each with investment and economic life; maintenance share, energy per cage-year and extra staffing per technology |
 | `sites.json` | fallow weeks per site |
 
-All values are 2024 NOK. Values enter the files only after user approval; the rest stay `missing`.
+All values are 2024 NOK, except the MTB price (2026). Values enter the files only after user approval; the rest stay `missing`.
 
 ## Approved so far (2026-10-05)
 
@@ -49,13 +49,19 @@ All values are 2024 NOK. Values enter the files only after user approval; the re
 | Energy, conventional and submerged | 0 (omitted; no air-supply data) | assumption |
 | Semi-closed maintenance | 2% of investment (sensitivity 5%) (user-confirmed 2026-10-06) | assumption |
 | Electricity | 0.85 NOK/kWh incl. grid and tax (user-confirmed 2026-10-06) | assumption |
+| Red-area capacity cut | 6% of site MAB at Naveide (PO3 red, 2026); 0 elsewhere. Semi-closed assumed to meet § 15 (user decision 2026-10-07) | assumption |
+| MTB price | 270,000 NOK/t, 2026 fixed price for growth (regjeringen.no, 10 Sep 2026); charged at 7%/yr on average standing biomass (user decision 2026-10-07) | data |
 
 ## Modelling choices
 
 - Variable costs scale with biology output: feed kg, smolts stocked, treated cages (weekly coverage × the active stage's cage count; one treatment per treatment week, method-independent cost), gutted harvest, and other operating costs per kg gutted.
 - Labour, maintenance and capital accrue in every week of the cycle, including fallow; energy only in production weeks (pumps and air supply run only while fish are in the sea). Each infrastructure component has its own investment and economic life (annuity, no salvage value), paid as an equivalent weekly series.
-- Submerged cages carry the conventional per-cage components plus their own extra investment. The staged strategy carries the nursery unit and the receiving cages for the whole cycle, with one set of site components; extra staffing is counted once per distinct technology.
-- Licence (MAB) costs are excluded: identical across strategies at a site.
+- Submerged cages carry the conventional per-cage components plus their own extra investment. Extra staffing is counted once per distinct technology at a site.
+- Staged production uses two sea sites (each must fallow after its own cycle, akvakulturdriftsforskriften § 40). The nursery site (semi-closed unit, site components, staffing) is charged from stocking through its fallow after transfer; the grow-out site from transfer through harvest and fallow. Between cohorts the nursery serves other grow-out sites. Output per year and EAV are per grow-out site-year (cycle = grow-out occupancy). This credits a shorter sea phase only if grow-out sites, not nursery sites, are the scarce resource.
+- Red production areas (2026: PO3, so Naveide): 6% of capacity is cut but may be used in units meeting produksjonsområdeforskriften § 15. Biomass in qualifying units (semi-closed, by assumption) up to 6% of the site MAB carries no MTB charge.
+- Unntaksvekst (§ 12) is reported as eligibility only: ≤ 1 medicinal and ≤ 6 non-medicinal treatments per cohort, and adult female lice < 0.1 in weeks 13–39 (with the regulation's tolerance). Lice proxy: observed counts for open cages, × s for submerged, 0 for semi-closed. Unresolved treatment methods count as medicinal, and each treatment week counts as one treatment, which overcounts multi-week in-feed courses (conservative). No value is attached: the fixed price for the extra capacity equals the MTB price used.
+- Licensed capacity (MTB) is an opportunity cost: standing biomass in production weeks × MTB price × discount rate (a perpetual licence costs its forgone return). MTB is capped per holder and production area (akvakulturdriftsforskriften § 47), so fallow weeks free MTB for the holder's other sites. Fish in sea-based closed and nursery units count; land-based fish would not.
+- MTB productivity (`live_t_per_mtb_tonne_year`) = live harvest ÷ tonne-years of standing biomass. National check: 1,648,750 t sold / 947,943 t MTB = 1.74 in 2024 (Fiskeridirektoratet, Nøkkeltall 2024).
 - Unharvested scenarios have no LCOP or EAV.
 
 ## Sensitivity
