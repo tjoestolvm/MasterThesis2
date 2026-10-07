@@ -71,9 +71,7 @@ def run(entry: str) -> None:
         sys.exit(f"MISSING: {rel} -- listed in run_stage1.py but not on disk")
     if rel in NEEDS_LOCAL and not (ROOT / NEEDS_LOCAL[rel][0]).exists():
         folder, committed = NEEDS_LOCAL[rel]
-        print(f"
->>> {entry}
-NOTICE: {folder} is not present (not in git; created by the fetch stage). "
+        print(f"\n>>> {entry}\nNOTICE: {folder} is not present (not in git; created by the fetch stage). "
               f"Skipping this step and using the committed {committed}.")
         return
     print(f"\n>>> {entry}")
