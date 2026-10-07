@@ -57,11 +57,25 @@ ANALYSIS = [
 
 STAGES = {"fetch": FETCH, "build": BUILD, "analysis": ANALYSIS}
 
+# Build steps whose input is fetched data kept out of git. Without it the step is skipped
+# with a notice and the committed output table is used (it was built from that input).
+NEEDS_LOCAL = {
+    "src/build/site_norkyst.py": ("data/interim/norkyst",
+                                  "data/processed/site_norkyst_year.csv and site_norkyst_clim.csv"),
+}
+
 
 def run(entry: str) -> None:
     rel, *args = entry.split()
     if not (ROOT / rel).exists():
         sys.exit(f"MISSING: {rel} -- listed in run_stage1.py but not on disk")
+    if rel in NEEDS_LOCAL and not (ROOT / NEEDS_LOCAL[rel][0]).exists():
+        folder, committed = NEEDS_LOCAL[rel]
+        print(f"
+>>> {entry}
+NOTICE: {folder} is not present (not in git; created by the fetch stage). "
+              f"Skipping this step and using the committed {committed}.")
+        return
     print(f"\n>>> {entry}")
     # Run as a module so that `from src.x import y` resolves against this folder.
     module = rel[:-3].replace("/", ".").replace("\\", ".")
