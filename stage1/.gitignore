@@ -2,3 +2,6 @@
 data/interim/
 data/raw/envreportreg_reports.json
 .env
+
+# The repo-wide Python template ignores build/; this one is source code.
+!src/build/
