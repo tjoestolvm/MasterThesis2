@@ -29,3 +29,12 @@ def test_extension_stops_at_calendar_gap():
     profile = pd.DataFrame(dict(date=pd.date_range("2023-01-01", "2023-12-31")))
     # 20 Feb is next; 6 Mar follows a missing week and must not be used.
     assert list(extension_weeks(site, profile, cycle, 52).date) == [pd.Timestamp("2023-02-20")]
+
+
+def test_extension_stops_before_week_with_missing_profile_temperature():
+    site = site_frame()
+    cycle = SimpleNamespace(cycle_last_active_week=pd.Timestamp("2023-01-09"))
+    profile = pd.DataFrame(dict(date=pd.date_range("2023-01-01", "2023-12-31"), meanTemp=8.0))
+    profile.loc[profile.date.eq("2023-01-25"), "meanTemp"] = float("nan")
+    # 16 Jan is complete; the week of 23 Jan contains a missing day.
+    assert list(extension_weeks(site, profile, cycle, 52).date) == [pd.Timestamp("2023-01-16")]

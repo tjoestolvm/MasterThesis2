@@ -20,7 +20,7 @@ Conditional scenarios under shared equations and harvest rules; no profitability
 | Fish-count ceiling per cage | 200000 | 200000 | 200000 | 600000 → 200000 |
 | Temperature depth (m) | 1–15 | 15–30 | 35–35 | 35–35 → 1–15 |
 | Background loss reference (78 weeks) | 10% | 10% | 2% | 2% → 10% |
-| Treatment removal | None | Eligible weeks 1, 3, 5, … | All eligible lice weeks | All eligible lice weeks in nursery; none in open stage |
+| Treatment removal | None | Keeps R^0.5 of eligible lice weeks (R = lice exposure at depth) | All eligible lice weeks | All eligible lice weeks in nursery; none in open stage |
 | Transfer weight (kg) | Not applicable | Not applicable | Not applicable | 1 |
 
 Skretting 2012 table growth; clamp boundary policy. Shared FCR 1.25 is provisional; source-table FCR columns remain inactive pending verification. MAB 3,120 t. Whole-cohort harvest at the first fasting-adjusted weekly mean reaching 5 kg; 3 fasting days for all fish in that week. No cage slots, upper weight limit or vessel capacity is imposed. The staged nursery is additional infrastructure with an unverified fish-count exception. Physical site suitability remains unverified.
@@ -30,24 +30,27 @@ Skretting 2012 table growth; clamp boundary policy. Shared FCR 1.25 is provision
 | Outcome | Conventional | Submerged | Semi-closed | Semi-closed to open |
 | --- | --- | --- | --- | --- |
 | policy_status | harvested | harvested | harvested | harvested |
-| first_harvest_date | 2023-12-11 00:00:00 | 2023-11-20 00:00:00 | 2023-11-06 00:00:00 | 2023-12-11 00:00:00 |
-| final_harvest_date | 2023-12-11 00:00:00 | 2023-11-20 00:00:00 | 2023-11-06 00:00:00 | 2023-12-11 00:00:00 |
-| days_to_first_harvest | 462 | 441 | 427 | 462 |
-| days_to_final_harvest | 462 | 441 | 427 | 462 |
-| harvested_fish | 533,103.54 | 546,849.00 | 591,575.96 | 547,045.52 |
-| harvested_live_biomass_t | 2,700.07 | 2,777.83 | 2,976.48 | 2,783.88 |
-| mean_harvest_weight_kg | 5.06 | 5.08 | 5.03 | 5.09 |
-| background_deaths_percent | 7.80 | 7.38 | 1.40 | 5.62 |
-| treatment_deaths_percent | 3.35 | 1.48 | 0.00 | 3.21 |
-| harvested_percent | 88.85 | 91.14 | 98.60 | 91.17 |
+| first_harvest_date | 2023-12-11 00:00:00 | 2023-11-13 00:00:00 | 2023-11-06 00:00:00 | 2023-12-11 00:00:00 |
+| final_harvest_date | 2023-12-11 00:00:00 | 2023-11-13 00:00:00 | 2023-11-06 00:00:00 | 2023-12-11 00:00:00 |
+| days_to_first_harvest | 462 | 434 | 427 | 462 |
+| days_to_final_harvest | 462 | 434 | 427 | 462 |
+| harvested_fish | 533,103.54 | 551,463.58 | 591,575.96 | 547,045.52 |
+| harvested_live_biomass_t | 2,700.07 | 2,807.63 | 2,976.48 | 2,783.88 |
+| mean_harvest_weight_kg | 5.06 | 5.09 | 5.03 | 5.09 |
+| background_deaths_percent | 7.80 | 7.24 | 1.40 | 5.62 |
+| treatment_deaths_percent | 3.35 | 0.85 | 0.00 | 3.21 |
+| harvested_percent | 88.85 | 91.91 | 98.60 | 91.17 |
 | remaining_percent | 0.00 | 0.00 | 0.00 | 0.00 |
 | weeks_after_observed_fallowing | 0 | 0 | 0 | 0 |
 | remaining_fish | 0.00 | 0.00 | 0.00 | 0.00 |
 | remaining_biomass_t | 0.00 | 0.00 | 0.00 | 0.00 |
-| cumulative_feed_t | 3,464.64 | 3,506.13 | 3,627.91 | 3,566.98 |
-| retained_treatment_weeks | 16 | 7 | 0 | 15 |
-| treatment_weighted_exposure | 8.00 | 3.50 | 0.00 | 7.50 |
-| peak_standing_biomass_t | 2,704.80 | 2,782.35 | 2,977.36 | 2,788.76 |
+| cumulative_feed_t | 3,464.64 | 3,523.22 | 3,627.91 | 3,566.98 |
+| retained_treatment_weeks | 16 | 4 | 0 | 15 |
+| eligible_lice_weeks | 0 | 14 | 14 | 16 |
+| lice_exposure_ratio | — | 0.07 | — | — |
+| retained_lice_share | — | 0.27 | — | — |
+| treatment_weighted_exposure | 8.00 | 2.00 | 0.00 | 7.50 |
+| peak_standing_biomass_t | 2,704.80 | 2,812.08 | 2,977.36 | 2,788.76 |
 | capacity_status | pass | pass | pass | pass |
 | harvest_window_status | not_applicable | not_applicable | not_applicable | not_applicable |
 | temperature_boundary_weeks | 0 | 0 | 0 | 0 |

@@ -72,7 +72,7 @@ def test_full_cycle_operational_semiclosed_preserves_shared_policy_and_reports_f
     from scenarios.runner import compare
     root=Path(__file__).resolve().parents[1]
     # Regression of the earlier setup: semi-closed shared the site cage count.
-    settings=[replace(StrategyConfig(**x),cages=None) for x in json.loads((root/'config/scenarios/naveide.json').read_text())]
+    settings=[replace(StrategyConfig(**x),cages=None,lice_exposure_power=None,retained_episode_parity=1 if x['technology']=='submerged' else None) for x in json.loads((root/'config/scenarios/naveide.json').read_text())]
     cfg=replace(ModelConfig(),harvest_policy='cage_by_cage',harvest_weight_g=5500)
     site=load_site_data(root/'data/lusekoordinering/naveide_timeseries.csv',11611)
     profile=pd.read_csv(root/'data/PreventLice/site_11611_raw.csv',parse_dates=['date'])
@@ -118,7 +118,7 @@ def test_selected_six_cage_setup_reports_semi_closed_window_failure():
     setup=json.loads((root/'config/scenarios/naveide_setup.json').read_text())
     cfg=replace(ModelConfig(),**setup,harvest_policy='cage_by_cage',harvest_weight_g=5500)
     # Regression of the earlier setup: semi-closed shared the site cage count.
-    strategies=[replace(StrategyConfig(**s),cages=None) for s in json.loads((root/'config/scenarios/naveide.json').read_text())]
+    strategies=[replace(StrategyConfig(**s),cages=None,lice_exposure_power=None,retained_episode_parity=1 if s['technology']=='submerged' else None) for s in json.loads((root/'config/scenarios/naveide.json').read_text())]
     site=load_site_data(root/'data/lusekoordinering/naveide_timeseries.csv',11611)
     profile=pd.read_csv(root/'data/PreventLice/site_11611_raw.csv',parse_dates=['date'])
     summary,weekly,_,_=compare(site,profile,cfg,strategies,operational=True)

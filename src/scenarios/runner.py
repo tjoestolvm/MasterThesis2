@@ -15,6 +15,11 @@ def extension_weeks(site, profile, cycle, max_weeks):
     later = site.loc[site.date.gt(cycle.cycle_last_active_week)].sort_values("date")
     if profile is not None and not profile.empty:
         later = later.loc[later.date + pd.Timedelta(days=6) <= profile.date.max()]
+        # A week with any missing profile temperature is a gap: stop before it.
+        missing = profile.loc[profile["meanTemp"].isna(), "date"] if "meanTemp" in profile else pd.Series(dtype="datetime64[ns]")
+        if not missing.empty:
+            later = later.loc[later.date.lt(missing.min() - pd.Timedelta(days=6))
+                              | later.date.gt(missing.max())]
     rows, previous = [], cycle.cycle_last_active_week
     for _, row in later.iterrows():
         if len(rows) >= max_weeks or row.date - previous != pd.Timedelta(days=7):
@@ -54,6 +59,9 @@ def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None,
         if operational and max_extension_weeks:
             active = pd.concat([active, extension_weeks(site, profile, cycle, max_extension_weeks)],
                                ignore_index=True)
+        # Strategy preparation needs the observed period (e.g. lice exposure is
+        # averaged over the weeks the treatment records come from).
+        active["beyond_observed_fallow"] = active.date.gt(cycle.cycle_last_active_week)
         prepared = []
         for strategy in strategies:
             try:
@@ -122,6 +130,9 @@ def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None,
             summary["retained_eligible_episodes"] = int((audit.eligible & audit.retained).sum()) if not audit.empty else 0
             summary["removed_episodes"] = int((~audit.retained).sum()) if not audit.empty else 0
             summary["removed_records"] = int(audit.loc[~audit.retained, "source_event_count"].sum()) if not audit.empty else 0
+            for field in ("lice_exposure_ratio", "retained_lice_share"):
+                summary[field] = (audit[field].dropna().iloc[0] if field in audit and audit[field].notna().any()
+                                  else float("nan"))
             summary["mean_exposure_temperature_c"] = result.temperature_c.mean()
             if not audit.empty:
                 audit.insert(0, "scenario_id", strategy.scenario_id)

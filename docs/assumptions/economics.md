@@ -39,7 +39,7 @@ All values are 2024 NOK. Values enter the files only after user approval; the re
 | Submerged extra investment | 1 MNOK per cage, 10 years (Nofima 24/2017) | assumption |
 | Discount rate | 7% real (sensitivity 4%, 10%) | assumption |
 | Other operating costs | 14.78 NOK/kg gutted (Fiskeridirektoratet 2024: other + production fee) | data |
-| Fallow | site-observed median: Naveide 33, Kåholmen 24 weeks (sensitivity 9) | data |
+| Fallow | 10 weeks, all sites (Mattilsynet driftsplaner median 9.75 weeks; user decision 2026-10-06) | assumption |
 | Site staffing | 6 FTE; +1 for semi-closed | assumption / literature |
 | Conventional cage | ring and mooring 2.85 MNOK (8 yr), net 0.62 (3 yr), equipment 0.33 (3 yr), 2017 values × CPI 1.268 | assumption |
 | Feed barge / workboat | 25.4 MNOK / 0.57 MNOK per site, 10 yr | literature |
@@ -60,7 +60,7 @@ All values are 2024 NOK. Values enter the files only after user approval; the re
 
 ## Sensitivity
 
-`config/economics/sensitivity.json` defines one-at-a-time cases, run after every base calculation: discount rate 4% and 10%, fallow 9 weeks, semi-closed maintenance 5%, semi-closed with 6 cages, submerged extra investment 3.3 MNOK per cage (Atlantis application +2.6 MNOK, 2017, × CPI). Cage overrides change only the economics; biology is unaffected because density is not binding, and treated cages scale proportionally. Outputs: `sensitivity.csv`, `sensitivity.png` and a report table.
+`config/economics/sensitivity.json` defines one-at-a-time cases, run after every base calculation: discount rate 4% and 10%, semi-closed maintenance 5%, semi-closed with 6 cages, submerged extra investment 3.3 MNOK per cage (Atlantis application +2.6 MNOK, 2017, × CPI). Cage overrides change only the economics; biology is unaffected because density is not binding, and treated cages scale proportionally. Outputs: `sensitivity.csv`, `sensitivity.png` and a report table.
 
 ## Limitations
 

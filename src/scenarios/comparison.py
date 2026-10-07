@@ -79,9 +79,9 @@ def write_report(summary, exclusions, output, *, site_name):
     def date(value): return value.strftime("%Y-%m-%d") if pd.notna(value) else "Not reached"
     for c in summary.itertuples():
         lines.append(f"| {c.cycle_id} | {c.scenario_id} | {c.mean_weight_at_observed_fallow_kg:.3f} | {c.survival_percent:.2f} | {c.cumulative_treatment_deaths:,.0f} | {c.biomass_at_observed_fallow_kg/1000:,.1f} | {c.cumulative_feed_kg/1000:,.1f} | {date(c.modeled_5kg_date)} | {date(c.first_MAB_violation_date)} | {c.removed_episodes} |")
-    lines += ["", "Submerged drops eligible weekly episodes 1,3,5,... and retains 2,4,6,...; numbering restarts each cycle.",
-        "Each same-week group is removed intact. With an odd episode count, slightly more than half are removed. Event-record reduction can differ from episode reduction.",
-        "The 50% assumption comes from an interview, not a universal literature estimate. Eligibility of known mechanical/thermal/bath records as lice treatments is an explicit export-context assumption; indication is not independently verified. Unknown/mixed-indication episodes are retained.",
+    lines += ["", "Submerged keeps a share R**beta of eligible weekly lice episodes, spread evenly; R is the pressure-weighted copepodid density at the submerged depth relative to 1-15 m (PreventLice), beta from the scenario configuration.",
+        "Each same-week group is removed intact. Event-record reduction can differ from episode reduction.",
+        "Eligibility of known mechanical/thermal/bath records as lice treatments is an explicit export-context assumption; indication is not independently verified. Unknown/mixed-indication episodes are retained.",
         "Removed episodes lose fasting, next-week TGC effects and treatment mortality together. Retained episodes use unchanged coverage and coefficients.",
         "Conventional, submerged and full-cycle semi-closed use the same PreventLice source. Semi-closed assumes a 35 m intake, perfect mixing and removes every eligible lice episode; uncertain/non-lice records remain. No transfer, biological bonus or increased stocking is introduced.",
         "Growth and survival benefits can bring MAB forward. Biomass after a violation is diagnostic and is not an achievable harvest forecast. No partial harvesting is simulated.",

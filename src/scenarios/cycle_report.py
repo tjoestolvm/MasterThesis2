@@ -30,6 +30,9 @@ def comparison_table(weekly, summary):
             remaining_fish=s.remaining_fish, remaining_biomass_t=s.remaining_biomass_kg/1000,
             cumulative_feed_t=s.cumulative_feed_kg/1000,
             retained_treatment_weeks=int(g.treatment_count.gt(0).sum()),
+            eligible_lice_weeks=getattr(s, 'eligible_episodes', float('nan')),
+            lice_exposure_ratio=getattr(s, 'lice_exposure_ratio', float('nan')),
+            retained_lice_share=getattr(s, 'retained_lice_share', float('nan')),
             treatment_weighted_exposure=g.treatment_coverage.sum(),
             peak_standing_biomass_t=g.peak_biomass_kg.max()/1000,
             capacity_status='pass' if g[['mab_ok','density_ok','fish_count_ok']].all().all() else 'failed',
@@ -62,7 +65,9 @@ def assumptions_table(cfg, strategies):
             'Temperature depth (m)':' → '.join(f'{t.depth_min_m}–{t.depth_max_m}' for t in specs),
             f'Background loss reference ({cfg.mortality_reference_weeks} weeks)':
                 ' → '.join(f'{100*c.baseline_cycle_mortality:g}%' for c in configs.values()),
-            'Treatment removal':{'conventional':'None','submerged':'Eligible weeks 1, 3, 5, …',
+            'Treatment removal':{'conventional':'None',
+                'submerged':(f'Keeps R^{s.lice_exposure_power:g} of eligible lice weeks (R = lice exposure at depth)'
+                             if getattr(s, 'lice_exposure_power', None) else 'Eligible weeks 1, 3, 5, …'),
                 'semi_closed':'All eligible lice weeks','staged':'All eligible lice weeks in nursery; none in open stage'}[s.technology],
             'Transfer weight (kg)':f'{s.transfer_weight_g/1000:g}' if s.technology=='staged' else 'Not applicable'}
     return pd.DataFrame(rows).rename_axis('Parameter').reset_index()

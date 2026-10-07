@@ -47,7 +47,11 @@ extrapolation. Cycles 4 and 5 are fully covered. Cycles 2 and 3 are excluded fro
 all matched comparisons due to unavailable earlier profiles. The original historical
 validation remains a separate workflow, not an additional strategy scenario.
 
-## Treatment schedules
+## Current treatment rule: site-specific lice exposure (approved 2026-10-06)
+
+The alternate-episode rule below is superseded. Submerged now keeps a share s = R^0.5 of eligible lice episodes, spread evenly (kept total = round(eligible x s)). R is the pressure-weighted copepodid density at 15-30 m relative to 1-15 m over the observed active weeks of the cycle (extension weeks past fallowing excluded), from PreventLice `meanCopDensity` (national lice model on NorKyst-800, Myksvoll et al. 2018; data to 19 m, extended with each week's log-linear fit over 5-19 m). For the analysed cycles s = 0.15-0.27 (73-85% of eligible lice treatments removed), consistent with full-scale submerged farming and published field reductions. Equations, justification and references: Section 2 of the [Word specification](../Naveide_mathematical_model.docx). Code: `src/production_strategies/submerged.py`; parameter `lice_exposure_power` in `config/scenarios/naveide.json`.
+
+## Treatment schedules (earlier alternate-episode rule, kept for regression tests)
 
 Group all same-week records into one episode because actual operation identifiers
 are unavailable. This can group distinct real operations and is an explicit data

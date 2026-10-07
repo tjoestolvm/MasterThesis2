@@ -22,6 +22,13 @@ class StrategyConfig:
 
     baseline_cycle_mortality: float | None = None
 
+    # Site-specific lice protection (submerged): keep R**power of eligible lice
+    # episodes, R = pressure-weighted copepodid density in the fish band relative
+    # to the reference band. None keeps the parity rule or all episodes.
+    lice_exposure_power: float | None = None
+    lice_reference_depth_min_m: int = 1
+    lice_reference_depth_max_m: int = 15
+
     def model_config(self, shared):
         """Derive explicit scenario parameters; keep shared defaults immutable."""
         changes = {name: getattr(self, name) for name in ("max_density_kg_m3", "cage_volume_m3", "cages", "baseline_cycle_mortality")
@@ -38,6 +45,15 @@ class StrategyConfig:
             raise ValueError("Depth band must use positive integer metres")
         if self.retained_episode_parity not in (None, 0, 1):
             raise ValueError("Episode parity must be 0, 1 or None")
+        if self.lice_exposure_power is not None:
+            if self.technology != "submerged":
+                raise ValueError("Lice-exposure treatment retention applies to submerged strategies only")
+            if self.retained_episode_parity is not None:
+                raise ValueError("Use either episode parity or lice-exposure retention, not both")
+            if not math.isfinite(self.lice_exposure_power) or self.lice_exposure_power <= 0:
+                raise ValueError("lice_exposure_power must be positive and finite")
+            if not 1 <= self.lice_reference_depth_min_m <= self.lice_reference_depth_max_m:
+                raise ValueError("Lice reference band must use positive, ordered depths")
         for name in ("max_density_kg_m3", "cage_volume_m3"):
             value = getattr(self, name)
             if value is not None and (not math.isfinite(value) or value <= 0):

@@ -1,0 +1,392 @@
+% ===== Chapter: Simulation model =====
+% DRAFT written against the model code (commit 5a0f258 + lice-exposure rule, 6 Oct 2026).
+% Paste into Chapters/06Methodology.tex. Chapter title is set in Main.tex.
+% Citation keys marked NEW are not yet in References.bib (add later).
+% Items marked [TODO] need a decision or a figure from you.
+
+\subsection{Overview and design principles}\label{sec:sim-overview}
+
+The simulation model translates publicly available site data into biological and economic outcomes for four production strategies at a given locality: conventional open-net cages, submerged cages, semi-closed cages and a staged strategy in which a semi-closed nursery is followed by open-net grow-out. The model follows one cohort of fish week by week from stocking to harvest and records growth, mortality, feed use, lice treatments and the capacity constraints that apply at the site. The resulting production outcomes are subsequently priced in a separate economic layer.
+
+Three design principles govern the model.
+
+\begin{enumerate}
+    \item \textbf{One shared biological model.} All strategies use the same equations for growth, treatment effects, mortality, feed and harvest. Differences in outcomes can therefore be attributed to differences in the conditions the fish experience, not to differences in how each technology is modelled.
+    \item \textbf{Technology changes only the inputs.} A production strategy is defined by the temperature the fish are exposed to, which of the historically reported lice treatments the fish would still require, the assumed background mortality, and the installed infrastructure. The biological equations are left unchanged.
+    \item \textbf{Economics is a separate layer.} The biological model writes a weekly record of physical quantities, such as smolts stocked, feed used, cages treated and fish harvested. The economic evaluation prices these quantities and never feeds back into the biology. Biological and economic assumptions can therefore be examined independently.
+\end{enumerate}
+
+The analytical sequence is
+\begin{equation}
+\begin{aligned}
+&\text{Site data} \;\rightarrow\; \text{Strategy inputs} \;\rightarrow\; \text{Biological model} \\
+&\;\rightarrow\; \text{Production outcomes} \;\rightarrow\; \text{Economic evaluation}.
+\end{aligned}
+\label{eq:sim-sequence}
+\end{equation}
+
+The model is implemented in Python and runs on weekly time steps. All parameters are stored in configuration files together with their unit, source and evidence status, and every model run records the input files and code versions used. An automated test suite checks the biological equations, the accounting identities and the economic calculations. The complete mathematical specification is given in Appendix~[TODO: label].
+
+% [TODO] Optional figure: flow diagram of the model (site data -> strategy inputs -> weekly biology -> economic_input -> economics).
+
+\subsection{Sites, production cycles and run horizon}\label{sec:sim-sites}
+
+\subsubsection{Sites}\label{sec:sim-site-selection}
+
+The model is applied to two localities with contrasting environmental conditions (Table~\ref{tab:sim-sites}). Naveide, in Austevoll, is the main case site. Kåholmen, at Hitra, is located further north in a cooler production area and serves as a second application of the same framework. The two sites share a common production setup, described below, but differ in temperature profile, lice exposure, treatment history and registered maximum allowed biomass (MTB).
+
+\begin{table}[H]
+\centering
+\caption{Sites included in the simulation.}
+\label{tab:sim-sites}
+\small
+\begin{tabular}{lllll}
+\hline
+Site & Locality no. & Municipality & Production area & Site MTB (t) \\
+\hline
+Naveide & 11611 & Austevoll & 3 (Karmøy--Sotra) & 3{,}120 \\
+Kåholmen & 12348 & Hitra & 6 (Nordmøre--Sør-Trøndelag) & 3{,}900 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Identification of production cycles}\label{sec:sim-cycles}
+
+Production cycles are identified from the weekly fallowing indicator in the public lice reports. A complete production cycle is defined as an uninterrupted sequence of weeks in which the site is reported as active, immediately preceded and followed by weeks reported as fallow. Weeks with an unknown status and gaps in the calendar break a sequence, so that a cycle is never inferred across missing information. The first active week is used as a proxy for the stocking date. The actual stocking date, number of fish and smolt weight are not publicly reported.
+
+A cycle can only be simulated if depth-resolved temperature and lice-larvae data cover every week of it. The PreventLice data used for this purpose span 2020--2025. The analysed cycles are therefore Naveide cycle~5 (stocked September 2022) and Kåholmen cycles~4 and~5 (stocked September 2020 and August 2022). % [TODO] Naveide cycle 4 (Aug 2020 - Nov 2021) is also covered by PreventLice and can be added.
+
+\subsubsection{Common production setup}\label{sec:sim-setup}
+
+To isolate the effect of site conditions and technology, every simulation starts from the same cohort: 600{,}000 smolts with a mean weight of 150~g. Conventional and submerged production use six cages of 60{,}806~m\textsuperscript{3}, corresponding to a circumference of approximately 160~m, with the regulatory density limit of 25~kg/m\textsuperscript{3} and a limit of 200{,}000 fish per cage. Fish are allocated equally between cages. The site MTB is the registered value for each locality (Table~\ref{tab:sim-sites}). Actual cage configurations at the two sites are not public, so the same setup is used at both sites.
+
+\subsubsection{Run horizon}\label{sec:sim-horizon}
+
+Each simulation starts in the first active week of the cycle. It continues until the cohort is harvested, but at most 52 weeks beyond the observed fallowing date, so that every strategy can reach the harvest target even if the modelled growth is slower than the actual production. The additional weeks must be consecutive source weeks with complete environmental data. Because the site was fallow or held a new cohort in those weeks, no treatment records are carried into them. The number of such weeks is reported for every strategy.
+
+\subsection{Biological model}\label{sec:sim-biology}
+
+The biological state of cage $j$ at the start of week $t$ is described by the number of fish $N_{j,t}$ and their mean individual weight $W_{j,t}$ in grams. Fish numbers are continuous expected values. Within each week the model applies, in this order: growth including any fasting, feed use, background mortality, treatment mortality, capacity checks and finally harvest or transfer. Mortality is applied after growth and is assumed to be independent of fish size.
+
+\subsubsection{Growth}\label{sec:sim-growth}
+
+Potential growth is taken from the growth table of Skretting (2012), as reproduced by \textcite{havbrukslare_forlonnsomhet}, which gives the daily growth rate in percent of body weight for 34 fish weights between 30 and 5{,}250~g and for temperatures between 1 and 20~\textdegree C. The full table is reproduced in Appendix~\ref{app:growth-table}. For a weight $W$ and temperature $T$ between the tabulated values $W_i, W_{i+1}$ and $T_k, T_{k+1}$, the daily growth rate is found by bilinear interpolation:
+\begin{equation}
+r(W,T) = \sum_{a=0}^{1}\sum_{b=0}^{1} \alpha_a \beta_b \, r_{i+a,\,k+b},
+\qquad
+\alpha_1 = \frac{W - W_i}{W_{i+1}-W_i},\;
+\beta_1 = \frac{T - T_k}{T_{k+1}-T_k},
+\label{eq:sim-interpolation}
+\end{equation}
+with $\alpha_0 = 1-\alpha_1$ and $\beta_0 = 1-\beta_1$. Outside the tabulated range the nearest tabulated rate is used. Such cases are recorded, and did not occur in the analysed production weeks.
+
+The weekly potential growth is obtained by applying the daily rate seven times at the mean temperature of the week, $T_t$, updating the weight each day:
+\begin{equation}
+U_0 = W_{j,t}, \qquad
+U_{n+1} = U_n \left( 1 + \frac{r(U_n, T_t)}{100} \right), \quad n = 0,\dots,6,
+\qquad
+G^0_{j,t} = U_7 - W_{j,t}.
+\label{eq:sim-potential-growth}
+\end{equation}
+
+Two factors reduce this potential growth. First, a lice treatment reduces growth in the following week. \textcite{walde2022} % NEW key
+estimate this effect as a reduction in the thermal growth coefficient (TGC) for each treatment method. To apply their estimates to the growth table, the relative loss they imply is computed with a reference TGC model and transferred to the table growth:
+\begin{equation}
+\phi_{j,t} = 1 - q_{t-1} + q_{t-1}\,
+\frac{g\!\left(W_{j,t},\, \max(0,\gamma+\delta_{t-1}),\, \theta_t\right)}{g\!\left(W_{j,t},\, \gamma,\, \theta_t\right)},
+\qquad
+g(W,\gamma,\theta) = \left( W^{1/3} + \frac{7\gamma\theta}{1000} \right)^3 - W,
+\label{eq:sim-recovery}
+\end{equation}
+where $q_{t-1}$ is the share of the cohort treated in the previous week, $\delta_{t-1}$ the TGC reduction of that treatment, $\gamma = 2.5$ the reference TGC and $\theta_t = \min(T_t, 14)$ the reference temperature. Without a treatment in the previous week, $\phi_{j,t}=1$.
+
+Second, fish are not fed for $d_t$ days around a treatment, and for $h_{j,t}$ days before harvest or transfer. Because the exact days are unknown, treatment and operational fasting are assumed to overlap as much as possible on the treated share of the cohort:
+\begin{equation}
+\psi_{j,t} = (1-q_t)\,\max\!\left(0,\, 1-\frac{h_{j,t}}{7}\right) + q_t \max\!\left(0,\, 1-\frac{\max(d_t, h_{j,t})}{7}\right).
+\label{eq:sim-fasting}
+\end{equation}
+The end-of-week weight is then
+\begin{equation}
+W^{+}_{j,t} = W_{j,t} + G^0_{j,t}\,\phi_{j,t}\,\psi_{j,t}.
+\label{eq:sim-weight}
+\end{equation}
+Fasting therefore scales the weekly gain proportionally. Weight loss during fasting and compensatory growth afterwards are not modelled.
+
+\subsubsection{Lice treatments}\label{sec:sim-treatments}
+
+Historical treatments are taken from the weekly lice reports for the site and cycle. Each reported treatment $e$ is assigned a coverage $q_e$, the share of the cohort treated: 1 if the whole site is treated, $k/C$ if $k$ of the site's $C$ cages are treated (capped at 1), 0.5 if the report states only that parts of the site were treated, and 0 if the scope is unknown. When several treatments are reported in the same week, it is unknown whether they concern the same cages. To avoid counting the same fish twice, the week is summarised by the largest coverage, the longest fasting period and the strongest growth reduction:
+\begin{equation}
+q_t = \max_{e \in E_t} q_e, \qquad
+d_t = \max_{e \in E_t} d_e, \qquad
+\delta_t = \min_{e \in E_t} \delta_e,
+\label{eq:sim-treatment-week}
+\end{equation}
+where $E_t$ is the set of treatments in week $t$. The fasting period and growth reduction by method are given in Table~\ref{tab:sim-treatment-params}.
+
+\subsubsection{Mortality}\label{sec:sim-mortality}
+
+Background mortality, which excludes treatment-related deaths, follows a U-shaped profile over the age of the cohort: elevated after sea transfer, lowest in the middle of the cycle and rising towards the end. For cohort age $k$ in weeks, the shape is
+\begin{equation}
+u_k = 0.65 + 1.35\, e^{-k/5} + \frac{0.85}{1 + e^{-(k-60)/7}},
+\label{eq:sim-mortality-shape}
+\end{equation}
+and the weekly probability of death is $b_t = a\,u_{\min(t,\,L-1)}$, where the scale $a$ is chosen such that the cumulative background mortality over a reference period of $L = 78$ weeks equals $\mu$:
+\begin{equation}
+\prod_{k=0}^{L-1} \left(1 - a\,u_k\right) = 1-\mu.
+\label{eq:sim-mortality-calibration}
+\end{equation}
+For open-net and submerged production $\mu = 10\%$. The shape is a transparent modelling assumption, not an estimated mortality curve.
+
+Treatments add a method-specific mortality. Using the excess daily mortality rates $\lambda_e$ reported by \textcite{walde2023} % NEW key
+(Table~\ref{tab:sim-treatment-params}), the probability that a treated fish dies within the seven days following treatment $e$ is $p_e = 1-\exp(-7\lambda_e)$. The weekly treatment mortality is the largest product of coverage and risk among the week's treatments,
+\begin{equation}
+p_t = \max_{e \in E_t} q_e\,p_e,
+\label{eq:sim-treatment-mortality}
+\end{equation}
+and deaths are calculated as
+\begin{equation}
+D^{b}_{j,t} = N_{j,t}\, b_t, \qquad
+D^{p}_{j,t} = \left(N_{j,t} - D^{b}_{j,t}\right) p_t, \qquad
+N^{+}_{j,t} = N_{j,t} - D^{b}_{j,t} - D^{p}_{j,t}.
+\label{eq:sim-deaths}
+\end{equation}
+Treatments for which the method or product cannot be identified are kept in the schedule but given no treatment mortality, which may understate losses.
+
+\begin{table}[H]
+\centering
+\caption{Treatment parameters by method.}
+\label{tab:sim-treatment-params}
+\small
+\begin{tabular}{lccc}
+\hline
+Method & Fasting $d_e$ (days) & TGC change $\delta_e$ & Excess mortality $\lambda_e$ (per day) \\
+\hline
+Thermal & 4 & $-0.415$ & 0.000766 \\
+Mechanical & 4 & $-0.395$ & 0.000646 \\
+Freshwater & 4 & $-0.365$ & 0.0000905 \\
+Bath, hydrogen peroxide & 4 & $-0.365$ & 0.000727 \\
+Bath, medicinal & 4 & $-0.365$ & 0.0000105 \\
+\hline
+\multicolumn{4}{p{14cm}}{\footnotesize Sources: TGC changes from \textcite{walde2022}; mortality rates from \textcite{walde2023}. Fasting days are a modelling assumption.} \\
+\end{tabular}
+\end{table}
+
+\subsubsection{Feed, biomass and capacity}\label{sec:sim-capacity}
+
+Feed use is proportional to the biomass gain of the fish alive at the start of the week,
+\begin{equation}
+F_{j,t} = \mathrm{FCR} \cdot \frac{N_{j,t}\left(W^{+}_{j,t} - W_{j,t}\right)}{1000},
+\label{eq:sim-feed}
+\end{equation}
+with a feed conversion ratio of 1.25 for all strategies. Every week, the model checks the site and cage limits before any harvest is credited. To be conservative, the standing biomass is evaluated with the number of fish before the week's deaths and the larger of the start and end weight:
+\begin{equation}
+P_{j,t} = \frac{N_{j,t}\,\max\!\left(W_{j,t}, W^{+}_{j,t}\right)}{1000},
+\qquad
+\sum_j P_{j,t} \le M, \qquad
+\frac{P_{j,t}}{V_j} \le \rho^{\max}, \qquad
+N_{j,t} \le N^{\max},
+\label{eq:sim-capacity}
+\end{equation}
+where $M$ is the site MTB, $V_j$ the cage volume, $\rho^{\max}$ the density limit and $N^{\max}$ the maximum number of fish per cage. If a limit is exceeded, the simulation stops and the breach is reported. Fish are never harvested early to avoid a breach.
+
+\subsubsection{Harvest}\label{sec:sim-harvest}
+
+All strategies use the same harvest rule. At the start of each week, the model forecasts the end-of-week mean weight assuming three days of pre-harvest fasting for the whole cohort. If this forecast reaches the target weight of 5~kg, the fasting is applied and all surviving fish are harvested at the end of the week:
+\begin{equation}
+I_t = \mathbf{1}\!\left( \frac{\sum_j N_{j,t}\,\hat{W}^{+}_{j,t}}{\sum_j N_{j,t}} \ge 5000 \right),
+\qquad
+h_{j,t} = 3\,I_t, \qquad
+H_{j,t} = N^{+}_{j,t}\,I_t,
+\label{eq:sim-harvest}
+\end{equation}
+where $\hat{W}^{+}_{j,t}$ is the forecast weight calculated with $h_{j,t}=3$ in Equation~\eqref{eq:sim-fasting}. If the forecast is below the target, the week is simulated without pre-harvest fasting and the decision is repeated the following week. The harvested live biomass is $Q_{j,t} = H_{j,t} W^{+}_{j,t} / 1000$ kg. Because the decision is made on weekly steps, the mean harvest weight can exceed 5~kg slightly. The rule harvests the whole cohort at once and ignores well-boat capacity and slaughter scheduling; it is a common reference rule rather than a description of actual harvest planning.
+
+\subsection{Representing the production strategies}\label{sec:sim-strategies}
+
+Table~\ref{tab:sim-strategies} summarises how the four strategies differ. Everything not listed in the table is identical across strategies.
+
+\begin{table}[H]
+\centering
+\caption{Inputs that differ between the production strategies.}
+\label{tab:sim-strategies}
+\small
+\begin{tabular}{p{3.2cm}p{2.6cm}p{2.6cm}p{2.6cm}p{2.9cm}}
+\hline
+ & Conventional & Submerged & Semi-closed & Semi-closed $\rightarrow$ open \\
+\hline
+Temperature exposure & 1--15 m & 15--30 m & 35 m (intake) & 35 m, then 1--15 m \\
+Lice treatments & As reported & Site-specific share $s = R^{0.5}$ kept & Eligible lice treatments removed & Removed in nursery only \\
+Background mortality $\mu$ & 10\% & 10\% & 2\% & 2\%, then 10\% \\
+Cages & 6 $\times$ 60{,}806 m\textsuperscript{3} & 6 $\times$ 60{,}806 m\textsuperscript{3} & 3 $\times$ 60{,}000 m\textsuperscript{3} & 1 nursery + 6 open \\
+Density limit & 25 kg/m\textsuperscript{3} & 25 kg/m\textsuperscript{3} & 45 kg/m\textsuperscript{3} & 45, then 25 kg/m\textsuperscript{3} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Temperature at fish depth}\label{sec:sim-depth-temperature}
+
+The temperature the fish experience is taken from the PreventLice dataset \parencite{albretsen2023preventlice}, % NEW key
+which provides daily modelled temperature at every metre of depth from the NorFjords160 ocean model. For a strategy with depth band $Z$ the weekly temperature is the mean over all days $n$ of the week and all integer depths in the band:
+\begin{equation}
+T_t = \frac{1}{7\,|Z|} \sum_{n=1}^{7} \sum_{z \in Z} T_{t,n,z}.
+\label{eq:sim-depth-temperature}
+\end{equation}
+Conventional cages use 1--15~m, submerged cages 15--30~m, and the semi-closed cage the water at its intake depth of 35~m. All days and depths must be available, and missing values are not filled. The bands are a modelling choice. They represent the depth range the fish occupy, not observed fish behaviour, and conventional production uses the same data source as the alternatives so that differences between data sources are not mistaken for technology effects.
+
+\subsubsection{Lice exposure and treatment reduction}\label{sec:sim-lice-rule}
+
+Submerged and semi-closed production reduce exposure to infective salmon lice, and therefore the need for delousing. The model represents this by removing a share of the treatments that were reported at the site under conventional production. A weekly group of treatment records is called an episode, and an episode is eligible for removal if its methods are known lice treatments (thermal, mechanical or bath) and the records give no indication of another purpose, such as amoebic gill disease. Uncertain or mixed episodes are always kept. Removing an episode removes its fasting, growth reduction and treatment mortality at the same time.
+
+For the submerged cage, the share of eligible episodes that is kept is derived from the site's own lice data. PreventLice provides the modelled density of infective lice larvae (copepodids) by depth, computed with the national salmon-lice model on the NorKyst-800 ocean model \parencite{myksvoll2018}. % NEW key
+The relative exposure of fish at 15--30~m compared with fish at 1--15~m is
+\begin{equation}
+R = \frac{\sum_t \bar{C}_{t,\,15\text{--}30}}{\sum_t \bar{C}_{t,\,1\text{--}15}},
+\label{eq:sim-lice-ratio}
+\end{equation}
+where $\bar{C}_{t,Z}$ is the mean copepodid density over the depth band in week $t$, and the sums run over the observed active weeks of the cycle, which is the period the treatment records come from. Taking the ratio of sums means that weeks with high infection pressure, which are the weeks that trigger treatments, dominate the result. The data extend to 19~m; below that depth the density is extended with the exponential decline fitted to each week's profile between 5 and 19~m, $C_{t,z} = \exp(a_t + b_t z)$. The share of eligible lice episodes kept is
+\begin{equation}
+s = R^{\beta}, \qquad \beta = 0.5,
+\label{eq:sim-lice-share}
+\end{equation}
+and the kept episodes are spread evenly through the cycle: episode $k$ is kept if $\lfloor ks + \tfrac{1}{2} \rfloor > \lfloor (k-1)s + \tfrac{1}{2} \rfloor$, which keeps $\operatorname{round}(Es)$ of $E$ eligible episodes.
+
+The rule rests on three findings. First, copepodids concentrate near the surface: model studies place 60--75\% of them in the upper five metres \parencite{coates2021}, % NEW key
+and in the PreventLice data density falls by about 18--20\% per metre. Second, lice counts on fish in cages protected to 0, 4, 8, 12 and 16~m fell by about 19\% per metre \parencite{oppedal2017}, % NEW key
+which supports the modelled depth profile. Third, the national lice models assume that infestation is proportional to the local copepodid density \parencite{sandvik2020, aldrin2017}, % NEW keys
+which motivates $R$ as the relative infestation of the submerged fish. Treatments are expected to respond less than proportionally, because part of the lice on a farm originate within the farm itself \parencite{aldrin2013} % NEW key
+and treatments follow regulatory thresholds; in one commercial cycle, halving the lice level reduced delousings by only 25\%, an elasticity of about 0.4 \parencite{oldham2022}. % NEW key
+The value $\beta = 0.5$ lies between this estimate and proportionality. For the analysed cycles the rule keeps 15--27\% of the eligible lice treatments and removes 73--85\%, which is consistent with full-scale submerged farming, where submerged cages were deloused once against three times for surface cages at the same site \parencite{atlantis2021}, % NEW key
+and with lice reductions of roughly 50--95\% reported in field trials \parencite{sievers2018, warrenmyers2022, barrett2020}. % NEW keys
+
+For the semi-closed cage, all eligible lice episodes are removed. This is supported by closed systems with deep water intake, which reduced lice by 98--99.7\% \parencite{nilsen2017}, % NEW key
+and by operational reports of semi-closed production without delousing \parencite{aquatraz2021}. % NEW key
+Treatments that are not eligible, such as in-feed treatments, are kept in every strategy.
+
+\subsubsection{Mortality and infrastructure}\label{sec:sim-strategy-params}
+
+Semi-closed production uses a background mortality of $\mu = 2\%$ over the 78-week reference period, informed by a reported mortality of 2.08\% for fish stocked at 1.65~kg in a semi-closed cage \parencite{aquatraz2021}. Extending this to a full cycle from 150~g is a modelling assumption. Submerged production keeps the conventional 10\%, as the evidence on mortality in submerged cages is mixed. The semi-closed strategy is modelled on the Aquatraz cage, with three units of 60{,}000~m\textsuperscript{3}, a density limit of 45~kg/m\textsuperscript{3} and water pumped from 35~m. Three units hold the cohort at 200{,}000 fish per unit and about 16.5~kg/m\textsuperscript{3} at peak biomass. Adequate oxygen supply in the semi-closed cage and functioning air access in the submerged cage are assumed rather than modelled.
+
+\subsubsection{Semi-closed nursery followed by open grow-out}\label{sec:sim-staged}
+
+In the staged strategy, the whole cohort starts in one semi-closed nursery unit of 60{,}000~m\textsuperscript{3}. At the start of each week the model forecasts the end-of-week weight with three days of transfer fasting, and the fish are transferred in the first week in which this forecast reaches 1{,}000~g. All surviving fish are moved to six open cages in equal numbers, with unchanged mean weight:
+\begin{equation}
+N_{j,t+1} = \frac{N^{+}_{\text{nursery},t}}{6}, \qquad
+W_{j,t+1} = W^{+}_{\text{nursery},t}.
+\label{eq:sim-transfer}
+\end{equation}
+No additional mortality is assigned to the transfer. The transfer only takes place if the receiving cages can hold the fish within their limits. After transfer, the fish experience conventional conditions: 1--15~m temperature, the historically reported treatments and the conventional background mortality profile. The age of the cohort is carried over, so the mortality profile continues from the age at transfer rather than restarting. The nursery is additional infrastructure, and its limit of 600{,}000 fish is an assumption that has not been verified against manufacturer specifications.
+
+\subsection{Economic evaluation}\label{sec:sim-economics}
+
+The economic evaluation compares the strategies by their cost per kilogram of gutted salmon and by their annual profit under alternative salmon prices. All values are in 2024 NOK. Licence costs are excluded, as the site's MTB is the same for every strategy.
+
+\subsubsection{Repeating production cycle and discounting}\label{sec:sim-cycle}
+
+The strategies differ in cycle length and in how much capital they require. To compare them on equal terms, each strategy is evaluated as a production cycle that repeats indefinitely: stocking at time $\tau = 0$, $T_p$ weeks of production as simulated, and a fallow period of $T_f = 10$ weeks before the next stocking. The fallow length is the median planned fallow period in Mattilsynet's published operation plans \parencite{mattilsynet2026}. % NEW key
+The cycle length is $T_c = T_p + T_f$. Smolts are paid at stocking; all other cash flows occur at the end of week $\tau = 1,\dots,T_c$ and are discounted with a real annual rate $r_d = 7\%$:
+\begin{equation}
+v_\tau = (1 + r_d)^{-\tau/52}.
+\label{eq:sim-discount}
+\end{equation}
+
+\subsubsection{Costs}\label{sec:sim-costs}
+
+Variable costs follow directly from the biological model:
+\begin{equation}
+\begin{aligned}
+C^{\text{feed}}_\tau &= P^{\text{feed}} F_\tau, &\qquad
+C^{\text{smolt}}_0 &= P^{\text{smolt}} N_0, \\
+C^{\text{harv}}_\tau &= \left(P^{\text{harv}} + O\right) Y Q_\tau, &\qquad
+C^{\text{treat}}_\tau &= P^{\text{treat}}\, q_\tau\, c_{\text{stage}(\tau)},
+\end{aligned}
+\label{eq:sim-variable-costs}
+\end{equation}
+where $F_\tau$ is feed in kg, $N_0$ the number of smolts, $Q_\tau$ the live harvest in kg and $Y$ the yield of gutted fish per kg live weight. $O$ covers other operating costs and insurance per kg gutted. A week with retained treatments counts as one treatment of $q_\tau c$ cages, where $c$ is the number of cages in use at that stage.
+
+Infrastructure consists of site components $i$ (feed barge and workboat) and per-cage components $l$ of each installed technology $k$ with $c_k$ cages. Each investment $I$ with economic life $n$ is converted to an equal annual capital charge with the capital recovery factor $\kappa(n)$. Maintenance is a share $m$ of the investment, energy $e_k$ is charged per cage-year at electricity price $P^{\text{el}}$, and labour depends on base staffing $Z$ plus technology-specific extra staffing $z_k$:
+\begin{equation}
+A^{\text{cap}} = \sum_i I_i\,\kappa(n_i) + \sum_k c_k \sum_l I_{kl}\,\kappa(n_{kl}),
+\qquad
+\kappa(n) = \frac{r_d}{1-(1+r_d)^{-n}},
+\label{eq:sim-capital}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+A^{\text{maint}} &= m^{\text{site}} \sum_i I_i + \sum_k c_k\, m_k \sum_l I_{kl}, \\
+A^{\text{en}} &= \sum_k c_k\, e_k\, P^{\text{el}}, \qquad
+A^{\text{lab}} = P^{\text{lab}} \Big( Z + \sum_k z_k \Big).
+\end{aligned}
+\label{eq:sim-annual-costs}
+\end{equation}
+Each annual amount $A$ is converted to the weekly payment $a$ with the same present value,
+\begin{equation}
+a = A \,\frac{r_w}{(1+r_w)^{52}-1}, \qquad r_w = (1+r_d)^{1/52} - 1.
+\label{eq:sim-weekly-charge}
+\end{equation}
+Capital, maintenance and labour are charged in every week of the cycle, including fallow, while energy is charged only while fish are in the sea. The submerged cage carries the conventional cage components plus an additional investment for submergence. The staged strategy carries both the nursery unit and the six open cages throughout the cycle. Table~\ref{tab:sim-econ-params} lists the parameter values.
+
+\begin{table}[H]
+\centering
+\caption{Economic parameters (2024 NOK).}
+\label{tab:sim-econ-params}
+\small
+\begin{tabular}{p{5.4cm}p{3.6cm}p{4.8cm}}
+\hline
+Parameter & Value & Source \\
+\hline
+Real discount rate $r_d$ & 7\% & Mowi cost of capital, adjusted \\
+Gutted yield $Y$ & 0.833 kg/kg live & NS 9417:2023 \\
+Feed price & 19.73 NOK/kg & \textcite{fiskeridirektoratet2025profitability} \\
+Smolt price (150 g) & 26 NOK/fish & \textcite{fiskeridirektoratet2025keyfigures}, proxy \\
+Harvest and slaughter & 5.25 NOK/kg gutted & \textcite{fiskeridirektoratet2025profitability} \\
+Other operating costs incl. insurance $O$ & 15.07 NOK/kg gutted & \textcite{fiskeridirektoratet2025profitability} \\
+Treatment, per treated cage & 100{,}000 NOK & Assumption \\
+Labour & 6 FTE $\times$ 1.07 MNOK; +1 FTE semi-closed & \textcite{fiskeridirektoratet2025profitability}; \textcite{bjorndal2018} \\
+Conventional cage (ring, net, equipment) & 3.80 MNOK; 8/3/3 years & \textcite{bjorndal2018}, indexed \\
+Feed barge / workboat (per site) & 25.4 / 0.57 MNOK; 10 years & \textcite{bjorndal2018}, indexed \\
+Submerged extra investment & 1.0 MNOK per cage; 10 years & \textcite{iversen2017} \\
+Semi-closed cage & 58.3 MNOK; 15 years & Manufacturer; \textcite{aquatraz2021} \\
+Maintenance & 5\% (open, submerged, site); 2\% (semi-closed) & \textcite{bjorndal2018}; assumption \\
+Semi-closed pumping energy & 460 MWh per cage-year & Manufacturer specification \\
+Electricity price & 0.85 NOK/kWh & SSB, plus grid and tax (assumption) \\
+Fallow $T_f$ & 10 weeks & \textcite{mattilsynet2026} \\
+\hline
+\end{tabular}
+\end{table}
+% [TODO] Consider moving this table to an appendix with full source details.
+
+\subsubsection{Comparison metrics}\label{sec:sim-metrics}
+
+The main metric is the levelised production cost (LCOP), the present value of all costs divided by the present value of the gutted harvest over one cycle:
+\begin{equation}
+\text{LCOP} = \frac{\sum_{\tau=0}^{T_c} C_\tau\, v_\tau}{\sum_{\tau=0}^{T_c} Y Q_\tau\, v_\tau},
+\label{eq:sim-lcop}
+\end{equation}
+where $C_\tau$ is the sum of all cost categories in week $\tau$. The LCOP is the constant salmon price at which a strategy breaks even, and it can be decomposed by cost category. It does not require a salmon price, and the conventional result can be compared with the industry cost reported by \textcite{fiskeridirektoratet2025profitability}.
+
+Because a strategy with higher cost per kilogram may still produce more per year, the strategies are also compared by their equivalent annual value (EAV) at salmon prices $\pi$ of 75, 100 and 125~NOK per kg gutted:
+\begin{equation}
+\text{NPV}(\pi) = \sum_{\tau} \left( \pi\, Y Q_\tau - C_\tau \right) v_\tau,
+\qquad
+\text{EAV}(\pi) = \text{NPV}(\pi)\, \frac{r_d}{1-(1+r_d)^{-T_c/52}}.
+\label{eq:sim-eav}
+\end{equation}
+The EAV expresses the net present value of one cycle as an equivalent annual amount, which makes strategies with different cycle lengths comparable. The price scenarios are not forecasts.
+
+\subsubsection{Sensitivity analysis}\label{sec:sim-sensitivity}
+
+The robustness of the cost ranking is examined by changing one parameter at a time: a real discount rate of 4\% \parencite{finansdep2021} % NEW key
+and of 10\%, maintenance of 5\% of investment for the semi-closed cage, six instead of three semi-closed units, and an extra investment of 3.3~MNOK per submerged cage, based on the investment budget in a development-licence application for full-scale submerged farming \parencite{atlantis2021}. A cage-count change affects only the economic evaluation; the biology is unaffected because the density limit is not binding.
+
+\subsection{Model assumptions and limitations}\label{sec:sim-limitations}
+
+The model is a conditional comparison, not a forecast of site performance. The most important simplifications are:
+
+\begin{itemize}
+    \item \textbf{No observed production data.} Stocking dates, fish numbers, smolt weights and biomass are not public. Growth can therefore only be checked for plausibility against observed fallowing dates (Chapter~\ref{ch:validation}).
+    \item \textbf{Modelled environmental data.} Temperatures and lice-larvae densities come from ocean and lice models, not from measurements at the cages. The lice model may overstate near-surface lice in inner fjords \parencite{myksvoll2018}.
+    \item \textbf{No lice population dynamics.} Treatment schedules are derived from the reported history at the site rather than simulated from lice counts and thresholds.
+    \item \textbf{Assumed technical conditions.} Oxygen supply in the semi-closed cage, air access in the submerged cage and the physical suitability of each site (for example water depth) are assumed rather than modelled.
+    \item \textbf{Idealised operations.} The harvest rule ignores well-boat capacity and slaughter scheduling, and the economic evaluation assumes identical repeating cycles. In practice, coordinated fallowing may prevent a shorter cycle from adding production.
+    \item \textbf{Cost data for new technologies.} Investment costs for semi-closed and submerged cages come from manufacturer figures and licence applications rather than realised project accounts.
+\end{itemize}

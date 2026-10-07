@@ -15,7 +15,7 @@
     "assume_reported_delousing_indication": true,
     "minimum_site_depth_m": 60,
     "air_access_assumed": true,
-    "retained_episode_parity": 1
+    "lice_exposure_power": 0.5
   },
   {
     "scenario_id": "semi_closed",

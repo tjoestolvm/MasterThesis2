@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "started_utc": "2026-10-05T14:28:05.477269+00:00",
+  "started_utc": "2026-10-06T13:49:50.719376+00:00",
   "site": {
     "locality_id": 12348,
     "name": "K\u00e5holmen",
@@ -80,7 +80,10 @@
       "max_density_kg_m3": null,
       "cage_volume_m3": null,
       "cages": null,
-      "baseline_cycle_mortality": null
+      "baseline_cycle_mortality": null,
+      "lice_exposure_power": null,
+      "lice_reference_depth_min_m": 1,
+      "lice_reference_depth_max_m": 15
     },
     {
       "scenario_id": "submerged",
@@ -88,7 +91,7 @@
       "temperature_source": "preventlice",
       "depth_min_m": 15,
       "depth_max_m": 30,
-      "retained_episode_parity": 1,
+      "retained_episode_parity": null,
       "assume_reported_delousing_indication": true,
       "minimum_site_depth_m": 60,
       "air_access_assumed": true,
@@ -96,7 +99,10 @@
       "max_density_kg_m3": null,
       "cage_volume_m3": null,
       "cages": null,
-      "baseline_cycle_mortality": null
+      "baseline_cycle_mortality": null,
+      "lice_exposure_power": 0.5,
+      "lice_reference_depth_min_m": 1,
+      "lice_reference_depth_max_m": 15
     },
     {
       "scenario_id": "semi_closed",
@@ -112,7 +118,10 @@
       "max_density_kg_m3": 45,
       "cage_volume_m3": 60000,
       "cages": 3,
-      "baseline_cycle_mortality": 0.02
+      "baseline_cycle_mortality": 0.02,
+      "lice_exposure_power": null,
+      "lice_reference_depth_min_m": 1,
+      "lice_reference_depth_max_m": 15
     },
     {
       "scenario_id": "semi_closed_to_open",
@@ -130,7 +139,10 @@
         "max_density_kg_m3": 45,
         "cage_volume_m3": 60000,
         "cages": 3,
-        "baseline_cycle_mortality": 0.02
+        "baseline_cycle_mortality": 0.02,
+        "lice_exposure_power": null,
+        "lice_reference_depth_min_m": 1,
+        "lice_reference_depth_max_m": 15
       },
       "growout": {
         "scenario_id": "conventional_matched",
@@ -146,7 +158,10 @@
         "max_density_kg_m3": null,
         "cage_volume_m3": null,
         "cages": null,
-        "baseline_cycle_mortality": null
+        "baseline_cycle_mortality": null,
+        "lice_exposure_power": null,
+        "lice_reference_depth_min_m": 1,
+        "lice_reference_depth_max_m": 15
       },
       "transfer_weight_g": 1000.0,
       "transfer_fasting_days": 3.0,
@@ -432,13 +447,13 @@
   },
   "selected_cycle_id": 5,
   "max_extension_weeks": 52,
-  "finished_utc": "2026-10-05T14:28:07.535190+00:00",
+  "finished_utc": "2026-10-06T13:49:53.966028+00:00",
   "input_sha256": {
     "data\\lusekoordinering\\12348_timeseries.csv": "b7f8e4fe8aa0173fa7a12c18e5f1c8550ea6b462ff1c56c3b96b4d7b7fe0bfe3",
     "data\\PreventLice\\site_12348_raw.csv": "a294f8371c86809fd1b1b186889d30c71d49f0708acb4c58341dc118de157ef3",
-    "config\\scenarios\\naveide.json": "ebaaeea4b98a765fa72920f68f274d756829a5f9da38214028f628c9eeee07d1",
+    "config\\scenarios\\naveide.json": "4d271a3054f3bdc16e98c964ebb8dbd68bbcf63466b1bca0dd1221a4a8e996a7",
     "config\\scenarios\\kaholmen_setup.json": "8af8116193ff3db416f93c0b8a47100e5bdb4776568702f26887991a467797b2",
-    "config\\sites.json": "3912c4b4096fca48759e9f8f1ec31b71759a3b61dd78464469a59bb61e01c3bf",
+    "config\\sites.json": "4339d10ba3d8e1627bf504ef7715479b5422af7a5617dbb3f0df12d5ebf63533",
     "run_strategy_comparison.py": "afcedf838fb87ff717225b12fcad07117efe69e8eb520b237e301883d9b31b7b",
     "run_harvest_comparison.py": "4cc1518317606c01dfe9585e574744f1170ff95cfebaf35f52be0dd0982f7bea",
     "src\\aquaculture_model\\__init__.py": "54cee1715a9d51fc8e853c07fb45b7ecf8826faacb78787683db7b64b2a4a655",
@@ -459,23 +474,24 @@
     "src\\economics\\cashflows.py": "6d976352593dca605c95266f2a1ca8c66c4d52f16bbdbce2504415318d45a0df",
     "src\\economics\\metrics.py": "fdda1b8708ca5710a36ce4d6fd83609076fd4f3b4b1f627fb15161ff0d50877a",
     "src\\economics\\parameters.py": "2e85fbee59ab5b487194e57eaaa48c3c65f239352e40d09c08d98f65210e8234",
-    "src\\economics\\report.py": "13bd85cee7867ea18456eb6fb2be9e3a2af32493123f6217431e141b9f7922c3",
+    "src\\economics\\report.py": "630ef678f41892da5d29668268cbf8f341e3a4ee7a4a0b7c6fed088d055afaa5",
+    "src\\economics\\sensitivity.py": "eef772a6c16fa923dd57117a04f45b047338644c35f03934fca3b20ec71159a0",
     "src\\naveide_model\\__init__.py": "e7b61a46192d368433401b0c1c83ba1b2da875a8c06ab11b7a6eaffdbaa62102",
     "src\\naveide_model\\model.py": "1d89caaededb8d1af39a49447ff96d0e03e2e1d7efa198331d212f0116b5d897",
     "src\\production_strategies\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "src\\production_strategies\\base.py": "f74e5bbca4175f35d347be795b9f2099cd3bacaf73257b266f75243eb0c51a83",
+    "src\\production_strategies\\base.py": "a77c0a4f713dd7f963e2710d39e6a7c30c91a4464a9e8e3d7ef75d5cbad1d8e7",
     "src\\production_strategies\\conventional.py": "a72dd4fce6f338b3456df6b6f15552119a90cde76265baf649b32d6217dd21b5",
     "src\\production_strategies\\semi_closed.py": "9bab11baa1cc5ba89e79c44db236560e4b60881489debeaed23f5f384860a51d",
     "src\\production_strategies\\staged.py": "5bda8d35929490951f173442a90ebed322d93f42838f8f8700bea13bebec4e3f",
-    "src\\production_strategies\\submerged.py": "e100cf4eea4e23d207f455d6fcd5c031ac225cdcc2c74ac102897b941fd2b1a4",
+    "src\\production_strategies\\submerged.py": "dfe9da0f394fab063891323f38a0f9af46ee80938f5549cb128c591636960f9b",
     "src\\production_strategies\\transfer.py": "e95f9be9c956928aec469d91e7622aacad58bcf06b936f3f4b9184e361087040",
     "src\\scenarios\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "src\\scenarios\\comparison.py": "c8895929c534d1b315cc7fe3741386d8bc4a1c84f0e54171fb18962ec94bff27",
-    "src\\scenarios\\cycle_report.py": "1aed1e22492d2a2bd6fb6a27db5bb60a08e82e646c253c01d079af87d4e1a0e2",
+    "src\\scenarios\\comparison.py": "b4074257d6ff6cc7fa55547d4fffcb7b7dbb136de6064521b18903a80ff6af67",
+    "src\\scenarios\\cycle_report.py": "fed7fffb84d67c3d2e0fb6f638f46a0487792222de8d262e8404ae4dc1a4f301",
     "src\\scenarios\\economic_input.py": "b1880fcd3378c9cb581917e23c2b82cb4bc615530dbac32f18820e847e4c88ce",
     "src\\scenarios\\figures.py": "2218903dfbb34e1e855f8afaa1265eb6ce6ad2a673f2120e63a7f6a109f3c91e",
     "src\\scenarios\\harvest_report.py": "5d19e3799645bd106b701bfcbf4cc8c1594992338b8317429d67de2c7d72cf88",
-    "src\\scenarios\\runner.py": "5939344bfd717f0b076fa93347f3849e27478c1a5da7b79fd5521de3e0443fd7",
+    "src\\scenarios\\runner.py": "a38ff56cab3445b67ae5814198a3e205eb8203335c6d82925e82c38f1e882d5f",
     "config\\scenarios\\semi_closed_to_open.json": "c0b8ea9d445c3e3e98025c07610a53a1c37a7d0cdd5940996818fd6d50d277f7",
     "data\\growth\\skretting_2012_sgr.csv": "1ef14aaa5a0f84e6294f4d10874b73851eb13ad490dfe883f2cbc89089ed240d",
     "data\\growth\\skretting_2012_source.json": "2aab0db693ce57ac6a7203a39f3cf96b0d42c63ed61784e726f4ceee349ea494"
@@ -494,6 +510,14 @@
     "details/treatment_schedule_audit.csv",
     "details/weekly_results.csv",
     "economic_input.csv",
+    "economics/REPORT.md",
+    "economics/cost_breakdown.png",
+    "economics/cost_summary.csv",
+    "economics/details/weekly_cashflows.csv",
+    "economics/parameters.csv",
+    "economics/run_manifest.json",
+    "economics/sensitivity.csv",
+    "economics/sensitivity.png",
     "growth_and_temperature.png",
     "run_manifest.json"
   ]

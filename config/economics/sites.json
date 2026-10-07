@@ -3,18 +3,50 @@
   "sites": {
     "naveide": {
       "fallow_weeks": {
-        "value": 33,
+        "value": 10,
         "unit": "weeks",
-        "source": "User-approved 2026-10-05. Median of observed fallow periods in the Lusedata export for 11611, 2015-2025 (30, 51, 33, 41, 19 weeks). Sensitivity: 9 weeks (legal minimum, akvakulturdriftsforskriften §40)",
-        "status": "data"
+        "source": "User decision 2026-10-06: 10 weeks for all sites. Supported by Mattilsynet's active driftsplaner (open API, retrieved 2026-10-06): median planned fallow 9.75 weeks (56 periods, data/mattilsynet/driftsplaner_aktive_2026-10-06.json). Legal minimum is two months (akvakulturdriftsforskriften §40). Observed Lusedata gaps (median 24-33 weeks) likely include idle periods beyond fallowing",
+        "status": "assumption"
       }
     },
     "kaholmen": {
       "fallow_weeks": {
-        "value": 24,
+        "value": 10,
         "unit": "weeks",
-        "source": "User-approved 2026-10-05. Median of observed fallow periods in the Lusedata export for 12348, 2015-2025 (23, 14, 24, 33, 45 weeks). Sensitivity: 9 weeks (legal minimum)",
-        "status": "data"
+        "source": "User decision 2026-10-06: 10 weeks for all sites. Supported by Mattilsynet's active driftsplaner (open API, retrieved 2026-10-06): median planned fallow 9.75 weeks (56 periods, data/mattilsynet/driftsplaner_aktive_2026-10-06.json). Legal minimum is two months (akvakulturdriftsforskriften §40). Observed Lusedata gaps (median 24-33 weeks) likely include idle periods beyond fallowing",
+        "status": "assumption"
+      }
+    },
+    "rundreimstranda": {
+      "fallow_weeks": {
+        "value": 10,
+        "unit": "weeks",
+        "source": "User decision 2026-10-06: 10 weeks for all sites. Supported by Mattilsynet's active driftsplaner (open API, retrieved 2026-10-06): median planned fallow 9.75 weeks (56 periods, data/mattilsynet/driftsplaner_aktive_2026-10-06.json). Legal minimum is two months (akvakulturdriftsforskriften §40). Observed Lusedata gaps (median 24-33 weeks) likely include idle periods beyond fallowing",
+        "status": "assumption"
+      }
+    },
+    "hestholmen": {
+      "fallow_weeks": {
+        "value": 10,
+        "unit": "weeks",
+        "source": "User decision 2026-10-06: 10 weeks for all sites. Supported by Mattilsynet's active driftsplaner (open API, retrieved 2026-10-06): median planned fallow 9.75 weeks (56 periods, data/mattilsynet/driftsplaner_aktive_2026-10-06.json). Legal minimum is two months (akvakulturdriftsforskriften §40). Observed Lusedata gaps (median 24-33 weeks) likely include idle periods beyond fallowing",
+        "status": "assumption"
+      }
+    },
+    "grasholman": {
+      "fallow_weeks": {
+        "value": 10,
+        "unit": "weeks",
+        "source": "User decision 2026-10-06: 10 weeks for all sites. Supported by Mattilsynet's active driftsplaner (open API, retrieved 2026-10-06): median planned fallow 9.75 weeks (56 periods, data/mattilsynet/driftsplaner_aktive_2026-10-06.json). Legal minimum is two months (akvakulturdriftsforskriften §40). Observed Lusedata gaps (median 24-33 weeks) likely include idle periods beyond fallowing",
+        "status": "assumption"
+      }
+    },
+    "skarvberget": {
+      "fallow_weeks": {
+        "value": 10,
+        "unit": "weeks",
+        "source": "User decision 2026-10-06: 10 weeks for all sites. Supported by Mattilsynet's active driftsplaner (open API, retrieved 2026-10-06): median planned fallow 9.75 weeks (56 periods, data/mattilsynet/driftsplaner_aktive_2026-10-06.json). Legal minimum is two months (akvakulturdriftsforskriften §40). Observed Lusedata gaps (median 24-33 weeks) likely include idle periods beyond fallowing",
+        "status": "assumption"
       }
     }
   }

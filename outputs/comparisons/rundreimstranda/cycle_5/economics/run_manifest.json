@@ -1,0 +1,23 @@
+{
+  "status": "complete",
+  "finished_utc": "2026-10-06T13:49:56.053796+00:00",
+  "site": "rundreimstranda",
+  "cycle_id": 5,
+  "biology_manifest_sha256": "8098f2e0e2ff25191902f048696c7f53f4f305e53d8469173019710917cb8af2",
+  "economic_input_sha256": "b465b5d5a7bf04fbd02a8dc5428768a203b7fab6adf3289298a4628c6f2b159d",
+  "parameter_sha256": {
+    "shared.json": "139d9f2efd98b54885d2df2edd20abf14ebf3565bcfac4f2df1b10e3a16f982f",
+    "technologies.json": "ad34852ac78db338bfe5000bcd5f4df71302d9acac030bff04f4074f4c03165f",
+    "sites.json": "bcea07be9837c3d79685a395a40e9c0f95eb8c7faee65f4dae93c9e4710680e5",
+    "sensitivity.json": "29f082b129bc88e16883ed0f2098512b682df2086ee950632f1dfbb1dc095496"
+  },
+  "code_sha256": {
+    "run_economic_comparison.py": "7933e421b8a0641898d5b3f4f7d16b3ca579a9102bd5cc2f05878feb8fe73ba9",
+    "src\\economics\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src\\economics\\cashflows.py": "6d976352593dca605c95266f2a1ca8c66c4d52f16bbdbce2504415318d45a0df",
+    "src\\economics\\metrics.py": "fdda1b8708ca5710a36ce4d6fd83609076fd4f3b4b1f627fb15161ff0d50877a",
+    "src\\economics\\parameters.py": "2e85fbee59ab5b487194e57eaaa48c3c65f239352e40d09c08d98f65210e8234",
+    "src\\economics\\report.py": "630ef678f41892da5d29668268cbf8f341e3a4ee7a4a0b7c6fed088d055afaa5",
+    "src\\economics\\sensitivity.py": "eef772a6c16fa923dd57117a04f45b047338644c35f03934fca3b20ec71159a0"
+  }
+}

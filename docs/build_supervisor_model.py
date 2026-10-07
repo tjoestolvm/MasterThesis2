@@ -23,12 +23,22 @@ def node(tag, text=None, **attrs):
     e = E.Element(f'{{{ns}}}{name}', {f'{{{ns}}}{k}': str(v) for k, v in attrs.items()})
     e.text = text
     return e
+# Office Math allows <m:e> only directly under these structures; elsewhere
+# (inside another m:e, m:num, m:den, m:sub, m:sup, m:oMath) its children are inlined.
+E_PARENTS = {f'{{{M}}}{n}' for n in ('d', 'nary', 'sSub', 'sSup')}
+XML_SPACE = '{http://www.w3.org/XML/1998/namespace}space'
 def add(parent, *children):
     for child in children:
         if isinstance(child, str): child = run(child)
-        parent.append(child)
+        if child.tag == f'{{{M}}}e' and parent.tag not in E_PARENTS:
+            parent.extend(list(child))
+        else:
+            parent.append(child)
     return parent
-def run(text): return add(node('m:r'), node('m:t', str(text)))
+def text_node(tag, text):
+    # Keep leading/trailing spaces (e.g. ' ;   ' separators) visible in Word.
+    t = node(tag, str(text)); t.set(XML_SPACE, 'preserve'); return t
+def run(text): return add(node('m:r'), text_node('m:t', text))
 def seq(*x): return add(node('m:e'), *x)
 def sub(x, s): return add(node('m:sSub'), seq(x), add(node('m:sub'), s))
 def sup(x, s): return add(node('m:sSup'), seq(x), add(node('m:sup'), s))
@@ -41,7 +51,7 @@ doc = node('w:document'); body = E.SubElement(doc, f'{{{W}}}body')
 def p(text='', style=None):
     el = node('w:p')
     if style: el.append(add(node('w:pPr'), node('w:pStyle', val=style)))
-    add(el, add(node('w:r'), node('w:t', text)))
+    add(el, add(node('w:r'), text_node('w:t', text)))
     body.append(el)
     return el
 def page(title):
@@ -61,7 +71,8 @@ def table(headers, rows, widths=None):
     borders = node('w:tblBorders')
     for side in ('top','left','bottom','right','insideH','insideV'):
         borders.append(node('w:'+side, val='single', sz=4, color='D5DDE5'))
-    t.append(add(node('w:tblPr'), node('w:tblW', w=9600, type='dxa'), node('w:tblLayout', type='fixed'), borders))
+    # Schema order: tblW, tblBorders, tblLayout.
+    t.append(add(node('w:tblPr'), node('w:tblW', w=9600, type='dxa'), borders, node('w:tblLayout', type='fixed')))
     t.append(add(node('w:tblGrid'), *[node('w:gridCol', w=x) for x in widths]))
     for i, row in enumerate([headers] + list(rows)):
         tr = node('w:tr'); props = add(node('w:trPr'), node('w:cantSplit'))
@@ -69,10 +80,10 @@ def table(headers, rows, widths=None):
         tr.append(props)
         for width, value in zip(widths, row):
             tc = node('w:tc'); pr = add(node('w:tcPr'), node('w:tcW', w=width, type='dxa'))
-            if i == 0: pr.append(node('w:shd', fill='E8EFF5'))
+            if i == 0: pr.append(node('w:shd', val='clear', color='auto', fill='E8EFF5'))
             tc.append(pr)
             pp = add(node('w:p'), add(node('w:pPr'), node('w:pStyle', val='TableText')))
-            pp.append(add(node('w:r'), node('w:t', str(value))))
+            pp.append(add(node('w:r'), text_node('w:t', value)))
             tc.append(pp); tr.append(tc)
         t.append(tr)
     body.append(t)
@@ -80,6 +91,7 @@ def table(headers, rows, widths=None):
 c = ModelConfig()
 setup = json.loads((ROOT/'config/scenarios/naveide_setup.json').read_text(encoding='utf-8-sig'))
 strategies = json.loads((ROOT/'config/scenarios/naveide.json').read_text(encoding='utf-8-sig'))
+beta = next(x['lice_exposure_power'] for x in strategies if x['technology'] == 'submerged')
 sites = json.loads((ROOT/'config/sites.json').read_text(encoding='utf-8-sig'))
 site_setups = {k: json.loads((ROOT/v['setup']).read_text(encoding='utf-8-sig')) for k, v in sites.items()}
 site_mab = lambda k: site_setups[k].get('site_mab_kg', c.site_mab_kg)
@@ -108,7 +120,7 @@ table(['Symbol', 'Meaning / unit'], [
 p('Interpretation. Activity/fallowing dates are available, but observed fish weights, stocking and mortality are not. Results are conditional scenario comparisons and historical plausibility checks, not validated predictions of site production or profitability. Section 8 prices the biological scenarios; Sections 1–7 do not depend on it.')
 
 page('1. Temperature and individual growth')
-p('PreventLice exposure is the uniform average over every integer depth in the selected band and every day of the source week. All seven days and all selected depths must be available; the comparison does not fill missing profiles. These are environmental model inputs, not observations of fish occupancy.')
+p('PreventLice exposure is the uniform average over every integer depth in the selected band and every day of the source week. All seven days and all selected depths must be available; the comparison does not fill missing profiles. These are environmental model inputs, not observations of fish occupancy. In the PreventLice dataset [22], temperature, salinity and currents come from the NorFjords160 ocean model; copepodid (infective lice larvae) density comes from the national salmon-lice model coupled to NorKyst-800 [23] and is available down to 19 m.')
 eq(sub('T','t'), ' = ', frac('1', seq('7', sub('n','z'))), sumop('∑','d = 1','7',sumop('∑','z ∈ Z','',sub('T','t,d,z'))))
 p('Potential growth uses the Skretting (2012) table publicly reproduced by Havbrukslare (NMBU). The complete grid contains 34 weights from 30 to 5,250 g and 20 temperatures from 1 to 20 degrees C. Rates are interpreted as daily percentage weight increments. Bilinear interpolation and daily compounding are explicit numerical assumptions, not manufacturer software replication.')
 eq('r(W,T) = ',sumop('∑','a = 0','1',sumop('∑','b = 0','1',seq(sub('α','a'),sub('β','b'),sub('r','i+a,k+b')))))
@@ -135,10 +147,18 @@ table(['Method', 'Fasting (days)', 'Next-week ΔTGC'],[
 p('Weekly intervention filtering', 'Heading2')
 table(['Strategy', 'Treatment schedule'],[
 ('Conventional','Retain all reported interventions.'),
-('Submerged','Remove eligible lice-treatment episodes 1, 3, 5, …; retain 2, 4, 6, …. Restart numbering each production cycle.'),
+('Submerged',f'Keep a site-specific share s = R^β of eligible lice-treatment episodes (β = {beta:g}), spread evenly through the cycle; R is the relative lice exposure at the submerged depth (below).'),
 ('Semi-closed','Remove all eligible lice-treatment episodes.'),
 ('Semi-closed → open','Use nursery filtering until transfer; thereafter retain original calendar-dated conventional interventions.')],[2300,7300])
-p('An episode is a weekly grouping, not necessarily one event. Eligible indication rules identify assumed delousing; uncertain, mixed or possible non-lice treatments are retained. Removing an episode removes its fasting, next-week recovery penalty and mortality together. Alternate removal is a deterministic interview-informed scenario, not a calibrated lice-population model or an exact 50% reduction for an odd number of episodes.')
+p('An episode is a weekly grouping, not necessarily one event. Eligible indication rules identify assumed delousing; uncertain, mixed or possible non-lice treatments are retained. Removing an episode removes its fasting, next-week recovery penalty and mortality together.')
+p('Site-specific lice exposure (submerged)', 'Heading2')
+p('Let C_{t,z} be the seven-day mean copepodid density at depth z in source week t. Below the deepest observed depth (19 m), density is extended with that week’s log-linear fit over 5–19 m. Band means are uniform over integer depths, using the same bands as temperature exposure (submerged 15–30 m, reference 1–15 m):')
+eq(sub('C','t,z'),' = exp',par(sub('a','t'),' + ',sub('b','t'),'z'),' ;   z > 19 m')
+eq('R = ',frac(sumop('∑','t','',sub('C̄','t,15–30')),sumop('∑','t','',sub('C̄','t,1–15'))),' ;   s = ',sup('R','β'))
+eq('keep episode k  ⇔  ⌊ks + ½⌋ > ⌊(k − 1)s + ½⌋')
+p('R is a ratio of sums over the observed active weeks of the cycle (the period the treatment records come from; extension weeks past fallowing are excluded), so weeks with high infection pressure dominate. Weeks without at least five positive observations at 5–19 m are excluded from both sums. The kept episodes total round(E·s) for E eligible episodes and are evenly spaced; numbering restarts each cycle.')
+p('Justification. Copepodids concentrate near the surface: models place 60–75% in the upper 5 m [28], and in the data density falls by about 18–20% per metre. Lice on fish in cages protected to 0–16 m fell by a similar ~19% per metre [24], supporting the modelled profile. National lice models assume infection proportional to copepodid density [25, 26], which motivates R as the relative infestation. Treatments respond less than proportionally because part of the lice originate within the farm [26] and treatments follow thresholds; a halving of lice gave 25% fewer delousings in a commercial cycle, an elasticity of about 0.4 [27]. β = 0.5 lies between this estimate and proportionality. For the analysed cycles s is 0.15–0.27, i.e. 73–85% of eligible lice treatments removed, consistent with full-scale submerged farming (one delousing against three in surface cages) and field reductions of roughly 50–95% [29].')
+p('Limitations. The lice model has a surface salinity bias that can overstate near-surface lice in inner fjords [23]; brackish layers can push lice deeper and reduce the benefit; lice may adapt to deeper farming; fish are assumed to remain in the 15–30 m band. Semi-closed removal of all eligible lice treatments is supported by deep-intake closed systems (98–99.7% lice reduction) [30].')
 p('No infection dynamics, treatment-trigger threshold, resistance or efficacy decay is simulated. Treatment schedules are scenario inputs. Zero eligible delousing in semi-closed production does not guarantee zero other interventions.')
 
 page('3. Background and treatment mortality')
@@ -237,7 +257,7 @@ table(['Symbol', 'Meaning / unit'], [
 ('Z ; z_k ; P_lab', 'Base site staffing and extra staffing of technology k (FTE); cost per FTE'),
 ], [2900, 6700])
 p('Repeating cycle and discounting', 'Heading2')
-p('One cycle runs from stocking (τ = 0) through T_p simulated production weeks and the site-specific fallow T_f. Smolts are paid at stocking; other flows occur at the end of week τ = 1, ..., T_c and are discounted by:')
+p('One cycle runs from stocking (τ = 0) through T_p simulated production weeks and a fallow of T_f = 10 weeks (median planned fallow in Mattilsynet’s active driftsplaner [21]; the legal minimum is two months [20]). Smolts are paid at stocking; other flows occur at the end of week τ = 1, ..., T_c and are discounted by:')
 eq(sub('v','τ'),' = ',sup(par('1 + ',sub('r','d')),'−τ/52'))
 p('Weekly variable costs follow the biology output:')
 eq(sub('C','feed,τ'),' = ',sub('P','feed'),sub('F','τ'),' ;   ',sub('C','smolt,0'),' = ',sub('P','smolt'),sub('N','0'),' ;   ',sub('C','harv,τ'),' = ',par(sub('P','harv'),' + O'),'Y',sub('Q','τ'))
@@ -299,7 +319,17 @@ for ref in [
 '[17] Mowi (2024). Integrated Annual Report 2023, Note 8 (WACC). Basis for the 7% real discount rate.',
 '[18] Ministry of Finance (2021). Rundskriv R-109/2021 (4% real discount rate, sensitivity).',
 '[19] Statistics Norway: consumer price index (annual averages) and table 09364 (electricity prices in the end-user market).',
-'[20] Akvakulturdriftsforskriften (FOR-2008-06-17-822) § 40: minimum two months fallowing (sensitivity).',
+'[20] Akvakulturdriftsforskriften (FOR-2008-06-17-822) § 40: minimum two months fallowing.',
+'[21] Mattilsynet, open aquaculture API: active driftsplaner (planned fallowing, stocking, technology), retrieved 6 October 2026. https://akvakultur-offentlig-api.fisk.mattilsynet.io/docs/',
+'[22] Albretsen, Sandvik, Barrett & Oldham (2023). PreventLice environmental and lice-larvae dataset. Zenodo. doi:10.5281/zenodo.7587506.',
+'[23] Myksvoll et al. (2018). Evaluation of a national operational salmon lice monitoring system. PLoS ONE 13:e0201338. doi:10.1371/journal.pone.0201338.',
+'[24] Oppedal et al. (2017). Snorkel technology to reduce sea lice infestations: efficacy depends on salinity at the farm site, but snorkels have minimal effects on salmon production. Pest Management Science 73:1935–1943. doi:10.1002/ps.4560.',
+'[25] Sandvik et al. (2020). Prediction of the salmon lice infestation pressure in a Norwegian fjord. ICES Journal of Marine Science 77:746–756. doi:10.1093/icesjms/fsz256.',
+'[26] Aldrin et al. (2013). Space-time modelling of the spread of salmon lice between and within Norwegian marine salmon farms. PLoS ONE 8:e64039; Aldrin et al. (2017). Ecological Modelling 359:333–348.',
+'[27] Oldham et al. (2022). Combined effects of lice-preventive measures in a commercial production cycle. Aquaculture 563:738902.',
+'[28] Coates, Johnsen, Dempster & Phillips (2021). Evolutionary Applications 14:2025–2038. doi:10.1111/eva.13255.',
+'[29] Atlantis Subsea Farming AS (2021). Sluttrapport, utviklingstillatelser (Fiskeridirektoratet); Barrett et al. (2020). Reviews in Aquaculture 12:2527–2543; Sievers et al. (2018). Aquaculture Environment Interactions 10:501–510; Warren-Myers et al. (2022). Aquaculture 548:737570.',
+'[30] Nilsen et al. (2017). Aquaculture 466:41–50. doi:10.1016/j.aquaculture.2016.09.009.',
 ]: p(ref,'Reference')
 
 sect = node('w:sectPr')
@@ -315,11 +345,13 @@ for name,size,color in [('Normal',22,'253445'),('Heading1',32,'163B56'),('Headin
     if name!='Normal': st.append(node('w:basedOn',val='Normal'))
     rp=add(node('w:rPr'),node('w:sz',val=size),node('w:color',val=color))
     if name.startswith('Heading'): rp.append(node('w:b'))
-    st.append(rp)
-    pp=add(node('w:pPr'),node('w:spacing',after=100 if name!='Equation' else 160))
+    # Schema order: pPr before rPr (appended below).
+    # Schema order within pPr: keepNext, keepLines, then spacing.
+    pp=node('w:pPr')
     if name.startswith('Heading'): pp.append(node('w:keepNext'))
     if name=='Equation': pp.append(node('w:keepLines'))
-    st.append(pp);styles.append(st)
+    pp.append(node('w:spacing',after=100 if name!='Equation' else 160))
+    st.append(pp);st.append(rp);styles.append(st)
 
 def xml(x): return E.tostring(x,encoding='utf-8',xml_declaration=True)
 out=ROOT/'docs/Naveide_mathematical_model.docx'
