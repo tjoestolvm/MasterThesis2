@@ -58,6 +58,8 @@ ANALYSIS = [
     "src/analysis/rq1_robustness_flags.py",
     "src/analysis/rq1_figures.py",
     "src/analysis/stage1_model.py",       # revised stage 1 model (2026-10-07): the thesis results
+    "src/analysis/stage1_figures.py",     # results in outcome units: low vs high locality, effect curves
+    "src/analysis/stage1_overleaf.py",    # assemble the Overleaf text with current tables and figures
 ]
 
 STAGES = {"fetch": FETCH, "build": BUILD, "analysis": ANALYSIS}

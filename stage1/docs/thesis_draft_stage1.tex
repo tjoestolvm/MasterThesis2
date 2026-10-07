@@ -2,7 +2,9 @@
 % Pasteable text for the thesis. Every number is produced by stage1/run_stage1.py:
 %   sample flow   -> output/tables/stage1/sample_flow.csv
 %   descriptives  -> output/tables/stage1/descriptives.csv
-%   results       -> output/tables/stage1/main_results.tex, robustness.tex
+%   results       -> output/tables/stage1/effects_low_high.tex, main_results.tex, robustness.tex
+% %%TABLE:name%% lines are replaced by output/tables/stage1/name.tex in the assembled
+% Overleaf file (python -m src.analysis.stage1_overleaf -> output/overleaf/).
 % New bibliography keys are in docs/thesis_refs_stage1.bib.
 % TODO before submission: verify the kernel constants (0.618, 0.568) against Aldrin et al. (2013).
 
@@ -43,8 +45,9 @@ Cleaner-fish stocking & Fiskeridirektoratet \parencite{fiskeridir2026rensefisk} 
 
 \paragraph{Estimation sample.} Table~\ref{tab:s1-sample} shows how the sample is reached. Locality-years without fish are dropped, as are eight locality-years at three localities where the ocean model gives no usable values. The final sample has 3{,}961 locality-years at 895 localities. Descriptive statistics are given in Table~\ref{tab:s1-descriptives}.
 
-% \input{tables/sample_flow.tex}       (output/tables/stage1/sample_flow.tex)
-% \input{tables/descriptives.tex}      (output/tables/stage1/descriptives.tex)
+%%TABLE:sample_flow%%
+
+%%TABLE:descriptives%%
 
 \subsection{Empirical model}\label{sec:s1-model}
 
@@ -65,3 +68,32 @@ The estimates describe associations between site characteristics and burden acro
 \subsection{Robustness}\label{sec:s1-robustness}
 
 Three checks address the most obvious objections, one at a time. (R1) From 2024 BarentsWatch reports more detailed treatment types, including an unspecified ``other treatment''; weeks recorded only as other treatment (820 in 2024 and 498 in 2025) are removed from the treatment outcome. (R2) Latitude is added, to see whether the temperature association is a north--south pattern in disguise. (R3) Whether cleaner fish were stocked in the year is added. Cleaner fish are a response to lice, so this check conditions on management and its coefficient is not an effect of cleaner fish.
+
+\subsection{Results}\label{sec:s1-results}
+
+The models predict about 6.9 treatment weeks per year and 0.16 adult female lice per fish for a typical locality, that is, one with the median value of every characteristic. Figure~\ref{fig:s1-effects} and Table~\ref{tab:s1-effects} show how this changes for a locality that is low or high on one characteristic (its 10th and 90th percentile in the sample) while typical on the others.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Stage1/effects_low_high.pdf}
+\caption{Predicted lice burden at a locality that is low (open circle, 10th percentile) or high (filled circle, 90th percentile) on one characteristic and typical (median) on the others. The values of the characteristic are shown beside each point. Left: treatment weeks per year with fish all year. Right: adult female lice per fish. The dotted line marks a typical locality.}
+\label{fig:s1-effects}
+\end{figure}
+
+%%TABLE:effects_low_high%%
+
+Temperature is the characteristic most strongly associated with lice burden. A warm locality (11.3\,\textdegree C) is predicted to have 9.0 treatment weeks per year against 5.0 at a cold one (7.5\,\textdegree C), and about half again as many adult female lice (0.19 against 0.13). Salinity is the second: a locality with oceanic salinity (33.8) has 1.8 more treatment weeks per year and 0.04 more lice per fish than a locality in brackish fjord water (28.6), consistent with salmon lice larvae surviving poorly at low salinity. Current speed and neighbour density are associated with about one more treatment week per year, but these differences are small and uncertain: the interval for neighbour density includes zero, and the association with current speed disappears in the first robustness check.
+
+The robustness checks (Appendix, Table~\ref{tab:s1-robustness}) support this picture. Removing the weeks recorded only as ``other treatment'' leaves the temperature and salinity associations unchanged. Adding latitude makes the temperature association stronger rather than weaker, while latitude itself is not significant, so the temperature association is not simply a north--south pattern. Adding cleaner-fish stocking leaves the other associations in place; localities that stocked cleaner fish had about a quarter fewer treatment weeks, which reflects how farms manage lice rather than an effect of the site.
+
+For stage 2, the relevant result is that the burden a technology can avoid differs systematically along the coast: it is highest at warm, saline localities and lowest at cold localities and in brackish fjords. Figure~\ref{fig:s1-curves} in the appendix shows the predicted burden across the full range of each characteristic, and Table~\ref{tab:s1-main} gives the model coefficients as rate ratios.
+
+% ----- Appendix material -----
+% \begin{figure}[H]
+% \centering
+% \includegraphics[width=\textwidth]{Stage1/effect_curves.pdf}
+% \caption{Predicted lice burden across the range of each characteristic, with the others at their median. Blue band: 95\% interval. Grey area: the range of the middle 80\% of localities.}
+% \label{fig:s1-curves}
+% \end{figure}
+% %%TABLE:main_results%%
+% %%TABLE:robustness%%
