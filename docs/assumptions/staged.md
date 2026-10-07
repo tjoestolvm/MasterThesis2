@@ -1,11 +1,12 @@
 ﻿# Semi-closed nursery to open grow-out (specification revision 0.11)
 
-The operational runner now adds `semi_closed_to_open`, composed from the existing
-`semi_closed` and `conventional_matched` technology specifications. It is configured
-in `config/scenarios/semi_closed_to_open.json`. The three full-cycle strategies
-remain available and numerically unchanged. This first staged implementation is
-operational only; the separate unharvested diagnostic runner still compares the
-three full-cycle strategies.
+The operational runner includes semi-closed nursery → open and semi-closed
+nursery → submerged scenarios at transfer targets of 700 g, 1,000 g, 1,500 g and
+2,000 g. Each scenario uses the existing `semi_closed` nursery and its selected
+grow-out technology. They are configured in `config/scenarios/semi_closed_to_*.json`.
+The three full-cycle strategies remain available and numerically unchanged.
+Staged implementations are operational only; the separate unharvested diagnostic
+runner still compares the three full-cycle strategies.
 
 ## Infrastructure and cohort
 
@@ -14,7 +15,9 @@ three full-cycle strategies.
 - Explicit nursery fish-count ceiling: 600,000. This is an **unverified scenario
   exception** to the shared 200,000/cage limit, not manufacturer capacity or legal
   approval. Changing stocking above this value requires a new declared capacity.
-- Six receiving open cages, each 60,806 m3, 25 kg/m3 and 200,000 fish/cage limits.
+- The selected grow-out configuration supplies the receiving-cage count and
+  capacity. The open configuration uses six cages, each 60,806 m3, 25 kg/m3 and
+  200,000 fish/cage limits.
 - Nursery and receiving cages are assumed available at the same locality: one
   nursery unit **in addition to** six receiving cages. Fish occupy one stage at a
   time. Site MAB remains 3,120 t and applies across the complete cohort.
@@ -22,20 +25,22 @@ three full-cycle strategies.
   repeated fallowing/production cycles. Infrastructure utilisation and costs are
   not inferred from this single-cohort comparison.
 
-At 1 kg, 600,000 fish would use only 10 kg/m3 of the nursery before mortality.
-This benchmark deliberately does not fill the nursery to its density ceiling.
+At the highest 2 kg target, 600,000 fish would use 20 kg/m3 of the nursery
+before mortality. These benchmarks deliberately do not fill the nursery to its
+density ceiling.
 Temperature mixing, adequate oxygen and the 60 m site requirement retain the
 existing qualifications. Installation feasibility is unverified.
 
 ## Transfer timing and fasting
 
-Target mean transfer weight is 1,000 g. At each nursery week start, forecast the
-end-week weight with three days of transfer fasting. If that forecast reaches
-1,000 g, apply the fasting and schedule transfer at that week end. Otherwise grow
-normally and reconsider next week. This avoids repeated fasting while waiting to
-reach the target. The first qualifying boundary can overshoot 1 kg; there is no
-daily interpolation. Historical weekly inputs give the same perfect-information
-planning limitation as the harvest policy.
+Each staged scenario has a configured mean transfer weight. At each nursery week
+start, forecast the end-week weight with three days of transfer fasting. If that
+forecast reaches the scenario target, apply the fasting and schedule transfer at
+that week end. Otherwise grow normally and reconsider next week. This avoids
+repeated fasting while waiting to reach the target. The first qualifying boundary
+can overshoot its target; there is no daily interpolation. Historical weekly
+inputs give the same perfect-information planning limitation as the harvest
+policy.
 
 Three fasting days and **zero additional transfer mortality** were selected by
 the user as provisional assumptions. Background and any retained treatment losses
@@ -56,10 +61,13 @@ existing indication rules. Reported treatment-cage counts use the active stage's
 configured cage count, capped at full coverage; unknown partial scope stays 0.5.
 Actual historical cage identities are unavailable.
 
-Grow-out, beginning the week AFTER transfer: original calendar-dated conventional
-records, 1-15 m exposure, and the conventional background-mortality curve (10% over
-78 weeks) evaluated at the continuing cohort age. Mortality is NOT reset to week
-zero, and neither stage incurs its entire reference mortality as a lump sum.
+Grow-out begins the week AFTER transfer. The open strategy uses original
+calendar-dated conventional records and 1-15 m exposure. The submerged strategy
+uses its configured depth band, temperature profile and treatment schedule; its
+minimum site-depth requirement is surfaced as an unverified feasibility
+assumption. Each stage uses its own background-mortality curve evaluated at the
+continuing cohort age. Mortality is NOT reset to week zero, and neither stage
+incurs its entire reference mortality as a lump sum.
 A retained nursery treatment's next-week TGC penalty carries across the boundary.
 Fish count, weight, age, accumulated feed and accumulated deaths are preserved.
 
@@ -73,6 +81,11 @@ For successful transfer, N_receiver,j = N_surviving / C_receiver, with identical
 mean weight in each receiving cage. Total biomass is unchanged. Transfer is not
 harvest, does not release site MAB, and receives no harvest revenue. All later
 collections use the existing shared cage-by-cage harvest policy.
+
+Economic capex uses the configured investment rate for the selected grow-out
+technology. Semi-closed → submerged therefore uses submerged capex for the
+receiving cages after transfer, while retaining semi-closed capex for the nursery
+phase.
 
 ## Accounting and outputs
 

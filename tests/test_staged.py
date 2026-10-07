@@ -18,7 +18,7 @@ def config(**kwargs):
 def strategy(**kwargs):
     nursery=StrategyConfig('semi_closed','semi_closed','preventlice',2,2,
         assume_reported_delousing_indication=True,cage_volume_m3=60000,max_density_kg_m3=45,baseline_cycle_mortality=.02)
-    growout=StrategyConfig('conventional_matched','conventional','preventlice',1,1)
+    growout=kwargs.pop('growout',StrategyConfig('conventional_matched','conventional','preventlice',1,1))
     return StagedStrategyConfig('staged_test',nursery,growout,**kwargs)
 
 
@@ -52,6 +52,14 @@ def test_complete_staged_run_conserves_fish_and_biomass_at_both_levels():
     assert event['transfer_deaths']==0
 
 
+@pytest.mark.parametrize("transfer_weight_g",[700,1500,2000])
+def test_staged_strategy_transfers_at_configured_weight(transfer_weight_g):
+    st=strategy(transfer_weight_g=transfer_weight_g)
+    result,summary=run((data(),data()),st,config(initial_weight_g=150))
+    assert summary.transfer_status.iloc[0]=='transferred'
+    assert summary.transfer_weight_kg.iloc[0]*1000>=transfer_weight_g
+
+
 def test_open_stage_mortality_uses_continuing_age_and_shared_profile():
     cfg=config();r,s=run((data(),data()),strategy(),cfg)
     open_first=r.loc[r.stage.eq('growout')].iloc[0]
@@ -62,6 +70,40 @@ def test_open_stage_mortality_uses_continuing_age_and_shared_profile():
     assert open_first.fish_start==pytest.approx(nursery_last.fish_end)
     assert open_first.weight_start_g==pytest.approx(nursery_last.weight_end_g)
     assert s.cumulative_feed_kg.iloc[0]==pytest.approx(r.feed_kg.sum())
+
+
+def test_submerged_growout_uses_submerged_profile_and_preserves_accounts():
+    active=data()
+    active['intervention_count']=1
+    active['intervention_methods']='termisk'
+    active['intervention_notes']='hele lokaliteten'
+    growout=StrategyConfig(
+        'submerged','submerged','preventlice',15,30,retained_episode_parity=0,
+        minimum_site_depth_m=60,air_access_assumed=True,
+    )
+    staged_strategy=strategy(growout=growout)
+    dates=pd.date_range(active.date.iloc[0],periods=500)
+    depths=[2,*range(15,31)]
+    profile=pd.DataFrame(
+        [(date,depth,10. if depth==2 else 14.) for date in dates for depth in depths],
+        columns=['date','depth','meanTemp'],
+    )
+    prepared,audit=prepare(active,profile,staged_strategy,config())
+    result,summary=run(prepared,staged_strategy,config())
+    nursery=result.loc[result.stage.eq('nursery')]
+    growout_result=result.loc[result.stage.eq('growout')]
+    assert (nursery.temperature_c==10).all()
+    assert (growout_result.temperature_c==14).all()
+    assert growout_result.stage_technology.eq('submerged').all()
+    assert staged_strategy.minimum_site_depth_m==60
+    assert set(audit.stage)=={'nursery','growout'}
+    assert audit.groupby('stage').size().to_dict()=={'growout':70,'nursery':70}
+    assert summary.transfer_status.iloc[0]=='transferred'
+    np.testing.assert_allclose(
+        result.fish_start,
+        result.fish_end+result.baseline_deaths+result.treatment_deaths+result.harvested_fish,
+    )
+    np.testing.assert_allclose(result.biomass_accounting_residual_kg,0,atol=1e-8)
 
 
 def test_treatment_schedule_switches_on_calendar_date_and_temperature_switches():

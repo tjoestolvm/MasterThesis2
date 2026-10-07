@@ -193,18 +193,33 @@ Cycle 4 remains incomplete at the observed fallowing boundary. This supersedes
 the previous semi-closed MAB-failure result for the larger stocking setup.
 
 
-## Staged nursery-to-open strategy (revision 0.11)
+## Staged nursery-to-growout strategies
 
-`python run_harvest_comparison.py` now compares four production strategies. The
-new `semi_closed_to_open` strategy starts 600,000 fish in one semi-closed nursery,
-then transfers at a fasting-adjusted 1 kg mean weight into six open cages. Three
-transfer-fasting days and zero additional transfer mortality are explicit
+`python run_harvest_comparison.py` compares the full-cycle strategies and staged
+nursery-to-growout scenarios. Both semi-closed-to-open and
+semi-closed-to-submerged scenarios transfer at fasting-adjusted mean weights of
+700 g, 1,000 g, 1,500 g or 2,000 g into their configured growout cages. Three
+transfer-fasting days and zero additional transfer mortality are shared
 assumptions. Nursery capacity for 600,000 fish is unverified; this is additional
-infrastructure to the six open cages. No repeated nursery batches are modelled.
+infrastructure to the growout cages. No repeated nursery batches are modelled.
 
 See [staged assumptions and equations](docs/assumptions/staged.md),
 [transfer events](outputs/comparisons/naveide/details/transfer_events.csv) and
-`config/scenarios/semi_closed_to_open.json`. Growth, age and cumulative accounts
-continue across transfer; open-stage treatments retain their calendar dates.
+the `config/scenarios/semi_closed_to_*.json` configurations. Growth, age and
+cumulative accounts continue across transfer; growout treatment schedules retain
+their calendar dates.
 The separate unharvested diagnostic runner retains the three full-cycle strategies.
 The Word specification revision 0.11, Appendix I, describes the staged model.
+
+## Economic comparison for the 2024 cycle
+
+Run `python run_economic_comparison.py` to evaluate operational production
+economics for the single cycle whose observed fallowing starts in 2024. Results
+are written to `outputs/economics/naveide/`. Open `economic_report.html` and
+choose a sale price from the drop-down to view formatted comparison tables for
+number harvested, revenue, profit and production duration through final
+harvest, alongside the growth-and-harvest graph. Detailed CSVs remain available.
+The model evaluates salmon prices of 70, 80, 90 and 100 NOK/kg. Smolt is costed once at the specified 100 g purchase weight;
+successful post-smolt transfer is charged NOK 100,000 once. See the
+[economic assumptions](docs/assumptions/economics.md) before interpreting
+results.

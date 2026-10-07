@@ -6,7 +6,7 @@ import pandas as pd
 from aquaculture_model.biology import run_simulation
 from aquaculture_model.cage_harvest import run_cage_harvest
 from aquaculture_model.treatments import treatment_events, aggregate_treatment_effect
-from . import conventional, semi_closed
+from . import conventional, semi_closed, submerged
 from .base import StrategyConfig
 from .transfer import allocate_transfer
 
@@ -24,8 +24,8 @@ class StagedStrategyConfig:
     temperature_source: str = 'preventlice'
 
     def __post_init__(self):
-        if self.nursery.technology != 'semi_closed' or self.growout.technology != 'conventional':
-            raise ValueError('First staged strategy requires semi-closed then conventional')
+        if self.nursery.technology != 'semi_closed' or self.growout.technology not in {'conventional', 'submerged'}:
+            raise ValueError('Staged strategies require semi-closed nursery followed by conventional or submerged grow-out')
         if self.nursery_cages != 1:
             raise ValueError('First staged strategy supports one nursery unit')
         if not isinstance(self.nursery_max_fish_per_cage,int) or self.nursery_max_fish_per_cage <= 0:
@@ -47,7 +47,14 @@ class StagedStrategyConfig:
 
     @property
     def minimum_site_depth_m(self):
-        return self.nursery.minimum_site_depth_m
+        requirements = [
+            depth for depth in (
+                self.nursery.minimum_site_depth_m,
+                self.growout.minimum_site_depth_m,
+            )
+            if depth is not None
+        ]
+        return max(requirements) if requirements else None
 
     @property
     def depth_min_m(self):
@@ -69,21 +76,31 @@ def load_staged_strategy(path, technologies):
 def prepare(active, profile, strategy, cfg):
     configs=strategy.stage_configs(cfg)
     nursery,audit=semi_closed.prepare(active,profile,strategy.nursery,configs['nursery'])
-    growout=conventional.prepare(active,profile,strategy.growout)
+    if not audit.empty:
+        audit=audit.copy()
+        audit['stage']='nursery'
+    if strategy.growout.technology == 'submerged':
+        growout,growout_audit = submerged.prepare(active,profile,strategy.growout,configs['growout'])
+        if not growout_audit.empty:
+            growout_audit=growout_audit.copy()
+            growout_audit['stage']='growout'
+            audit=pd.concat([audit,growout_audit],ignore_index=True)
+    else:
+        growout=conventional.prepare(active,profile,strategy.growout)
     return (nursery.reset_index(drop=True),growout.reset_index(drop=True)),audit
 
 
 def run(prepared, strategy, cfg):
-    """Nursery until the first fasting-adjusted 1 kg boundary, then shared harvest.
+    """Nursery until the configured fasting-adjusted transfer-weight boundary.
 
     No transfer mortality is added. Both stages occupy the same locality; no
     overlapping batches or resetting of biological age is permitted.
     """
-    nursery_data,open_data=prepared
-    if nursery_data.empty or not nursery_data.date.equals(open_data.date):
+    nursery_data,growout_data=prepared
+    if nursery_data.empty or not nursery_data.date.equals(growout_data.date):
         raise ValueError("Stage inputs require nonempty matching weekly dates")
     configs=strategy.stage_configs(cfg)
-    nursery_cfg,open_cfg=configs['nursery'],configs['growout']
+    nursery_cfg,growout_cfg=configs['nursery'],configs['growout']
     if not cfg.initial_weight_g < strategy.transfer_weight_g < cfg.minimum_partial_harvest_weight_g:
         raise ValueError('Transfer target must be above initial weight and below harvest minimum')
     if cfg.harvest_policy != 'cage_by_cage':
@@ -113,13 +130,13 @@ def run(prepared, strategy, cfg):
         if not nursery_ok:
             break
         if planned:
-            allocation,receiving=allocate_transfer(fish,weight,open_cfg)
+            allocation,receiving=allocate_transfer(fish,weight,growout_cfg)
             transferred=allocation is not None
             transfer_log.append(dict(date=row['state_date'],status='transferred' if transferred else 'receiving_capacity_infeasible',
                 from_stage='nursery',to_stage='growout',mean_weight_kg=weight/1000,
                 fish_before=fish,fish_after=fish,transfer_deaths=0.,biomass_before_kg=fish*weight/1000,
-                biomass_after_kg=fish*weight/1000,from_cages=1,to_cages=open_cfg.cages,
-                fish_per_receiving_cage=fish/open_cfg.cages,fasting_days=strategy.transfer_fasting_days,
+                biomass_after_kg=fish*weight/1000,from_cages=1,to_cages=growout_cfg.cages,
+                fish_per_receiving_cage=fish/growout_cfg.cages,fasting_days=strategy.transfer_fasting_days,
                 receiving_mab_ok=receiving['mab_ok'],receiving_density_ok=receiving['density_ok'],
                 receiving_fish_count_ok=receiving['fish_count_ok']))
             break
@@ -145,14 +162,14 @@ def run(prepared, strategy, cfg):
         date=transfer_log[0]['date']
         # Read back the shared cage engine state to avoid independent ledger drift.
         fish=float(nursery.fish_end.iloc[-1]);weight=float(nursery.weight_end_g.iloc[-1])
-        allocation,_=allocate_transfer(fish,weight,open_cfg)
+        allocation,_=allocate_transfer(fish,weight,growout_cfg)
         index=nursery.index[-1]
         nursery.loc[index,'transfer_occurred']=True
         nursery.loc[index,'stage_end']='growout'
-        nursery.loc[index,'occupied_cages']=open_cfg.cages
-        nursery.loc[index,'fish_per_cage']=fish/open_cfg.cages
-        nursery.loc[index,'max_fish_per_occupied_cage']=fish/open_cfg.cages
-        nursery.loc[index,'density_kg_m3']=fish*weight/1000/open_cfg.cages/open_cfg.cage_volume_m3
+        nursery.loc[index,'occupied_cages']=growout_cfg.cages
+        nursery.loc[index,'fish_per_cage']=fish/growout_cfg.cages
+        nursery.loc[index,'max_fish_per_occupied_cage']=fish/growout_cfg.cages
+        nursery.loc[index,'density_kg_m3']=fish*weight/1000/growout_cfg.cages/growout_cfg.cage_volume_m3
         last_cage=cage_rows[-1]
         last_cage.update(transfer_out_fish=fish,transfer_out_biomass_kg=fish*weight/1000,
                          fish_end=0.,biomass_end_kg=0.,density_end_kg_m3=0.,occupied=False)
@@ -162,12 +179,12 @@ def run(prepared, strategy, cfg):
                 fish_start=0.,fish_end=n,weight_start_g=weight,weight_end_g=weight,
                 biomass_end_kg=n*weight/1000,baseline_deaths=0.,treatment_deaths=0.,feed_kg=0.,
                 biomass_growth_kg=0.,mortality_biomass_kg=0.,peak_biomass_kg=n*weight/1000,
-                density_end_kg_m3=n*weight/1000/open_cfg.cage_volume_m3,harvest_fasting_days=0.,
+                density_end_kg_m3=n*weight/1000/growout_cfg.cage_volume_m3,harvest_fasting_days=0.,
                 harvested_fish=0.,harvested_biomass_kg=0.,occupied=True,transfer_in_fish=n,
                 transfer_out_fish=0.,transfer_in_biomass_kg=n*weight/1000,transfer_out_biomass_kg=0.,transfer_fasting_days=0.))
-        tail=open_data.iloc[len(sources):]
+        tail=growout_data.iloc[len(sources):]
         if not tail.empty:
-            state_cfg=replace(open_cfg,initial_fish=fish,initial_weight_g=weight)
+            state_cfg=replace(growout_cfg,initial_fish=fish,initial_weight_g=weight)
             template=run_simulation(tail,state_cfg,stop_at_harvest=False,stop_at_constraint=False,
                                     start_week_index=len(sources),initial_post_coverage=post_q,initial_post_delta_tgc=post_delta)
             growout,summary=run_cage_harvest(tail,state_cfg,biological_template=template)
@@ -176,11 +193,11 @@ def run(prepared, strategy, cfg):
                            transfer_in_biomass_kg=0.,transfer_out_biomass_kg=0.,transfer_fasting_days=0.)
                 cage_rows.append(row)
             growout['stage']='growout';growout['stage_end']='growout'
-            growout['stage_technology']='conventional'
-            growout['stage_baseline_cycle_mortality']=open_cfg.baseline_cycle_mortality
-            growout['stage_cages']=open_cfg.cages
-            growout['stage_cage_volume_m3']=open_cfg.cage_volume_m3
-            growout['stage_max_density_kg_m3']=open_cfg.max_density_kg_m3
+            growout['stage_technology']=strategy.growout.technology
+            growout['stage_baseline_cycle_mortality']=growout_cfg.baseline_cycle_mortality
+            growout['stage_cages']=growout_cfg.cages
+            growout['stage_cage_volume_m3']=growout_cfg.cage_volume_m3
+            growout['stage_max_density_kg_m3']=growout_cfg.max_density_kg_m3
             growout['transfer_fasting_days']=0.;growout['transfer_occurred']=False;growout['transfer_deaths']=0.
             frames.append(growout)
     elif transfer_log:

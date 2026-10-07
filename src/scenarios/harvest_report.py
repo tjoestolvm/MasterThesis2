@@ -5,21 +5,42 @@ import matplotlib.pyplot as plt
 from .comparison import ORDER, LABELS, COLORS
 
 
+def _has_open_phase(scenario_id):
+    return scenario_id == "conventional_matched" or scenario_id.startswith("semi_closed_to_open")
+
+
 def write_harvest_report(weekly, summary, cfg, output):
     cycles = sorted(summary.cycle_id.unique())
     styles = list(zip(ORDER, LABELS, COLORS))
     if "semi_closed_to_open" in set(summary.scenario_id):
         styles.append(("semi_closed_to_open", "Semi-closed to open at 1 kg", "tab:orange"))
+    for scenario_id, weight_g, color in (
+        ("semi_closed_to_open_700g", 700, "tab:brown"),
+        ("semi_closed_to_open_1500g", 1500, "tab:gray"),
+        ("semi_closed_to_open_2000g", 2000, "tab:green"),
+    ):
+        if scenario_id in set(summary.scenario_id):
+            styles.append((scenario_id, f"Semi-closed to open at {weight_g} g", color))
+    if "semi_closed_to_submerged" in set(summary.scenario_id):
+        styles.append(("semi_closed_to_submerged", "Semi-closed to submerged at 1 kg", "tab:purple"))
+    for scenario_id, weight_g, color in (
+        ("semi_closed_to_submerged_700g", 700, "tab:cyan"),
+        ("semi_closed_to_submerged_1500g", 1500, "tab:olive"),
+        ("semi_closed_to_submerged_2000g", 2000, "tab:pink"),
+    ):
+        if scenario_id in set(summary.scenario_id):
+            styles.append((scenario_id, f"Semi-closed to submerged at {weight_g} g", color))
     fig, axes = plt.subplots(len(cycles), 3, figsize=(16,4*len(cycles)), squeeze=False)
     for i, cycle in enumerate(cycles):
         for name, label, color in styles:
             g = weekly.loc[weekly.cycle_id.eq(cycle)&weekly.scenario_id.eq(name)]
             harvest = g.loc[g.harvested_fish.gt(0)]
-            axes[i,0].plot(g.state_date,g.biomass_end_kg/1000,color=color,label=label)
+            line_style = "--" if _has_open_phase(name) else "-"
+            axes[i,0].plot(g.state_date,g.biomass_end_kg/1000,color=color,label=label,linestyle=line_style)
             axes[i,0].scatter(harvest.state_date,harvest.biomass_end_kg/1000,marker='v',color=color)
-            axes[i,1].plot(g.state_date,g.weight_end_g/1000,color=color)
+            axes[i,1].plot(g.state_date,g.weight_end_g/1000,color=color,linestyle=line_style)
             axes[i,1].scatter(harvest.state_date,harvest.harvest_mean_weight_kg,color=color)
-            axes[i,2].step(g.state_date,g.cumulative_harvested_biomass_kg/1000,where='post',color=color)
+            axes[i,2].step(g.state_date,g.cumulative_harvested_biomass_kg/1000,where='post',color=color,linestyle=line_style)
             if 'transfer_occurred' in g:
                 transfers = g.loc[g.transfer_occurred.eq(True)]
                 axes[i,1].scatter(transfers.state_date,transfers.weight_end_g/1000,marker='D',color=color)
@@ -34,7 +55,7 @@ def write_harvest_report(weekly, summary, cfg, output):
             ax.set(title=f'Cycle {cycle}',ylabel=ylabel)
             ax.tick_params(axis='x',rotation=30)
     fig.legend(*axes[0,0].get_legend_handles_labels(),loc='upper center',ncol=2,fontsize=9)
-    fig.suptitle('Cage harvest: triangles = cage emptied; dots = harvest weight; diamonds = transfer; dotted lines = observed fallow',y=.93,fontsize=10)
+    fig.suptitle('Cage harvest: dashed lines = open phase; triangles = cage emptied; dots = harvest weight; diamonds = transfer; dotted vertical lines = observed fallow',y=.93,fontsize=10)
     fig.tight_layout(rect=(0,0,1,.89))
     fig.savefig(output/'harvest_policy.png',dpi=160)
     plt.close(fig)
@@ -47,7 +68,7 @@ def write_harvest_report(weekly, summary, cfg, output):
         'All fish grow, receive feed on feeding days, and experience baseline then treatment mortality before end-week collection. Pre-mortality capacity checks precede collection. Empty cages provide no density dilution for occupied cages. Fasting models lost growth and feed, without adding shrinkage or transport mortality.',
         'Depth, oxygen, air access and the unverified 60 m installation requirement remain unchanged. Operational clearance does not establish submerged-site feasibility.', '',
         f'Semi-closed is full-cycle: 35 m intake, 45 kg/m3 ceiling, {cfg.cages} assumed 60,000 m3 units, zero eligible lice episodes. Shared stocking of {cfg.initial_fish:,} fish, MAB and harvest policy; background mortality assumed 2% over 78 weeks for semi-closed versus 10% for the others. No transfer or verified site approval is implied.',
-        'Staged scenario: one nursery unit to six open cages at 1 kg, with 3 transfer-fasting days and zero additional transfer deaths. Fish, age and cumulative accounts continue; the nursery 600,000-fish capacity is an unverified scenario assumption. See details/transfer_events.csv.',
+        'Staged scenarios: one nursery unit transfers to six grow-out cages at its configured target weight (700 g, 1,000 g, 1,500 g or 2,000 g for both open and submerged scenarios), with 3 transfer-fasting days and zero additional transfer deaths. Grow-out may be conventional or submerged, with temperature exposure and treatment schedules from its configured strategy. Fish, age and cumulative accounts continue; the nursery 600,000-fish capacity is an unverified scenario assumption. See details/transfer_events.csv.',
         '| Cycle | Scenario | Status | First harvest | End date | Cages harvested | Harvested biomass (t) | Mean harvest weight (kg) | Fish remaining |',
         '|---|---|---|---|---|---:|---:|---:|---:|']
     for c in summary.itertuples():

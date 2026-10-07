@@ -26,9 +26,21 @@ def main(*, operational=False):
     if operational:
         cfg=replace(cfg, harvest_policy="cage_by_cage", harvest_weight_g=cfg.operational_harvest_weight_g)
     strategies=[StrategyConfig(**row) for row in json.loads(settings.read_text(encoding="utf-8"))]
-    staged_settings=ROOT/"config/scenarios/semi_closed_to_open.json"
+    staged_open_settings=[
+        ROOT/"config/scenarios/semi_closed_to_open.json",
+        ROOT/"config/scenarios/semi_closed_to_open_700g.json",
+        ROOT/"config/scenarios/semi_closed_to_open_1500g.json",
+        ROOT/"config/scenarios/semi_closed_to_open_2000g.json",
+    ]
+    staged_submerged_settings=[
+        ROOT/"config/scenarios/semi_closed_to_submerged.json",
+        ROOT/"config/scenarios/semi_closed_to_submerged_700g.json",
+        ROOT/"config/scenarios/semi_closed_to_submerged_1500g.json",
+        ROOT/"config/scenarios/semi_closed_to_submerged_2000g.json",
+    ]
     if operational:
-        strategies.append(load_staged_strategy(staged_settings, strategies))
+        strategies.extend(load_staged_strategy(path, strategies) for path in staged_open_settings)
+        strategies.extend(load_staged_strategy(path, strategies) for path in staged_submerged_settings)
     output=ROOT/(COMPARISON if operational else STRATEGY_DIAGNOSTIC)
     output.mkdir(parents=True,exist_ok=True)
     manifest={"status":"running", "started_utc":datetime.now(timezone.utc).isoformat(),
@@ -58,7 +70,7 @@ def main(*, operational=False):
         organise_output(output, "operational" if operational else "strategies")
         inputs=[source,environmental,settings,setup,Path(__file__),ROOT/"run_harvest_comparison.py",*sorted((ROOT/"src").rglob("*.py"))]
         if operational:
-            inputs.append(staged_settings)
+            inputs.extend([*staged_open_settings, *staged_submerged_settings])
         manifest.update(status="complete",finished_utc=datetime.now(timezone.utc).isoformat(),
                         input_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},
                         outputs=sorted(p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()))

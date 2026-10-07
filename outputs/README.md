@@ -1,6 +1,6 @@
 ﻿# Results: start here
 
-Current setup: **600,000 fish and six cages for the full-cycle technologies; the staged strategy uses one nursery unit then the six receiving cages**, selected in
+Current setup: **600,000 fish and six cages for the full-cycle technologies; staged strategies use one nursery unit then six receiving cages**, selected in
 `config/scenarios/naveide_setup.json`.
 
 The current technology comparison is in **[comparisons/naveide](comparisons/naveide/REPORT.md)**.
@@ -35,7 +35,9 @@ the new paths. Source data and fixtures are unchanged. Supporting results were
 retained, not discarded.
 
 
-The operational comparison includes `semi_closed_to_open`. Its transfer events
+The operational comparison includes semi-closed nursery to open and submerged
+growout at configured transfer targets of 700 g, 1,000 g, 1,500 g and 2,000 g.
+Transfer events
 are in [details/transfer_events.csv](comparisons/naveide/details/transfer_events.csv).
 Cage IDs for that strategy must be interpreted together with `stage`; the
 zero-duration `transfer_in` rows track redistribution without growth or mortality.

@@ -1,0 +1,20 @@
+{
+  "target_fallow_start_year": 2024,
+  "smolt_purchase_weight_g": 100,
+  "smolt_cost_per_fish_kr": 25.01,
+  "feed_cost_per_kg_kr": 19.73,
+  "labor_cost_per_kg_kr": 3.72,
+  "insurance_cost_per_kg_kr": 0.26,
+  "slaughter_and_freight_cost_per_kg_kr": 4.67,
+  "other_operating_cost_per_kg_kr": 20.22,
+  "treatment_cost_per_cage_kr": 100000,
+  "transfer_cost_per_event_kr": 100000,
+  "semi_closed_operating_premium_per_kg_kr": 1,
+  "capex_lifetime_years": 30,
+  "capex_per_cage_kr": {
+    "conventional": 3000000,
+    "submerged": 10000000,
+    "semi_closed": 60000000
+  },
+  "salmon_prices_per_kg_kr": [75, 100, 125]
+}

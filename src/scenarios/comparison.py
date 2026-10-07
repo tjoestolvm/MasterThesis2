@@ -24,9 +24,10 @@ def plot_comparison(weekly, summary, cfg, output):
     for i, cycle_id in enumerate(cycles):
         for scenario, label, color in zip(ORDER, LABELS, COLORS):
             g = weekly.loc[weekly.cycle_id.eq(cycle_id)&weekly.scenario_id.eq(scenario)]
-            axes[i,0].plot(g.state_date, g.weight_end_g/1000, color=color,label=label)
-            axes[i,1].plot(g.state_date, g.biomass_end_kg/1000, color=color)
-            axes[i,2].plot(g.state_date, g.fish_end/1000, color=color)
+            line_style = "--" if scenario == "conventional_matched" else "-"
+            axes[i,0].plot(g.state_date, g.weight_end_g/1000, color=color,label=label,linestyle=line_style)
+            axes[i,1].plot(g.state_date, g.biomass_end_kg/1000, color=color,linestyle=line_style)
+            axes[i,2].plot(g.state_date, g.fish_end/1000, color=color,linestyle=line_style)
         axes[i,0].axhline(cfg.harvest_weight_g/1000,color="grey",ls="--")
         axes[i,1].axhline(cfg.site_mab_kg/1000,color="red",ls="--",label="MAB")
         for j,ylabel in enumerate(["Mean weight (kg)","Unharvested biomass (t)","Surviving fish (thousands)"]):
@@ -44,8 +45,9 @@ def plot_comparison(weekly, summary, cfg, output):
     for i,cycle_id in enumerate(cycles):
         for scenario,label,color in zip(ORDER,LABELS,COLORS):
             g=weekly.loc[weekly.cycle_id.eq(cycle_id)&weekly.scenario_id.eq(scenario)]
-            axes[i,0].plot(g.state_date,g.treatment_deaths,color=color,label=label,alpha=.8)
-            axes[i,1].plot(g.state_date,g.cumulative_treatment_deaths,color=color)
+            line_style = "--" if scenario == "conventional_matched" else "-"
+            axes[i,0].plot(g.state_date,g.treatment_deaths,color=color,label=label,alpha=.8,linestyle=line_style)
+            axes[i,1].plot(g.state_date,g.cumulative_treatment_deaths,color=color,linestyle=line_style)
         axes[i,0].set(title=f"Cycle {cycle_id}: deaths in treatment week",ylabel="Treatment deaths (fish/week)")
         axes[i,1].set(title=f"Cycle {cycle_id}: accumulated treatment deaths",ylabel="Fish")
         for ax in axes[i]: ax.tick_params(axis="x",rotation=30)
@@ -58,7 +60,8 @@ def plot_comparison(weekly, summary, cfg, output):
     for i,cycle_id in enumerate(cycles):
         for scenario,label,color in zip(ORDER,LABELS,COLORS):
             g=weekly.loc[weekly.cycle_id.eq(cycle_id)&weekly.scenario_id.eq(scenario)]
-            axes[i,0].plot(g.date,g.temperature_c,color=color,label=label)
+            line_style = "--" if scenario == "conventional_matched" else "-"
+            axes[i,0].plot(g.date,g.temperature_c,color=color,label=label,linestyle=line_style)
         axes[i,0].axhline(cfg.temperature_cap_c,color="red",ls="--",label="Growth cap")
         axes[i,0].set(title=f"Cycle {cycle_id}: weekly exposure temperatures",ylabel="Degrees C")
     axes[0,0].legend(fontsize=8,ncol=2)

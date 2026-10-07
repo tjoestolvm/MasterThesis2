@@ -4,15 +4,21 @@ from aquaculture_model import detect_cycles, validate_cycles
 from production_strategies import conventional, submerged, semi_closed, staged
 
 
-def compare(site, profile, cfg, strategies, *, operational=False):
+def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None):
     ids = [s.scenario_id for s in strategies]
     if len(ids) != len(set(ids)):
         raise ValueError("Scenario IDs must be unique")
+    if cycle_id is not None and (
+        not isinstance(cycle_id, int) or isinstance(cycle_id, bool) or cycle_id < 1
+    ):
+        raise ValueError("cycle_id must be a positive integer or None")
     summaries, weekly, audits, exclusions = [], [], [], []
     cage_rows = []
     transfer_rows = []
     for cycle in detect_cycles(site).itertuples(index=False):
         if not cycle.complete_cycle:
+            continue
+        if cycle_id is not None and cycle.cycle_id != cycle_id:
             continue
         active = site.loc[site.date.between(cycle.cycle_start, cycle.cycle_last_active_week)].copy()
         prepared = []
@@ -44,11 +50,6 @@ def compare(site, profile, cfg, strategies, *, operational=False):
                 from aquaculture_model.harvest import run_operational
                 if strategy.technology == "staged":
                     result, summary = staged.run(data, strategy, cfg)
-                    if not audit.empty:
-                        is_nursery = audit.date.isin(result.loc[result.stage.eq("nursery"), "date"])
-                        audit.loc[~is_nursery, "retained"] = True
-                        audit.loc[~is_nursery, "eligibility_reason"] = "open_stage_historical_episode_retained"
-                        audit["stage"] = is_nursery.map({True:"nursery", False:"growout"})
                 else:
                     result, summary = run_operational(data, scenario_cfg)
                 for row in result.attrs.pop("transfer_events", []):
@@ -67,12 +68,19 @@ def compare(site, profile, cfg, strategies, *, operational=False):
                 frame["temperature_source"] = strategy.temperature_source
             summary["depth_min_m"] = strategy.depth_min_m if strategy.temperature_source != "original" else float("nan")
             summary["depth_max_m"] = strategy.depth_max_m if strategy.temperature_source != "original" else float("nan")
+            summary["minimum_site_depth_m"] = (
+                strategy.minimum_site_depth_m
+                if strategy.minimum_site_depth_m is not None
+                else float("nan")
+            )
             summary["site_feasibility"] = "unverified_60m_requirement" if strategy.minimum_site_depth_m is not None else "existing_setup_assumption"
             for name in ("initial_fish", "initial_weight_g", "cages", "cage_volume_m3", "max_density_kg_m3", "site_mab_kg", "max_fish_per_cage", "baseline_cycle_mortality", "mortality_reference_weeks"):
                 summary[name] = getattr(scenario_cfg, name)
             if strategy.technology == "staged":
                 stage_configs = strategy.stage_configs(cfg)
                 summary["configuration_scope"] = "stage_specific; see manifest"
+                summary["nursery_technology"] = strategy.nursery.technology
+                summary["growout_technology"] = strategy.growout.technology
                 for field in ("cages", "cage_volume_m3", "max_density_kg_m3", "max_fish_per_cage", "baseline_cycle_mortality"):
                     summary[field] = float("nan")
                     for stage, stage_cfg in stage_configs.items():
