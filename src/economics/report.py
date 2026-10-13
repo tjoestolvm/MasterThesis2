@@ -119,6 +119,37 @@ def _production_time_rows(breakdown: pd.DataFrame) -> list[list[str]]:
     return rows
 
 
+def _cost_per_kg_rows(
+    breakdown: pd.DataFrame,
+    cost_columns: list[tuple[str, str]],
+) -> list[list[str]]:
+    required = {
+        "scenario_id",
+        "harvested_biomass_kg",
+        "total_cost_kr",
+        *(column for column, _ in cost_columns),
+    }
+    missing = required.difference(breakdown.columns)
+    if missing:
+        raise ValueError(f"Economic breakdown is missing cost-per-kg columns: {sorted(missing)}")
+
+    rows = []
+    for row in breakdown.itertuples(index=False):
+        harvested_kg = row.harvested_biomass_kg
+
+        def format_cost(value: float) -> str:
+            if pd.isna(value) or pd.isna(harvested_kg) or harvested_kg <= 0:
+                return "–"
+            return f"{_number(value / harvested_kg, 2)} kr/kg"
+
+        rows.append([
+            SCENARIO_NAMES.get(row.scenario_id, row.scenario_id),
+            *[format_cost(getattr(row, column)) for column, _ in cost_columns],
+            format_cost(row.total_cost_kr),
+        ])
+    return rows
+
+
 def _table(
     headers: list[str],
     rows: list[list[str]],
@@ -440,6 +471,7 @@ def write_economic_report(
             *[_nok(getattr(row, column)) for column, _ in cost_columns],
             _nok(row.total_cost_kr),
         ])
+    cost_per_kg_rows = _cost_per_kg_rows(breakdown, cost_columns)
 
     submerged_rows = breakdown.loc[breakdown.scenario_id.eq("semi_closed_to_submerged")]
     site_note = ""
@@ -530,8 +562,13 @@ tbody tr:nth-child(even) {{ background:#f7f9fb; }}
 </section>
 <section class="card">
 <h2>Kostnadene forklart</h2>
-<p class="note">Smolt belastes én gang ved innkjøp. Overføringskostnad belastes én gang når overføringen skjer. Kostnader per kg beregnes på slaktet rundvekt. Capex fordeles over den perioden anlegget brukes i syklusen.</p>
+<p class="note">Smolt belastes én gang ved innkjøp. Overføringskostnad belastes én gang når overføringen skjer. Capex fordeles over den perioden anlegget brukes i syklusen.</p>
 {_table(["Strategi",*[label for _, label in cost_columns],"Totale kostnader"], cost_rows)}
+</section>
+<section class="card">
+<h2>Kostnad per kg slaktet fisk</h2>
+<p class="note">Viser de samme kostnadspostene som tabellen over, fordelt på slaktet rundvekt. Kostnader som påløper én gang, fordeles dermed over antall kilo som er slaktet. «–» betyr at strategien ikke har slaktet biomasse å fordele kostnaden på.</p>
+{_table(["Strategi",*[label for _, label in cost_columns],"Totale kostnader per kg"], cost_per_kg_rows)}
 </section>
 <section class="card foot">
 <strong>Les dette før sammenligning:</strong>

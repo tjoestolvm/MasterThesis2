@@ -12,6 +12,7 @@ from economics.model import (
     calculate_economic_comparison,
 )
 from economics.report import (
+    _cost_per_kg_rows,
     _duration,
     _growth_chart_svg,
     _mortality_chart_svg,
@@ -223,6 +224,37 @@ def test_report_table_can_tag_rows_for_sale_price_filter():
     assert 'data-sale-price="80.0"' in table
     with pytest.raises(ValueError, match="Each table row"):
         _table(["Pris"], [["70 kr/kg"]], row_sale_prices=[])
+
+
+def test_cost_per_kg_rows_use_harvested_biomass_and_handle_no_harvest():
+    cost_columns = [
+        ("smolt_cost_kr", "Smolt"),
+        ("feed_cost_kr", "Fôr"),
+    ]
+    rows = _cost_per_kg_rows(
+        pd.DataFrame([
+            {
+                "scenario_id": "conventional_matched",
+                "harvested_biomass_kg": 200.0,
+                "smolt_cost_kr": 400.0,
+                "feed_cost_kr": 600.0,
+                "total_cost_kr": 1000.0,
+            },
+            {
+                "scenario_id": "submerged",
+                "harvested_biomass_kg": 0.0,
+                "smolt_cost_kr": 100.0,
+                "feed_cost_kr": 200.0,
+                "total_cost_kr": 300.0,
+            },
+        ]),
+        cost_columns,
+    )
+
+    assert rows == [
+        ["Åpen merd", "2,00 kr/kg", "3,00 kr/kg", "5,00 kr/kg"],
+        ["Nedsenkbar merd", "–", "–", "–"],
+    ]
 
 
 def test_growth_chart_shows_weight_and_harvest_quantity():
