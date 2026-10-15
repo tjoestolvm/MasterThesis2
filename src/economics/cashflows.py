@@ -16,7 +16,7 @@ from .metrics import annuity_factor, weekly_from_annual, discount, equivalent_an
 from .parameters import value
 
 CATEGORIES = ["feed", "smolts", "treatments", "harvest", "other_operating", "labour",
-              "infrastructure_capital", "infrastructure_operation", "licence"]
+              "infrastructure_capital", "infrastructure_operation", "licence", "transfer"]
 # A technology also carries the per-cage components of its base technology.
 BASE = {"submerged": "conventional"}
 
@@ -119,6 +119,11 @@ def ledger(rows, plant, params, fallow_weeks, protected_t=0.0):
     book.loc[weeks, "harvest"] = gutted * value(params, "harvest_cost_nok_per_kg_gutted")
     book.loc[weeks, "other_operating"] = gutted * (value(params, "other_operating_cost_nok_per_kg_gutted")
                                                    + value(params, "insurance_nok_per_kg_gutted"))
+    # Moving fish from the nursery (phase 1) to grow-out (phase 2): one fixed cost per
+    # transfer, at the end of the last nursery week, when the transfer takes place.
+    stage = rows["stage"] if "stage" in rows else pd.Series("full_cycle", index=rows.index)
+    if stage.eq("growout").any():
+        book.loc[int(stage.eq("nursery").sum()), "transfer"] = value(params, "transfer_cost_nok_per_transfer")
     sites = stage_sites(rows, plant, production, cycle)
     # A perpetual licence costs its forgone return: price x r per tonne-year held.
     standing_t = rows.biomass_start_kg.to_numpy() / 1000

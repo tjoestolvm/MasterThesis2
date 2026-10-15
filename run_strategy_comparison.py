@@ -43,9 +43,11 @@ def main(*, site="naveide", operational=False, cycle_id=5, table_boundary_policy
     if operational:
         cfg=replace(cfg, harvest_policy="whole_cohort")
     strategies=[StrategyConfig(**row) for row in json.loads(settings.read_text(encoding="utf-8"))]
-    staged_settings=ROOT/"config/scenarios/semi_closed_to_open.json"
+    # Staged strategies: semi-closed nursery, then open or submerged grow-out, at several transfer weights.
+    staged_settings=[ROOT/f"config/scenarios/semi_closed_to_{growout}{weight}.json"
+                     for growout in ("open", "submerged") for weight in ("", "_700g", "_1500g", "_2000g")]
     if operational:
-        strategies.append(load_staged_strategy(staged_settings, strategies))
+        strategies.extend(load_staged_strategy(path, strategies) for path in staged_settings)
     output=ROOT/(COMPARISONS if operational else STRATEGY_DIAGNOSTICS)/site
     if operational:
         output = output / f"cycle_{cycle_id}"
@@ -87,7 +89,7 @@ def main(*, site="naveide", operational=False, cycle_id=5, table_boundary_policy
         organise_output(output, "operational" if operational else "strategies")
         inputs=[source,environmental,settings,setup,SITES,Path(__file__),ROOT/"run_harvest_comparison.py",*sorted((ROOT/"src").rglob("*.py"))]
         if operational:
-            inputs.append(staged_settings)
+            inputs.extend(staged_settings)
         inputs += [ROOT/cfg.growth_table_path, ROOT/'data/growth/skretting_2012_source.json']
         manifest.update(status="complete",finished_utc=datetime.now(timezone.utc).isoformat(),
                         input_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},

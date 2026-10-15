@@ -8,9 +8,10 @@ from .cashflows import CATEGORIES
 
 LABELS = {"feed": "Feed", "smolts": "Smolts", "treatments": "Treatments", "harvest": "Harvest and slaughter",
           "other_operating": "Other operating", "labour": "Labour", "infrastructure_capital": "Infrastructure capital",
-          "infrastructure_operation": "Maintenance and energy", "licence": "Licence capacity (MTB)"}
+          "infrastructure_operation": "Maintenance and energy", "licence": "Licence capacity (MTB)",
+          "transfer": "Transfer (phase 1 to 2)"}
 # Validated categorical palette, fixed order (adjacent pairs pass CVD separation).
-COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948', '#8a8780']
+COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948', '#8a8780', '#0b6e74']
 
 
 def parameter_register(params):

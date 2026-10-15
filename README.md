@@ -15,6 +15,12 @@ Common cohort: 600,000 fish at 150 g, six growout cages. Conventional uses 1-15 
 
 Shared harvest rule: whole-cohort collection at the first fasting-adjusted weekly mean reaching 5 kg, three fasting days for the entire cohort, MAB 3,120 t. Weekly overshoot is retained. No upper-weight cutoff or vessel schedule is imposed. Failures retain fish rather than counting them as harvested. Equal fish numbers do not imply equal investment or facility use. Costs are not modelled.
 
+## Kombo: post-smolt strategies and HTML economic report
+
+This folder is a copy of Tjøstolv's model (2026-10-15) with Aksel's post-smolt strategies added: semi-closed nursery followed by open **or submerged** grow-out, at 700, 1,000, 1,500 and 2,000 g transfer weight (`config/scenarios/semi_closed_to_*.json`, `src/production_strategies/staged.py`). The four original strategies give identical results to Tjøstolv's runs. The Word specification has not been rebuilt for the new strategies.
+
+After the biology and economics runs, `python run_economic_report.py` writes `outputs/economics/economic_report.html`: one page with location/cycle and salmon-price filters, weight, site-biomass and cumulative-cost charts, cost/revenue/profit summary, detailed cost table (NOK/kg with full cost) and time per phase. Hestholmen and Grasholman have no runs: their PreventLice profiles do not cover every strategy's depth band.
+
 ## Economic comparison
 
 Run `python run_economic_comparison.py --site <site> --cycle <N>` after the biology run. It reads only `economic_input.csv` and the run manifest, and reports levelised production cost per kg gutted and equivalent annual value under price scenarios. Parameters live in `config/economics/` and are all still `missing`. See [economic assumptions](docs/assumptions/economics.md).

@@ -1,15 +1,15 @@
-Parameter,Conventional,Submerged,Semi-closed,Semi-closed to open
-Harvest policy,whole_cohort,whole_cohort,whole_cohort,whole_cohort
-Harvest target (kg),5,5,5,5
-Harvest fasting (days),3,3,3,3
-Site MAB (t),"3,120","3,120","3,120","3,120"
-Initial fish,"600,000","600,000","600,000","600,000"
-Initial weight (g),150,150,150,150
-Cages (nursery → receiving for staged),6,6,3,1 → 6
-Cage volume (m³),60806,60806,60000,60000 → 60806
-Density ceiling (kg/m³),25,25,45,45 → 25
-Fish-count ceiling per cage,200000,200000,200000,600000 → 200000
-Temperature depth (m),1–15,15–30,35–35,35–35 → 1–15
-Background loss reference (78 weeks),10%,10%,2%,2% → 10%
-Treatment removal,None,Keeps R^0.5 of eligible lice weeks (R = lice exposure at depth),All eligible lice weeks,All eligible lice weeks in nursery; none in open stage
-Transfer weight (kg),Not applicable,Not applicable,Not applicable,1
+Parameter,Conventional,Submerged,Semi-closed,Semi-closed to open,Semi-closed → open (700 g),"Semi-closed → open (1,500 g)","Semi-closed → open (2,000 g)",Semi-closed → submerged,Semi-closed → submerged (700 g),"Semi-closed → submerged (1,500 g)","Semi-closed → submerged (2,000 g)"
+Harvest policy,whole_cohort,whole_cohort,whole_cohort,whole_cohort,whole_cohort,whole_cohort,whole_cohort,whole_cohort,whole_cohort,whole_cohort,whole_cohort
+Harvest target (kg),5,5,5,5,5,5,5,5,5,5,5
+Harvest fasting (days),3,3,3,3,3,3,3,3,3,3,3
+Site MAB (t),"3,120","3,120","3,120","3,120","3,120","3,120","3,120","3,120","3,120","3,120","3,120"
+Initial fish,"600,000","600,000","600,000","600,000","600,000","600,000","600,000","600,000","600,000","600,000","600,000"
+Initial weight (g),150,150,150,150,150,150,150,150,150,150,150
+Cages (nursery → receiving for staged),6,6,3,1 → 6,1 → 6,1 → 6,1 → 6,1 → 6,1 → 6,1 → 6,1 → 6
+Cage volume (m³),60806,60806,60000,60000 → 60806,60000 → 60806,60000 → 60806,60000 → 60806,60000 → 60806,60000 → 60806,60000 → 60806,60000 → 60806
+Density ceiling (kg/m³),25,25,45,45 → 25,45 → 25,45 → 25,45 → 25,45 → 25,45 → 25,45 → 25,45 → 25
+Fish-count ceiling per cage,200000,200000,200000,600000 → 200000,600000 → 200000,600000 → 200000,600000 → 200000,600000 → 200000,600000 → 200000,600000 → 200000,600000 → 200000
+Temperature depth (m),1–15,15–30,35–35,35–35 → 1–15,35–35 → 1–15,35–35 → 1–15,35–35 → 1–15,35–35 → 15–30,35–35 → 15–30,35–35 → 15–30,35–35 → 15–30
+Background loss reference (78 weeks),10%,10%,2%,2% → 10%,2% → 10%,2% → 10%,2% → 10%,2% → 10%,2% → 10%,2% → 10%,2% → 10%
+Treatment removal,None,Keeps R^0.5 of eligible lice weeks (R = lice exposure at depth),All eligible lice weeks,All eligible lice weeks in nursery; none in open stage,All eligible lice weeks in nursery; none in open stage,All eligible lice weeks in nursery; none in open stage,All eligible lice weeks in nursery; none in open stage,All eligible lice weeks in nursery; submerged rule in grow-out,All eligible lice weeks in nursery; submerged rule in grow-out,All eligible lice weeks in nursery; submerged rule in grow-out,All eligible lice weeks in nursery; submerged rule in grow-out
+Transfer weight (kg),Not applicable,Not applicable,Not applicable,1,0.7,1.5,2,1,0.7,1.5,2

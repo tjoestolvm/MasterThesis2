@@ -26,3 +26,66 @@ semi_closed_to_open,4,2021-09-13,6,True,open_stage_historical_episode_retained,T
 semi_closed_to_open,4,2021-09-20,7,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
 semi_closed_to_open,4,2021-10-04,8,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
 semi_closed_to_open,4,2021-10-18,9,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_700g,4,2021-05-24,1,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_700g,4,2021-06-28,2,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_700g,4,2021-07-26,3,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_700g,4,2021-08-02,4,True,open_stage_historical_episode_retained,True,2,badebehandling | mekanisk behandling,Omfang: deler av lokaliteten | Omfang: deler av lokaliteten,Azamethiphos,,,,growout
+semi_closed_to_open_700g,4,2021-09-06,5,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_700g,4,2021-09-13,6,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_700g,4,2021-09-20,7,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_700g,4,2021-10-04,8,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_700g,4,2021-10-18,9,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_1500g,4,2021-05-24,1,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_1500g,4,2021-06-28,2,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_1500g,4,2021-07-26,3,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_1500g,4,2021-08-02,4,True,open_stage_historical_episode_retained,True,2,badebehandling | mekanisk behandling,Omfang: deler av lokaliteten | Omfang: deler av lokaliteten,Azamethiphos,,,,growout
+semi_closed_to_open_1500g,4,2021-09-06,5,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_1500g,4,2021-09-13,6,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_1500g,4,2021-09-20,7,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_1500g,4,2021-10-04,8,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_1500g,4,2021-10-18,9,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_2000g,4,2021-05-24,1,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_2000g,4,2021-06-28,2,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_2000g,4,2021-07-26,3,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_2000g,4,2021-08-02,4,True,open_stage_historical_episode_retained,True,2,badebehandling | mekanisk behandling,Omfang: deler av lokaliteten | Omfang: deler av lokaliteten,Azamethiphos,,,,growout
+semi_closed_to_open_2000g,4,2021-09-06,5,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_2000g,4,2021-09-13,6,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_2000g,4,2021-09-20,7,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_2000g,4,2021-10-04,8,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open_2000g,4,2021-10-18,9,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_submerged,4,2021-05-24,1,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged,4,2021-06-28,2,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged,4,2021-07-26,3,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged,4,2021-08-02,4,True,lice_indication_assumed_from_export,False,2,badebehandling | mekanisk behandling,Omfang: deler av lokaliteten | Omfang: deler av lokaliteten,Azamethiphos,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged,4,2021-09-06,5,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged,4,2021-09-13,6,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged,4,2021-09-20,7,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged,4,2021-10-04,8,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged,4,2021-10-18,9,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_700g,4,2021-05-24,1,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_700g,4,2021-06-28,2,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_700g,4,2021-07-26,3,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_700g,4,2021-08-02,4,True,lice_indication_assumed_from_export,False,2,badebehandling | mekanisk behandling,Omfang: deler av lokaliteten | Omfang: deler av lokaliteten,Azamethiphos,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_700g,4,2021-09-06,5,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_700g,4,2021-09-13,6,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_700g,4,2021-09-20,7,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_700g,4,2021-10-04,8,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_700g,4,2021-10-18,9,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_1500g,4,2021-05-24,1,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_1500g,4,2021-06-28,2,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_1500g,4,2021-07-26,3,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_1500g,4,2021-08-02,4,True,lice_indication_assumed_from_export,False,2,badebehandling | mekanisk behandling,Omfang: deler av lokaliteten | Omfang: deler av lokaliteten,Azamethiphos,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_1500g,4,2021-09-06,5,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_1500g,4,2021-09-13,6,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_1500g,4,2021-09-20,7,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_1500g,4,2021-10-04,8,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_1500g,4,2021-10-18,9,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_2000g,4,2021-05-24,1,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_2000g,4,2021-06-28,2,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_2000g,4,2021-07-26,3,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_2000g,4,2021-08-02,4,True,lice_indication_assumed_from_export,False,2,badebehandling | mekanisk behandling,Omfang: deler av lokaliteten | Omfang: deler av lokaliteten,Azamethiphos,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_2000g,4,2021-09-06,5,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_2000g,4,2021-09-13,6,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_2000g,4,2021-09-20,7,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_2000g,4,2021-10-04,8,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout
+semi_closed_to_submerged_2000g,4,2021-10-18,9,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.029315789072415242,0.17121854184759092,64.0,growout

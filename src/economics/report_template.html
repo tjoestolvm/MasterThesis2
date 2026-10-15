@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Økonomirapport laks</title>
+<style>
+:root {
+  --bg: #f4f5f2; --surface: #ffffff; --surface-2: #f0f1ed; --ink: #161614; --muted: #5e5d58;
+  --line: #dddcd6; --grid: #ebeae5; --accent: #1f5f99; --pos: #0b7a45; --neg: #b42318;
+  --head: #1c2a36; --head-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121311; --surface: #1b1c1a; --surface-2: #232421; --ink: #ecebe6; --muted: #a3a29b;
+    --line: #34352f; --grid: #2a2b27; --accent: #6aa8e8; --pos: #4cc38a; --neg: #f07a6e;
+    --head: #2a3a48; --head-ink: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121311; --surface: #1b1c1a; --surface-2: #232421; --ink: #ecebe6; --muted: #a3a29b;
+  --line: #34352f; --grid: #2a2b27; --accent: #6aa8e8; --pos: #4cc38a; --neg: #f07a6e;
+  --head: #2a3a48; --head-ink: #ffffff;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+main { max-width: 1440px; margin: 0 auto; padding: 0 24px 48px; }
+header.top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line);
+  padding: 14px 0 12px; }
+.top-inner { max-width: 1440px; margin: 0 auto; padding: 0 24px; display: flex; flex-wrap: wrap;
+  align-items: flex-end; gap: 16px 28px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+.subtitle { color: var(--muted); margin: 2px 0 0; font-size: 13.5px; }
+.filters { display: flex; flex-wrap: wrap; gap: 14px; margin-left: auto; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+select, input[type=number] { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+input[type=number] { width: 110px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin: 18px 0; }
+h2 { font-size: 17px; margin: 0 0 4px; }
+.note { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; max-width: 980px; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; }
+.fact { background: var(--surface-2); border-radius: 8px; padding: 10px 14px; min-width: 150px; }
+.fact span { display: block; font-size: 12px; color: var(--muted); }
+.fact strong { font-size: 15px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 999px; padding: 5px 12px 5px 8px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+.chip[aria-pressed=false] { opacity: .38; }
+.chip svg { flex: none; }
+.chip-actions { display: flex; gap: 8px; margin-top: 10px; }
+.link { background: none; border: none; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; padding: 4px 0; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 11.5px; }
+.tooltip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.12);
+  min-width: 220px; display: none; z-index: 5; }
+.tooltip .tdate { font-weight: 700; margin-bottom: 4px; }
+.tooltip .trow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tooltip .trow b { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+th { background: var(--head); color: var(--head-ink); text-align: right; font-weight: 600; padding: 9px 12px;
+  white-space: nowrap; position: sticky; top: 0; }
+th:first-child, td:first-child { text-align: left; position: sticky; left: 0; }
+th:first-child { z-index: 2; }
+td { padding: 8px 12px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; background: inherit; }
+tbody tr { background: var(--surface); }
+tbody tr:nth-child(even) { background: var(--surface-2); }
+td:first-child { font-weight: 600; }
+td .sub { color: var(--muted); font-size: 12px; }
+td.pos { color: var(--pos); font-weight: 700; }
+td.neg { color: var(--neg); font-weight: 700; }
+tr.best td:first-child::after { content: "beste"; margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--pos);
+  border: 1px solid var(--pos); border-radius: 999px; padding: 0 6px; }
+tfoot td { font-weight: 600; }
+.name { display: inline-flex; align-items: center; gap: 8px; }
+.foot { font-size: 13px; color: var(--muted); }
+.foot li { margin: 4px 0; }
+@media (max-width: 720px) {
+  main, .top-inner { padding: 0 16px; }
+  header.top { position: static; }
+  .filters { margin-left: 0; }
+  .card { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <h1>Økonomirapport per strategi</h1>
+      <p class="subtitle" id="subtitle"></p>
+    </div>
+    <div class="filters">
+      <label class="field">Lokalitet og syklus
+        <select id="run"></select>
+      </label>
+      <label class="field">Laksepris (kr/kg sløyd)
+        <select id="price"></select>
+      </label>
+      <label class="field" id="custom-wrap" hidden>Egen pris
+        <input type="number" id="custom-price" min="0" step="1" value="90">
+      </label>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <section class="card">
+    <h2>Strategier i grafene</h2>
+    <p class="note">Klikk på en strategi for å skjule eller vise den i grafene. Tabellene viser alltid alle strategiene. Stiplet linje betyr at strategien har to faser: semi-lukket postsmoltfase, deretter overføring.</p>
+    <div class="legend" id="legend"></div>
+    <div class="chip-actions">
+      <button class="link" id="show-all" type="button">Vis alle</button>
+      <button class="link" id="show-core" type="button">Bare de fire hovedstrategiene</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Vekst: gjennomsnittsvekt per fisk</h2>
+    <p class="note">Gjennomsnittlig levendevekt per fisk ved ukeslutt. Ruter markerer overføring fra semi-lukket enhet, sirkler markerer slakt av hele kohorten. Stiplet grå linje er slaktemålet.</p>
+    <div class="chart" id="chart-weight"></div>
+  </section>
+
+  <section class="card">
+    <h2>Biomasse på hele lokaliteten</h2>
+    <p class="note">Stående levende biomasse ved ukeslutt, summert over alle merder. Kurven faller til null i slakteuken. Rød stiplet linje er lokalitetens MTB/MAB.</p>
+    <div class="chart" id="chart-biomass"></div>
+  </section>
+
+  <section class="card">
+    <h2>Akkumulerte kostnader per kg mot salgspris</h2>
+    <p class="note">Summen av alle kostnader fra utsett til uken som vises, delt på kilo sløyd fisk som slaktes i syklusen. Kurven slutter i full kostnad per kg etter brakklegging. Den flate linjen er valgt laksepris. Ender en kurve under linjen, gir strategien overskudd. Slakt, frakt og annen drift regnes per kg slaktet og bokføres i slakteuken. Derfor hopper kurvene da.</p>
+    <div class="chart" id="chart-cost"></div>
+  </section>
+
+  <section class="card">
+    <h2>Kostnader, inntekt og profitt <span id="price-label"></span></h2>
+    <p class="note">Én produksjonssyklus med utsett, produksjon og brakklegging, i faste 2024-kroner og udiskontert. Inntekt = kg sløyd × laksepris. Profitt = inntekt − totale kostnader. Break-even (LCOP) er nåverdien av kostnadene delt på nåverdien av slaktede kilo. EAV er syklusens nåverdi omregnet til et årlig beløp.</p>
+    <div class="table-wrap"><table id="summary-table"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Break-even salgspris</h2>
+    <p class="note">Laveste laksepris som gir null i resultat for strategien. <b>Udiskontert</b> er totale kostnader delt på kg sløyd, altså prisen der profitten i tabellen over blir null. <b>Nåverdi (LCOP)</b> tar også hensyn til at kostnadene kommer før inntekten (7 % real rente), og er prisen der netto nåverdi blir null. Margin og tålt prisfall er regnet mot nåverdi-break-even og valgt pris. Levendevekt-kolonnen viser samme nåverdi-break-even omregnet til pris per kg rundvekt.</p>
+    <div class="table-wrap"><table id="breakeven-table"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Detaljert kostnadstabell</h2>
+    <p class="note">Kroner per kg sløyd fisk, med full kostnad for syklusen i parentes (millioner kroner).</p>
+    <div class="table-wrap"><table id="cost-table"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Tid per fase</h2>
+    <p class="note">Fase 1 er tiden i semi-lukket postsmoltenhet frem til overføring, fase 2 er tiden etter overføring frem til slakt. Strategier uten overføring har bare én fase. Brakklegging kommer etter slakt.</p>
+    <div class="table-wrap"><table id="time-table"></table></div>
+  </section>
+
+  <section class="card foot">
+    <strong>Les dette før du sammenligner</strong>
+    <ul>
+      <li>Biologien kommer fra den felles modellen (Skretting 2012-vekst, samme utsett på 600 000 smolt à 150 g). Økonomien er kjørt med parameterne i <code>config/economics/</code>, med kilde og status for hver verdi.</li>
+      <li>Lakseprisen er et scenario, ikke en prognose. Prisen endrer inntekt, profitt og EAV, men ikke kostnader eller biologi.</li>
+      <li>Kostnader per kg er delt på kilo <em>sløyd</em> vekt (levendevekt × 0,833).</li>
+      <li>For to-fase-strategiene betales postsmoltanlegget bare mens kohorten bruker det. Tiden etter overføring frigjør anlegget for andre kohorter.</li>
+      <li>Nedsenkbar og semi-lukket forutsetter minst 60 m dybde på lokaliteten. Det er ikke verifisert.</li>
+      <li id="generated"></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const DATA = /*__DATA__*/null;
+const CORE = ["conventional_matched", "submerged", "semi_closed", "semi_closed_to_open"];
+const SVGNS = "http://www.w3.org/2000/svg";
+const nb = (v, d = 0) => v == null || !isFinite(v) ? "–" :
+  v.toLocaleString("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d });
+const kr = v => v == null || !isFinite(v) ? "–" : `${nb(v / 1e6, 1)} mill. kr`;
+const day = s => new Date(s + "T00:00:00Z");
+const fmtDate = s => s ? day(s).toLocaleDateString("nb-NO", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "–";
+const MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"];
+
+function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+
+let visible = new Set();
+
+function duration(weeks) {
+  if (!weeks) return "–";
+  const days = weeks * 7, y = Math.floor(days / 365.25), m = Math.round((days - y * 365.25) / 30.44);
+  const parts = [];
+  if (y) parts.push(`${y} år`);
+  if (m) parts.push(`${m} mnd`);
+  return `${weeks} uker <span class="sub">(${parts.join(" ") || "under 1 mnd"})</span>`;
+}
+
+function price() {
+  const sel = document.getElementById("price").value;
+  return sel === "custom" ? Number(document.getElementById("custom-price").value) || 0 : Number(sel);
+}
+
+function currentRun() { return DATA.runs.find(r => r.key === document.getElementById("run").value); }
+
+function swatch(s) {
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("width", "26"); svg.setAttribute("height", "10");
+  const l = document.createElementNS(SVGNS, "line");
+  Object.entries({ x1: 1, y1: 5, x2: 25, y2: 5, stroke: s.color, "stroke-width": 3,
+    "stroke-dasharray": s.dashed ? "5 3" : "" }).forEach(([k, v]) => l.setAttribute(k, v));
+  svg.appendChild(l);
+  return svg;
+}
+
+function nameCell(s) {
+  return `<span class="name"><span class="swatch" style="background:${s.color}"></span>${s.label}</span>`;
+}
+
+/* ---------- line chart ---------- */
+function lineChart(el, { series, refLines = [], yLabel, yFmt, tipFmt }) {
+  el.innerHTML = "";
+  const W = Math.max(320, el.clientWidth), H = Math.round(Math.min(420, Math.max(260, W * .42)));
+  const m = { l: 62, r: 18, t: 14, b: 34 };
+  const pts = series.flatMap(s => s.points);
+  if (!pts.length) { el.textContent = "Ingen strategier valgt."; return; }
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]).concat(refLines.map(r => r.y));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.max(...ys) * 1.06;
+  const X = t => m.l + (t - x0) / (x1 - x0 || 1) * (W - m.l - m.r);
+  const Y = v => H - m.b - v / (y1 || 1) * (H - m.t - m.b);
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", yLabel);
+  const add = (tag, attrs, parent = svg) => {
+    const e = document.createElementNS(SVGNS, tag);
+    Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+    parent.appendChild(e); return e;
+  };
+  // y grid and ticks
+  const step = niceStep(y1 / 5);
+  for (let v = 0; v <= y1; v += step) {
+    add("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" });
+    add("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }).textContent = yFmt(v);
+  }
+  add("text", { x: 14, y: m.t + (H - m.t - m.b) / 2, transform: `rotate(-90 14 ${m.t + (H - m.t - m.b) / 2})`,
+    "text-anchor": "middle" }).textContent = yLabel;
+  // x ticks: first of every 2nd/3rd month
+  const months = (x1 - x0) / 2.63e9, every = months > 30 ? 4 : months > 16 ? 3 : 2;
+  const d = new Date(x0); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
+  for (; d.getTime() <= x1; d.setUTCMonth(d.getUTCMonth() + 1)) {
+    if (d.getUTCMonth() % every) continue;
+    const x = X(d.getTime());
+    add("line", { x1: x, x2: x, y1: H - m.b, y2: H - m.b + 4, stroke: "var(--muted)" });
+    const label = d.getUTCMonth() === 0 || x < m.l + 40 ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : MONTHS[d.getUTCMonth()];
+    add("text", { x, y: H - m.b + 18, "text-anchor": "middle" }).textContent = label;
+  }
+  add("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--muted)" });
+  for (const r of refLines) {
+    add("line", { x1: m.l, x2: W - m.r, y1: Y(r.y), y2: Y(r.y), stroke: r.color, "stroke-width": r.width || 1.4,
+      "stroke-dasharray": r.dash ?? "6 4" });
+    const t = add("text", { x: m.l + 6, y: Y(r.y) - 6, "text-anchor": "start" });
+    t.textContent = r.label; t.style.fill = r.color; t.style.fontWeight = 600;
+  }
+  for (const s of series) {
+    add("path", { d: s.points.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(""),
+      fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round",
+      "stroke-dasharray": s.dashed ? "6 4" : "" });
+    for (const mk of s.markers || []) {
+      const cx = X(mk[0]), cy = Y(mk[1]);
+      if (mk[2] === "diamond") add("rect", { x: cx - 4.5, y: cy - 4.5, width: 9, height: 9, fill: s.color,
+        stroke: "var(--surface)", transform: `rotate(45 ${cx} ${cy})` });
+      else add("circle", { cx, cy, r: 4.5, fill: s.color, stroke: "var(--surface)", "stroke-width": 1.5 });
+    }
+  }
+  // hover: crosshair and values for every visible strategy at the nearest week
+  const cross = add("line", { y1: m.t, y2: H - m.b, stroke: "var(--muted)", "stroke-dasharray": "3 3", visibility: "hidden" });
+  const overlay = add("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" });
+  const tip = document.createElement("div"); tip.className = "tooltip"; el.appendChild(tip);
+  el.appendChild(svg);
+  const move = ev => {
+    const box = svg.getBoundingClientRect(), scale = W / box.width;
+    const px = (ev.clientX - box.left) * scale, t = x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0);
+    cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+    const rows = series.map(s => {
+      const inRange = s.points.length && t >= s.points[0][0] - 3.5 * 864e5 && t <= s.points.at(-1)[0] + 3.5 * 864e5;
+      if (!inRange) return null;
+      const p = s.points.reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a);
+      return { s, v: p[1] };
+    }).filter(Boolean).sort((a, b) => b.v - a.v);
+    if (!rows.length) { tip.style.display = "none"; return; }
+    const date = new Date(t).toLocaleDateString("nb-NO", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+    tip.innerHTML = `<div class="tdate">${date}</div>` + rows.map(r =>
+      `<div class="trow"><span class="swatch" style="background:${r.s.color}"></span>${r.s.label}<b>${tipFmt(r.v)}</b></div>`).join("");
+    tip.style.display = "block";
+    const left = ev.clientX - el.getBoundingClientRect().left;
+    tip.style.left = `${Math.min(Math.max(0, left + 14), el.clientWidth - tip.offsetWidth)}px`;
+    tip.style.top = `${Math.max(0, (ev.clientY - el.getBoundingClientRect().top) - tip.offsetHeight / 2)}px`;
+    if (left + 14 + tip.offsetWidth > el.clientWidth) tip.style.left = `${Math.max(0, left - tip.offsetWidth - 14)}px`;
+  };
+  overlay.addEventListener("pointermove", move);
+  overlay.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); });
+}
+
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+
+/* ---------- page ---------- */
+function renderCharts() {
+  const run = currentRun(), shown = run.strategies.filter(s => visible.has(s.id));
+  const pts = (s, key) => s.dates.map((d, i) => [day(d).getTime(), s[key][i]]).filter(p => p[1] != null);
+  lineChart(document.getElementById("chart-weight"), {
+    yLabel: "Gjennomsnittsvekt (kg)", yFmt: v => nb(v, v < 10 && v % 1 ? 1 : 0), tipFmt: v => `${nb(v, 2)} kg`,
+    refLines: [{ y: run.harvest_target_kg, label: `Slaktemål ${nb(run.harvest_target_kg, 0)} kg`, color: "var(--muted)" }],
+    series: shown.map(s => {
+      const p = pts(s, "weight_kg"), markers = [];
+      if (s.transfer_date) { const q = p.find(x => x[0] === day(s.transfer_date).getTime()); if (q) markers.push([...q, "diamond"]); }
+      if (s.harvested) markers.push([p.at(-1)[0], p.at(-1)[1], "circle"]);
+      return { ...s, points: p, markers };
+    }),
+  });
+  lineChart(document.getElementById("chart-biomass"), {
+    yLabel: "Biomasse (tonn levendevekt)", yFmt: v => nb(v, 0), tipFmt: v => `${nb(v, 0)} t`,
+    refLines: [{ y: run.mab_t, label: `MAB ${nb(run.mab_t, 0)} t`, color: "var(--neg)" }],
+    series: shown.map(s => ({ ...s, points: pts(s, "biomass_t") })),
+  });
+  const pr = price(), stocked = day(run.stocked).getTime();
+  lineChart(document.getElementById("chart-cost"), {
+    yLabel: "Akkumulert kostnad (kr per kg sløyd)", yFmt: v => nb(v, 0), tipFmt: v => `${nb(v, 2)} kr/kg`,
+    refLines: [{ y: pr, label: `Salgspris ${nb(pr, 0)} kr/kg`, color: "var(--accent)", dash: "", width: 2 }],
+    series: shown.filter(s => s.gutted_kg > 0).map(s => ({ ...s,
+      points: s.ledger_weeks.map((w, i) => [stocked + w * 7 * 864e5, s.cumulative_cost[i] / s.gutted_kg]) })),
+  });
+}
+
+function eav(s, pr) {
+  if (!s.pv_gutted_kg) return null;
+  const r = DATA.meta.discount_rate, years = s.eav_cycle_weeks / 52, npv = pr * s.pv_gutted_kg - s.pv_cost;
+  return (r === 0 ? npv / years : npv * r / (1 - Math.pow(1 + r, -years)));
+}
+
+function renderTables() {
+  const run = currentRun(), pr = price(), S = run.strategies;
+  document.getElementById("price-label").textContent = `ved ${nb(pr, 0)} kr/kg`;
+  const profits = S.map(s => s.harvested ? pr * s.gutted_kg - s.total_cost : -Infinity);
+  const best = profits.indexOf(Math.max(...profits));
+  document.getElementById("summary-table").innerHTML =
+    `<thead><tr><th>Strategi</th><th>Slaktet (tonn sløyd)</th><th>Totale kostnader</th><th>Inntekt</th><th>Profitt</th>
+      <th>Kostnad per kg</th><th>Profitt per kg</th><th>Break-even (LCOP)</th><th>EAV per år</th></tr></thead><tbody>` +
+    S.map((s, i) => {
+      if (!s.harvested) return `<tr><td>${nameCell(s)}</td><td colspan="8" style="text-align:left">Ikke slaktet innen datagrunnlaget (${s.status})</td></tr>`;
+      const revenue = pr * s.gutted_kg, profit = revenue - s.total_cost, e = eav(s, pr);
+      return `<tr class="${i === best ? "best" : ""}"><td>${nameCell(s)}</td><td>${nb(s.gutted_kg / 1000, 0)}</td>
+        <td>${kr(s.total_cost)}</td><td>${kr(revenue)}</td><td class="${profit >= 0 ? "pos" : "neg"}">${kr(profit)}</td>
+        <td>${nb(s.total_cost / s.gutted_kg, 2)} kr</td><td class="${profit >= 0 ? "pos" : "neg"}">${nb(profit / s.gutted_kg, 2)} kr</td>
+        <td>${nb(s.lcop, 2)} kr</td><td class="${e >= 0 ? "pos" : "neg"}">${kr(e)}</td></tr>`;
+    }).join("") + "</tbody>";
+
+  // Break-even price: nominal (profit = 0) and discounted (NPV = 0, LCOP); rank by LCOP.
+  const ranked = S.filter(s => s.harvested && s.lcop != null).sort((a, b) => a.lcop - b.lcop).map(s => s.id);
+  document.getElementById("breakeven-table").innerHTML =
+    `<thead><tr><th>Strategi</th><th>Rangering</th><th>Break-even, udiskontert</th><th>Break-even, nåverdi (LCOP)</th>
+      <th>Tilsvarer per kg levendevekt</th><th>Valgt pris</th><th>Margin per kg</th><th>Tålt prisfall</th></tr></thead><tbody>` +
+    S.map(s => {
+      if (!s.harvested || s.lcop == null) return `<tr><td>${nameCell(s)}</td><td colspan="7" style="text-align:left">Ikke slaktet, ingen break-even-pris</td></tr>`;
+      const margin = pr - s.lcop, rank = ranked.indexOf(s.id) + 1;
+      return `<tr class="${rank === 1 ? "best" : ""}"><td>${nameCell(s)}</td><td>${rank} av ${ranked.length}</td>
+        <td>${nb(s.total_cost / s.gutted_kg, 2)} kr/kg</td><td><b>${nb(s.lcop, 2)} kr/kg</b></td>
+        <td>${nb(s.lcop * DATA.meta.yield_factor, 2)} kr/kg</td><td>${nb(pr, 2)} kr/kg</td>
+        <td class="${margin >= 0 ? "pos" : "neg"}">${margin >= 0 ? "+" : ""}${nb(margin, 2)} kr</td>
+        <td class="${margin >= 0 ? "pos" : "neg"}">${pr > 0 ? nb(100 * margin / pr, 1) + " %" : "–"}</td></tr>`;
+    }).join("") + "</tbody>";
+
+  const cats = Object.keys(DATA.meta.cost_labels);
+  const harvested = S.filter(s => s.harvested);
+  // Columns sorted by size for the first strategy, so the big items come first.
+  const order = cats.slice().sort((a, b) => (harvested[0]?.costs[b] || 0) - (harvested[0]?.costs[a] || 0));
+  document.getElementById("cost-table").innerHTML =
+    `<thead><tr><th>Strategi</th><th>Totalt</th>${order.map(c => `<th>${DATA.meta.cost_labels[c]}</th>`).join("")}</tr></thead><tbody>` +
+    S.map(s => {
+      if (!s.harvested) return `<tr><td>${nameCell(s)}</td><td colspan="${order.length + 1}" style="text-align:left">Ikke slaktet, ingen kilo å fordele på</td></tr>`;
+      const cell = v => `${nb(v / s.gutted_kg, 2)} <span class="sub">(${nb(v / 1e6, 1)})</span>`;
+      return `<tr><td>${nameCell(s)}</td><td><b>${cell(s.total_cost)}</b></td>${order.map(c => `<td>${cell(s.costs[c])}</td>`).join("")}</tr>`;
+    }).join("") + "</tbody>";
+
+  document.getElementById("time-table").innerHTML =
+    `<thead><tr><th>Strategi</th><th>Utsett</th><th>Fase 1: semi-lukket</th><th>Overføring</th><th>Fase 2: etter overføring</th>
+      <th>Slakt</th><th>Total produksjonstid</th><th>Brakklegging</th><th>Total syklus</th></tr></thead><tbody>` +
+    S.map(s => {
+      const staged = s.nursery_weeks > 0;
+      return `<tr><td>${nameCell(s)}</td><td>${fmtDate(run.stocked)}</td>
+        <td>${staged ? duration(s.nursery_weeks) : "–"}</td><td>${staged ? fmtDate(s.transfer_date) : "–"}</td>
+        <td>${staged ? duration(s.growout_weeks) : "–"}</td><td>${s.harvested ? fmtDate(s.harvest_date) : "ikke slaktet"}</td>
+        <td>${duration(s.production_weeks)}</td><td>${duration(s.fallow_weeks)}</td>
+        <td><b>${duration(s.production_weeks + s.fallow_weeks)}</b></td></tr>`;
+    }).join("") + "</tbody>";
+}
+
+function renderFacts() {
+  const run = currentRun();
+  document.getElementById("subtitle").textContent =
+    `${run.name} (lokalitet ${run.locality_id}), syklus ${run.cycle} · 2024-kroner · rapport laget ${DATA.meta.generated}`;
+  const conv = run.strategies.find(s => s.id === "conventional_matched");
+  const facts = [
+    ["Lokalitet", `${run.name} (${run.locality_id})`], ["Utsett", fmtDate(run.stocked)],
+    ["Smolt satt ut", `${nb(run.initial_fish)} stk`], ["MAB", `${nb(run.mab_t)} tonn`],
+    ["Brakklegging", `${run.fallow_weeks} uker`], ["Slakt åpen merd", conv ? fmtDate(conv.harvest_date) : "–"],
+  ];
+  document.getElementById("facts").innerHTML = facts.map(([k, v]) => `<div class="fact"><span>${k}</span><strong>${v}</strong></div>`).join("");
+}
+
+function renderLegend() {
+  const legend = document.getElementById("legend");
+  legend.innerHTML = "";
+  for (const s of currentRun().strategies) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", visible.has(s.id));
+    b.append(swatch(s), document.createTextNode(s.label));
+    b.addEventListener("click", () => {
+      visible.has(s.id) ? visible.delete(s.id) : visible.add(s.id);
+      b.setAttribute("aria-pressed", visible.has(s.id));
+      storeSet("eco-visible", JSON.stringify([...visible]));
+      renderCharts();
+    });
+    legend.appendChild(b);
+  }
+}
+
+function render() { renderFacts(); renderLegend(); renderCharts(); renderTables(); }
+
+function init() {
+  const runSel = document.getElementById("run"), priceSel = document.getElementById("price");
+  runSel.innerHTML = DATA.runs.map(r => {
+    const conv = r.strategies.find(s => s.id === "conventional_matched");
+    const end = conv?.harvest_date ? conv.harvest_date.slice(0, 4) : "?";
+    return `<option value="${r.key}">${r.name} · syklus ${r.cycle} (${r.stocked.slice(0, 4)}–${end})</option>`;
+  }).join("");
+  priceSel.innerHTML = DATA.meta.prices.map(p => `<option value="${p}">${nb(p)} kr/kg</option>`).join("") +
+    `<option value="custom">Egendefinert …</option>`;
+  const savedRun = storeGet("eco-run"), savedPrice = storeGet("eco-price"), savedVis = storeGet("eco-visible");
+  if (savedRun && DATA.runs.some(r => r.key === savedRun)) runSel.value = savedRun;
+  priceSel.value = savedPrice && [...priceSel.options].some(o => o.value === savedPrice) ? savedPrice : String(DATA.meta.prices[1] ?? DATA.meta.prices[0]);
+  const custom = storeGet("eco-custom"); if (custom) document.getElementById("custom-price").value = custom;
+  document.getElementById("custom-wrap").hidden = priceSel.value !== "custom";
+  try { visible = new Set(JSON.parse(savedVis)); } catch (e) { visible = new Set(); }
+  if (!visible.size) visible = new Set(DATA.runs.flatMap(r => r.strategies.map(s => s.id)));
+  runSel.addEventListener("change", () => { storeSet("eco-run", runSel.value); render(); });
+  priceSel.addEventListener("change", () => {
+    storeSet("eco-price", priceSel.value);
+    document.getElementById("custom-wrap").hidden = priceSel.value !== "custom";
+    renderCharts(); renderTables();
+  });
+  document.getElementById("custom-price").addEventListener("input", e => {
+    storeSet("eco-custom", e.target.value); renderCharts(); renderTables();
+  });
+  document.getElementById("show-all").addEventListener("click", () => {
+    visible = new Set(currentRun().strategies.map(s => s.id)); storeSet("eco-visible", JSON.stringify([...visible])); renderLegend(); renderCharts();
+  });
+  document.getElementById("show-core").addEventListener("click", () => {
+    visible = new Set(CORE); storeSet("eco-visible", JSON.stringify([...visible])); renderLegend(); renderCharts();
+  });
+  document.getElementById("generated").textContent =
+    `Laget av run_economic_report.py fra ${DATA.runs.length} kjøringer. Diskonteringsrente ${nb(DATA.meta.discount_rate * 100, 1)} % real.`;
+  let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(renderCharts, 150); });
+  render();
+}
+init();
+</script>
+</body>
+</html>

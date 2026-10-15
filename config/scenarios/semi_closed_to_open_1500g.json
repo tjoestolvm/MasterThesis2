@@ -1,0 +1,9 @@
+{
+  "scenario_id": "semi_closed_to_open_1500g",
+  "nursery_scenario_id": "semi_closed",
+  "growout_scenario_id": "conventional_matched",
+  "transfer_weight_g": 1500.0,
+  "transfer_fasting_days": 3.0,
+  "nursery_cages": 1,
+  "nursery_max_fish_per_cage": 600000
+}

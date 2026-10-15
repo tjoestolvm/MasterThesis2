@@ -50,6 +50,7 @@ All values are 2024 NOK, except the MTB price (2026). Values enter the files onl
 | Semi-closed maintenance | 2% of investment (sensitivity 5%) (user-confirmed 2026-10-06) | assumption |
 | Electricity | 0.85 NOK/kWh incl. grid and tax (user-confirmed 2026-10-06) | assumption |
 | Red-area capacity cut | 6% of site MAB at Naveide (PO3 red, 2026); 0 elsewhere. Semi-closed assumed to meet § 15 (user decision 2026-10-07) | assumption |
+| Transfer, phase 1 to 2 | 100,000 NOK per transfer, fixed; booked at the end of the last nursery week; no transfer mortality (user decision 2026-10-15) | assumption |
 | MTB price | 270,000 NOK/t, 2026 fixed price for growth (regjeringen.no, 10 Sep 2026); charged at 7%/yr on average standing biomass (user decision 2026-10-07) | data |
 
 ## Modelling choices

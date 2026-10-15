@@ -93,9 +93,13 @@ def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None,
                     result, summary = staged.run(data, strategy, cfg)
                     if not audit.empty:
                         is_nursery = audit.date.isin(result.loc[result.stage.eq("nursery"), "date"])
-                        audit.loc[~is_nursery, "retained"] = True
-                        audit.loc[~is_nursery, "eligibility_reason"] = "open_stage_historical_episode_retained"
-                        audit["stage"] = is_nursery.map({True:"nursery", False:"growout"})
+                        if audit.stage.eq("growout").any():
+                            # Submerged grow-out: keep each stage's own audit rows for its own weeks.
+                            audit = audit.loc[audit.stage.eq("nursery").eq(is_nursery)].copy()
+                        else:
+                            audit.loc[~is_nursery, "retained"] = True
+                            audit.loc[~is_nursery, "eligibility_reason"] = "open_stage_historical_episode_retained"
+                            audit["stage"] = is_nursery.map({True:"nursery", False:"growout"})
                 else:
                     result, summary = run_operational(data, scenario_cfg)
                 for row in result.attrs.pop("transfer_events", []):

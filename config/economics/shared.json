@@ -28,6 +28,12 @@
     "source": "Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024 (publ. 2025), Table C.5.3, p. 25",
     "status": "data"
   },
+  "transfer_cost_nok_per_transfer": {
+    "value": 100000,
+    "unit": "NOK per transfer of the cohort from the semi-closed nursery (phase 1) to grow-out (phase 2)",
+    "source": "User decision (Aksel) 2026-10-15, as in Aksel's economics model (transfer_cost_per_event_kr). Fixed per transfer, independent of fish count, biomass and distance; no transfer mortality is added",
+    "status": "assumption"
+  },
   "smolt_price_nok_per_fish": {
     "value": 26.0,
     "unit": "NOK per 150 g smolt (2024)",

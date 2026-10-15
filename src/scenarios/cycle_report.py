@@ -1,8 +1,9 @@
 """Single-cycle presentation using existing biological outputs and configurations."""
 import pandas as pd
-from .figures import growth_figure, biomass_figure, losses_figure
+from .figures import growth_figure, biomass_figure, losses_figure, STRATEGIES
 
-STYLES = {'conventional_matched': ('Conventional','black'), 'submerged': ('Submerged','tab:blue'),
+STYLES = {**{sid: (label, color) for sid, (label, color, _) in STRATEGIES.items()},
+          'conventional_matched': ('Conventional','black'), 'submerged': ('Submerged','tab:blue'),
           'semi_closed': ('Semi-closed','tab:green'), 'semi_closed_to_open': ('Semi-closed to open','tab:orange')}
 
 
@@ -68,7 +69,9 @@ def assumptions_table(cfg, strategies):
             'Treatment removal':{'conventional':'None',
                 'submerged':(f'Keeps R^{s.lice_exposure_power:g} of eligible lice weeks (R = lice exposure at depth)'
                              if getattr(s, 'lice_exposure_power', None) else 'Eligible weeks 1, 3, 5, …'),
-                'semi_closed':'All eligible lice weeks','staged':'All eligible lice weeks in nursery; none in open stage'}[s.technology],
+                'semi_closed':'All eligible lice weeks',
+                'staged':('All eligible lice weeks in nursery; none in open stage' if s.technology=='staged' and s.growout.technology=='conventional'
+                          else 'All eligible lice weeks in nursery; submerged rule in grow-out')}[s.technology],
             'Transfer weight (kg)':f'{s.transfer_weight_g/1000:g}' if s.technology=='staged' else 'Not applicable'}
     return pd.DataFrame(rows).rename_axis('Parameter').reset_index()
 
