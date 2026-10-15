@@ -90,7 +90,8 @@ def write_report(summary, register, params_text, title, output, sensitivity=None
              'repeating cycle (stocking, production, fallow). EAV = equivalent annual profit at each price scenario. '
              'Licence capacity (MTB) is charged at price x discount rate per tonne-year of standing biomass; '
              'live_t_per_mtb_tonne_year = live harvest per tonne-year of standing biomass. '
-             'cycle_weeks = weeks the (grow-out) site is occupied per cohort; output and EAV are per site-year. '
+             'cycle_weeks = weeks from stocking through the last fallow week (both phases for staged cohorts); '
+             'output and EAV are per year of that cycle. '
              'protected_mtb_tonne_years = red-area capacity used in closed units (no MTB charge). '
              'unntak_eligible = meets the § 12 treatment and lice criteria (lice by proxy). '
              'Prices are scenarios, not forecasts.', '',

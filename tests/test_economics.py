@@ -193,9 +193,9 @@ def test_staged_cohort_charges_each_site_only_while_occupied(tmp_path):
     assert book.transfer.tolist() == [0.0] * 4 + [100_000.0] + [0.0] * 9
     assert ledger(rows(weeks=10), [("conventional", 2)], params, fallow_weeks=3).transfer.sum() == 0
     result = evaluate(book, params)
-    # The cohort repeats when the grow-out site is free: 6 production + 3 fallow weeks.
-    assert result["cycle_weeks"] == 9
-    assert result["gutted_t_per_year"] == pytest.approx(800 * 52 / 9)
+    # Annual measures cover the whole cohort: 4 nursery + 6 grow-out + 3 fallow weeks.
+    assert result["cycle_weeks"] == 13
+    assert result["gutted_t_per_year"] == pytest.approx(800 * 52 / 13)
 
 
 def test_red_area_capacity_is_free_only_in_qualifying_units(tmp_path):

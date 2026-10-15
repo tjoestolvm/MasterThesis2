@@ -15,6 +15,16 @@ Common cohort: 600,000 fish at 150 g, six growout cages. Conventional uses 1-15 
 
 Shared harvest rule: whole-cohort collection at the first fasting-adjusted weekly mean reaching 5 kg, three fasting days for the entire cohort, MAB 3,120 t. Weekly overshoot is retained. No upper-weight cutoff or vessel schedule is imposed. Failures retain fish rather than counting them as harvested. Equal fish numbers do not imply equal investment or facility use. Costs are not modelled.
 
+## kombo 2: EAV optimisation of the harvest and transfer rule
+
+kombo 2 builds on Kombo (2026-10-15) with three changes (summary in Norwegian: [ENDRINGER_FRA_KOMBO.md](ENDRINGER_FRA_KOMBO.md)):
+
+1. **Growth and feed.** Skretting (2018) as reproduced in Føsund & Strandkleiv (2021), Appendix B (`data/growth/skretting_fosund2021_sgr.csv`, 100-5500 g, 5-15 C), with its weight-dependent FCR (0.81-1.35) applied at the mid-week mean weight (`fcr_source="table"` in `ModelConfig`). Outside the table the boundary values are held and audited. The 2012 table and constant FCR 1.25 remain available and are used by the legacy regression tests.
+2. **Optimisation.** `python run_optimisation.py` simulates and prices every rule on the grid in `config/optimisation.json` (harvest weight 3.0-5.5 kg for every strategy, capped at the top of the growth table; transfer weight 300-2500 g for the staged strategies) and selects the rule with the highest EAV at each price on the price grid. The rule is a weight rule, not a date. Output: `outputs/optimisation/<site>/cycle_<N>/`.
+3. **Report.** `python run_economic_report.py` writes `outputs/economics/economic_report.html`: optimal rule per strategy, the EAV landscape over all rules, weight/biomass/cumulative-cost charts, costs, break-even, biological and economic FCR, and time per phase, with location and price filters.
+
+Prices are fixed per kg gutted; Monte Carlo is planned. Open modelling questions are in `docs/DISKUSJON_AKSEL_TJOSTOLV.md` (items 11-15). The Word specification has not been rebuilt for these changes.
+
 ## Kombo: post-smolt strategies and HTML economic report
 
 This folder is a copy of Tjøstolv's model (2026-10-15) with Aksel's post-smolt strategies added: semi-closed nursery followed by open **or submerged** grow-out, at 700, 1,000, 1,500 and 2,000 g transfer weight (`config/scenarios/semi_closed_to_*.json`, `src/production_strategies/staged.py`). The four original strategies give identical results to Tjøstolv's runs. The Word specification has not been rebuilt for the new strategies.

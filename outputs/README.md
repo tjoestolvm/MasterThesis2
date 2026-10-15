@@ -1,10 +1,6 @@
-# Current outputs
+# Current outputs (kombo 2)
 
-Results are organised as `comparisons/<site>/cycle_<N>/`: [Naveide cycle 5](comparisons/naveide/cycle_5/REPORT.md), [Kåholmen cycle 4](comparisons/kaholmen/cycle_4/REPORT.md), [Kåholmen cycle 5](comparisons/kaholmen/cycle_5/REPORT.md). All use Skretting 2012.
+- `optimisation/<site>/cycle_<N>/`: EAV optimisation of the harvest and transfer rule, written by `python run_optimisation.py`. `grid.csv` holds every rule on the grid, `report_data.json` the optimal rules and their weekly details, and `run_manifest.json` the status, settings and input hashes.
+- `economics/economic_report.html`: interactive report built from those results by `python run_economic_report.py`.
 
-Two tables: `comparison_summary.csv`, `assumptions.csv`.
-Three charts: `growth_and_temperature.png`, `biomass_and_harvest.png`, `cohort_outcomes.png`.
-`details/` contains weekly/cage, treatment, harvest, transfer and exclusion audits.
-`run_manifest.json` records configuration, input hashes and run completion.
-
-Run `python run_harvest_comparison.py --site <site> --cycle <N>` to replace a result folder. Superseded engine results and diagnostic plots were removed; optional diagnostic runners can regenerate results with the current engine. A completed run can contain an infeasible scenario: check policy_status and remaining fish before comparing yield.
+Results made with the Skretting 2012 table and constant FCR (`comparisons/`, `diagnostics/growth_plausibility/`) were removed because they do not match the current growth and feed model. Run `python run_harvest_comparison.py --site <site> --cycle <N>` or `python run_growth_plausibility.py` to regenerate them with the current engine. See `../ENDRINGER_FRA_KOMBO.md` for the changes from Kombo.

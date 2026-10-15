@@ -33,7 +33,8 @@ def test_fasting_candidate_defers_collection_without_repeated_fasting():
     assert s.harvest_mean_weight_kg.iloc[0]>5  # retain weekly overshoot
     np.testing.assert_allclose(r.fish_start,r.fish_end+r.harvested_fish+r.baseline_deaths+r.treatment_deaths)
     np.testing.assert_allclose(r.biomass_accounting_residual_kg,0,atol=1e-9)
-    np.testing.assert_allclose(r.feed_kg,cfg.fcr*r.fish_start*r.actual_gain_g/1000)
+    from aquaculture_model.table_growth import fcr_at
+    np.testing.assert_allclose(r.feed_kg,fcr_at((r.weight_start_g+r.weight_end_g).to_numpy()/2,cfg)*r.fish_start*r.actual_gain_g/1000)
 
 
 @pytest.mark.parametrize('changes',[{'site_mab_kg':500.}, {'cage_volume_m3':20.,'max_density_kg_m3':25.}])

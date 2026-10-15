@@ -3,6 +3,7 @@ import math
 import pandas as pd
 from .constraints import constraint_status
 from .biology import run_simulation
+from .table_growth import fcr_at
 
 
 def apply_final_harvest(replay, cfg):
@@ -134,7 +135,7 @@ def run_partial_harvest(data, cfg):
             pre_mortality_mab_ok=pre["mab_ok"], pre_mortality_density_ok=pre["density_ok"],
             fish_per_cage=end_status["fish_per_cage"], density_kg_m3=end_status["density_kg_m3"],
             fish_count_ok=closing["fish_count_ok"], density_ok=closing["density_ok"], mab_ok=closing["mab_ok"],
-            biomass_growth_kg=growth, feed_kg=max(0.0,cfg.fcr*growth),
+            biomass_growth_kg=growth, feed_kg=max(0.0,fcr_at((w0+w1)/2,cfg)*growth),
             policy_capacity_violation=bad,
             biomass_accounting_residual_kg=start*w0/1000+growth-dead_biomass-partial_biomass-final_biomass-fish*w1/1000,
         )

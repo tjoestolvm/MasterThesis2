@@ -1,0 +1,11 @@
+{
+  "table": "skretting_fosund2021_sgr.csv",
+  "title": "Skretting SGR table (Table B.1)",
+  "source": "Føsund, J. M. & Strandkleiv, E. H. (2021). Using Branch and Price to Optimize Land-Based Salmon Production. Master's thesis, NTNU, Appendix B, Table B.1, pp. 97-98; reproduced from Skretting (2018), AQUASIM: SGR % pr day Atlantic Salmon (Salmo salar).",
+  "local_copy": "Artikler/Føsund og Strandkleiv NTNU.pdf",
+  "transcribed": "2026-10-15, from the PDF text layer and checked against the page images",
+  "units": {"weight_g": "g per fish (start of class)", "sgr_<T>c_percent_day": "specific growth rate, % body weight per day at T degrees C", "fcr": "feed conversion ratio, kg feed per kg biomass gain, for fish of this weight"},
+  "support": {"weight_g": [100, 5500], "temperature_c": [5, 15]},
+  "decision": "User decision (Aksel) 2026-10-15: kombo 2 uses this table for growth and its weight-dependent FCR column for feed. Replaces the Havbrukslare Skretting 2012 transcription and the constant FCR 1.25.",
+  "implementation": "Bilinear interpolation over weight and temperature; seven daily updates per week. FCR is interpolated linearly in weight at the mid-week mean weight. Outside the table support the boundary values are held (clamp policy) and the weeks are counted in the audit columns."
+}

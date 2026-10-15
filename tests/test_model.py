@@ -147,7 +147,10 @@ def test_harvest_exact_boundary():
 def test_feed_uses_start_fish_and_fcr():
     cfg = ModelConfig()
     result = run_simulation(weekly([False] * 4), cfg)
-    np.testing.assert_allclose(result.feed_kg, result.fish_start * result.actual_gain_g / 1000 * cfg.fcr)
+    from aquaculture_model.table_growth import fcr_at
+    fcr = fcr_at((result.weight_start_g + result.weight_end_g).to_numpy() / 2, cfg)
+    np.testing.assert_allclose(result.feed_kg, result.fish_start * result.actual_gain_g / 1000 * fcr)
+    assert (0.81 <= fcr).all() and (fcr <= 1.35).all()
 
 
 def test_cycle_detection_censoring_and_unknowns():

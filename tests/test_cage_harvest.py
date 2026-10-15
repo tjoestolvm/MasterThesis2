@@ -14,7 +14,7 @@ def config(**changes):
     values = dict(initial_fish=800,initial_weight_g=4500,site_mab_kg=100000,
                   cages=8,harvest_policy='cage_by_cage',harvest_weight_g=5500)
     values.update(changes)
-    return replace(ModelConfig(),**values)
+    return replace(ModelConfig(),**{**dict(growth_table_path="data/growth/skretting_2012_sgr.csv", fcr_source="constant"),**values})  # legacy 2012-table regression
 
 
 def test_cages_empty_one_at_a_time_and_conserve_fish_biomass():

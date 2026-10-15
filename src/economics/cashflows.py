@@ -81,7 +81,7 @@ def stage_sites(rows, plant, production, cycle):
     A staged cohort uses two sites: the nursery site from stocking through its own
     fallow after transfer, and the grow-out site from transfer through harvest and
     fallow. Each site is charged only while this cohort occupies it, so the
-    nursery's idle time serves other grow-out sites. A single-stage cohort uses
+    nursery's idle time serves other cohorts (not charged here). A single-stage cohort uses
     one site for the whole cycle.
     """
     stage = rows["stage"] if "stage" in rows else pd.Series("full_cycle", index=rows.index)
@@ -108,7 +108,6 @@ def ledger(rows, plant, params, fallow_weeks, protected_t=0.0):
                         columns=[*CATEGORIES, "gutted_kg", "standing_biomass_t", "protected_mtb_t"])
     book.insert(0, "time_weeks", range(cycle + 1))  # 0 = stocking, t = end of week t
     book.insert(1, "phase", ["stocking"] + ["production"] * production + ["fallow"] * int(fallow_weeks))
-    book["site_occupied"] = False
     book.loc[0, "smolts"] = rows.smolts_stocked.sum() * value(params, "smolt_price_nok_per_fish")
     weeks = range(1, production + 1)
     gutted = rows.harvested_live_biomass_kg.to_numpy() * value(params, "live_to_gutted_yield")
@@ -142,8 +141,6 @@ def ledger(rows, plant, params, fallow_weeks, protected_t=0.0):
         book.loc[occupied, "infrastructure_capital"] += weekly_from_annual(capital, r)
         book.loc[occupied, "infrastructure_operation"] += weekly_from_annual(maintenance, r)
         book.loc[site_production, "infrastructure_operation"] += weekly_from_annual(energy, r)
-    # Output is counted per year of the (grow-out) site's occupancy.
-    book.loc[sites[-1][1], "site_occupied"] = True
     return book
 
 
@@ -153,8 +150,9 @@ def evaluate(book, params):
     df = discount(book.time_weeks.to_numpy(), r)
     pv_kg = float((book.gutted_kg * df).sum())
     pv = {c: float((book[c] * df).sum()) for c in CATEGORIES}
-    # A cohort repeats when its (grow-out) site is free again.
-    cycle_weeks = int(book.site_occupied.sum())
+    # Annual measures use the whole cohort: stocking through the last fallow week. For a
+    # staged cohort this includes the nursery phase, so a long phase 1 is not free in time.
+    cycle_weeks = int(book.time_weeks.iloc[-1])
     out = dict(cycle_weeks=cycle_weeks, production_weeks=int(book.phase.eq("production").sum()),
                gutted_t_per_cycle=book.gutted_kg.sum() / 1000,
                gutted_t_per_year=book.gutted_kg.sum() / 1000 * 52 / cycle_weeks,

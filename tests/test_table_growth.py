@@ -8,13 +8,18 @@ from aquaculture_model.growth import weekly_growth_g
 from aquaculture_model.table_growth import load_growth_table, daily_growth_percent, weekly_table_growth
 
 
+# These regressions describe the Havbrukslare 2012 table; kombo 2's table is tested below.
+LEGACY = dict(growth_table_path="data/growth/skretting_2012_sgr.csv", fcr_source="constant")
+
+
 def config(**changes):
-    return replace(ModelConfig(),growth_engine='skretting_table',**changes)
+    return replace(ModelConfig(),growth_engine='skretting_table',**{**LEGACY,**changes})
 
 
 def test_source_grid_and_exact_cells():
     c=config()
-    weights,temps,rates=load_growth_table(c.growth_table_path)
+    weights,temps,rates,fcr=load_growth_table(c.growth_table_path)
+    assert fcr is None
     assert rates.shape==(34,20)
     assert daily_growth_percent(150,10,c)==pytest.approx(1.715)
     assert daily_growth_percent(1000,13,c)==1.14
@@ -71,3 +76,19 @@ def test_boundary_policy_is_explicit_and_audited():
 def test_unknown_engine_rejected():
     with pytest.raises(ValueError,match='Unknown growth_engine'):
         weekly_growth_g(150,10,replace(ModelConfig(),growth_engine='typo'))
+
+
+def test_fosund_skretting_table_cells_and_fcr():
+    """kombo 2 default: Føsund & Strandkleiv (2021) Table B.1, 100-5500 g, 5-15 C, with FCR."""
+    from aquaculture_model.table_growth import fcr_at
+    c=replace(ModelConfig(),growth_engine='skretting_table')
+    weights,temps,rates,fcr=load_growth_table(c.growth_table_path)
+    assert rates.shape==(41,11) and temps.tolist()==list(range(5,16))
+    assert daily_growth_percent(150,10,c)==1.71 and daily_growth_percent(1000,13,c)==1.07
+    assert daily_growth_percent(5500,15,c)==.41 and daily_growth_percent(125,10,c)==pytest.approx((1.77+1.75)/2)
+    assert fcr_at(100,c)==.81 and fcr_at(2000,c)==1.0 and fcr_at(5500,c)==1.35
+    assert fcr_at(2125,c)==pytest.approx(1.01) and fcr_at(8000,c)==1.35  # boundary held
+    assert fcr_at(2000,replace(c,fcr_source='constant'))==c.fcr
+    # Below 5 C the 5 C rate is held under the clamp policy, and the week is audited.
+    gain,audit=weekly_table_growth(500,3,c)
+    assert audit['growth_temperature_outside_table'] and gain==pytest.approx(weekly_table_growth(500,5,c)[0])

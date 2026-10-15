@@ -103,8 +103,9 @@ def write_cycle_report(weekly, summary, cfg, strategies, output, *, site_name, s
         f'Growth engine: **{cfg.growth_engine}**.', '',
         'Conditional scenarios under shared equations and harvest rules; no profitability ranking or independent biological validation.',
         '', '## Scenario assumptions','',markdown_table(assumptions),'',
-        f'Skretting 2012 table growth; {cfg.growth_table_boundary_policy} boundary policy. '
-        f'Shared FCR {cfg.fcr:g} is provisional; source-table FCR columns remain inactive pending verification. '
+        f'Skretting table growth ({cfg.growth_table_path}); {cfg.growth_table_boundary_policy} boundary policy. ' +
+        (f'Weight-dependent FCR from the growth table ({cfg.growth_table_path}). ' if cfg.fcr_source == 'table'
+         else f'Shared FCR {cfg.fcr:g}. ') +
         f'MAB {cfg.site_mab_kg/1000:,.0f} t. '
         f'Whole-cohort harvest at the first fasting-adjusted weekly mean reaching {cfg.harvest_weight_g/1000:g} kg; '
         f'{cfg.harvest_fasting_days:g} fasting days for all fish in that week. No cage slots, upper weight limit or vessel capacity is imposed. '

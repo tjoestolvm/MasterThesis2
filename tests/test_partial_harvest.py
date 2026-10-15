@@ -43,7 +43,9 @@ def test_start_week_removed_fish_do_not_grow_feed_or_die():
     assert row.partial_harvested_fish>0
     assert row.partial_harvested_biomass_kg==pytest.approx(row.partial_harvested_fish*4)
     assert row.partial_harvest_date==row.date
-    assert row.feed_kg==pytest.approx(row.fish_after_partial_harvest*row.actual_gain_g/1000*cfg.fcr)
+    from aquaculture_model.table_growth import fcr_at
+    fcr=fcr_at((row.weight_start_g+row.weight_end_g)/2,cfg)
+    assert row.feed_kg==pytest.approx(row.fish_after_partial_harvest*row.actual_gain_g/1000*fcr)
     assert row.baseline_deaths==pytest.approx(row.fish_after_partial_harvest*row.baseline_mortality_rate)
     assert row.treatment_deaths==pytest.approx((row.fish_after_partial_harvest-row.baseline_deaths)*row.treatment_mortality_rate)
     assert row.projected_biomass_without_partial_harvest_kg>cfg.site_mab_kg

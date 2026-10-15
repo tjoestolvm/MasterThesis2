@@ -12,7 +12,7 @@ from production_strategies.staged import StagedStrategyConfig, prepare, run
 def config(**kwargs):
     values=dict(initial_fish=100,initial_weight_g=900,cages=6,harvest_policy='cage_by_cage',harvest_weight_g=5500)
     values.update(kwargs)
-    return replace(ModelConfig(),**values)
+    return replace(ModelConfig(),**{**dict(growth_table_path="data/growth/skretting_2012_sgr.csv", fcr_source="constant"),**values})  # legacy 2012-table regression
 
 
 def strategy(**kwargs):

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from .biology import run_simulation
 from .growth import weekly_growth_g
+from .table_growth import fcr_at
 
 
 def _validate(cfg):
@@ -130,6 +131,8 @@ def run_cage_harvest(data, cfg, *, biological_template=None):
         hb = harvested*w1/1000
         b0, bpre, bend = fish*weight/1000, surviving*w1/1000, end_fish*w1/1000
         growth = fish*gain/1000
+        # Weight-dependent FCR at each cage's mid-week mean weight.
+        feed = np.maximum(0, fcr_at((weight+w1)/2, cfg)*growth)
         dead_b = (step['baseline']+step['treatment'])*w1/1000
         occupied = end_fish > 0
         final = harvested.sum() > 0 and not occupied.any()
@@ -146,7 +149,7 @@ def run_cage_harvest(data, cfg, *, biological_template=None):
             pre_mortality_mab_ok=step['mab_ok'], pre_mortality_density_ok=step['density_ok'],
             fish_before_harvest=surviving.sum(), biomass_before_harvest_kg=bpre.sum(),
             biomass_end_kg=bend.sum(), biomass_end_t=bend.sum()/1000,
-            biomass_growth_kg=growth.sum(), feed_kg=np.maximum(0,cfg.fcr*growth).sum(),
+            biomass_growth_kg=growth.sum(), feed_kg=feed.sum(),
             mortality_biomass_kg=dead_b.sum(),
             harvested_fish=harvested.sum(), harvested_biomass_kg=hb.sum(),
             harvest_cage_count=int(np.count_nonzero(harvested)),
@@ -171,7 +174,7 @@ def run_cage_harvest(data, cfg, *, biological_template=None):
                 fish_start=fish[i], weight_start_g=weight[i], weight_end_g=w1[i],
                 fish_end=end_fish[i], biomass_end_kg=bend[i],
                 baseline_deaths=step['baseline'][i], treatment_deaths=step['treatment'][i],
-                feed_kg=max(0,cfg.fcr*growth[i]), biomass_growth_kg=growth[i],
+                feed_kg=feed[i], biomass_growth_kg=growth[i],
                 mortality_biomass_kg=dead_b[i], peak_biomass_kg=step['peak_biomass'][i],
                 density_end_kg_m3=bend[i]/cfg.cage_volume_m3,
                 harvest_fasting_days=cfg.harvest_fasting_days if i in selected else 0.,

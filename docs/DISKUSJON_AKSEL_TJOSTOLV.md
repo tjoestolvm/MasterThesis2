@@ -209,6 +209,77 @@ På Naveide syklus 5, åpen merd, gir det 48 behandlede merder i Kombo mot 59 me
 
 ---
 
+## 11. Fast pris eller sesong- og størrelsespris ◐
+
+**I dag (kombo 2):** fast laksepris per kg sløyd (prisrutenett 60–140 kr/kg i `config/optimisation.json`). Prisen er lik uansett slakteuke og fiskestørrelse. Beslutning 15.10.2026: fast pris inntil videre.
+
+**For fast pris:**
+- Enkelt og gjennomsiktig. Resultatene kan leses som break-even (LCOP) og EAV ved et prisnivå, uten en prismodell som må forsvares.
+- Skiller teknologieffekten fra markedseffekten. Forskjellene mellom strategiene skyldes da biologi og kostnader, ikke at en strategi tilfeldigvis slakter i en uke med høy pris.
+- Ingen fare for å tilpasse optimum til historiske pristopper som ikke kommer igjen (etterpåklokskap i prisen i tillegg til i temperaturen).
+- Kan kombineres med Monte Carlo senere, der prisen trekkes fra en fordeling.
+
+**Mot fast pris:**
+- **Ingen premie for stor fisk.** I praksis er prisen per kg høyere for 5–6 kg enn for 3–4 kg (NASDAQ-vektklasser; Føsund og Strandkleiv 2021, tabell 7.3: 47 kr/kg for 2–3 kg mot 57 kr/kg for 5–6 kg). Med fast pris trekkes optimum mot lave slaktevekter og raske sykluser. I de første kjøringene havner to-fase-strategiene på nedre grense, 3 kg.
+- **Ingen sesong.** Laksepris har et tydelig sesongmønster (ofte høy vår, lavere høst). Siden modellen gir slakteuke, er det nettopp her en tidsavhengig pris ville gitt nytt innhold.
+- Optimeringen blir mindre interessant: uten prisgevinst ved å vente er avveiningen bare vekst mot tidskostnad.
+
+**Mulige løsninger senere:** (a) størrelsesavhengig pris med NASDAQ-snitt per vektklasse, eventuelt med normalfordelt vekt i slaktet (som Føsund og Strandkleiv 2021, kapittel 5.1.1); (b) historisk ukepris i slakteuken; (c) begge, som scenario ved siden av fast pris.
+
+**Beslutning:** Fast pris nå (Aksel, 15.10.2026). Vurderes igjen sammen med Monte Carlo.
+
+---
+
+## 12. Ny vekst- og FCR-tabell: 5–15 °C ◐
+
+**I dag (kombo 2):** Skretting-tabellen fra Føsund og Strandkleiv (2021), vedlegg B (`data/growth/skretting_fosund2021_sgr.csv`), med vektavhengig FCR (0,81 ved 100 g til 1,35 ved 5,5 kg) ved ukens gjennomsnittsvekt. Den erstatter Havbrukslare-tabellen (2012) og konstant FCR 1,25. Beslutning: Aksel, 15.10.2026.
+
+**Problem:** Tabellen dekker bare 5–15 °C og 100–5 500 g. Utenfor brukes grenseverdien («clamp»):
+- Vinteruker under 5 °C får veksten ved 5 °C. Det overvurderer trolig veksten i nord (Skarvberget) og i kalde vintre.
+- Sommeruker over 15 °C får veksten ved 15 °C. Tabellen faller allerede fra 14 til 15 °C, så effekten er trolig liten.
+- **Slaktevekt over 5,5 kg vurderes ikke, fordi tabellen slutter på 5,5 kg.** Rutenettet stopper derfor på 5,5 kg. Å gå til 6 kg ble vurdert, men forkastet (Aksel, 15.10.2026). Da måtte vekst og FCR holdes på verdiene ved 5,5 kg. Vekstraten faller og FCR stiger normalt med vekt, så fisk over 5,5 kg ville vokst for fort og fått for billig fôr i modellen.
+- **Konsekvens:** Mange optimum ligger på 5,5 kg (øvre grense). Det sanne optimum kan da ligge over 5,5 kg, og EAV ved optimum er en nedre grense for hva større fisk kunne gitt. Dette må nevnes i oppgaven. Det kan løses senere med en tabell eller vekstmodell som dekker over 5,5 kg.
+
+Rapporten viser antall uker under 5 °C og over 15 °C per strategi.
+
+**Spørsmål:** Er clamp akseptabelt? Alternativet er å skjøte på med 2012-tabellen under 5 °C, eller å avvise lokaliteter med mange slike uker.
+
+**Beslutning:** _______________________ (dato: ______)
+
+---
+
+## 13. Optimum i hjørnet for to-fase-strategiene ◐
+
+**Funn i de første kjøringene:** For semi-lukket → åpen og semi-lukket → nedsenkbar lå optimum på kanten av rutenettet: overføring ved 2,5 kg (øvre grense) og slakt ved 3 kg (nedre grense). EAV ble 2–3 ganger høyere enn for åpen merd (116 mot 39 mill. kr/år på Naveide syklus 4), selv om NPV per kohort og LCOP var omtrent like.
+
+**Årsak (regneteknisk, ikke biologi):** EAV fordelte NPV-en for én kohort bare over ukene på matfisklokaliteten (fase 2 + brakk), for eksempel 15 uker, og ikke over hele kohortens tid (42 uker i semi-lukket + 15 uker = 57 uker). Kostnadene i fase 1 var med, men tiden i fase 1 var «gratis». Modellen antok dermed i praksis at flere semi-lukkede anlegg leverte fisk parallelt til én matfisklokalitet, og presset mest mulig vekst inn i fase 1 og slaktet så tidlig som mulig.
+
+**Endret (2026-10-15):** EAV og produksjon per år regnes nå over hele kohorten, fra utsett i fase 1 til brakkperioden etter slakt er over (`cycle_weeks` i `src/economics/cashflows.py`). Det er samme grunnlag som for åpen, nedsenkbar og semi-lukket merd alene. På Naveide syklus 4 flytter optimum seg da til slakt ved 5–5,5 kg, og EAV for semi-lukket → åpen blir omtrent som for åpen merd (~39 mill. kr/år).
+
+**Gjenstår å diskutere:**
+- a) **Lokalitetspar 1:1 som sensitivitet:** én semi-lukket enhet betjener én matfisklokalitet, og en ny kohort settes ut så snart enheten er ledig. Tiden blir da max(fase 1 + brakk, fase 2 + brakk). Da bør begge anleggenes faste kostnader løpe hele tiden, også når et anlegg står tomt.
+- b) Ledig tid i det semi-lukkede anlegget (under fase 2) betales ikke av kohorten nå. Det er riktig hvis anlegget brukes av andre kohorter i mellomtiden, men gir et for billig fase 1 hvis det står tomt.
+
+**Beslutning:** _______________________ (dato: ______)
+
+---
+
+## 14. Grensene i rutenettet ☐
+
+Slaktevekt 3,0–5,5 kg (0,25 kg steg), overføringsvekt 300–2 500 g (100 g steg), prisrutenett 60–140 kr/kg. **Øvre slaktevekt er 5,5 kg fordi vekst- og FCR-tabellen slutter der (punkt 12); 6 kg ble vurdert og forkastet 15.10.2026.** Et optimum på 5,5 kg betyr at større fisk kanskje hadde vært bedre, men modellen kan ikke vurdere det. Et optimum på grensen er merket i rapporten.
+
+**Spørsmål:** Er 3 kg en rimelig nedre slaktevekt? Er 2,5 kg en rimelig øvre overføringsvekt for én semi-lukket enhet med 600 000 fisk (30 kg/m³ ved 3 kg)?
+
+**Beslutning:** _______________________ (dato: ______)
+
+---
+
+## 15. Monte Carlo (planlagt) ☐
+
+Neste steg etter optimeringen: usikkerhet i kostnader (og senere biologi), med samme trekninger for alle strategier og optimum på nytt i hver trekning. Spennene for parameterne skal ha kilder (beslutning 15.10.2026: tas i Monte Carlo-delen).
+
+---
+
 ## Andre punkter
 
 _(legg til her)_
