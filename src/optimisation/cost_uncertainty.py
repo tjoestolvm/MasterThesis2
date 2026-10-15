@@ -1,10 +1,11 @@
 """Monte Carlo over cost uncertainty on an already simulated rule grid.
 
-Every cost category (feed, smolts, treatments, ...) gets its own multiplier, drawn
-independently within [low, high] around 1 (user decision 2026-10-15: up to and
-including +-50 %). A multiplier scales the category's unit costs, so its present value
-scales by the same factor and no rule is simulated again. Biology, harvested kilos and
-the salmon price are held fixed; the salmon price is a scenario on the price grid.
+Every cost factor (feed, smolts, treatments, ..., capex per technology; see
+economics.skeleton.FACTORS) gets its own multiplier, drawn independently within
+[low, high] around 1 (user decision 2026-10-15: up to and including +-50 %). A cost group's
+present value scales with the product of its factors (maintenance with both the
+technology's capex and maintenance-and-energy), so no rule is simulated again. Biology,
+harvested kilos, the salmon price, the discount rate and economic lives are held at base.
 
 Two views per strategy and price:
   fixed      the rule that is optimal at base costs, kept whatever the costs turn out
@@ -14,7 +15,7 @@ Two views per strategy and price:
 """
 import numpy as np
 
-from economics.cashflows import CATEGORIES
+from economics.skeleton import FACTORS, GROUPS
 
 DISTRIBUTIONS = ("uniform", "triangular")
 QUANTILES = (5, 25, 50, 75, 95)
@@ -33,10 +34,10 @@ def check_settings(s):
 
 
 def draw_multipliers(s):
-    """draws x categories matrix of cost multipliers within [low, high]."""
+    """draws x factors matrix of cost multipliers within [low, high]."""
     low, high = check_settings(s)
     rng = np.random.default_rng(int(s["seed"]))
-    shape = (int(s["draws"]), len(CATEGORIES))
+    shape = (int(s["draws"]), len(FACTORS))
     if s["distribution"] == "uniform":
         m = rng.uniform(low, high, shape)
     else:
@@ -59,14 +60,16 @@ def quantiles(x):
 def run(grid, prices, r, settings, base_optimum):
     """Summary per price and strategy, plus the draws at every price for audit.
 
-    grid: one row per rule with admissible, pv_gutted_kg, cycle_weeks and pv_<category>.
+    grid: one row per rule with admissible, pv_gutted_kg, cycle_weeks and pvg_<group>.
     base_optimum: {strategy: {price: key}} at base costs (policy_grid.optima).
     """
     m = draw_multipliers(settings)
-    pv = grid[[f"pv_{c}" for c in CATEGORIES]].to_numpy(float)
+    pv = grid[[f"pvg_{g}" for g in GROUPS]].fillna(0.0).to_numpy(float)
     if (pv < 0).any():
-        raise ValueError("A category has negative present value; multipliers would not bound it")
-    costs = m @ pv.T                                   # draws x rules, never negative
+        raise ValueError("A cost group has negative present value; multipliers would not bound it")
+    index = {f: i for i, f in enumerate(FACTORS)}
+    scale = np.column_stack([np.prod(m[:, [index[f] for f in GROUPS[g][1]]], axis=1) for g in GROUPS])
+    costs = scale @ pv.T                               # draws x rules, never negative
     a = annuity_factor(r, grid.cycle_weeks.to_numpy(float))
     ok = grid.admissible.to_numpy(bool)
     keys = grid.key.to_numpy()
@@ -101,4 +104,4 @@ def run(grid, prices, r, settings, base_optimum):
                 out[sid]["p_best_strategy"] = round(float((winner == i).mean()), 4)
         summary[str(p)] = out
         draws[str(p)] = {sid: dict(fixed=fixed_eav[sid], reoptimised=best_eav[sid]) for sid in ids}
-    return dict(settings=settings, categories=list(CATEGORIES), summary=summary), m, draws
+    return dict(settings=settings, factors=list(FACTORS), summary=summary), m, draws

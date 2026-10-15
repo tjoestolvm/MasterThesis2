@@ -20,7 +20,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from economics.cashflows import CATEGORIES
+from economics.skeleton import FACTORS
 from economics.parameters import load_parameters, value
 from optimisation.cost_uncertainty import run as run_draws
 from optimisation.policy_grid import load_settings, optima, PARAMETER_FILES
@@ -35,7 +35,7 @@ def write_monte_carlo(output, grid, settings, r):
     (output / "monte_carlo.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")),
                                              encoding="utf-8")
     p0 = str(settings["default_price_nok_per_kg_gutted"])
-    table = pd.DataFrame(multipliers, columns=[f"multiplier_{c}" for c in CATEGORIES])
+    table = pd.DataFrame(multipliers, columns=[f"multiplier_{f}" for f in FACTORS])
     table.insert(0, "draw", range(1, len(table) + 1))
     for sid, d in draws[p0].items():
         table[f"eav_fixed_{sid}"] = d["fixed"].round(3)

@@ -1,13 +1,13 @@
 {
   "status": "complete",
-  "started_utc": "2026-10-15T12:44:48.381457+00:00",
+  "started_utc": "2026-10-15T13:21:55.964180+00:00",
   "site": "naveide",
   "cycle": 5,
-  "finished_utc": "2026-10-15T12:48:36.216590+00:00",
+  "finished_utc": "2026-10-15T13:25:36.423240+00:00",
   "rules": 539,
   "admissible": 517,
   "input_sha256": {
-    "config\\optimisation.json": "3ceef9c82f9f599c7051043d93f5e9fd3a489fe9fb2f7d797a816696bdf21c9e",
+    "config\\optimisation.json": "921a85d9b1a997627168b15117a0a3200eb0101588c539649403be7c177faac0",
     "config\\sites.json": "a6d1c07c5a06efed1364a4373cf6b896c8c174a101be9777690372c1ff368373",
     "data\\lusekoordinering\\naveide_timeseries.csv": "e9de631691075030d0475ea8758fba5772507a56441c892253b24c7a74220488",
     "data\\PreventLice\\site_11611_raw.csv": "aebf62c127010fa95de0c1e87d82f54775fdfbf325634e2598353eeee075e73b",
@@ -36,11 +36,12 @@
     "src\\economics\\regulation.py": "44b335e60fd7f5aa28a7b2638ef9564316165605ee3abed17fda208f66eecd59",
     "src\\economics\\report.py": "f0818fe3ce444b855e4a889f35135c7752a4d78cfcdb80519bd11635a8037652",
     "src\\economics\\sensitivity.py": "6612fd6decbe5a831cac9520e3474c32fa28721dae141f0b7ecd5b3bc99f7d85",
+    "src\\economics\\skeleton.py": "0382c865fe5b9e828ef0fd804729ec9594ad53005cbbb58c9c1a4911065c058c",
     "src\\naveide_model\\__init__.py": "e7b61a46192d368433401b0c1c83ba1b2da875a8c06ab11b7a6eaffdbaa62102",
     "src\\naveide_model\\model.py": "21aac6b38d33d9e0757cea940fd48d52150175061ef9cf57a340667db49121bc",
     "src\\optimisation\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "src\\optimisation\\cost_uncertainty.py": "1c59588cb6362df17b85187d7ba9c0701db0ba809ac879a2581fe7a19ea5a9c5",
-    "src\\optimisation\\policy_grid.py": "c57dc1c7a480a1dd484f31c3c21daf3582afbc755e44d5f4fffcc3d0539f4db5",
+    "src\\optimisation\\cost_uncertainty.py": "4c11c53f8ddae78c85ab9371283b4af6b96d98d63ff3f293a58c1b14e0422d6e",
+    "src\\optimisation\\policy_grid.py": "7163f6de02ecec88b5994c44f4463626272b5d37d337aca5c04f69d10ac71935",
     "src\\production_strategies\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "src\\production_strategies\\base.py": "dae6202e94830a657467df611505ab51e9704f7e7334d47c421921902f113f0a",
     "src\\production_strategies\\conventional.py": "5953f4b0b23f7e862f516980dc1f807c6b5efeb8ac41a1f8e81201805ff6a1c2",
@@ -55,7 +56,7 @@
     "src\\scenarios\\figures.py": "3a765f48d1f356292d7b2f3d0ec3c025d1e99b1fec01921dde511e6da2ed094f",
     "src\\scenarios\\harvest_report.py": "e10fc799868d0549453fbc77b4e3077030c0b478711d99832700d92dc297403f",
     "src\\scenarios\\runner.py": "c28623cb8b28260a65c767479693c53244e8580a847c933a927b3ee898bff258",
-    "run_optimisation.py": "9037395a0b3d1ec877f498620fa3d13a784cf2c4e87b71ab50e0e27551dc4662",
-    "run_monte_carlo.py": "e59175cdb67bdf32bd2f9bc7fe60be5e0510518c5e827c11bd2b2270261951ca"
+    "run_optimisation.py": "6d9f1312fb57c59bd8d89f24f2a9d4907414a0434e12070a08f78f70b13ad7de",
+    "run_monte_carlo.py": "cbdcbaf7a309829ae9cf195f84e118286f5e045e06e6a5dcfb586b47dbc015fe"
   }
 }

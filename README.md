@@ -15,6 +15,15 @@ Common cohort: 600,000 fish at 150 g, six growout cages. Conventional uses 1-15 
 
 Shared harvest rule: whole-cohort collection at the first fasting-adjusted weekly mean reaching 5 kg, three fasting days for the entire cohort, MAB 3,120 t. Weekly overshoot is retained. No upper-weight cutoff or vessel schedule is imposed. Failures retain fish rather than counting them as harvested. Equal fish numbers do not imply equal investment or facility use. Costs are not modelled.
 
+## kombo 4: capex per technology, economic lives and discount rate (all eight site-cycles)
+
+kombo 4 builds on kombo 3 and runs all eight site-cycles of kombo 2 again. Summary in Norwegian: [ENDRINGER_FRA_KOMBO_3.md](ENDRINGER_FRA_KOMBO_3.md).
+
+1. **Economic skeleton.** For every admissible rule, `src/economics/skeleton.py` stores what does not depend on prices, lives or the discount rate: weekly variable costs at base prices, kg gutted, chargeable standing biomass and, per site, the plant and the weeks it is occupied and in production. `skeleton.price` rebuilds the ledger from it; `tests/test_skeleton.py` checks that it equals `cashflows.ledger` exactly, also for another discount rate, other lives and investments, and `policy_grid.price` refuses a rule where the two differ.
+2. **Report controls.** One slider per cost factor (50-150 %), now with capex separately for open cages, submerged cages, semi-closed units and the site (feed barge and workboat); maintenance is a share of investment and follows both the technology's capex and the maintenance-and-energy slider. A table sets the economic life of every investment component, and a dropdown sets the real discount rate. The page rebuilds every rule's ledger in the browser (the same equations as `skeleton.py`) and re-selects the optimal rule.
+3. **Monte Carlo** draws the 13 cost factors (capex per technology included) at the base discount rate and lives.
+4. **Editable lice-treatment plan.** The report shows every input week per strategy (and per phase for staged strategies) as a grid: green without treatment, red with treatment. Clicking a week adds, changes or removes a treatment (type and scope). Treatments change the biology (fasting, growth loss, mortality), so the plan is downloaded as JSON and simulated again: `python run_optimisation.py --treatments <plan>.json` writes `outputs/optimisation/<site>/cycle_<N>_<plan name>/`, which the report lists as a scenario. Overrides are written into the same report fields the biology reads (`src/optimisation/treatment_plan.py`), after each strategy's own rule.
+
 ## kombo 3: lice treatments, cost sliders and Monte Carlo (Naveide cycle 5)
 
 kombo 3 builds on kombo 2 and is run for Naveide cycle 5 only (`runs` in `config/optimisation.json`). Summary in Norwegian: [ENDRINGER_FRA_KOMBO_2.md](ENDRINGER_FRA_KOMBO_2.md).

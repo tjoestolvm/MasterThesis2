@@ -3,8 +3,10 @@
 Reads outputs/optimisation/<site>/cycle_<N>/report_data.json and monte_carlo.json
 (written by run_optimisation.py) and writes one self-contained page,
 outputs/economics/economic_report.html, with filters for location (site and cycle) and
-salmon price, and a slider per cost category (within the Monte Carlo bounds). For the
-chosen price and costs the page shows, per strategy, the rule with the highest EAV, the
+salmon price, a slider per cost factor including capex per technology (within the Monte
+Carlo bounds), the economic life of every investment component and the discount rate.
+The page rebuilds each rule's ledger from its economic skeleton. For the chosen settings
+it shows, per strategy, the rule with the highest EAV, the
 EAV landscape over all rules, the weekly biology, costs, lice treatments, FCR and phase
 times of the optimal rule, and the Monte Carlo distribution of EAV.
 """
@@ -17,11 +19,14 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from economics.cashflows import CATEGORIES, cage_components, components
+from economics.cashflows import CATEGORIES
+from economics import skeleton
+from economics.skeleton import FACTORS
 from economics.parameters import load_parameters, value
 from aquaculture_model import ModelConfig
 from optimisation.cost_uncertainty import check_settings
-from optimisation.policy_grid import PARAMETER_FILES, load_settings
+from optimisation import treatment_plan
+from optimisation.policy_grid import PARAMETER_FILES, build_context, load_settings
 
 RUNS = ROOT / "outputs/optimisation"
 OUT = ROOT / "outputs/economics/economic_report.html"
@@ -66,12 +71,35 @@ TREATMENT_TYPES = {
 }
 
 
-def cost_basis(params):
-    """Base unit costs behind each cost category, shown under its slider. Each line is
+FACTOR_LABELS = {
+    "feed": "Fôr", "smolts": "Smolt", "treatments": "Lusebehandling", "harvest": "Slakt og frakt",
+    "other_operating": "Annen drift og forsikring", "labour": "Lønn",
+    "capex_conventional": "Capex åpen merd", "capex_submerged": "Capex nedsenkbar merd",
+    "capex_semi_closed": "Capex semi-lukket enhet", "capex_site": "Capex lokalitet",
+    "maintenance_energy": "Vedlikehold og energi", "licence": "Lisens (MTB)", "transfer": "Overføring (fase 1 → 2)",
+}
+assert set(FACTOR_LABELS) == set(FACTORS)
+# Investment components (economics.skeleton.basis item ids): label and which plants use them.
+ITEM_LABELS = {
+    "site.feed_barge": ("Fôrflåte", "alle lokaliteter"), "site.workboat": ("Arbeidsbåt", "alle lokaliteter"),
+    "conventional.ring_and_mooring": ("Ring og fortøyning", "åpen og nedsenkbar merd"),
+    "conventional.net": ("Not", "åpen og nedsenkbar merd"),
+    "conventional.equipment": ("Utstyr", "åpen og nedsenkbar merd"),
+    "submerged.submergence_extra": ("Nedsenkingsutstyr", "nedsenkbar merd"),
+    "semi_closed.cage": ("Semi-lukket enhet med fortøyning", "semi-lukket"),
+}
+LIFE_OPTIONS = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30]
+RATE_OPTIONS = [0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12]
+
+
+def cost_basis(params, econ):
+    """Base unit costs behind each cost factor, shown under its slider. Each line is
     {value, decimals, unit}; the page multiplies the value by the slider."""
     v = lambda k: value(params, k)
     line = lambda x, d, unit: dict(value=x, decimals=d, unit=unit)
-    invest = lambda tech: sum(i for i, _ in cage_components(params, tech).values())
+    items = econ["items"]
+    per_cage = lambda tech: sum(items[i]["investment"] for i in econ["tech_items"][tech]) / 1e6
+    share = lambda key: 100 * econ["maintenance_share"][key]
     return {
         "feed": [line(v("feed_price_nok_per_kg"), 2, "kr per kg fôr")],
         "smolts": [line(v("smolt_price_nok_per_fish"), 2, "kr per smolt (150 g)")],
@@ -82,19 +110,16 @@ def cost_basis(params):
         "labour": [line(v("labour_cost_nok_per_fte"), 0,
                         f"kr per årsverk, {v('site_fte'):g} årsverk per lokalitet "
                         f"(+{v('semi_closed.extra_fte_per_site'):g} med semi-lukket)")],
-        "infrastructure_capital": [
-            line(invest("conventional") / 1e6, 2, "mill. kr investering per åpen merd"),
-            line(invest("submerged") / 1e6, 2, "mill. kr per nedsenkbar merd"),
-            line(invest("semi_closed") / 1e6, 1, "mill. kr per semi-lukket enhet"),
-            line(sum(i for i, _ in components(params, "site.").values()) / 1e6, 1,
-                 "mill. kr per lokalitet (fôrflåte og arbeidsbåt)")],
-        "infrastructure_operation": [
-            line(100 * v("conventional.maintenance_share_of_investment_per_year"), 1,
-                 "% av investeringen per år i vedlikehold, åpen og nedsenkbar merd"),
-            line(100 * v("semi_closed.maintenance_share_of_investment_per_year"), 1, "% for semi-lukket enhet"),
+        "capex_conventional": [line(per_cage("conventional"), 2, "mill. kr investering per åpen merd")],
+        "capex_submerged": [line(per_cage("submerged"), 2, "mill. kr investering per nedsenkbar merd")],
+        "capex_semi_closed": [line(per_cage("semi_closed"), 1, "mill. kr investering per semi-lukket enhet")],
+        "capex_site": [line(sum(items[i]["investment"] for i in econ["site_items"]) / 1e6, 1,
+                            "mill. kr investering per lokalitet (fôrflåte og arbeidsbåt)")],
+        "maintenance_energy": [
+            line(share("conventional"), 1, "% av investeringen per år i vedlikehold, åpen og nedsenkbar merd"),
+            line(share("semi_closed"), 1, "% for semi-lukket enhet"),
             line(v("electricity_price_nok_per_kwh"), 2, "kr per kWh strøm")],
-        "licence": [line(v("mtb_price_nok_per_tonne"), 0,
-                         f"kr per tonn MTB (kostnad = pris × {100 * v('discount_rate_real_annual'):g} % per år)")],
+        "licence": [line(v("mtb_price_nok_per_tonne"), 0, "kr per tonn MTB (kostnad = pris × rente per år)")],
         "transfer": [line(v("transfer_cost_nok_per_transfer"), 0, "kr per overføring (brønnbåt, fase 1 → 2)")],
     }
 
@@ -112,11 +137,27 @@ def treatment_meta(params):
     return dict(types=out, cost_per_cage=value(params, "treatment_cost_nok_per_cage_treatment"))
 
 
+def add_schedules(run):
+    """Every input week's treatments per strategy (and stage), for the editable grid."""
+    plan = (dict(site=run["site"], cycle=run["cycle"], name=run["scenario"], changes=run["treatment_plan"])
+            if run.get("scenario") else None)
+    ctx = build_context(ROOT, run["site"], run["cycle"], plan)
+    run["schedules"] = treatment_plan.schedules(ctx["prepared"], ctx["staged"], ctx["cfg"])
+    first = next(iter(ctx["prepared"].values()))[0]
+    first = first[0] if isinstance(first, tuple) else first
+    run["input_weeks"] = len(first)
+    run["observed_weeks"] = int((~first["beyond_observed_fallow"].astype(bool)).sum())
+    run.setdefault("scenario", None)
+    run.setdefault("treatment_plan", [])
+
+
 def collect():
     runs, skipped = [], []
     sites = json.loads((ROOT / "config/sites.json").read_text(encoding="utf-8"))
     for site in sites:
-        for folder in sorted((RUNS / site).glob("cycle_*"), key=lambda p: int(p.name.split("_")[1])):
+        # cycle_<N> (observed treatments) first, then cycle_<N>_<plan> (user treatment plans).
+        order = lambda p: (int(p.name.split("_")[1]), "_".join(p.name.split("_")[2:]))
+        for folder in sorted((RUNS / site).glob("cycle_*"), key=order):
             manifest = folder / "run_manifest.json"
             data = folder / "report_data.json"
             if not (manifest.is_file() and data.is_file()):
@@ -128,6 +169,7 @@ def collect():
             run = json.loads(data.read_text(encoding="utf-8"))
             mc = folder / "monte_carlo.json"
             run["monte_carlo"] = json.loads(mc.read_text(encoding="utf-8")) if mc.is_file() else None
+            add_schedules(run)
             runs.append(run)
     return runs, skipped
 
@@ -138,11 +180,19 @@ def main():
         raise SystemExit("No completed optimisation runs; run run_optimisation.py first")
     params = load_parameters(*(ROOT / f for f in PARAMETER_FILES))
     low, high = check_settings(load_settings(ROOT)["cost_uncertainty"])
+    econ = skeleton.basis(params)
+    assert set(ITEM_LABELS) == set(econ["items"]), "label every investment component"
+    for i, (label, used) in ITEM_LABELS.items():
+        econ["items"][i].update(label=label, used_by=used)
     meta = dict(strategies=[dict(id=k, label=v[0], color=v[1], dashed=v[2], technology=TECHNOLOGY[k])
                             for k, v in STRATEGIES.items()],
                 categories=list(CATEGORIES), cost_labels=COST_LABELS, cost_range=[low, high],
-                cost_basis=cost_basis(params),
-                treatments=treatment_meta(params),
+                factors=list(FACTORS), factor_labels=FACTOR_LABELS, cost_basis=cost_basis(params, econ),
+                groups={g: dict(category=c, factors=list(f)) for g, (c, f) in skeleton.GROUPS.items()},
+                econ=econ, life_options=sorted(set(LIFE_OPTIONS) | {i["life"] for i in econ["items"].values()}),
+                rate_options=sorted(set(RATE_OPTIONS) | {econ["r"]}),
+                treatments=treatment_meta(params), plan_types=list(treatment_plan.TYPES),
+                partial_coverage=ModelConfig().partial_site_coverage,
                 yield_factor=value(params, "live_to_gutted_yield"),
                 generated=pd.Timestamp.now().strftime("%d.%m.%Y %H:%M"))
     payload = json.dumps(dict(runs=runs, meta=meta), ensure_ascii=False, separators=(",", ":"))

@@ -9,18 +9,21 @@
   --bg: #f4f5f2; --surface: #ffffff; --surface-2: #f0f1ed; --ink: #161614; --muted: #5e5d58;
   --line: #dddcd6; --grid: #ebeae5; --accent: #1f5f99; --pos: #0b7a45; --neg: #b42318; --warn: #9a5b00;
   --head: #1c2a36; --head-ink: #ffffff; --na: #e6e5e0; --lane: #f3f3ef; --nursery: #dff3ea;
+  --ok-bg: #cdeedb; --ok-ink: #0b4f2c; --lice-bg: #c8322a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #121311; --surface: #1b1c1a; --surface-2: #232421; --ink: #ecebe6; --muted: #a3a29b;
     --line: #34352f; --grid: #2a2b27; --accent: #6aa8e8; --pos: #4cc38a; --neg: #f07a6e; --warn: #e3a54a;
     --head: #2a3a48; --head-ink: #ffffff; --na: #2c2d29; --lane: #222320; --nursery: #1d3a2e;
+    --ok-bg: #1f4a33; --ok-ink: #c9f0d9; --lice-bg: #b3362f;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121311; --surface: #1b1c1a; --surface-2: #232421; --ink: #ecebe6; --muted: #a3a29b;
   --line: #34352f; --grid: #2a2b27; --accent: #6aa8e8; --pos: #4cc38a; --neg: #f07a6e; --warn: #e3a54a;
   --head: #2a3a48; --head-ink: #ffffff; --na: #2c2d29; --lane: #222320; --nursery: #1d3a2e;
+  --ok-bg: #1f4a33; --ok-ink: #c9f0d9; --lice-bg: #b3362f;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -80,6 +83,8 @@ td.pos { color: var(--pos); font-weight: 700; }
 td.neg { color: var(--neg); font-weight: 700; }
 td.left, th.left { text-align: left; white-space: normal; min-width: 220px; }
 .flag { color: var(--warn); font-weight: 600; }
+#life-table tr.changed td { color: var(--warn); }
+#life-table select { min-height: 32px; padding: 4px 8px; font-size: 13.5px; }
 tr.best td:first-child::after { content: "beste"; margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--pos);
   border: 1px solid var(--pos); border-radius: 999px; padding: 0 6px; }
 .name { display: inline-flex; align-items: center; gap: 8px; }
@@ -100,6 +105,24 @@ tr.best td:first-child::after { content: "beste"; margin-left: 8px; font-size: 1
 .status.changed { color: var(--warn); font-weight: 600; }
 .button { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line);
   border-radius: 8px; padding: 7px 12px; cursor: pointer; min-height: 36px; }
+.plan-stage { margin: 10px 0 4px; font-size: 13px; font-weight: 600; }
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; }
+.wk { position: relative; border: 1px solid transparent; border-radius: 6px; min-height: 40px; padding: 2px 0 0; cursor: pointer;
+  font: inherit; font-size: 11.5px; line-height: 1.15; background: var(--ok-bg); color: var(--ok-ink); font-variant-numeric: tabular-nums; }
+.wk small { display: block; font-size: 10px; font-weight: 700; min-height: 11px; }
+.wk.lice { background: var(--lice-bg); color: #fff; }
+.wk.later { opacity: .55; }
+.wk.edited { outline: 3px solid var(--ink); outline-offset: -1px; }
+.wk.scenario { outline: 2px dashed var(--ink); outline-offset: -1px; }
+.wk.selected { box-shadow: 0 0 0 3px var(--accent); }
+.wk .mark { position: absolute; top: -6px; right: -4px; background: var(--ink); color: var(--surface); border-radius: 999px;
+  font-size: 9px; font-weight: 700; padding: 0 4px; line-height: 14px; }
+.wk:focus-visible { box-shadow: 0 0 0 3px var(--accent); outline: none; }
+.plan-editor { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; }
+.plan-editor .title { flex-basis: 100%; font-weight: 600; }
+input[type=text] { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+.cmd { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; white-space: pre-wrap; word-break: break-all; margin: 10px 0 0; }
+.legend .box { width: 14px; height: 14px; border-radius: 3px; flex: none; }
 .foot { font-size: 13px; color: var(--muted); }
 .foot li { margin: 4px 0; }
 @media (max-width: 720px) {
@@ -127,10 +150,14 @@ tr.best td:first-child::after { content: "beste"; margin-left: 8px; font-size: 1
   <section class="card"><div class="facts" id="facts"></div></section>
 
   <section class="card">
-    <h2>Juster kostnadene</h2>
+    <h2>Juster kostnader, rente og levetider</h2>
     <p class="note" id="slider-note"></p>
     <div class="sliders" id="sliders"></div>
-    <div class="row"><span class="status" id="mult-status"></span><button class="button" id="reset-mult" type="button">Tilbakestill alle til 100 %</button></div>
+    <h3>Diskonteringsrente og levetider</h3>
+    <p class="note">Renten brukes til å diskontere alle kontantstrømmer, til annuiteten for investeringene, til lisenskostnaden (MTB-pris × rente) og til EAV. Levetiden avgjør annuiteten for hver investering: kortere levetid gir høyere kapitalkostnad per år. Komponentene i åpen merd brukes også i nedsenkbar merd, så levetiden gjelder begge. Kapitalkostnaden per år i tabellen er ved 100 % capex.</p>
+    <div class="row"><label class="field">Diskonteringsrente (real, per år) <select id="rate"></select></label></div>
+    <div class="table-wrap"><table id="life-table"></table></div>
+    <div class="row" style="margin-top:12px"><span class="status" id="mult-status"></span><button class="button" id="reset-mult" type="button">Tilbakestill alt til grunnverdiene</button></div>
   </section>
 
   <section class="card">
@@ -187,6 +214,25 @@ tr.best td:first-child::after { content: "beste"; margin-left: 8px; font-size: 1
   </section>
 
   <section class="card">
+    <h2>Endre lusebehandlingene (eget scenario)</h2>
+    <p class="note" id="plan-note"></p>
+    <div class="row">
+      <label class="field">Strategi <select id="plan-strategy"></select></label>
+      <label class="field">Navn på scenarioet <input id="plan-name" type="text" value="egen_plan" maxlength="40"></label>
+    </div>
+    <div class="legend" id="plan-legend"></div>
+    <div id="plan-grid"></div>
+    <div class="plan-editor" id="plan-editor" hidden></div>
+    <h3>Endringer som ikke er kjørt ennå</h3>
+    <div id="plan-changes" class="status"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="button" id="plan-download" type="button">Last ned plan</button>
+      <button class="button" id="plan-clear" type="button">Fjern alle endringer</button>
+    </div>
+    <pre class="cmd" id="plan-cmd"></pre>
+  </section>
+
+  <section class="card">
     <h2>Kostnader, inntekt og profitt <span id="price-label"></span></h2>
     <p class="note">Én produksjonssyklus med utsett, produksjon og brakklegging, i faste 2024-kroner. Inntekt = kg sløyd × laksepris. Totalen summerer ukesregnskapet, der kapital og lisens er annuiteter. Break-even (LCOP) er nåverdien av kostnadene delt på nåverdien av slaktede kilo.</p>
     <div class="table-wrap"><table id="summary-table"></table></div>
@@ -235,7 +281,7 @@ tr.best td:first-child::after { content: "beste"; margin-left: 8px; font-size: 1
       <li><b>Vekst:</b> Skretting-tabellen (Føsund og Strandkleiv 2021, vedlegg B) gjelder 100–5 500 g og 5–15 °C. Uker utenfor tabellen bruker grenseverdien. Vinteruker under 5 °C får altså veksten ved 5 °C, og sommeruker over 15 °C veksten ved 15 °C. Slaktevekten er begrenset til 5,5 kg fordi tabellen slutter der. Antall uker utenfor temperaturområdet står i tabellen «Tid per fase».</li>
       <li><b>Fast pris:</b> Lakseprisen er fast per kg sløyd, uten sesong- eller størrelsespremie. Da er det ingen prisgevinst ved stor fisk, og optimum trekkes mot lave slaktevekter og raske sykluser.</li>
       <li><b>To-fase-strategiene:</b> EAV regnes over hele kohortens tid, fra utsett i fase 1 til brakkperioden etter slakt er over. Tiden i semi-lukket teller altså med, akkurat som for de andre strategiene. Hvert anlegg betales bare mens kohorten bruker det.</li>
-      <li><b>Kostnadsjustering og Monte Carlo:</b> En kostnadspost skalerer med sine egne enhetspriser, så nåverdien av posten endres med samme faktor. Biologien, slaktede kilo og lakseprisen endres ikke. I Monte Carlo trekkes postene uavhengig av hverandre, uten samvariasjon (for eksempel mellom fôr- og smoltpris).</li>
+      <li><b>Justeringer og Monte Carlo:</b> Rapporten bygger opp regnskapet for hver regel på nytt fra de fysiske mengdene (fôr, smolt, behandlede merder, sløyd fisk, stående biomasse og hvilke uker hvert anlegg er i bruk). Endret rente, levetid eller capex endrer altså ikke biologien eller hvilke regler som er tillatt. Capex for nedsenkbar merd gjelder hele merden, også komponentene den har felles med åpen merd. I Monte Carlo trekkes faktorene uavhengig av hverandre, uten samvariasjon, ved grunnverdiene for rente og levetider.</li>
       <li><b>Lusebehandlinger:</b> Behandlingene er de rapporterte på lokaliteten, justert per strategi. Modellen har ingen lusemodell, så endret slaktetidspunkt endrer bare hvilke av de rapporterte behandlingene fisken rekker å få.</li>
       <li><b>Etterpåklokskap:</b> Optimum er funnet med kjente temperaturer og behandlinger for denne syklusen, altså i ettertid.</li>
       <li id="generated"></li>
@@ -254,34 +300,99 @@ const day = s => new Date(s + "T00:00:00Z");
 const fmtDate = s => s ? day(s).toLocaleDateString("nb-NO", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "–";
 const MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"];
 const STYLE = Object.fromEntries(DATA.meta.strategies.map(s => [s.id, s]));
-const CATS = DATA.meta.categories, [LOW, HIGH] = DATA.meta.cost_range;
+const CATS = DATA.meta.categories, FACTORS = DATA.meta.factors, GROUPS = DATA.meta.groups, [LOW, HIGH] = DATA.meta.cost_range;
+const ECON0 = DATA.meta.econ;
 const TYPES = Object.fromEntries(DATA.meta.treatments.types.map(t => [t.id, t]));
 function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 let visible = new Set();
-// Cost multiplier per category; always within [LOW, HIGH], so no cost can be negative.
-let MULT = Object.fromEntries(CATS.map(c => [c, 1]));
+// Cost multiplier per factor; always within [LOW, HIGH], so no cost can be negative.
+let MULT = Object.fromEntries(FACTORS.map(f => [f, 1]));
+// Discount rate and economic life per investment component (base values from config/economics).
+let RATE = ECON0.r, LIFE = Object.fromEntries(Object.entries(ECON0.items).map(([k, v]) => [k, v.life]));
+let STAMP = 0;  // changes whenever RATE or LIFE change: cached group values are then rebuilt
 const clampMult = v => Math.min(HIGH, Math.max(LOW, Number.isFinite(v) ? v : 1));
-const adjusted = () => CATS.some(c => Math.abs(MULT[c] - 1) > 1e-9);
+const multChanged = f => Math.abs(MULT[f] - 1) > 1e-9;
+const rateChanged = () => Math.abs(RATE - ECON0.r) > 1e-12;
+const lifeChanged = i => LIFE[i] !== ECON0.items[i].life;
+const adjusted = () => FACTORS.some(multChanged) || rateChanged() || Object.keys(LIFE).some(lifeChanged);
 
 const currentRun = () => DATA.runs.find(r => r.key === document.getElementById("run").value);
 const price = () => Number(document.getElementById("price").value);
 const weightLabel = g => g == null ? "–" : g >= 1000 ? `${nb(g / 1000, g % 1000 ? 1 : 0)} kg` : `${nb(g)} g`;
+const WEEK = 7 * 864e5;
+const dateAt = (d, i) => day(d.first_date).getTime() + i * WEEK;
 function byKey(run) { return run._byKey || (run._byKey = new Map(run.grid.map(g => [g.key, g]))); }
-const costPV = g => g.pvc.reduce((s, v, i) => s + MULT[CATS[i]] * (v || 0), 0);
-function eavOf(g, p, r) {
-  if (!g || !g.admissible || !g.pv_kg) return null;
-  const years = g.cycle_weeks / 52, npv = p * g.pv_kg - costPV(g);
+
+/* ---------- ledger rebuilt from a rule's economic skeleton (mirrors economics/skeleton.py) ---------- */
+const annuityFactor = (r, n) => r === 0 ? 1 / n : r / (1 - Math.pow(1 + r, -n));
+function weeklyPerAnnual(r) { const rw = Math.pow(1 + r, 1 / 52) - 1; return rw === 0 ? 1 / 52 : rw / (Math.pow(1 + rw, 52) - 1); }
+const factorProduct = g => GROUPS[g].factors.reduce((p, f) => p * MULT[f], 1);
+/** Annual site charges by group for one site at the current rate and lives: [[group, annual, span], ...]. */
+function siteCharges(site) {
+  const r = RATE, items = ECON0.items;
+  const capital = ids => ids.reduce((s, i) => s + items[i].investment * annuityFactor(r, LIFE[i]), 0);
+  const invested = ids => ids.reduce((s, i) => s + items[i].investment, 0);
+  const techs = [...new Set(site.plant.map(([t]) => t))];
+  const out = [["capital_site", capital(ECON0.site_items), site.occupied],
+    ["maintenance_site", invested(ECON0.site_items) * ECON0.maintenance_share.site, site.occupied],
+    ["labour", (ECON0.site_fte + techs.reduce((s, t) => s + ECON0.extra_fte[t], 0)) * ECON0.labour_cost, site.occupied]];
+  for (const [t, cages] of site.plant) {
+    const ids = ECON0.tech_items[t];
+    out.push([`capital_${t}`, cages * capital(ids), site.occupied],
+      [`maintenance_${t}`, cages * invested(ids) * ECON0.maintenance_share[t], site.occupied],
+      ["energy", cages * ECON0.energy_kwh[t] * ECON0.electricity, site.production]);
+  }
+  return out;
+}
+/** PV and undiscounted total per cost group (multipliers 1) and PV of kg gutted, cached per rate/lives. */
+function groupValues(skel) {
+  if (skel._stamp === STAMP) return skel._gv;
+  const r = RATE, w = weeklyPerAnnual(r), d = t => Math.pow(1 + r, -t / 52);
+  const pv = Object.fromEntries(Object.keys(GROUPS).map(g => [g, 0])), total = { ...pv };
+  for (const c in skel.flows) for (const [t, x] of skel.flows[c]) { pv[c] += x * d(t); total[c] += x; }
+  for (const [t, tonnes] of skel.licence_t) { const x = tonnes * ECON0.mtb_price * r * w; pv.licence += x * d(t); total.licence += x; }
+  for (const site of skel.sites) for (const [g, annual, [a, z]] of siteCharges(site)) {
+    if (z < a || !annual) continue;
+    let s = 0; for (let t = a; t <= z; t++) s += d(t);
+    pv[g] += annual * w * s; total[g] += annual * w * (z - a + 1);
+  }
+  const pvKg = skel.gutted_kg.reduce((s, [t, x]) => s + x * d(t), 0);
+  skel._stamp = STAMP;
+  return skel._gv = { pv, total, pvKg };
+}
+function costPV(skel) { const gv = groupValues(skel); let s = 0; for (const g in GROUPS) s += gv.pv[g] * factorProduct(g); return s; }
+function categoryTotals(skel) {
+  const gv = groupValues(skel), out = Object.fromEntries(CATS.map(c => [c, 0]));
+  for (const g in GROUPS) out[GROUPS[g].category] += gv.total[g] * factorProduct(g);
+  return out;
+}
+/** Cumulative cost (NOK) at the end of every week 0..cycle, at the current settings. */
+function cumulativeCost(skel) {
+  const n = skel.cycle_weeks, x = new Float64Array(n + 1), r = RATE, w = weeklyPerAnnual(r);
+  for (const c in skel.flows) { const m = factorProduct(c); for (const [t, v] of skel.flows[c]) x[t] += v * m; }
+  for (const [t, tonnes] of skel.licence_t) x[t] += tonnes * ECON0.mtb_price * r * w * factorProduct("licence");
+  for (const site of skel.sites) for (const [g, annual, [a, z]] of siteCharges(site)) {
+    const v = annual * w * factorProduct(g); for (let t = a; t <= z; t++) x[t] += v;
+  }
+  for (let t = 1; t <= n; t++) x[t] += x[t - 1];
+  return x;
+}
+/** EAV (MNOK/year) of a rule at price p and the current settings; null when not admissible. */
+function eavOf(run, key, p) {
+  const d = run.details[key];
+  if (!d) return null;
+  const years = d.econ.cycle_weeks / 52, npv = p * groupValues(d.econ).pvKg - costPV(d.econ), r = RATE;
   return (r === 0 ? npv / years : npv * r / (1 - Math.pow(1 + r, -years))) / 1e6;
 }
-const lcopOf = g => g && g.pv_kg ? costPV(g) / g.pv_kg : null;
-/** EAV-maximising admissible rule for a strategy at price p and the current cost multipliers. */
+function lcopOf(run, key) { const d = run.details[key]; return d ? costPV(d.econ) / groupValues(d.econ).pvKg : null; }
+/** EAV-maximising admissible rule for a strategy at price p and the current settings. */
 function optimumKey(run, sid, p) {
   let best = null, top = -Infinity;
   for (const g of run.grid) {
     if (g.strategy !== sid || !g.admissible) continue;
-    const e = eavOf(g, p, run.discount_rate);
-    if (e > top) { top = e; best = g.key; }
+    const e = eavOf(run, g.key, p);
+    if (e != null && e > top) { top = e; best = g.key; }
   }
   return best;
 }
@@ -290,15 +401,15 @@ function ruleLabel(run, k) {
   if (!g) return "–";
   return `${g.transfer_g != null ? weightLabel(g.transfer_g) + " → " : ""}${nb(g.harvest_kg, 2)} kg`;
 }
-/** A rule's details with every cost scaled by its category multiplier. */
+/** A rule's details with costs, LCOP and EAV at the current settings. */
 function scaled(run, k, p) {
-  const d = k && run.details[k], g = k && byKey(run).get(k);
-  if (!d || !g) return null;
-  const costs = Object.fromEntries(CATS.map(c => [c, MULT[c] * (d.costs[c] || 0)]));
-  return { ...d, costs, total_cost: CATS.reduce((s, c) => s + costs[c], 0), lcop: lcopOf(g), eav: eavOf(g, p, run.discount_rate) };
+  const d = k && run.details[k];
+  if (!d) return null;
+  const costs = categoryTotals(d.econ);
+  return { ...d, costs, total_cost: CATS.reduce((s, c) => s + costs[c], 0), lcop: lcopOf(run, k), eav: eavOf(run, k, p) };
 }
 let VIEWS = null;
-/** Optimal-rule view per strategy at the selected price and costs, with the reference rule attached. */
+/** Optimal-rule view per strategy at the selected price and settings, with the reference rule attached. */
 function views() {
   if (VIEWS) return VIEWS;
   const run = currentRun(), p = price();
@@ -427,9 +538,9 @@ function eavColor(t) {
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
 }
 function landscape() {
-  const run = currentRun(), p = price(), r = run.discount_rate, sid = document.getElementById("land-strategy").value;
+  const run = currentRun(), p = price(), sid = document.getElementById("land-strategy").value;
   const el = document.getElementById("chart-land"); el.innerHTML = "";
-  const pts = run.grid.filter(g => g.strategy === sid).map(g => ({ ...g, eav: eavOf(g, p, r), lcopNow: lcopOf(g) }));
+  const pts = run.grid.filter(g => g.strategy === sid).map(g => ({ ...g, eav: eavOf(run, g.key, p), lcopNow: lcopOf(run, g.key) }));
   const optKey = optimumKey(run, sid, p), refKey = run.reference[sid];
   const vals = pts.map(g => g.eav).filter(v => v != null), lo = Math.min(...vals), hi = Math.max(...vals);
   const style = STYLE[sid], staged = run.staged[sid];
@@ -504,12 +615,12 @@ function treatmentChart() {
   if (!rows.length) { el.textContent = "Ingen strategier valgt."; return; }
   const W = Math.max(320, el.clientWidth), m = { l: 12, r: 14, t: 6, b: 34 }, laneH = 50, barH = 26;
   const H = m.t + m.b + laneH * rows.length;
-  const x0 = day(run.stocked).getTime(), x1 = Math.max(...rows.map(s => day(s.dates.at(-1)).getTime()));
+  const x0 = day(run.stocked).getTime(), x1 = Math.max(...rows.map(s => dateAt(s, s.weight_g.length - 1)));
   const X = t => m.l + (t - x0) / (x1 - x0 || 1) * (W - m.l - m.r), wk = Math.max(2.5, X(x0 + 6.5 * 864e5) - X(x0));
   const [svg, add] = svgEl(W, H, "Lusebehandlinger per strategi over tid");
   const tip = document.createElement("div"); tip.className = "tooltip"; el.appendChild(tip);
   rows.forEach((s, j) => {
-    const top = m.t + j * laneH, y = top + 18, end = X(day(s.dates.at(-1)).getTime());
+    const top = m.t + j * laneH, y = top + 18, end = X(dateAt(s, s.weight_g.length - 1));
     add("text", { x: m.l, y: top + 12, class: "lane-label" }).textContent =
       `${s.label}: ${s.treatment_weeks} behandlingsuker`;
     add("rect", { x: m.l, y, width: Math.max(0, end - m.l), height: barH, fill: "var(--lane)", rx: 3 });
@@ -540,6 +651,10 @@ function treatmentChart() {
   el.appendChild(svg);
 }
 function treatmentRule(run, s) {
+  const n = run.treatment_plan.filter(c => c.strategy === s.id).length;
+  return baseTreatmentRule(run, s) + (n ? ` <b>Endret i scenarioet «${run.scenario}»: ${n} uke${n === 1 ? "" : "r"}.</b>` : "");
+}
+function baseTreatmentRule(run, s) {
   const tr = run.treatment_rules[s.id] || {}, share = tr.retained_lice_share;
   const ep = st => (tr.lice_episodes || {})[st] || { eligible: 0, kept: 0 };
   const sub = st => `Nedsenket til 15–30 m: beholder ${pct(share)} av lusebehandlingene (R<sup>0,5</sup>, der R er lusetettheten på 15–30 m mot 1–15 m fra PreventLice), ${ep(st).kept} av ${ep(st).eligible}.`;
@@ -583,13 +698,130 @@ function renderTreatments() {
       ${S.map(s => `<td>${counts[s.id][t.id] || 0}</td>`).join("")}</tr>`).join("") + "</tbody>";
 }
 
+/* ---------- editable treatment plan (saved as a file, simulated by run_optimisation.py) ---------- */
+const PLAN_TYPES = DATA.meta.plan_types;
+const ABBR = { mechanical: "M", thermal: "T", freshwater: "F", hydrogen_peroxide: "H", medicinal: "L", unresolved: "U" };
+const STAGE_LABEL = { full_cycle: "Hele syklusen", nursery: "Fase 1 (semi-lukket)", growout: "Fase 2 (etter overføring)" };
+let PLAN_SEL = null;   // selected week: {sid, stage, week}
+const planKey = run => `opt-plan-${run.key}`;
+function planEdits(run) {
+  if (!run._edits) { try { run._edits = JSON.parse(storeGet(planKey(run))) || {}; } catch (e) { run._edits = {}; } }
+  return run._edits;
+}
+function savePlanEdits(run) { storeSet(planKey(run), JSON.stringify(run._edits)); }
+const editId = (sid, stage, week) => `${sid}|${stage}|${week}`;
+function originalWeek(run, sid, stage, week) { return (run.schedules[sid]?.[stage] || []).find(w => w.week === week) || null; }
+function scenarioChanged(run, sid, stage, week) { return run.treatment_plan.some(c => c.strategy === sid && c.stage === stage && c.week === week); }
+/** What a week holds after the user's unsaved edits: {types, coverage} or null (no treatment). */
+function effectiveWeek(run, sid, stage, week) {
+  const e = planEdits(run)[editId(sid, stage, week)];
+  if (e) return e.type === "none" ? null : { types: [e.type], coverage: e.coverage === "full" ? 1 : 0.5 };
+  const o = originalWeek(run, sid, stage, week);
+  return o ? { types: o.types, coverage: o.coverage } : null;
+}
+function planStages(run, sid) { return run.staged[sid] ? ["nursery", "growout"] : ["full_cycle"]; }
+function planWeeks(run, sid) {
+  let n = 0;
+  for (const g of run.grid) if (g.strategy === sid && run.details[g.key]) n = Math.max(n, run.details[g.key].production_weeks);
+  return Math.min(run.input_weeks, Math.max(n, run.observed_weeks));
+}
+function renderPlan() {
+  const run = currentRun(), sel = document.getElementById("plan-strategy"), sid = sel.value;
+  const s = views().find(v => v.id === sid), W = planWeeks(run, sid), base = day(run.stocked).getTime();
+  document.getElementById("plan-note").innerHTML = `Hver rute er én uke fra utsett (uke 1 = ${fmtDate(run.stocked)}). <b>Grønn</b> = ingen behandling, <b>rød</b> = behandling (bokstaven viser typen). Klikk på en uke for å legge til, endre eller fjerne en behandling for strategien som er valgt. Endringene virker på biologien (fasting, vekst, dødelighet) og må derfor simuleres på nytt: last ned planen og kjør kommandoen under, så får rapporten et nytt valg under «Lokalitet og syklus». Ruter etter uke ${run.observed_weeks} er etter den observerte perioden (forlenget uten data). ${run.scenario ? `<b>Du ser på scenarioet «${run.scenario}»</b>; nye endringer legges til planen for det.` : ""}`;
+  document.getElementById("plan-legend").innerHTML = [
+    `<span class="chip static"><span class="box" style="background:var(--ok-bg)"></span>Ingen behandling</span>`,
+    `<span class="chip static"><span class="box" style="background:var(--lice-bg)"></span>Behandling</span>`,
+    ...Object.entries(ABBR).map(([k, a]) => `<span class="chip static"><b>${a}</b>&nbsp;${typeLabel(k)}</span>`),
+    `<span class="chip static"><span class="box" style="outline:3px solid var(--ink);outline-offset:-2px"></span>Endret, ikke kjørt</span>`,
+    ...(run.scenario ? [`<span class="chip static"><span class="box" style="outline:2px dashed var(--ink);outline-offset:-2px"></span>Endret i dette scenarioet</span>`] : []),
+    `<span class="chip static"><b>S</b>&nbsp;slakt / <b>O</b>&nbsp;overføring for optimal regel</span>`].join("");
+  const harvestWeek = s?.optimal ? s.production_weeks : null, transferWeek = s?.optimal && s.nursery_weeks ? s.nursery_weeks : null;
+  const grid = document.getElementById("plan-grid"); grid.innerHTML = "";
+  for (const stage of planStages(run, sid)) {
+    if (planStages(run, sid).length > 1) grid.insertAdjacentHTML("beforeend", `<div class="plan-stage">${STAGE_LABEL[stage]}</div>`);
+    const box = document.createElement("div"); box.className = "plan-grid"; grid.appendChild(box);
+    for (let w = 1; w <= W; w++) {
+      const eff = effectiveWeek(run, sid, stage, w), b = document.createElement("button");
+      const edited = !!planEdits(run)[editId(sid, stage, w)];
+      b.type = "button"; b.className = "wk" + (eff ? " lice" : "") + (w > run.observed_weeks ? " later" : "") +
+        (edited ? " edited" : scenarioChanged(run, sid, stage, w) ? " scenario" : "") +
+        (PLAN_SEL && PLAN_SEL.sid === sid && PLAN_SEL.stage === stage && PLAN_SEL.week === w ? " selected" : "");
+      const date = fmtDate(new Date(base + (w - 1) * WEEK).toISOString().slice(0, 10));
+      b.title = `Uke ${w} (fra ${date})${eff ? `: ${eff.types.map(typeLabel).join(" + ")}, ${pct(eff.coverage)} av lokaliteten` : ": ingen behandling"}`;
+      b.innerHTML = `${w}<small>${eff ? eff.types.map(x => ABBR[x] || "U").join("") : ""}</small>` +
+        (w === harvestWeek && (stage !== "nursery") ? `<span class="mark">S</span>` : w === transferWeek && stage === "nursery" ? `<span class="mark">O</span>` : "");
+      b.addEventListener("click", () => { PLAN_SEL = { sid, stage, week: w }; renderPlan(); });
+      box.appendChild(b);
+    }
+  }
+  renderPlanEditor(run);
+  renderPlanChanges(run);
+}
+function renderPlanEditor(run) {
+  const ed = document.getElementById("plan-editor");
+  if (!PLAN_SEL || PLAN_SEL.sid !== document.getElementById("plan-strategy").value) { ed.hidden = true; return; }
+  const { sid, stage, week } = PLAN_SEL, id = editId(sid, stage, week), e = planEdits(run)[id];
+  const orig = originalWeek(run, sid, stage, week), eff = effectiveWeek(run, sid, stage, week);
+  const date = fmtDate(new Date(day(run.stocked).getTime() + (week - 1) * WEEK).toISOString().slice(0, 10));
+  ed.hidden = false;
+  ed.innerHTML = `<div class="title">${STYLE[sid].label}, uke ${week} (fra ${date})${run.staged[sid] ? `, ${STAGE_LABEL[stage].toLowerCase()}` : ""}.
+      Opprinnelig: ${orig ? `${orig.types.map(typeLabel).join(" + ")}, ${pct(orig.coverage)} av lokaliteten` : "ingen behandling"}.</div>
+    <label class="field">Behandling <select id="ed-type"><option value="none">Ingen behandling</option>
+      ${PLAN_TYPES.map(k => `<option value="${k}">${typeLabel(k)}</option>`).join("")}</select></label>
+    <label class="field">Omfang <select id="ed-cov"><option value="partial">Deler av lokaliteten (${pct(DATA.meta.partial_coverage)})</option>
+      <option value="full">Hele lokaliteten (100 %)</option></select></label>
+    <button class="button" id="ed-undo" type="button" ${e ? "" : "disabled"}>Angre endringen for uken</button>`;
+  const type = document.getElementById("ed-type"), cov = document.getElementById("ed-cov");
+  type.value = e ? e.type : eff ? (PLAN_TYPES.includes(eff.types[0]) ? eff.types[0] : "mechanical") : "none";
+  cov.value = e ? (e.coverage || "partial") : eff && eff.coverage >= .999 ? "full" : "partial";
+  cov.disabled = type.value === "none";
+  const commit = () => {
+    planEdits(run)[id] = type.value === "none" ? { type: "none" } : { type: type.value, coverage: cov.value };
+    savePlanEdits(run); renderPlan();
+  };
+  type.onchange = commit; cov.onchange = commit;
+  document.getElementById("ed-undo").onclick = () => { delete planEdits(run)[id]; savePlanEdits(run); renderPlan(); };
+}
+function planName() {
+  return (document.getElementById("plan-name").value || "egen_plan").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "egen_plan";
+}
+/** Plan file: earlier changes of this scenario plus the unsaved edits (edits win). */
+function planFile(run) {
+  const changes = new Map(run.treatment_plan.map(c => [editId(c.strategy, c.stage, c.week), c]));
+  for (const [id, e] of Object.entries(planEdits(run))) {
+    const [strategy, stage, week] = id.split("|");
+    changes.set(id, { strategy, stage, week: Number(week), type: e.type, ...(e.type === "none" ? {} : { coverage: e.coverage }) });
+  }
+  return { site: run.site, cycle: run.cycle, name: planName(), created: new Date().toISOString(), base_scenario: run.scenario,
+    changes: [...changes.values()].sort((a, b) => a.strategy.localeCompare(b.strategy) || a.stage.localeCompare(b.stage) || a.week - b.week) };
+}
+function renderPlanChanges(run) {
+  const edits = Object.entries(planEdits(run)), file = `behandlingsplan_${run.site}_${run.cycle}_${planName()}.json`;
+  document.getElementById("plan-changes").innerHTML = edits.length ? edits.map(([id, e]) => {
+    const [sid, stage, week] = id.split("|");
+    return `${STYLE[sid].label}${run.staged[sid] ? ` (${STAGE_LABEL[stage].toLowerCase()})` : ""}, uke ${week}: ${e.type === "none" ? "ingen behandling" : `${typeLabel(e.type)}, ${e.coverage === "full" ? "hele" : "deler av"} lokaliteten`}`;
+  }).join("<br>") : "Ingen endringer ennå.";
+  document.getElementById("plan-download").disabled = !edits.length && !run.treatment_plan.length;
+  document.getElementById("plan-cmd").textContent = `Etter nedlasting, i PowerShell i mappen «kombo 4»:\n` +
+    `python run_optimisation.py --treatments "$env:USERPROFILE\\Downloads\\${file}"\npython run_economic_report.py\n` +
+    `Simuleringen tar ca. 4 minutter. Scenarioet «${planName()}» dukker så opp under «Lokalitet og syklus».`;
+}
+function downloadPlan() {
+  const run = currentRun(), plan = planFile(run);
+  const blob = new Blob([JSON.stringify(plan, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `behandlingsplan_${plan.site}_${plan.cycle}_${plan.name}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 /* ---------- Monte Carlo ---------- */
 function renderMonteCarlo() {
   const run = currentRun(), mc = run.monte_carlo, p = String(price());
   const note = document.getElementById("mc-note"), el = document.getElementById("chart-mc"), table = document.getElementById("mc-table");
   if (!mc) { note.textContent = "Ingen Monte Carlo-resultater for denne kjøringen. Kjør run_monte_carlo.py."; el.innerHTML = ""; table.innerHTML = ""; return; }
   const st = mc.settings, view = document.getElementById("mc-view").value, S = mc.summary[p];
-  note.innerHTML = `Alle ${CATS.length} kostnadspostene trekkes ${nb(st.draws)} ganger, uavhengig av hverandre, ${st.distribution === "uniform" ? "jevnt fordelt" : "trekantfordelt med topp på 100 %"} mellom ${pct(st.low)} og ${pct(st.high)} av grunnverdien. Kostnadene kan derfor aldri bli negative. Laksepris (${nb(price())} kr/kg) og biologien er faste. <b>Valgt på forhånd</b>: regelen som er optimal ved 100 % kostnader beholdes, slik oppdretteren må velge før kostnadene er kjent. <b>Beste regel for hver trekning</b>: regelen velges etter at kostnadene er kjent. Glidebryterne over påvirker ikke denne delen.`;
+  note.innerHTML = `Alle ${FACTORS.length} kostnadsfaktorene (inkludert capex for hver teknologi) trekkes ${nb(st.draws)} ganger, uavhengig av hverandre, ${st.distribution === "uniform" ? "jevnt fordelt" : "trekantfordelt med topp på 100 %"} mellom ${pct(st.low)} og ${pct(st.high)} av grunnverdien. Kostnadene kan derfor aldri bli negative. Vedlikehold skalerer med både capex og «vedlikehold og energi». Laksepris (${nb(price())} kr/kg), biologien, diskonteringsrenten (${nb(ECON0.r * 100, 1)} %) og levetidene er faste på grunnverdiene. <b>Valgt på forhånd</b>: regelen som er optimal ved 100 % kostnader beholdes, slik oppdretteren må velge før kostnadene er kjent. <b>Beste regel for hver trekning</b>: regelen velges etter at kostnadene er kjent. Glidebryterne, renten og levetidene over påvirker ikke denne delen.`;
   const rows = DATA.meta.strategies.filter(s => S[s.id]).map(s => ({ ...s, ...S[s.id], q: S[s.id][view] }));
   el.innerHTML = "";
   const W = Math.max(320, el.clientWidth), m = { l: 12, r: 18, t: 6, b: 40 }, laneH = 46;
@@ -634,34 +866,70 @@ function renderMonteCarlo() {
       <td class="left">${s.optimal_rules.slice(0, 3).map(o => `${ruleLabel(run, o.key)} (${pct(o.share, 0)})`).join(", ")}</td></tr>`).join("") + "</tbody>";
 }
 
-/* ---------- cost sliders ---------- */
+/* ---------- cost sliders, discount rate and economic lives ---------- */
+const factorLabel = f => DATA.meta.factor_labels[f];
+/** Groups whose cost a factor moves (capex also moves the maintenance of that plant). */
+const factorGroups = f => Object.keys(GROUPS).filter(g => GROUPS[g].factors.includes(f));
 function renderSliders() {
   const box = document.getElementById("sliders");
-  document.getElementById("slider-note").innerHTML = `Hver kostnadspost kan settes mellom ${pct(LOW)} og ${pct(HIGH)} av grunnverdien. Optimal regel, EAV, LCOP, break-even, grafer og tabeller regnes på nytt med en gang, uten ny simulering: en kostnadspost skalerer med sine egne enhetspriser, mens biologien og slaktet mengde er uendret. Laveste verdi er ${pct(LOW)}, så ingen kostnad kan bli negativ. Under hver post står enhetskostnaden den bygger på (grunnverdien ved 100 % i parentes når den er justert), og postens andel av kostnadene for åpen merd ved grunnverdiene.`;
-  const run = currentRun(), base = byKey(run).get(run.optimum.conventional_matched?.[String(price())]);
-  const total = base ? base.pvc.reduce((a, b) => a + (b || 0), 0) : 0;
-  box.innerHTML = CATS.map((c, i) => `<label class="slider" data-cat="${c}"><span class="top">${DATA.meta.cost_labels[c]}<b></b></span>
-    <input type="range" min="${Math.round(LOW * 100)}" max="${Math.round(HIGH * 100)}" step="5" value="${Math.round(MULT[c] * 100)}" aria-label="${DATA.meta.cost_labels[c]} i prosent av grunnverdi">
-    <span class="basis"></span>
-    <span class="sub">${base ? (base.pvc[i] ? `${pct(base.pvc[i] / total, 1)} av kostnadene` : "ingen kostnad for åpen merd") : ""}</span></label>`).join("");
+  document.getElementById("slider-note").innerHTML = `Hver kostnadsfaktor kan settes mellom ${pct(LOW)} og ${pct(HIGH)} av grunnverdien, og capex kan justeres for hver teknologi for seg. Optimal regel, EAV, LCOP, break-even, grafer og tabeller regnes på nytt med en gang, uten ny simulering: regnskapet for hver regel bygges opp igjen fra de fysiske mengdene, som ikke endres. Laveste verdi er ${pct(LOW)}, så ingen kostnad kan bli negativ. Vedlikehold er en andel av investeringen, så det følger både capex for teknologien og «vedlikehold og energi». Under hver faktor står enhetskostnaden den bygger på (grunnverdien i parentes når den er justert), og andelen av kostnadene for den første strategien som bruker den.`;
+  box.innerHTML = FACTORS.map(f => `<label class="slider" data-factor="${f}"><span class="top">${factorLabel(f)}<b></b></span>
+    <input type="range" min="${Math.round(LOW * 100)}" max="${Math.round(HIGH * 100)}" step="5" value="${Math.round(MULT[f] * 100)}" aria-label="${factorLabel(f)} i prosent av grunnverdi">
+    <span class="basis"></span><span class="sub share"></span></label>`).join("");
   box.querySelectorAll(".slider").forEach(el => {
-    const c = el.dataset.cat, input = el.querySelector("input");
-    input.addEventListener("input", () => { MULT[c] = clampMult(Number(input.value) / 100); sliderLabels(); schedule(); });
+    const f = el.dataset.factor, input = el.querySelector("input");
+    input.addEventListener("input", () => { MULT[f] = clampMult(Number(input.value) / 100); schedule(); });
   });
-  sliderLabels();
 }
 function sliderLabels() {
+  const S = views().filter(s => s.optimal), run = currentRun();
   document.querySelectorAll(".slider").forEach(el => {
-    const c = el.dataset.cat;
-    el.querySelector("b").textContent = pct(MULT[c]);
-    const changed = Math.abs(MULT[c] - 1) > 1e-9;
-    el.querySelector(".basis").innerHTML = (DATA.meta.cost_basis[c] || []).map(l =>
-      `<div><b>${nb(l.value * MULT[c], l.decimals)}</b> ${l.unit}${changed ? ` <span class="sub">(${nb(l.value, l.decimals)})</span>` : ""}</div>`).join("");
-    el.classList.toggle("changed", Math.abs(MULT[c] - 1) > 1e-9);
+    const f = el.dataset.factor, changed = multChanged(f);
+    el.querySelector("input").value = Math.round(MULT[f] * 100);
+    el.querySelector("b").textContent = pct(MULT[f]);
+    el.querySelector(".basis").innerHTML = (DATA.meta.cost_basis[f] || []).map(l =>
+      `<div><b>${nb(l.value * MULT[f], l.decimals)}</b> ${l.unit}${changed ? ` <span class="sub">(${nb(l.value, l.decimals)})</span>` : ""}</div>`).join("");
+    el.classList.toggle("changed", changed);
+    let text = "brukes ikke av noen strategi her";
+    for (const s of S) {
+      const d = run.details[s.key], gv = groupValues(d.econ);
+      const part = factorGroups(f).reduce((a, g) => a + gv.pv[g] * factorProduct(g), 0);
+      if (part > 0) { text = `${pct(part / costPV(d.econ), 1)} av kostnadene for ${s.label.toLowerCase()}`; break; }
+    }
+    el.querySelector(".share").textContent = text;
   });
-  const st = document.getElementById("mult-status"), changed = CATS.filter(c => Math.abs(MULT[c] - 1) > 1e-9);
-  st.className = "status" + (changed.length ? " changed" : "");
-  st.textContent = changed.length ? `Justert: ${changed.map(c => `${DATA.meta.cost_labels[c].toLowerCase()} ${pct(MULT[c])}`).join(", ")}` : "Alle kostnader på 100 % (grunnverdier).";
+  const st = document.getElementById("mult-status"), parts = FACTORS.filter(multChanged).map(f => `${factorLabel(f).toLowerCase()} ${pct(MULT[f])}`);
+  if (rateChanged()) parts.push(`rente ${nb(RATE * 100, 1)} %`);
+  Object.keys(LIFE).filter(lifeChanged).forEach(i => parts.push(`${ECON0.items[i].label.toLowerCase()} ${LIFE[i]} år`));
+  st.className = "status" + (parts.length ? " changed" : "");
+  st.textContent = parts.length ? `Justert: ${parts.join(", ")}` : "Alle forutsetninger på grunnverdiene.";
+}
+function renderEconControls() {
+  const rate = document.getElementById("rate");
+  rate.innerHTML = DATA.meta.rate_options.map(r => `<option value="${r}">${nb(r * 100, 1)} %${Math.abs(r - ECON0.r) < 1e-12 ? " (grunnverdi)" : ""}</option>`).join("");
+  rate.value = String(DATA.meta.rate_options.find(r => Math.abs(r - RATE) < 1e-12));
+  rate.onchange = () => { RATE = Number(rate.value); STAMP++; render(false); };
+  const items = Object.entries(ECON0.items);
+  document.getElementById("life-table").innerHTML =
+    `<thead><tr><th>Komponent</th><th class="left">Brukes i</th><th>Investering ved 100 %</th><th>Levetid</th><th>Kapitalkostnad per år</th></tr></thead><tbody>` +
+    items.map(([id, it]) => `<tr data-item="${id}"><td>${it.label}</td><td class="left">${it.used_by}</td>
+      <td>${nb(it.investment / 1e6, 2)} mill. kr${id.startsWith("site.") ? " per lokalitet" : " per merd/enhet"}</td>
+      <td><select aria-label="Levetid for ${it.label}">${DATA.meta.life_options.map(n => `<option value="${n}">${n} år${n === it.life ? " (grunnverdi)" : ""}</option>`).join("")}</select></td>
+      <td class="annuity"></td></tr>`).join("") + "</tbody>";
+  document.querySelectorAll("#life-table tr[data-item]").forEach(tr => {
+    const id = tr.dataset.item, sel = tr.querySelector("select");
+    sel.value = String(LIFE[id]);
+    sel.onchange = () => { LIFE[id] = Number(sel.value); STAMP++; render(false); };
+  });
+}
+function updateLifeTable() {
+  document.querySelectorAll("#life-table tr[data-item]").forEach(tr => {
+    const id = tr.dataset.item, it = ECON0.items[id];
+    tr.querySelector("select").value = String(LIFE[id]);
+    tr.querySelector(".annuity").innerHTML = `${nb(it.investment * annuityFactor(RATE, LIFE[id]) / 1e6, 2)} mill. kr <span class="sub">(${pct(annuityFactor(RATE, LIFE[id]), 1)} av investeringen)</span>`;
+    tr.classList.toggle("changed", lifeChanged(id));
+  });
+  document.getElementById("rate").value = String(DATA.meta.rate_options.find(r => Math.abs(r - RATE) < 1e-12));
 }
 let frame = null;
 function schedule() { if (frame) return; frame = requestAnimationFrame(() => { frame = null; render(false); }); }
@@ -669,11 +937,11 @@ function schedule() { if (frame) return; frame = requestAnimationFrame(() => { f
 /* ---------- page ---------- */
 function renderCharts() {
   const run = currentRun(), shown = views().filter(s => s.optimal && visible.has(s.id));
-  const pts = (s, k) => s.dates.map((d, i) => [day(d).getTime(), s[k][i]]).filter(p => p[1] != null);
+  const pts = (s, k, scale = 1) => s[k].map((v, i) => [dateAt(s, i), v == null ? null : v * scale]).filter(p => p[1] != null);
   lineChart(document.getElementById("chart-weight"), {
     yLabel: "Gjennomsnittsvekt (kg)", yFmt: v => nb(v, v < 10 && v % 1 ? 1 : 0), tipFmt: v => `${nb(v, 2)} kg`,
     series: shown.map(s => {
-      const p = pts(s, "weight_kg"), markers = [];
+      const p = pts(s, "weight_g", 1 / 1000), markers = [];
       if (s.transfer_date) { const q = p.find(x => x[0] === day(s.transfer_date).getTime()); if (q) markers.push([...q, "diamond"]); }
       if (s.harvested) markers.push([p.at(-1)[0], p.at(-1)[1], "circle"]);
       return { ...s, points: p, markers };
@@ -688,20 +956,15 @@ function renderCharts() {
   lineChart(document.getElementById("chart-cost"), {
     yLabel: "Akkumulert kostnad (kr per kg sløyd)", yFmt: v => nb(v, 0), tipFmt: v => `${nb(v, 2)} kr/kg`,
     refLines: [{ y: pr, label: `Salgspris ${nb(pr, 0)} kr/kg`, color: "var(--accent)", dash: "", width: 2 }],
-    series: shown.filter(s => s.gutted_kg > 0).map(s => {
-      let acc = 0;
-      return { ...s, points: s.ledger_weeks.map((w, i) => {
-        for (const c in s.weekly_cost) acc += MULT[c] * (s.weekly_cost[c][i] || 0);
-        return [stocked + w * 7 * 864e5, acc / s.gutted_kg];
-      }) };
-    }),
+    series: shown.filter(s => s.gutted_kg > 0).map(s => ({ ...s,
+      points: Array.from(cumulativeCost(s.econ), (v, w) => [stocked + w * WEEK, v / s.gutted_kg]) })),
   });
 }
 
 function renderTables() {
   const run = currentRun(), pr = price(), S = views();
   const Hs = run.harvest_weights_kg, Ts = run.transfer_weights_g;
-  document.getElementById("opt-price").textContent = `ved ${nb(pr)} kr/kg${adjusted() ? " og justerte kostnader" : ""}`;
+  document.getElementById("opt-price").textContent = `ved ${nb(pr)} kr/kg${adjusted() ? " og justerte forutsetninger" : ""}`;
   document.getElementById("price-label").textContent = `ved ${nb(pr)} kr/kg`;
   const eavs = S.map(s => s.optimal ? s.eav : -Infinity), bestE = eavs.indexOf(Math.max(...eavs));
   document.getElementById("opt-table").innerHTML =
@@ -713,7 +976,7 @@ function renderTables() {
       const flags = [];
       if (s.harvest_kg === Hs[0] || s.harvest_kg === Hs.at(-1)) flags.push(`<span class="flag">Grense:</span> slaktevekt på grensen (${nb(Hs[0], 1)}–${nb(Hs.at(-1), 1)} kg)`);
       if (s.transfer_g != null && (s.transfer_g === Ts[0] || s.transfer_g === Ts.at(-1))) flags.push(`<span class="flag">Grense:</span> overføringsvekt på grensen (${weightLabel(Ts[0])}–${weightLabel(Ts.at(-1))})`);
-      if (s.key !== s.baseKey) flags.push(`<span class="flag">Endret av kostnadene:</span> ved 100 % er regelen ${ruleLabel(run, s.baseKey)}`);
+      if (s.key !== s.baseKey) flags.push(`<span class="flag">Endret av justeringene:</span> ved grunnverdiene er regelen ${ruleLabel(run, s.baseKey)}`);
       return `<tr class="${i === bestE ? "best" : ""}"><td>${nameCell(s)}</td><td>${s.transfer_g == null ? "–" : weightLabel(s.transfer_g)}</td>
         <td>${nb(s.harvest_kg, 2)} kg</td><td>${nb(s.harvest_weight_kg, 2)} kg</td><td>${fmtDate(s.harvest_date)}</td>
         <td class="${s.eav >= 0 ? "pos" : "neg"}">${nb(s.eav, 1)} mill. kr</td><td>${nb(s.lcop, 2)} kr/kg</td>
@@ -760,7 +1023,7 @@ function renderTables() {
   const first = S.find(s => s.harvested);
   const order = CATS.slice().sort((a, b) => (first?.costs[b] || 0) - (first?.costs[a] || 0));
   document.getElementById("cost-table").innerHTML =
-    `<thead><tr><th>Strategi</th><th>Totalt</th>${order.map(c => `<th>${DATA.meta.cost_labels[c]}${Math.abs(MULT[c] - 1) > 1e-9 ? ` (${pct(MULT[c])})` : ""}</th>`).join("")}</tr></thead><tbody>` +
+    `<thead><tr><th>Strategi</th><th>Totalt</th>${order.map(c => `<th>${DATA.meta.cost_labels[c]}</th>`).join("")}</tr></thead><tbody>` +
     S.map(s => {
       if (!s.harvested) return `<tr><td>${nameCell(s)}</td><td colspan="${order.length + 1}" style="text-align:left">Ikke slaktet</td></tr>`;
       const cell = v => `${nb(v / s.gutted_kg, 2)} <span class="sub">(${nb(v / 1e6, 1)})</span>`;
@@ -791,7 +1054,8 @@ function renderFacts() {
     ["Brakklegging", `${run.fallow_weeks} uker`], ["Regler prøvd", nb(run.grid.length)],
     ["Slaktevekter", `${nb(run.harvest_weights_kg[0], 1)}–${nb(run.harvest_weights_kg.at(-1), 1)} kg`],
     ["Overføringsvekter", `${weightLabel(run.transfer_weights_g[0])}–${weightLabel(run.transfer_weights_g.at(-1))}`],
-    ["Kostnader", adjusted() ? "justert" : "grunnverdier (100 %)", adjusted()]];
+    ["Diskonteringsrente", `${nb(RATE * 100, 1)} %`, rateChanged()],
+    ["Kostnader og levetider", adjusted() ? "justert" : "grunnverdier", adjusted()]];
   document.getElementById("facts").innerHTML = facts.map(([k, v, c]) => `<div class="fact${c ? " changed" : ""}"><span>${k}</span><strong>${v}</strong></div>`).join("");
 }
 
@@ -811,14 +1075,15 @@ function renderLegend() {
 
 function render(full = true) {
   VIEWS = null;
-  if (full) renderSliders();
-  renderFacts(); renderLegend(); landscape(); renderCharts(); renderTreatments(); renderTables();
+  if (full) { renderSliders(); renderEconControls(); }
+  sliderLabels(); updateLifeTable();
+  renderFacts(); renderLegend(); landscape(); renderCharts(); renderTreatments(); renderPlan(); renderTables();
   if (full) renderMonteCarlo();
 }
 
 function init() {
   const runSel = document.getElementById("run"), priceSel = document.getElementById("price"), landSel = document.getElementById("land-strategy");
-  runSel.innerHTML = DATA.runs.map(r => `<option value="${r.key}">${r.name} · syklus ${r.cycle} (${r.stocked.slice(0, 4)}–${r.observed_fallow.slice(0, 4)})</option>`).join("");
+  runSel.innerHTML = DATA.runs.map(r => `<option value="${r.key}">${r.name} · syklus ${r.cycle} (${r.stocked.slice(0, 4)}–${r.observed_fallow.slice(0, 4)})${r.scenario ? ` · scenario «${r.scenario}»` : ""}</option>`).join("");
   const prices = DATA.runs[0].prices;
   priceSel.innerHTML = prices.map(p => `<option value="${p}">${nb(p)} kr/kg</option>`).join("");
   landSel.innerHTML = DATA.meta.strategies.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
@@ -826,20 +1091,31 @@ function init() {
   if (sr && DATA.runs.some(r => r.key === sr)) runSel.value = sr;
   priceSel.value = sp && prices.map(String).includes(sp) ? sp : String(DATA.runs[0].default_price);
   landSel.value = sl && STYLE[sl] ? sl : "semi_closed_to_open";
+  const planSel = document.getElementById("plan-strategy");
+  planSel.innerHTML = DATA.meta.strategies.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+  const sps = storeGet("opt-plan-strategy"); if (sps && STYLE[sps]) planSel.value = sps;
+  planSel.addEventListener("change", () => { storeSet("opt-plan-strategy", planSel.value); PLAN_SEL = null; renderPlan(); });
+  document.getElementById("plan-name").addEventListener("input", () => renderPlanChanges(currentRun()));
+  document.getElementById("plan-download").addEventListener("click", downloadPlan);
+  document.getElementById("plan-clear").addEventListener("click", () => { const run = currentRun(); run._edits = {}; savePlanEdits(run); PLAN_SEL = null; renderPlan(); });
   const mcSel = document.getElementById("mc-view");
   if (sv === "fixed" || sv === "reoptimised") mcSel.value = sv;
   try { visible = new Set(JSON.parse(storeGet("opt-visible"))); } catch (e) { visible = new Set(); }
   if (!visible.size) visible = new Set(DATA.meta.strategies.map(s => s.id));
-  runSel.addEventListener("change", () => { storeSet("opt-run", runSel.value); render(); });
+  runSel.addEventListener("change", () => { storeSet("opt-run", runSel.value); PLAN_SEL = null; render(); });
   priceSel.addEventListener("change", () => { storeSet("opt-price", priceSel.value); render(); });
   landSel.addEventListener("change", () => { storeSet("opt-land", landSel.value); landscape(); });
   mcSel.addEventListener("change", () => { storeSet("opt-mc-view", mcSel.value); renderMonteCarlo(); });
-  document.getElementById("reset-mult").addEventListener("click", () => { MULT = Object.fromEntries(CATS.map(c => [c, 1])); render(); });
+  document.getElementById("reset-mult").addEventListener("click", () => {
+    MULT = Object.fromEntries(FACTORS.map(f => [f, 1]));
+    RATE = ECON0.r; LIFE = Object.fromEntries(Object.entries(ECON0.items).map(([k, v]) => [k, v.life])); STAMP++;
+    render();
+  });
   document.getElementById("show-all").addEventListener("click", () => {
     visible = new Set(DATA.meta.strategies.map(s => s.id)); storeSet("opt-visible", JSON.stringify([...visible])); renderLegend(); renderCharts(); treatmentChart();
   });
   document.getElementById("generated").textContent =
-    `Laget av run_optimisation.py, run_monte_carlo.py og run_economic_report.py fra ${DATA.runs.length} kjøring${DATA.runs.length === 1 ? "" : "er"}. Diskonteringsrente ${nb(DATA.runs[0].discount_rate * 100, 1)} % real.`;
+    `Laget av run_optimisation.py, run_monte_carlo.py og run_economic_report.py fra ${DATA.runs.length} kjøring${DATA.runs.length === 1 ? "" : "er"}. Grunnverdi for diskonteringsrenten: ${nb(ECON0.r * 100, 1)} % real.`;
   let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { landscape(); renderCharts(); treatmentChart(); renderMonteCarlo(); }, 150); });
   render();
 }

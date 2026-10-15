@@ -13,10 +13,10 @@
     {"id": "semi_closed_to_open", "staged_config": "config/scenarios/semi_closed_to_open.json"},
     {"id": "semi_closed_to_submerged", "staged_config": "config/scenarios/semi_closed_to_submerged.json"}
   ],
-  "runs": [["naveide", 5]],
-  "_runs_comment": "kombo 3 is tried on Naveide cycle 5 only (user decision 2026-10-15). kombo 2 runs all eight site-cycles.",
+  "runs": [["naveide", 4], ["naveide", 5], ["kaholmen", 4], ["kaholmen", 5],
+           ["rundreimstranda", 5], ["rundreimstranda", 6], ["skarvberget", 3], ["skarvberget", 4]],
   "cost_uncertainty": {
-    "_comment": "Monte Carlo over cost uncertainty (user decision 2026-10-15): each cost category in the ledger gets its own multiplier, drawn independently within [low, high] around 1 (up to and including +-50 %). Multipliers are bounded below by 0, so no cost can turn negative. Biology, harvested kilos and the salmon price are not drawn. distribution: uniform or triangular (mode 1).",
+    "_comment": "Monte Carlo over cost uncertainty (user decisions 2026-10-15): each cost factor (economics.skeleton.FACTORS, including capex per technology) gets its own multiplier, drawn independently within [low, high] around 1 (up to and including +-50 %). Multipliers are bounded below by 0, so no cost can turn negative. Biology, harvested kilos, the salmon price, the discount rate and economic lives are not drawn. distribution: uniform or triangular (mode 1).",
     "low": 0.5,
     "high": 1.5,
     "distribution": "uniform",

@@ -284,7 +284,7 @@ Slaktevekt 3,0–5,5 kg (0,25 kg steg), overføringsvekt 300–2 500 g (100 g st
 - a) **Samme spenn for alle poster.** ±50 % er stort for poster vi kjenner godt (smolt, fôr) og kanskje lite for capex i semi-lukket. Alternativ: eget spenn per post med kilder (for eksempel Fiskeridirektoratets lønnsomhetsundersøkelse for spredning mellom år og selskaper).
 - b) **Jevn fordeling.** Alle verdier i spennet er like sannsynlige. Trekantfordeling med topp på 100 % kan velges i `config/optimisation.json` og gir smalere fordeling.
 - c) **Uavhengige trekk.** I virkeligheten henger for eksempel fôrpris og smoltpris sammen (råvarepriser), og capex og vedlikehold. Uavhengige trekk undervurderer trolig spredningen i totalkostnaden.
-- d) **Felles kostnader for alle strategier.** En trekning gir samme fôrpris til alle strategier, men capex-posten skalerer alle teknologier likt. Usikkerheten i capex for semi-lukket og nedsenkbar er trolig større enn for åpen merd (krever oppdeling per teknologi).
+- d) **Capex per teknologi (løst i kombo 4).** Capex trekkes og justeres nå for åpen merd, nedsenkbar merd, semi-lukket enhet og lokalitet hver for seg. Spennet er fortsatt ±50 % for alle; usikkerheten for semi-lukket er trolig større. Rente og levetider kan justeres i rapporten, men trekkes ikke i Monte Carlo.
 - e) **Biologi og pris.** Usikkerhet i vekst, dødelighet, lus og laksepris er ikke med ennå. Biologi krever ny simulering per trekning.
 
 **Beslutning:** _______________________ (dato: ______)

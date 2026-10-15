@@ -39,16 +39,17 @@ def test_optimum_depends_on_price_and_never_picks_inadmissible_rules():
 # Cost uncertainty: multipliers per cost category.
 import numpy as np
 
-from economics.cashflows import CATEGORIES
+from economics.skeleton import FACTORS, GROUPS
 from optimisation.cost_uncertainty import check_settings, draw_multipliers, run as run_draws
 from optimisation.policy_grid import pv_cost
 
 MC = dict(low=.5, high=1.5, distribution="uniform", draws=4000, seed=1)
 
 
-def costed(sid, h, pv_kg, feed, other, weeks, admissible=True):
-    pv = {f"pv_{c}": 0.0 for c in CATEGORIES} | {"pv_feed": feed, "pv_labour": other}
-    return point(sid, None, h, pv_kg, feed + other, weeks, admissible) | pv
+def costed(sid, h, pv_kg, feed, other, weeks, admissible=True, maintenance=0.0):
+    pv = {f"pvg_{g}": 0.0 for g in GROUPS} | {"pvg_feed": feed, "pvg_labour": other,
+                                              "pvg_maintenance_semi_closed": maintenance}
+    return point(sid, None, h, pv_kg, feed + other + maintenance, weeks, admissible) | pv
 
 
 def test_cost_multipliers_scale_each_category():
@@ -56,6 +57,10 @@ def test_cost_multipliers_scale_each_category():
     assert pv_cost(p) == 150e6
     assert pv_cost(p, {"feed": 1.5, "labour": .5}) == pytest.approx(175e6)
     assert eav(p, 100, .07, {"feed": 1.5}) < eav(p, 100, .07)
+    # Maintenance is a share of investment: it scales with capex and with maintenance-and-energy.
+    q = costed("a", 5.0, 2e6, 0, 0, 76, maintenance=10e6)
+    assert pv_cost(q, {"capex_semi_closed": 1.5, "maintenance_energy": .5}) == pytest.approx(7.5e6)
+    assert pv_cost(q, {"capex_conventional": 1.5}) == pytest.approx(10e6)
 
 
 @pytest.mark.parametrize("bad", [dict(low=-.1), dict(low=1.1), dict(high=.9), dict(distribution="normal"), dict(draws=0)])
@@ -67,7 +72,7 @@ def test_settings_that_allow_impossible_costs_are_rejected(bad):
 @pytest.mark.parametrize("distribution", ["uniform", "triangular"])
 def test_multipliers_stay_within_bounds_and_are_never_negative(distribution):
     m = draw_multipliers(MC | dict(distribution=distribution))
-    assert m.shape == (4000, len(CATEGORIES))
+    assert m.shape == (4000, len(FACTORS))
     assert m.min() >= .5 and m.max() <= 1.5 and abs(m.mean() - 1) < .02
 
 
