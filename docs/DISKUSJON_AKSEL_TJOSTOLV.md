@@ -274,9 +274,32 @@ Slaktevekt 3,0–5,5 kg (0,25 kg steg), overføringsvekt 300–2 500 g (100 g st
 
 ---
 
-## 15. Monte Carlo (planlagt) ☐
+## 15. Monte Carlo og kostnadsjustering ◐
 
-Neste steg etter optimeringen: usikkerhet i kostnader (og senere biologi), med samme trekninger for alle strategier og optimum på nytt i hver trekning. Spennene for parameterne skal ha kilder (beslutning 15.10.2026: tas i Monte Carlo-delen).
+**I dag (kombo 3, Naveide syklus 5):** Alle de 10 kostnadspostene (fôr, smolt, lusebehandling, slakt og frakt, annen drift og forsikring, lønn, kapital, vedlikehold og energi, lisens, overføring) kan justeres med glidebrytere fra 50 til 150 % i rapporten. I Monte Carlo trekkes de 10 000 ganger, uavhengig og jevnt fordelt mellom 50 og 150 %. Laveste verdi er 50 %, så ingen kostnad kan bli negativ. Biologi, slaktede kilo og laksepris trekkes ikke. Beslutning: Aksel, 15.10.2026 (opptil og med ±50 %, per kostnadspost).
+
+**Resultat ved 100 kr/kg:** Semi-lukket → nedsenkbar er beste strategi i 90 % av trekkene, nedsenkbar i 9 %. Sannsynligheten for tap er under 2 % for alle strategier. Optimal regel for åpen merd og semi-lukket → åpen er følsom for kostnadene (regelen ved 100 % er fortsatt optimal i bare 11 og 35 % av trekkene). Nedsenkbar og semi-lukket alene er robuste (93 og 99,9 %).
+
+**Forutsetninger å diskutere:**
+- a) **Samme spenn for alle poster.** ±50 % er stort for poster vi kjenner godt (smolt, fôr) og kanskje lite for capex i semi-lukket. Alternativ: eget spenn per post med kilder (for eksempel Fiskeridirektoratets lønnsomhetsundersøkelse for spredning mellom år og selskaper).
+- b) **Jevn fordeling.** Alle verdier i spennet er like sannsynlige. Trekantfordeling med topp på 100 % kan velges i `config/optimisation.json` og gir smalere fordeling.
+- c) **Uavhengige trekk.** I virkeligheten henger for eksempel fôrpris og smoltpris sammen (råvarepriser), og capex og vedlikehold. Uavhengige trekk undervurderer trolig spredningen i totalkostnaden.
+- d) **Felles kostnader for alle strategier.** En trekning gir samme fôrpris til alle strategier, men capex-posten skalerer alle teknologier likt. Usikkerheten i capex for semi-lukket og nedsenkbar er trolig større enn for åpen merd (krever oppdeling per teknologi).
+- e) **Biologi og pris.** Usikkerhet i vekst, dødelighet, lus og laksepris er ikke med ennå. Biologi krever ny simulering per trekning.
+
+**Beslutning:** _______________________ (dato: ______)
+
+---
+
+## 16. Lusebehandlinger og tidlig slakt ☐
+
+**Funn (kombo 3, Naveide syklus 5):** Åpen merd har optimum ved 4 kg (slakt 9. oktober 2023). Ved 5 kg slaktes fisken 11. desember og får 16 behandlingsuker i stedet for 10 (4,8 mot 3,0 mill. kr og 20 100 mot 12 700 døde fisk). Det tidlige optimumet skyldes altså mange rapporterte behandlinger høsten 2023. Det samme gjelder semi-lukket → åpen (4,25 kg, 7 mot 12 behandlingsuker ved 5,25 kg).
+
+**Problem:** Behandlingene er de rapporterte på lokaliteten, og modellen har ingen lusemodell. Optimum utnytter at vi vet når behandlingene kom (etterpåklokskap). Høsten 2023 kan ha vært spesiell.
+
+**Spørsmål:** Skal vi bruke en robust regel over flere sykluser og lokaliteter, eller en enkel lusemodell (for eksempel behandlingsrate per uke etter sesong og lokalitet) i stedet for de faktiske ukene?
+
+**Beslutning:** _______________________ (dato: ______)
 
 ---
 

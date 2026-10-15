@@ -1,13 +1,15 @@
 """Interactive report of the EAV-optimal harvest and transfer rules (no model is re-run here).
 
-Reads outputs/optimisation/<site>/cycle_<N>/report_data.json (written by
-run_optimisation.py) and writes one self-contained page,
+Reads outputs/optimisation/<site>/cycle_<N>/report_data.json and monte_carlo.json
+(written by run_optimisation.py) and writes one self-contained page,
 outputs/economics/economic_report.html, with filters for location (site and cycle) and
-salmon price. For each price on the price grid the page shows, per strategy, the rule
-with the highest EAV, the EAV landscape over all rules, and the weekly biology, costs,
-FCR and phase times of the optimal rule.
+salmon price, and a slider per cost category (within the Monte Carlo bounds). For the
+chosen price and costs the page shows, per strategy, the rule with the highest EAV, the
+EAV landscape over all rules, the weekly biology, costs, lice treatments, FCR and phase
+times of the optimal rule, and the Monte Carlo distribution of EAV.
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -15,9 +17,11 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from economics.cashflows import CATEGORIES
+from economics.cashflows import CATEGORIES, cage_components, components
 from economics.parameters import load_parameters, value
-from optimisation.policy_grid import PARAMETER_FILES
+from aquaculture_model import ModelConfig
+from optimisation.cost_uncertainty import check_settings
+from optimisation.policy_grid import PARAMETER_FILES, load_settings
 
 RUNS = ROOT / "outputs/optimisation"
 OUT = ROOT / "outputs/economics/economic_report.html"
@@ -39,6 +43,73 @@ COST_LABELS = {
     "transfer": "Overføring (fase 1 → 2)",
 }
 assert set(COST_LABELS) == set(CATEGORIES)
+# Technology per stage, for how each strategy's treatment schedule is derived.
+TECHNOLOGY = {"conventional_matched": ["conventional"], "submerged": ["submerged"], "semi_closed": ["semi_closed"],
+              "semi_closed_to_open": ["semi_closed", "conventional"],
+              "semi_closed_to_submerged": ["semi_closed", "submerged"]}
+# Treatment categories of the biology (aquaculture_model.treatments): label, colour,
+# description, and the ModelConfig suffix of its fasting days / post-treatment TGC loss
+# and of its excess daily mortality (None: not applied).
+TREATMENT_TYPES = {
+    "mechanical": ("Mekanisk", "#d97706", "Lusa spyles eller børstes av fisken mens den pumpes gjennom en avluser "
+                   "(for eksempel Hydrolicer eller FLS).", "mechanical", "mechanical"),
+    "thermal": ("Termisk", "#dc2626", "Fisken pumpes gjennom lunkent vann (ca. 28–34 °C) i under ett minutt "
+                "(for eksempel Thermolicer eller Optilicer).", "thermal", "thermal"),
+    "freshwater": ("Ferskvann", "#0891b2", "Fisken holdes i ferskvann i noen timer, i brønnbåt eller presenning.",
+                   "freshwater", "freshwater"),
+    "hydrogen_peroxide": ("Hydrogenperoksid (bad)", "#7c3aed", "Badebehandling med hydrogenperoksid i brønnbåt "
+                          "eller presenning.", "bath", "hydrogen_peroxide"),
+    "medicinal": ("Legemiddel (bad)", "#db2777", "Badebehandling med legemiddel (azametifos, cypermetrin, "
+                  "deltametrin eller imidakloprid).", "bath", "medicinal"),
+    "unresolved": ("Uavklart", "#6b7280", "Rapportert behandling der metoden eller midlet ikke kan bestemmes "
+                   "entydig, for eksempel bad med flere midler i samme uke eller fôrbehandling.", "bath", None),
+}
+
+
+def cost_basis(params):
+    """Base unit costs behind each cost category, shown under its slider. Each line is
+    {value, decimals, unit}; the page multiplies the value by the slider."""
+    v = lambda k: value(params, k)
+    line = lambda x, d, unit: dict(value=x, decimals=d, unit=unit)
+    invest = lambda tech: sum(i for i, _ in cage_components(params, tech).values())
+    return {
+        "feed": [line(v("feed_price_nok_per_kg"), 2, "kr per kg fôr")],
+        "smolts": [line(v("smolt_price_nok_per_fish"), 2, "kr per smolt (150 g)")],
+        "treatments": [line(v("treatment_cost_nok_per_cage_treatment"), 0, "kr per behandlet merd og uke")],
+        "harvest": [line(v("harvest_cost_nok_per_kg_gutted"), 2, "kr per kg sløyd")],
+        "other_operating": [line(v("other_operating_cost_nok_per_kg_gutted"), 2, "kr per kg sløyd, annen drift"),
+                            line(v("insurance_nok_per_kg_gutted"), 2, "kr per kg sløyd, forsikring")],
+        "labour": [line(v("labour_cost_nok_per_fte"), 0,
+                        f"kr per årsverk, {v('site_fte'):g} årsverk per lokalitet "
+                        f"(+{v('semi_closed.extra_fte_per_site'):g} med semi-lukket)")],
+        "infrastructure_capital": [
+            line(invest("conventional") / 1e6, 2, "mill. kr investering per åpen merd"),
+            line(invest("submerged") / 1e6, 2, "mill. kr per nedsenkbar merd"),
+            line(invest("semi_closed") / 1e6, 1, "mill. kr per semi-lukket enhet"),
+            line(sum(i for i, _ in components(params, "site.").values()) / 1e6, 1,
+                 "mill. kr per lokalitet (fôrflåte og arbeidsbåt)")],
+        "infrastructure_operation": [
+            line(100 * v("conventional.maintenance_share_of_investment_per_year"), 1,
+                 "% av investeringen per år i vedlikehold, åpen og nedsenkbar merd"),
+            line(100 * v("semi_closed.maintenance_share_of_investment_per_year"), 1, "% for semi-lukket enhet"),
+            line(v("electricity_price_nok_per_kwh"), 2, "kr per kWh strøm")],
+        "licence": [line(v("mtb_price_nok_per_tonne"), 0,
+                         f"kr per tonn MTB (kostnad = pris × {100 * v('discount_rate_real_annual'):g} % per år)")],
+        "transfer": [line(v("transfer_cost_nok_per_transfer"), 0, "kr per overføring (brønnbåt, fase 1 → 2)")],
+    }
+
+
+def treatment_meta(params):
+    cfg = ModelConfig()
+    out = []
+    for tid, (label, color, text, effect, mortality) in TREATMENT_TYPES.items():
+        days = getattr(cfg, f"fasting_days_{effect}")
+        delta = getattr(cfg, f"delta_tgc_{effect}")
+        loss = (None if mortality is None else
+                1 - math.exp(-cfg.treatment_mortality_days * getattr(cfg, f"mortality_daily_{mortality}")))
+        out.append(dict(id=tid, label=label, color=color, text=text, fasting_days=days, delta_tgc=delta,
+                        mortality_share=loss, mortality_days=cfg.treatment_mortality_days))
+    return dict(types=out, cost_per_cage=value(params, "treatment_cost_nok_per_cage_treatment"))
 
 
 def collect():
@@ -54,7 +125,10 @@ def collect():
             if json.loads(manifest.read_text(encoding="utf-8")).get("status") != "complete":
                 skipped.append(f"{site}/{folder.name}: optimisation not complete")
                 continue
-            runs.append(json.loads(data.read_text(encoding="utf-8")))
+            run = json.loads(data.read_text(encoding="utf-8"))
+            mc = folder / "monte_carlo.json"
+            run["monte_carlo"] = json.loads(mc.read_text(encoding="utf-8")) if mc.is_file() else None
+            runs.append(run)
     return runs, skipped
 
 
@@ -62,9 +136,14 @@ def main():
     runs, skipped = collect()
     if not runs:
         raise SystemExit("No completed optimisation runs; run run_optimisation.py first")
-    meta = dict(strategies=[dict(id=k, label=v[0], color=v[1], dashed=v[2]) for k, v in STRATEGIES.items()],
-                cost_labels=COST_LABELS,
-                yield_factor=value(load_parameters(*(ROOT / f for f in PARAMETER_FILES)), "live_to_gutted_yield"),
+    params = load_parameters(*(ROOT / f for f in PARAMETER_FILES))
+    low, high = check_settings(load_settings(ROOT)["cost_uncertainty"])
+    meta = dict(strategies=[dict(id=k, label=v[0], color=v[1], dashed=v[2], technology=TECHNOLOGY[k])
+                            for k, v in STRATEGIES.items()],
+                categories=list(CATEGORIES), cost_labels=COST_LABELS, cost_range=[low, high],
+                cost_basis=cost_basis(params),
+                treatments=treatment_meta(params),
+                yield_factor=value(params, "live_to_gutted_yield"),
                 generated=pd.Timestamp.now().strftime("%d.%m.%Y %H:%M"))
     payload = json.dumps(dict(runs=runs, meta=meta), ensure_ascii=False, separators=(",", ":"))
     OUT.parent.mkdir(parents=True, exist_ok=True)

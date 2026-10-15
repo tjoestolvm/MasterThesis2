@@ -157,6 +157,8 @@ def evaluate(book, params):
                gutted_t_per_cycle=book.gutted_kg.sum() / 1000,
                gutted_t_per_year=book.gutted_kg.sum() / 1000 * 52 / cycle_weeks,
                pv_cost_nok=sum(pv.values()), pv_gutted_kg=pv_kg)
+    # Present value per cost category: each scales linearly with its unit costs.
+    out.update({f"pv_{c}": pv[c] for c in CATEGORIES})
     # MTB productivity: live harvest per tonne-year of standing biomass (production weeks).
     mtb_tonne_years = float(book.standing_biomass_t.sum()) / 52
     out["mtb_tonne_years"] = mtb_tonne_years

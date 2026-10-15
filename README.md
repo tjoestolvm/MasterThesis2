@@ -15,6 +15,16 @@ Common cohort: 600,000 fish at 150 g, six growout cages. Conventional uses 1-15 
 
 Shared harvest rule: whole-cohort collection at the first fasting-adjusted weekly mean reaching 5 kg, three fasting days for the entire cohort, MAB 3,120 t. Weekly overshoot is retained. No upper-weight cutoff or vessel schedule is imposed. Failures retain fish rather than counting them as harvested. Equal fish numbers do not imply equal investment or facility use. Costs are not modelled.
 
+## kombo 3: lice treatments, cost sliders and Monte Carlo (Naveide cycle 5)
+
+kombo 3 builds on kombo 2 and is run for Naveide cycle 5 only (`runs` in `config/optimisation.json`). Summary in Norwegian: [ENDRINGER_FRA_KOMBO_2.md](ENDRINGER_FRA_KOMBO_2.md).
+
+1. **Lice treatments in the report.** For the optimal rule of each strategy: a chart of every treatment week by type and share of the site treated, a table of how each strategy's schedule is derived from the reported one (open as reported, submerged keeps R^0.5 of lice episodes, semi-closed removes them), and a table of the treatment types with fasting days, post-treatment TGC loss, excess mortality (Walde et al. 2023), cost and counts.
+2. **Cost sliders.** One slider per cost category (feed, smolts, treatments, harvest, other operating, labour, capital, maintenance and energy, licence, transfer), 50-150 % of base. The page re-selects the optimal rule and recomputes EAV, LCOP, break-even and all cost tables at once. Each category's present value per rule is stored in the grid (`pv_<category>`), and a category scales linearly with its unit costs, so no simulation is repeated. `report_data.json` therefore holds details for every admissible rule.
+3. **Monte Carlo over costs.** `python run_monte_carlo.py` (also run at the end of `run_optimisation.py`) draws all categories independently, uniform within 50-150 % (`cost_uncertainty` in `config/optimisation.json`; multipliers are bounded at zero, so no cost can be negative), 10,000 draws. It reports, per price and strategy, the EAV distribution for the rule chosen at base costs and for the best rule per draw, the probability of a loss, how often the base rule stays optimal and how often each strategy is best (`monte_carlo.json`, `monte_carlo_draws.csv`).
+
+Biology, harvested kilos and the salmon price are not drawn. Open questions are in `docs/DISKUSJON_AKSEL_TJOSTOLV.md` (item 15).
+
 ## kombo 2: EAV optimisation of the harvest and transfer rule
 
 kombo 2 builds on Kombo (2026-10-15) with three changes (summary in Norwegian: [ENDRINGER_FRA_KOMBO.md](ENDRINGER_FRA_KOMBO.md)):

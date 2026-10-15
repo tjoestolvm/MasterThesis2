@@ -6,6 +6,10 @@ priced with the unchanged economic ledger. For a fixed rule the cash flows do no
 on the salmon price, so EAV(p) = annuity(p x PV kg gutted - PV costs): one evaluation per
 rule gives the optimum at every price. Only rules whose cohort is fully harvested within
 the input period, without a capacity breach, are admissible.
+
+Costs enter EAV through their present value per category (pv_<category>). Scaling a
+category's unit costs by a multiplier scales its present value by the same factor, so
+cost scenarios (report sliders, Monte Carlo) need no new simulation.
 """
 from dataclasses import replace
 import json
@@ -145,27 +149,111 @@ def price(ctx, sid, transfer_g, harvest_kg, *, keep=False):
                  production_weeks=ev["production_weeks"], lcop=ev["lcop_nok_per_kg_gutted"],
                  gutted_kg=float(book.gutted_kg.sum()),
                  total_cost_nok=float(book[CATEGORIES].to_numpy().sum()),
-                 harvest_weight_realised_kg=float(summary.harvest_mean_weight_kg) if admissible else float("nan"))
-    return (point, result, book, summary, cfg) if keep else point
+                 harvest_weight_realised_kg=float(summary.harvest_mean_weight_kg) if admissible else float("nan"),
+                 **{f"pv_{c}": ev[f"pv_{c}"] for c in CATEGORIES})
+    return (point, result, book, summary, cfg, rows) if keep else point
 
 
-def eav(point, price_nok, r):
+def pv_cost(point, multipliers=None):
+    """PV of costs, each category scaled by its multiplier (1 when not given)."""
+    if not multipliers:
+        return point["pv_cost_nok"]
+    return sum(multipliers.get(c, 1.0) * point[f"pv_{c}"] for c in CATEGORIES)
+
+
+def eav(point, price_nok, r, multipliers=None):
     if not point["admissible"]:
         return -math.inf
-    return equivalent_annual(price_nok * point["pv_gutted_kg"] - point["pv_cost_nok"], r, point["cycle_weeks"]) / 1e6
+    npv = price_nok * point["pv_gutted_kg"] - pv_cost(point, multipliers)
+    return equivalent_annual(npv, r, point["cycle_weeks"]) / 1e6
 
 
-def optima(grid, prices, r):
+def optima(grid, prices, r, multipliers=None):
     """{strategy: {price: key of the EAV-maximising admissible rule}}."""
     out = {}
     for sid, g in grid.groupby("strategy", sort=False):
         points = g.to_dict("records")
         out[sid] = {}
         for p in prices:
-            values = [eav(pt, p, r) for pt in points]
+            values = [eav(pt, p, r, multipliers) for pt in points]
             best = int(np.argmax(values))
             out[sid][str(p)] = points[best]["key"] if math.isfinite(values[best]) else None
     return out
+
+
+def num(x, digits=4):
+    try:
+        x = float(x)
+    except (TypeError, ValueError):
+        return None
+    return None if pd.isna(x) else round(x, digits)
+
+
+def treatment_log(g, rows):
+    """One entry per week with a treatment in the simulated schedule of this rule.
+
+    types: the biology's mortality categories (mechanical, thermal, freshwater,
+    hydrogen_peroxide, medicinal, unresolved); cages: treated cages, which the
+    treatment cost is charged on (one treatment of those cages per week).
+    """
+    cages = dict(zip(rows.date, rows.treated_cages))
+    out = []
+    for _, w in g.loc[g.treatment_count.fillna(0).gt(0)].iterrows():
+        types = [c.strip() for c in str(w.get("treatment_mortality_categories") or "").split("|") if c.strip()]
+        out.append(dict(date=w.date.strftime("%Y-%m-%d"), stage=w.get("stage") if isinstance(w.get("stage"), str) else "full_cycle",
+                        types=types or ["unresolved"], events=int(w.treatment_count), coverage=num(w.treatment_coverage, 3),
+                        cages=num(cages.get(w.date, 0.0), 2), deaths=num(w.treatment_deaths, 0),
+                        fasting_days=num(w.fasting_days, 1)))
+    return out
+
+
+def describe(ctx, sid, transfer_g, harvest_kg):
+    """Grid point plus, for admissible rules, the weekly series, costs, phase times,
+    FCR and treatments the report shows for a selected rule."""
+    point, g, book, s, cfg, rows = price(ctx, sid, transfer_g, harvest_kg, keep=True)
+    if not point["admissible"]:
+        return point, None
+    g = g.sort_values("date").reset_index(drop=True)
+    stocked = g.date.min()
+    stage = g["stage"].fillna("full_cycle") if "stage" in g else pd.Series("full_cycle", index=g.index)
+    transfer = g.loc[g.get("transfer_occurred", pd.Series(False, index=g.index)).eq(True), "state_date"]
+    totals = {c: float(book[c].sum()) for c in CATEGORIES}
+    harvested_kg = float(g.harvested_biomass_kg.sum())
+    stocked_kg = cfg.initial_fish * cfg.initial_weight_g / 1000
+    feed_kg, growth_kg = float(g.feed_kg.sum()), float(g.biomass_growth_kg.sum())
+    treatments = treatment_log(g, rows)
+    detail = dict(
+        key=point["key"], strategy=sid, transfer_g=transfer_g, harvest_kg=harvest_kg,
+        status=s.policy_status, harvested=point["admissible"],
+        dates=[stocked.strftime("%Y-%m-%d"), *g.state_date.dt.strftime("%Y-%m-%d")],
+        weight_kg=[num(cfg.initial_weight_g / 1000), *(num(v / 1000) for v in g.weight_end_g)],
+        biomass_t=[num(stocked_kg / 1000, 1), *(num(v / 1000, 1) for v in g.biomass_end_kg)],
+        harvest_date=pd.Timestamp(s.harvest_date).strftime("%Y-%m-%d") if pd.notna(s.harvest_date) else None,
+        harvest_weight_kg=num(s.harvest_mean_weight_kg),
+        transfer_date=transfer.iloc[0].strftime("%Y-%m-%d") if len(transfer) else None,
+        nursery_weeks=int(stage.eq("nursery").sum()), growout_weeks=int(stage.eq("growout").sum()),
+        production_weeks=len(g), fallow_weeks=int(book.phase.eq("fallow").sum()),
+        harvested_fish=num(g.harvested_fish.sum(), 0), harvested_live_t=num(harvested_kg / 1000, 1),
+        survival_percent=num(100 * g.harvested_fish.sum() / cfg.initial_fish, 2),
+        gutted_kg=point["gutted_kg"], costs=totals,
+        # Weekly cost per category (categories with any cost), so the report can rescale
+        # each category and rebuild the cumulative cost curve.
+        ledger_weeks=[int(t) for t in book.time_weeks],
+        weekly_cost={c: [num(v, 0) for v in book[c]] for c in CATEGORIES if book[c].abs().sum() > 0},
+        pv_gutted_kg=num(point["pv_gutted_kg"], 0), eav_cycle_weeks=int(point["cycle_weeks"]),
+        # Biological FCR: feed per kg biomass grown (including fish that later died).
+        # Economic FCR: feed per kg net production (harvested minus stocked biomass).
+        feed_t=num(feed_kg / 1000, 1), biomass_growth_t=num(growth_kg / 1000, 1), stocked_t=num(stocked_kg / 1000, 1),
+        dead_biomass_t=num(g.mortality_biomass_kg.sum() / 1000, 1),
+        fcr_biological=num(feed_kg / growth_kg if growth_kg else float("nan"), 3),
+        fcr_economic=num(feed_kg / (harvested_kg - stocked_kg) if harvested_kg > stocked_kg else float("nan"), 3),
+        temperature_outside_table_weeks=int(g.get("growth_temperature_outside_table", pd.Series(False)).sum()),
+        temperature_below_table_weeks=int(g.temperature_c.lt(5).sum()),
+        temperature_above_table_weeks=int(g.temperature_c.gt(15).sum()),
+        treatments=treatments, treatment_weeks=len(treatments),
+        treated_cages=num(rows.treated_cages.sum(), 2), treatment_deaths=num(g.treatment_deaths.sum(), 0),
+    )
+    return point, detail
 
 
 # ---------------------------------------------------------------------------
@@ -179,3 +267,7 @@ def init_worker(root, site_key, cycle_id):
 
 def price_task(rule):
     return price(_WORKER["ctx"], *rule)
+
+
+def describe_task(rule):
+    return describe(_WORKER["ctx"], *rule)
