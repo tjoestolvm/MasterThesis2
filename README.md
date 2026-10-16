@@ -24,6 +24,8 @@ kombo 4 builds on kombo 3 and runs all eight site-cycles of kombo 2 again. Summa
 3. **Monte Carlo** draws the 13 cost factors (capex per technology included) at the base discount rate and lives.
 4. **Editable lice-treatment plan.** The report shows every input week per strategy (and per phase for staged strategies) as a grid: green without treatment, red with treatment. Clicking a week adds, changes or removes a treatment (type and scope). Treatments change the biology (fasting, growth loss, mortality), so the plan is downloaded as JSON and simulated again: `python run_optimisation.py --treatments <plan>.json` writes `outputs/optimisation/<site>/cycle_<N>_<plan name>/`, which the report lists as a scenario. Overrides are written into the same report fields the biology reads (`src/optimisation/treatment_plan.py`), after each strategy's own rule.
 
+5. **Stage 1 report.** `python run_stage1_report.py` re-estimates the stage 1 regression from `stage1/data/processed` with the unchanged `stage1/src/analysis/stage1_model.py` and writes `outputs/economics/stage1_report.html`: data and sample, the model formula with the estimated coefficients, rate ratios, low/high effects, robustness checks, a calculator that applies the formula to any site, and observed against predicted treatment weeks at the case sites. Needs `statsmodels` (`stage1/requirements.txt`).
+
 ## kombo 3: lice treatments, cost sliders and Monte Carlo (Naveide cycle 5)
 
 kombo 3 builds on kombo 2 and is run for Naveide cycle 5 only (`runs` in `config/optimisation.json`). Summary in Norwegian: [ENDRINGER_FRA_KOMBO_2.md](ENDRINGER_FRA_KOMBO_2.md).

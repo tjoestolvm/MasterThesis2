@@ -109,7 +109,25 @@ Hvordan det virker:
 
 Eksempel fra Naveide 5, åpen merd slaktet ved 4 kg: en termisk behandling på hele lokaliteten i uke 30, og ingen behandling i uke 26, gir 14 490 i stedet for 12 746 fisk døde av behandling. Behandlingskostnaden blir 3,3 i stedet for 3,0 mill. kr.
 
-## 4. Andre endringer
+## 4. Rapport for steg 1 (regresjonsanalysen)
+
+`python run_stage1_report.py` lager `outputs/economics/stage1_report.html`, ved siden av økonomirapporten. Rapportene lenker til hverandre.
+
+**Hvor tallene kommer fra:** skriptet estimerer steg 1 på nytt fra `stage1/data/processed` med Tjøstolvs uendrede kode (`stage1/src/analysis/stage1_model.py`). Tallene er identiske med tabellene i oppgaven. Det krever pakken `statsmodels` (står i `stage1/requirements.txt`).
+
+**Innhold:**
+- **Data og utvalg:** kildene og hvordan populasjonen blir til utvalget (4 877 → 3 961 lokalitetsår).
+- **Formelen:** både generelt og med de estimerte tallene satt inn, og årseffektene.
+- **Resultater:** rateforhold, lav mot høy lokalitet og robusthetstestene.
+- **Forklaringsverdi:**
+  - R² (avvik) og R² (rater), begge med justert versjon, og R² for lokaliteter modellen ikke er estimert på.
+  - Hovedmodellen forklarer ca. 9 % av behandlingsukene.
+  - **Tak:** en egen konstant per lokalitet forklarer ca. 52 %. En perfekt modell ville nådd ca. 58 %, fordi antall behandlingsuker i et år også avhenger av tilfeldigheter.
+- **Utvidet modell med breddegrad:** gir 9,4 % forklart, og temperatureffekten blir sterkere (1,165 → 1,284). Breddegrad selv er ikke signifikant.
+- **Kalkulator:** du kan velge modell, og utregningen vises steg for steg.
+- **Observert mot predikert for case-lokalitetene i kostnadsmodellen:** treffer godt for Naveide, Kåholmen og Grasholman, men dårlig for Hestholmen (1,3 observert mot 8,3 predikert) og Skarvberget (0,7 mot 5,8).
+
+## 5. Andre endringer
 
 - **Mindre rapportdata:** ukeseriene lagres kompakt: startdato pluss vekt i gram og biomasse i tonn per uke. Rapporten med alle 8 kombinasjoner er ca. 20 MB.
 - **Tester:** 255 tester består (nye: `test_skeleton.py` og `test_treatment_plan.py`).
