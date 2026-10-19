@@ -15,6 +15,10 @@ Common cohort: 600,000 fish at 150 g, six growout cages. Conventional uses 1-15 
 
 Shared harvest rule: whole-cohort collection at the first fasting-adjusted weekly mean reaching 5 kg, three fasting days for the entire cohort, MAB 3,120 t. Weekly overshoot is retained. No upper-weight cutoff or vessel schedule is imposed. Failures retain fish rather than counting them as harvested. Equal fish numbers do not imply equal investment or facility use. Costs are not modelled.
 
+## kombo 5: simulated production cycle (fase 1 weekly lice model, fase 2 futures)
+
+Fase 1 (`python run_weekly_lice_model.py`, `src/weekly/`): a discrete-time hazard model (cloglog) of lice-treatment weeks on BarentsWatch weeks 2021-2025 within the chapter 5 sample, with season, spring lice limit, lagged temperature, weeks since stocking, weeks since the last treatment, the chapter 5 site environment, year and production area, and an empirical Bayes site level; validated by simulating held-out cycles (`outputs/economics/weekly_lice_report.html`). Fase 2 (`python run_forward.py`, `src/forward/`): Naveide cycle 5 (stocked 5 Sep 2022, 83 weeks) in 100 futures with a weekly block-bootstrapped environment (PreventLice) and treatments simulated from fase 1 with Naveide's own level and treatment records, every rule priced with the unchanged kombo 4 engine at fixed costs. `python run_forward_report.py` writes `forward_economic_report.html` (70/80/90/100 NOK/kg: recommended rule, heatmaps, costs, lice and mortality) and `forward_comparison_report.html` (simulated against the historical model). See `ENDRINGER_FRA_KOMBO_4.md`.
+
 ## kombo 4: capex per technology, economic lives and discount rate (all eight site-cycles)
 
 kombo 4 builds on kombo 3 and runs all eight site-cycles of kombo 2 again. Summary in Norwegian: [ENDRINGER_FRA_KOMBO_3.md](ENDRINGER_FRA_KOMBO_3.md).

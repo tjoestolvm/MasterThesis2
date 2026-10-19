@@ -1,0 +1,7 @@
+model,blocks,logloss,r2_out_of_sample
+M0 område + år,[],0.400587,0.0148
+M1 + sesong og vårgrense,"['season', 'spring']",0.387158,0.0478
+M2 + temperatur,"['season', 'spring', 'temp']",0.386856,0.0485
+M3 + uker siden utsett,"['season', 'spring', 'temp', 'cycle']",0.382632,0.0589
+M4 + uker siden forrige behandling,"['season', 'spring', 'temp', 'cycle', 'since']",0.364841,0.1027
+M5 + lokalitetens miljø (steg 1),"['season', 'spring', 'temp', 'cycle', 'since', 'site']",0.36455,0.1034

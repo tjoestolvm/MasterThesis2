@@ -63,6 +63,18 @@ def build_context(root, site_key, cycle_id, plan=None):
     active = site.loc[site.date.between(cycle.cycle_start, cycle.cycle_last_active_week)].copy()
     active = pd.concat([active, extension_weeks(site, profile, cycle, settings["max_extension_weeks"])],
                        ignore_index=True)
+    lice = pd.to_numeric(site.set_index("date")["adult_female_lice"], errors="coerce")
+    if plan is not None and (plan["site"], int(plan["cycle"])) != (site_key, int(cycle_id)):
+        raise ValueError(f"Treatment plan is for {plan['site']} cycle {plan['cycle']}, not {site_key} cycle {cycle_id}")
+    return context_from_inputs(root, settings, site_key, entry, cfg, active, profile, cycle, lice, plan)
+
+
+def context_from_inputs(root, settings, site_key, entry, cfg, active, profile, cycle, lice, plan=None):
+    """Context for given weekly inputs (`active`, site-export format) and environmental
+    profile; `cycle` needs cycle_last_active_week. Used for observed cycles
+    (build_context) and for simulated futures (kombo 5, forward)."""
+    root = Path(root)
+    active = active.copy()
     active["beyond_observed_fallow"] = active.date.gt(cycle.cycle_last_active_week)
     base = {s.scenario_id: s for s in (StrategyConfig(**row) for row in
             json.loads((root / "config/scenarios/naveide.json").read_text(encoding="utf-8")))}
@@ -83,11 +95,8 @@ def build_context(root, site_key, cycle_id, plan=None):
         strategies[sid], prepared[sid] = strategy, (data, audit)
     staged_ids = {sid: is_staged(s) for sid, s in strategies.items()}
     if plan is not None:
-        if (plan["site"], int(plan["cycle"])) != (site_key, int(cycle_id)):
-            raise ValueError(f"Treatment plan is for {plan['site']} cycle {plan['cycle']}, not {site_key} cycle {cycle_id}")
         prepared = treatment_plan.apply(prepared, staged_ids, plan)
     params = load_parameters(*(root / p for p in PARAMETER_FILES))
-    lice = pd.to_numeric(site.set_index("date")["adult_female_lice"], errors="coerce")
     return dict(root=root, settings=settings, site_key=site_key, entry=entry, cfg=cfg, cycle=cycle,
                 strategies=strategies, prepared=prepared, staged=staged_ids, plan=plan,
                 params=params, basis=skeleton.basis(params), lice=lice,

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulert mot historisk</title>
+<style>
+:root {
+  --bg: #f4f5f2; --surface: #ffffff; --surface-2: #f0f1ed; --ink: #161614; --muted: #5e5d58;
+  --line: #dddcd6; --grid: #ebeae5; --accent: #1f5f99; --pos: #0b7a45; --neg: #b42318; --warn: #9a5b00;
+  --head: #1c2a36; --head-ink: #ffffff; --hist: #eb6834; --sim: #2a78d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121311; --surface: #1b1c1a; --surface-2: #232421; --ink: #ecebe6; --muted: #a3a29b;
+    --line: #34352f; --grid: #2a2b27; --accent: #6aa8e8; --pos: #4cc38a; --neg: #f07a6e; --warn: #e3a54a;
+    --head: #2a3a48; --head-ink: #ffffff; --hist: #f08a5d; --sim: #6aa8e8;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121311; --surface: #1b1c1a; --surface-2: #232421; --ink: #ecebe6; --muted: #a3a29b;
+  --line: #34352f; --grid: #2a2b27; --accent: #6aa8e8; --pos: #4cc38a; --neg: #f07a6e; --warn: #e3a54a;
+  --head: #2a3a48; --head-ink: #ffffff; --hist: #f08a5d; --sim: #6aa8e8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+main { max-width: 1200px; margin: 0 auto; padding: 0 24px 48px; }
+header.top { border-bottom: 1px solid var(--line); padding: 16px 0 12px; }
+.top-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; }
+h1 { font-size: 22px; margin: 0; }
+.subtitle { color: var(--muted); margin: 2px 0 0; font-size: 13.5px; }
+.links { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.links a { color: var(--accent); }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 0; }
+.tab { font: inherit; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 18px; cursor: pointer; min-height: 40px; }
+.tab[aria-selected="true"] { background: var(--head); color: var(--head-ink); border-color: var(--head); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin: 18px 0; }
+h2 { font-size: 17px; margin: 0 0 6px; }
+h3 { font-size: 15px; margin: 18px 0 6px; }
+p, li { max-width: 980px; }
+.note { color: var(--muted); font-size: 13.5px; margin: 0 0 12px; }
+.lead { font-size: 16px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+th { background: var(--head); color: var(--head-ink); text-align: right; font-weight: 600; padding: 9px 10px; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 7px 10px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+tbody tr { background: var(--surface); }
+tbody tr:nth-child(even) { background: var(--surface-2); }
+tr.group td { background: var(--surface-2); font-weight: 700; text-align: left; }
+.sub { color: var(--muted); font-size: 12px; }
+.neg { color: var(--neg); }
+.pos { color: var(--pos); }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.chart text.lbl { fill: var(--ink); font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 6px 0 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px 26px; }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-height: 38px; }
+ul.tight li { margin: 3px 0; }
+footer { color: var(--muted); font-size: 12.5px; margin-top: 24px; }
+@media (max-width: 640px) {
+  main, .top-inner { padding-left: 16px; padding-right: 16px; }
+  .card { padding: 16px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .links { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <div><h1 id="title"></h1><p class="subtitle" id="subtitle"></p></div>
+  <div class="links"><a href="forward_economic_report.html">Simulert syklus (økonomi) →</a><a href="weekly_lice_report.html">Fase 1 →</a></div>
+</div></header>
+<main>
+<div class="tabs" role="tablist" id="tabs"></div>
+
+<section class="card">
+  <h2>Hva som sammenlignes</h2>
+  <p id="intro"></p>
+  <ul class="tight">
+    <li><b>Historisk modell (kombo 4):</b> den faktiske syklusen, med temperaturen og lusebehandlingene som faktisk skjedde. Regelen er valgt med fasit.</li>
+    <li><b>Simulert (kombo 5):</b> den samme regelen i <span class="nf"></span> simulerte framtider med samme datoer, men nytt temperaturforløp og nye lusebehandlinger (fase 1). Tallet er snittet, med 10.–90. persentil.</li>
+  </ul>
+  <p class="lead" id="lead"></p>
+</section>
+
+<section class="card">
+  <h2>Nøkkeltall per strategi, ved historisk beste regel</h2>
+  <p class="note">For hver strategi er regelen den som var best i den historiske modellen ved denne prisen. Kolonnen «Simulert» er samme regel i de simulerte framtidene. Den historisk beste strategien totalt er merket ★.</p>
+  <div class="table-wrap"><table id="main"></table></div>
+</section>
+
+<section class="card">
+  <h2>Hva den simulerte modellen ville valgt</h2>
+  <p class="note">Den simulerte modellen velger regel uten å kjenne framtiden (høyest forventet EAV). Her er den regelen også regnet på den faktiske syklusen, og sammenlignet med regelen historisk modell valgte med fasit.</p>
+  <div class="table-wrap"><table id="exante"></table></div>
+</section>
+
+<section class="card">
+  <h2>Uke for uke</h2>
+  <div class="controls"><label>Strategi: <select id="sel"></select></label></div>
+  <div class="grid2">
+    <div><h3>Lusebehandlinger</h3><div class="chart" id="w-treat"></div><div class="legend" id="w-treat-l"></div><p class="note" id="w-treat-t"></p></div>
+    <div><h3>Akkumulert dødelighet</h3><div class="chart" id="w-mort"></div><div class="legend" id="w-mort-l"></div><p class="note">Simulert: median og 10.–90. persentil, så lenge minst halvparten av framtidene ennå ikke er slaktet.</p></div>
+  </div>
+  <h3>EAV i framtidene mot historisk</h3>
+  <div class="chart" id="w-eav"></div><p class="note" id="w-eav-t"></p>
+</section>
+
+<section class="card">
+  <h2>Kostnader per post</h2>
+  <p class="note">Nåverdi (mill. kr) ved historisk beste regel for hver strategi: historisk mot snittet av framtidene.</p>
+  <div class="table-wrap"><table id="costs"></table></div>
+</section>
+
+<section class="card">
+  <h2>Hvorfor resultatene er forskjellige</h2>
+  <ul class="tight" id="why"></ul>
+</section>
+<footer id="generated"></footer>
+</main>
+<script>
+const D = /*__DATA__*/null;
+const COLOR = { conventional_matched: "#2b2b29", submerged: "#2a78d6", semi_closed: "#1baf7a", semi_closed_to_open: "#eb6834", semi_closed_to_submerged: "#8b5cf6" };
+const nb = (v, d = 0) => v == null || !isFinite(v) ? "–" : (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toLocaleString("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 0) => v == null || !isFinite(v) ? "–" : `${nb(100 * v, d)} %`;
+const svgEl = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" role="img">${inner}</svg>`;
+const legend = (el, items) => el.innerHTML = items.map(i => `<span><span class="swatch" style="background:${i.color}"></span>${i.label}</span>`).join("");
+const ruleText = r => r ? (r.transfer_g ? `overføring ${nb(r.transfer_g)} g, ` : "") + `slakt ${nb(r.harvest_kg, 2)} kg` : "–";
+const MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"];
+let page = 0, strat = null;
+try { const s = +localStorage.getItem("fwd-cmp-page"); if (s >= 0 && s < D.pages.length) page = s; } catch (e) {}
+
+const ROWS = [
+  ["Økonomi", null], ["EAV, mill. kr per år", "eav", 1], ["Nåverdi (NPV), mill. kr", "npv", 1], ["Inntekt (nåverdi), mill. kr", "revenue", 1],
+  ["Kostnader (nåverdi), mill. kr", "pv_cost", 1], ["LCOP, kr per kg sløyd", "lcop", 2],
+  ["Produksjon", null], ["Slaktet etter, uker", "production_weeks", 0], ["Slaktevekt, kg", "harvest_weight", 2], ["Kg sløyd, tonn", "gutted_t", 0], ["Fôr, tonn", "feed_t", 0],
+  ["Lus og dødelighet", null], ["Uker med lusebehandling", "treatment_weeks", 1], ["Dødelighet, % av utsatt fisk", "mortality", 1], ["herav ved behandling, %", "treatment_mortality", 1]];
+
+function render() {
+  try { localStorage.setItem("fwd-cmp-page", page); } catch (e) {}
+  const P = D.pages[page];
+  document.querySelectorAll(".tab").forEach((b, i) => b.setAttribute("aria-selected", i === page));
+  const top = P.rows.find(r => r.top);
+  const simTopLabel = D.labels[P.sim_top];
+  document.getElementById("lead").innerHTML = `Ved ${nb(P.price)} kr/kg var <b>${top.label.toLowerCase()}</b> (${ruleText(top.rule)}) best i den historiske modellen, med EAV ${nb(top.historical.eav, 1)} mill. kr per år. `
+    + `Den samme regelen gir i snitt ${nb(top.simulated.eav.mean, 1)} (${nb(top.simulated.eav.p10, 1)}–${nb(top.simulated.eav.p90, 1)}) i de simulerte framtidene. `
+    + (P.sim_top === top.strategy ? `Den simulerte modellen velger samme strategi.` : `Den simulerte modellen velger i stedet <b>${simTopLabel.toLowerCase()}</b>.`);
+  // Main table: metrics as rows, strategies as column pairs.
+  const R = P.rows;
+  let h = `<thead><tr><th></th>${R.map(r => `<th colspan="2" style="text-align:center">${r.top ? "★ " : ""}${r.label}<br><span style="font-weight:400">${ruleText(r.rule)}</span></th>`).join("")}</tr>`
+    + `<tr><th></th>${R.map(() => `<th>Historisk</th><th>Simulert</th>`).join("")}</tr></thead><tbody>`;
+  for (const [lab, key, d] of ROWS) {
+    if (!key) { h += `<tr class="group"><td colspan="${1 + 2 * R.length}">${lab}</td></tr>`; continue; }
+    h += `<tr><td>${lab}</td>` + R.map(r => { const hv = r.historical ? r.historical[key] : null, s = r.simulated[key];
+      return `<td>${nb(hv, d)}</td><td>${nb(s.mean, d)} <span class="sub">${nb(s.p10, d)}–${nb(s.p90, d)}</span></td>`; }).join("") + "</tr>";
+  }
+  h += `<tr><td>Andel framtider med tap</td>${R.map(r => `<td></td><td>${pct(r.simulated.loss)}</td>`).join("")}</tr>`;
+  h += `<tr><td>Regelen slakter i alle framtider</td>${R.map(r => `<td></td><td>${r.eligible ? "ja" : '<span class="neg">nei</span>'}</td>`).join("")}</tr>`;
+  document.getElementById("main").innerHTML = h + "</tbody>";
+  // Ex ante choice.
+  document.getElementById("exante").innerHTML = `<thead><tr><th>Strategi</th><th>Regel uten fasit (simulert)</th><th>Forventet EAV (simulert)</th><th>Samme regel på faktisk syklus</th><th>Regel med fasit (historisk)</th><th>EAV (historisk)</th><th>Tap ved å ikke kjenne framtiden</th></tr></thead><tbody>`
+    + R.map(r => { const e = r.ex_ante; if (!e) return ""; const loss = e.hist_eav == null ? null : e.hist_eav - r.historical.eav;
+      return `<tr><td><span class="swatch" style="background:${COLOR[r.strategy]}"></span>${r.label}</td><td>${ruleText(e.rule)}</td><td>${nb(e.eav, 1)}</td><td>${e.hist_eav == null ? '<span class="sub">ikke slaktet</span>' : nb(e.hist_eav, 1)}</td>`
+        + `<td>${ruleText(r.rule)}</td><td>${nb(r.historical.eav, 1)}</td><td class="${loss != null && loss < -0.05 ? "neg" : ""}">${nb(loss, 2)}</td></tr>`; }).join("") + "</tbody>";
+  // Costs.
+  const cats = Object.keys(D.cost_labels).filter(c => R.some(r => (r.simulated.costs[c] || 0) > 0.005 || (r.historical && r.historical.costs[c] > 0.005)));
+  document.getElementById("costs").innerHTML = `<thead><tr><th></th>${R.map(r => `<th colspan="2" style="text-align:center">${r.label}</th>`).join("")}</tr><tr><th>Mill. kr</th>${R.map(() => `<th>Historisk</th><th>Simulert</th>`).join("")}</tr></thead><tbody>`
+    + cats.map(c => `<tr><td>${D.cost_labels[c]}</td>${R.map(r => { const hv = r.historical ? r.historical.costs[c] : null, s = r.simulated.costs[c], dd = s - hv;
+      return `<td>${nb(hv, 1)}</td><td>${nb(s, 1)} <span class="sub ${Math.abs(dd) > 0.5 ? (dd > 0 ? "neg" : "pos") : ""}">${dd > 0 ? "+" : ""}${nb(dd, 1)}</span></td>`; }).join("")}</tr>`).join("")
+    + `<tr class="group"><td>Sum</td>${R.map(r => `<td style="text-align:right">${nb(r.historical ? r.historical.pv_cost : null, 1)}</td><td style="text-align:right">${nb(r.simulated.pv_cost.mean, 1)}</td>`).join("")}</tr></tbody>`;
+  const sel = document.getElementById("sel");
+  sel.innerHTML = R.map(r => `<option value="${r.strategy}">${r.top ? "★ " : ""}${r.label} (${ruleText(r.rule)})</option>`).join("");
+  if (!strat || !R.some(r => r.strategy === strat)) strat = top.strategy;
+  sel.value = strat;
+  renderWeekly();
+}
+
+function lineChart(el, series, o) {
+  const W = 560, H = o.h || 280, L = 50, R = 12, T = 12, B = 44;
+  const xs = series.flatMap(s => s.x), ys = series.flatMap(s => [...s.y, ...(s.lo || []), ...(s.hi || [])]).filter(v => v != null);
+  const x0 = 1, x1 = Math.max(...xs), y0 = 0, y1 = Math.max(...ys) * 1.1 || 1;
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+  let g = "";
+  for (let i = 0; i <= 4; i++) { const v = y1 * i / 4; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${(o.yfmt || nb)(v)}</text>`; }
+  for (let v = 1; v <= x1; v += 13) { const d = new Date(D.dates[v - 1] + "T00:00"); g += `<text x="${X(v)}" y="${H - B + 16}" text-anchor="middle">${v} · ${MONTHS[d.getMonth()]}</text>`; }
+  for (const s of series) if (s.lo) { const p = s.x.map((x, i) => [x, s.lo[i], s.hi[i]]).filter(q => q[1] != null);
+    if (p.length) g += `<path d="M${p.map(q => `${X(q[0])},${Y(q[2])}`).join("L")}L${p.slice().reverse().map(q => `${X(q[0])},${Y(q[1])}`).join("L")}Z" fill="${s.color}" opacity=".18"/>`; }
+  for (const s of series) {
+    if (s.bars) { s.x.forEach((x, i) => { if (s.y[i]) g += `<rect x="${X(x) - 2.5}" y="${Y(y1 * .92)}" width="5" height="${Y(0) - Y(y1 * .92)}" fill="${s.color}" opacity=".35"/>`; }); continue; }
+    let d = "", pen = false; s.x.forEach((x, i) => { const y = s.y[i]; if (y == null) { pen = false; return; } d += `${pen ? "L" : "M"}${X(x)},${Y(y)}`; pen = true; });
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.2"/>`; }
+  g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">uker siden utsett</text>`;
+  el.innerHTML = svgEl(W, H, g);
+}
+
+function renderWeekly() {
+  const P = D.pages[page], r = P.rows.find(x => x.strategy === strat), w = r.weekly, hs = r.hist_series, n = D.weeks;
+  const x = Array.from({ length: n }, (_, i) => i + 1);
+  const ht = x.map(i => hs.treated[i - 1] || 0);
+  lineChart(document.getElementById("w-treat"), [{ x, y: ht, color: "var(--hist)", bars: true }, { x, y: w.treated_share, color: "var(--sim)" }], { yfmt: v => pct(v) });
+  legend(document.getElementById("w-treat-l"), [{ label: "Historisk: uker med behandling", color: "var(--hist)" }, { label: "Simulert: andel framtider med behandling", color: "var(--sim)" }]);
+  const hsum = ht.reduce((a, b) => a + b, 0), ssum = w.treated_share.reduce((a, b) => a + (b || 0), 0);
+  document.getElementById("w-treat-t").textContent = `Historisk ${hsum} behandlingsuker fram til slakt; simulert i snitt ${nb(r.simulated.treatment_weeks.mean, 1)}. Strategiens egne behandlinger (nedsenkbar beholder en andel, semi-lukket fjerner lusebehandlinger i den lukkede fasen).`;
+  const hm = x.map(i => hs.mortality[i - 1] != null ? hs.mortality[i - 1] * 100 : null);
+  lineChart(document.getElementById("w-mort"), [{ x, y: w.mortality_median, lo: w.mortality_p10, hi: w.mortality_p90, color: "var(--sim)" }, { x, y: hm, color: "var(--hist)" }], { yfmt: v => nb(v, 0) + " %" });
+  legend(document.getElementById("w-mort-l"), [{ label: "Historisk", color: "var(--hist)" }, { label: "Simulert (median og 10.–90. persentil)", color: "var(--sim)" }]);
+  // EAV distribution.
+  const v = r.eav_futures.filter(z => z != null), lo = Math.min(...v, r.historical.eav), hi = Math.max(...v, r.historical.eav), nbins = 24, wdt = (hi - lo) / nbins || 1;
+  const counts = Array(nbins).fill(0); v.forEach(z => counts[Math.min(nbins - 1, Math.floor((z - lo) / wdt))]++);
+  const W = 960, H = 220, L = 40, B = 36, cw = (W - L - 10) / nbins, mx = Math.max(...counts);
+  const X = z => L + (z - lo) / (hi - lo || 1) * (W - L - 10);
+  let g = ""; counts.forEach((c, i) => { const hh = c / mx * (H - B - 20); g += `<rect x="${L + i * cw + 1}" y="${H - B - hh}" width="${cw - 2}" height="${hh}" fill="var(--sim)" opacity=".7" rx="2"/>`; });
+  for (let i = 0; i <= nbins; i += 4) g += `<text x="${L + i * cw}" y="${H - B + 16}" text-anchor="middle">${nb(lo + i * wdt, 1)}</text>`;
+  g += `<line x1="${X(r.historical.eav)}" x2="${X(r.historical.eav)}" y1="8" y2="${H - B}" stroke="var(--hist)" stroke-width="3"/><text class="lbl" x="${X(r.historical.eav) + 6}" y="20">historisk ${nb(r.historical.eav, 1)}</text>`;
+  g += `<text x="${(L + W) / 2}" y="${H - 4}" text-anchor="middle">EAV, mill. kr per år</text>`;
+  document.getElementById("w-eav").innerHTML = svgEl(W, H, g);
+  const below = v.filter(z => z < r.historical.eav).length / v.length;
+  document.getElementById("w-eav-t").textContent = `${pct(below)} av framtidene gir lavere EAV enn den faktiske syklusen med samme regel: den faktiske syklusen var ${below > 0.66 ? "bedre enn de fleste simulerte" : below < 0.34 ? "dårligere enn de fleste simulerte" : "nær midten av de simulerte"}.`;
+}
+
+function init() {
+  document.getElementById("title").textContent = `Simulert mot historisk: ${D.name} syklus ${D.cycle}`;
+  document.getElementById("subtitle").textContent = `Utsett ${D.stocked}, ${D.weeks} uker · ${D.futures} simulerte framtider mot den faktiske syklusen (kombo 4) · faste 2024-kroner`;
+  document.querySelectorAll(".nf").forEach(e => e.textContent = D.futures);
+  document.getElementById("intro").textContent = `Samme lokalitet, samme utsett og samme kostnader. Det eneste som skiller, er at historisk modell bruker det som faktisk skjedde i syklus ${D.cycle} (temperatur og ${D.observed_treatment_weeks.length} uker med lusebehandling), mens den simulerte bruker mange mulige forløp for de samme ukene.`;
+  document.getElementById("tabs").innerHTML = D.pages.map((p, i) => `<button class="tab" role="tab" data-i="${i}">${nb(p.price)} kr/kg</button>`).join("");
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { page = +b.dataset.i; render(); }));
+  document.getElementById("sel").addEventListener("change", e => { strat = e.target.value; renderWeekly(); });
+  document.getElementById("why").innerHTML = [
+    `<b>Lusebehandlingene:</b> historisk har syklus ${D.cycle} sine faktiske behandlinger; simulert trekkes de fra fase 1-modellen med ${D.name}s nivå. Et år med flere (eller færre) behandlinger enn normalt for ${D.name} gir historisk modell et utfall som ligger i den ene enden av den simulerte fordelingen.`,
+    `<b>Temperaturen:</b> historisk er det faktiske forløpet 2022–2024; simulert er det blokker fra 2020–2025. Varmere uker gir raskere vekst og tidligere slakt.`,
+    `<b>Syklusens lengde:</b> historisk modell (kombo 4) kan forlenge produksjonen opptil 52 uker etter den faktiske brakkleggingen, uten behandlinger. Den simulerte syklusen er like lang som den faktiske (${D.weeks} uker), og har behandlinger hele perioden.`,
+    `<b>Metode og omfang:</b> historisk er de faktiske behandlingene; simulert er ${D.name}s egne behandlinger 2020–2025 fra samme tid på året.`,
+    `<b>Regelen er valgt med fasit</b> i historisk modell. Den er derfor ofte bedre tilpasset akkurat den syklusen enn snittet av framtidene; se «Hva den simulerte modellen ville valgt».`].map(t => `<li>${t}</li>`).join("");
+  document.getElementById("generated").textContent = `Laget ${D.generated} med run_forward.py og run_forward_report.py (kombo 5). Historisk modell: kombo 4-oppsettet for syklus ${D.cycle} på samme regelrutenett.`;
+  render();
+}
+init();
+</script>
+</body>
+</html>

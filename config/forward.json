@@ -1,0 +1,13 @@
+{
+  "_comment": "Kombo 5, fase 2: one production cycle simulated in many possible futures and priced with the unchanged kombo 4 engine at fixed (kombo 4) cost levels in real 2024 NOK. Period and length as the site's observed cycle `cycle` (Naveide cycle 5: stocked 5 Sep 2022, 83 weeks), so the simulation can be compared with the historical model (kombo 4) of that cycle. Temperature: weekly block bootstrap of the site's PreventLice profile 2020-2025 (src/forward/environment.py). Lice treatments: the fase 1 weekly model with the site's own level (src/forward/treatments.py). User decisions 2026-10-19.",
+  "site": "naveide",
+  "cycle": 5,
+  "futures": 100,
+  "seed": 20261019,
+  "warming_c": 0.0,
+  "prices_nok_per_kg_gutted": [70, 80, 90, 100],
+  "harvest_weights_kg": [3.0, 3.25, 3.5, 3.75, 4.0, 4.25, 4.5, 4.75, 5.0, 5.25, 5.5],
+  "transfer_weights_g": [300, 500, 700, 900, 1000, 1100, 1300, 1500, 1700, 1900, 2100, 2300, 2500],
+  "_grid_comment": "Harvest weight per 0.25 kg as kombo 4; transfer weight per 200 g plus 1000 g (the reference rule of Kombo). Every point is on the kombo 4 grid.",
+  "reference_rule": {"harvest_weight_kg": 5.0, "transfer_weight_g": 1000}
+}

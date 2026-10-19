@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lusebehandling per uke</title>
+<style>
+:root {
+  --bg: #f4f5f2; --surface: #ffffff; --surface-2: #f0f1ed; --ink: #161614; --muted: #5e5d58;
+  --line: #dddcd6; --grid: #ebeae5; --accent: #1f5f99; --pos: #0b7a45; --neg: #b42318; --warn: #9a5b00;
+  --head: #1c2a36; --head-ink: #ffffff; --obs: #eb6834; --sim: #2a78d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121311; --surface: #1b1c1a; --surface-2: #232421; --ink: #ecebe6; --muted: #a3a29b;
+    --line: #34352f; --grid: #2a2b27; --accent: #6aa8e8; --pos: #4cc38a; --neg: #f07a6e; --warn: #e3a54a;
+    --head: #2a3a48; --head-ink: #ffffff; --obs: #f08a5d; --sim: #6aa8e8;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121311; --surface: #1b1c1a; --surface-2: #232421; --ink: #ecebe6; --muted: #a3a29b;
+  --line: #34352f; --grid: #2a2b27; --accent: #6aa8e8; --pos: #4cc38a; --neg: #f07a6e; --warn: #e3a54a;
+  --head: #2a3a48; --head-ink: #ffffff; --obs: #f08a5d; --sim: #6aa8e8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+main { max-width: 1200px; margin: 0 auto; padding: 0 24px 48px; }
+header.top { border-bottom: 1px solid var(--line); padding: 16px 0 12px; }
+.top-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; }
+h1 { font-size: 22px; margin: 0; }
+.subtitle { color: var(--muted); margin: 2px 0 0; font-size: 13.5px; }
+.links { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.links a { color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin: 18px 0; }
+h2 { font-size: 17px; margin: 0 0 6px; }
+h3 { font-size: 15px; margin: 18px 0 6px; }
+p, li { max-width: 980px; }
+.note { color: var(--muted); font-size: 13.5px; margin: 0 0 12px; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.fact { background: var(--surface-2); border-radius: 8px; padding: 10px 14px; min-width: 150px; }
+.fact span { display: block; font-size: 12px; color: var(--muted); }
+.fact strong { font-size: 15px; }
+.formula { background: var(--surface-2); border-radius: 8px; padding: 14px 16px; margin: 8px 0 12px; overflow-x: auto;
+  font: 16px/1.9 "Cambria Math", "Cambria", "Times New Roman", serif; }
+.formula .lbl { font: 600 12.5px "Segoe UI", system-ui, sans-serif; color: var(--muted); display: block; }
+.formula b { color: var(--accent); font-weight: 600; }
+dl.sym { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 8px; font-size: 14px; }
+dl.sym dt { font-family: "Cambria Math", "Cambria", serif; font-weight: 600; }
+dl.sym dd { margin: 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+th { background: var(--head); color: var(--head-ink); text-align: right; font-weight: 600; padding: 9px 10px; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 8px 10px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+tbody tr { background: var(--surface); }
+tbody tr:nth-child(even) { background: var(--surface-2); }
+tr.best td { font-weight: 700; }
+.sig { color: var(--pos); font-weight: 700; }
+.ns { color: var(--muted); }
+.sub { color: var(--muted); font-size: 12px; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.chart text.lbl { fill: var(--ink); font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 6px 0 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px 26px; }
+ul.tight li { margin: 3px 0; }
+footer { color: var(--muted); font-size: 12.5px; margin-top: 24px; }
+@media (max-width: 640px) {
+  main, .top-inner { padding-left: 16px; padding-right: 16px; }
+  .card { padding: 16px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .links { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <div><h1>Fase 1: lusebehandling uke for uke</h1><p class="subtitle" id="subtitle"></p></div>
+  <div class="links"><a href="forward_economic_report.html">Simulert syklus (økonomi) →</a><a href="forward_comparison_report.html">Simulert mot historisk →</a></div>
+</div></header>
+<main>
+
+<section class="card">
+  <h2>Hva modellen skal gjøre</h2>
+  <p>Steg 1 (kapittel 5) forklarer hvor mange behandlingsuker en lokalitet har <i>per år</i>. For å simulere en framtidig syklus uke for uke trenger vi i tillegg <i>når</i> det behandles. Denne modellen er derfor en ukeversjon av steg 1: sannsynligheten for at en uke har lusebehandling, gitt lokalitetens egenskaper, tiden på året, temperaturen, hvor lenge fisken har stått i sjøen og hvor lenge det er siden forrige behandling. I fase 2 brukes den til å trekke behandlingsforløp for en ny syklus, tilpasset lokaliteten (Naveide) og området den ligger i.</p>
+  <div class="facts" id="facts"></div>
+</section>
+
+<section class="card">
+  <h2>Kort fortalt: svaret</h2>
+  <ul class="tight" id="answer"></ul>
+</section>
+
+<section class="card">
+  <h2>Data og utvalg</h2>
+  <p class="note">Ukedata fra BarentsWatch 2021–2025 (de samme nedlastingene som steg 1). Bare uker med fisk; en uke uten rapport tolkes aldri som en uke uten behandling. Utfallet er om uken har minst én lusebehandling, uansett metode (også fôrbehandling og behandlinger der metoden ikke er oppgitt). Utsetting av rensefisk regnes ikke som behandling.</p>
+  <div class="table-wrap"><table id="flow"></table></div>
+  <div class="grid2" style="margin-top:14px">
+    <div><h3>Andel uker med behandling per måned</h3><div class="chart" id="month"></div></div>
+    <div><h3>Per produksjonsområde og år</h3><div class="table-wrap"><table id="po"></table></div><div class="table-wrap" style="margin-top:10px"><table id="year"></table></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Modellen</h2>
+  <div class="formula"><span class="lbl">Generelt (diskret tids hasardmodell, cloglog)</span>
+    P(behandling i uke <i>t</i>) = 1 − exp(−exp(η<sub>t</sub>)) ,&nbsp;&nbsp; η<sub>t</sub> = β<sub>0</sub> + β·temperatur<sub>t</sub> + sesong(uke) + γ·vårgrense<sub>t</sub> + uker siden utsett + uker siden forrige behandling + lokalitetens miljø + α<sub>år</sub> + δ<sub>PO</sub> + log θ<sub>lokalitet</sub></div>
+  <dl class="sym">
+    <dt>exp(β)</dt><dd>hasardratio: hvor mange ganger høyere den ukentlige behandlingsraten blir. Sammenlignbart med rateforholdene i steg 1.</dd>
+    <dt>temperatur</dt><dd id="sym-temp"></dd>
+    <dt>sesong</dt><dd>sinus og cosinus av uke i året (glatt årssyklus)</dd>
+    <dt>vårgrense</dt><dd>uker der lusegrensen er 0,2 (våren), fra BarentsWatch</dd>
+    <dt>uker siden utsett</dt><dd>grupper (referanse 13–26 uker). Fanger at lusepresset bygger seg opp gjennom syklusen.</dd>
+    <dt>uker siden forrige behandling</dt><dd>grupper (referanse: ingen behandling ennå i syklusen). Fanger at behandlinger kommer i episoder.</dd>
+    <dt>lokalitetens miljø</dt><dd>saltholdighet, strømfart og nabotetthet fra steg 1 (per lokalitet og år)</dd>
+    <dt>α, δ</dt><dd>egne nivåer per år og per produksjonsområde</dd>
+    <dt>θ</dt><dd>lokalitetens eget nivå (se under), krympet mot området</dd>
+  </dl>
+  <h3>Modellvalg (lokaliteter holdt utenfor)</h3>
+  <p class="note">Hver modell er estimert på 4/5 av lokalitetene og testet på resten (5 ganger). Lavere log-loss er bedre. R² (McFadden, ut av utvalget): hvor mye bedre modellen treffer enn én felles sannsynlighet for alle uker.</p>
+  <div class="table-wrap"><table id="sel"></table></div>
+  <p class="note" id="lag-note" style="margin-top:10px"></p>
+</section>
+
+<section class="card">
+  <h2>Resultater</h2>
+  <p class="note">Hasardratioer i den valgte modellen. Standardfeil klynget på geografiske celler (0,5° × 1°), som i kapittel 5.</p>
+  <div class="chart" id="forest"></div>
+  <div class="table-wrap" style="margin-top:10px"><table id="coef"></table></div>
+  <ul class="tight" id="reading" style="margin-top:12px"></ul>
+</section>
+
+<section class="card">
+  <h2>Lokalitetens eget nivå</h2>
+  <p class="note" id="site-note"></p>
+  <div class="table-wrap"><table id="cases"></table></div>
+  <h3>Fordeling av lokalitetsnivå θ (alle lokaliteter)</h3>
+  <div class="chart" id="theta"></div>
+</section>
+
+<section class="card">
+  <h2>Slik brukes modellen: eksempel Naveide syklus 5</h2>
+  <ol class="tight">
+    <li><b>Hver uke</b> regner modellen ut en grunnsannsynlighet for behandling ut fra tiden på året, om det er vårperiode (lusegrense 0,2), sjøtemperaturen de siste ukene, hvor lenge fisken har stått i sjøen, og lokalitetens miljø og produksjonsområde.</li>
+    <li><b>Lokalitetens eget nivå</b> θ ganges inn. For en framtidig syklus trekkes θ fra lokalitetens fordeling, så usikkerheten om nivået er med.</li>
+    <li><b>Uka trekkes:</b> behandling eller ikke, med den sannsynligheten.</li>
+    <li><b>Hvis det ble behandling,</b> øker sannsynligheten de neste ukene (episoder), etter effektene for «uker siden forrige behandling». Så går modellen videre til neste uke.</li>
+    <li>Gjentatt mange ganger gir det mange mulige behandlingsforløp. I fase 2 kjøres hvert av dem gjennom biologien og økonomien.</li>
+  </ol>
+  <p class="note" id="ex-note"></p>
+  <div class="chart" id="ex-chart"></div><div class="legend" id="ex-l"></div>
+  <div class="grid2">
+    <div><h3>Antall behandlingsuker i syklusen</h3><div class="chart" id="ex-hist"></div><p class="note" id="ex-hist-t"></p></div>
+    <div><h3>Tre simulerte forløp og det faktiske</h3><div class="chart" id="ex-strips"></div><p class="note">Hver rad er én syklus; en strek er en uke med behandling. De tre simulerte er et lett, et typisk og et tungt forløp.</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Validering: blir de simulerte forløpene riktige?</h2>
+  <p class="note">Det viktigste testen: hver syklus ved lokaliteter modellen ikke er estimert på, simuleres 300 ganger med modellen (uten lokalitetens eget nivå, med trukket lokalitets- og syklusnivå), og sammenlignes med det som faktisk skjedde.</p>
+  <div class="facts" id="vfacts"></div>
+  <div class="grid2">
+    <div><h3>Behandlingsuker per syklus: faktisk mot simulert snitt</h3><div class="chart" id="scatter"></div><p class="note">Hvert punkt er én syklus (utvalg på 400). Linjen er 1:1. Det simulerte snittet ligger nærmere midten enn det faktiske fordi lokaliteten her er holdt utenfor (ingen egen θ): spredningen mellom syklusene ligger i fordelingen av simuleringene, ikke i snittet (se til høyre).</p></div>
+    <div><h3>Hvor faktisk antall havner i den simulerte fordelingen</h3><div class="chart" id="pit"></div><p class="note">Persentil av det faktiske antallet i de 300 simuleringene. Jevne søyler = godt kalibrert; høye ytterkanter = simuleringen er for smal.</p></div>
+    <div><h3>Når på året</h3><div class="chart" id="vmonth"></div><div class="legend" id="vl1"></div></div>
+    <div><h3>Uker siden utsett</h3><div class="chart" id="vcw"></div><div class="legend" id="vl2"></div></div>
+    <div><h3>Uker mellom to behandlinger</h3><div class="chart" id="vgap"></div><div class="legend" id="vl3"></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Hva det betyr for fase 2, og forbehold</h2>
+  <ul class="tight" id="caveats"></ul>
+</section>
+<footer id="generated"></footer>
+</main>
+<script>
+const D = /*__DATA__*/null;
+const nb = (v, d = 0) => v == null || !isFinite(v) ? "–" : (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toLocaleString("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 0) => v == null || !isFinite(v) ? "–" : `${nb(100 * v, d)} %`;
+const svgEl = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" role="img">${inner}</svg>`;
+const legend = (el, items) => el.innerHTML = items.map(i => `<span><span class="swatch" style="background:${i.color}"></span>${i.label}</span>`).join("");
+const stars = p => p < .001 ? "***" : p < .01 ? "**" : p < .05 ? "*" : "";
+function barChart(el, o) {
+  const W = o.w || 560, H = o.h || 300, L = 56, R = 12, T = 12, B = 44;
+  const vals = o.series.flatMap(s => s.values).filter(v => v != null), y1 = Math.max(...vals) * 1.12 || 1;
+  const n = o.cats.length, k = o.series.length, cw = (W - L - R) / n, bw = cw * .8 / k, Y = v => T + (y1 - v) / y1 * (H - T - B);
+  let g = "";
+  for (let i = 0; i <= 4; i++) { const v = y1 * i / 4; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${(o.yfmt || nb)(v)}</text>`; }
+  o.cats.forEach((c, i) => { o.series.forEach((s, j) => { const v = s.values[i]; if (v == null) return;
+    g += `<rect x="${L + i * cw + cw * .1 + j * bw}" y="${Y(v)}" width="${bw - 1}" height="${Y(0) - Y(v)}" fill="${s.color}" rx="2"/>`; });
+    g += `<text x="${L + i * cw + cw / 2}" y="${H - B + 16}" text-anchor="middle">${c}</text>`; });
+  g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${o.xlabel || ""}</text>`;
+  el.innerHTML = svgEl(W, H, g);
+}
+function lineChart(el, o) {
+  const W = o.w || 560, H = o.h || 300, L = 56, R = 12, T = 12, B = 44;
+  const ys = o.series.flatMap(s => s.y).filter(v => v != null), xs = o.series.flatMap(s => s.x);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = 0, y1 = Math.max(...ys) * 1.1;
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+  let g = "";
+  for (let i = 0; i <= 4; i++) { const v = y1 * i / 4; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${(o.yfmt || nb)(v)}</text>`; }
+  for (const v of o.xticks) g += `<text x="${X(v)}" y="${H - B + 16}" text-anchor="middle">${v}</text>`;
+  for (const s of o.series) g += `<path d="M${s.x.map((x, i) => `${X(x)},${Y(s.y[i])}`).join("L")}" fill="none" stroke="${s.color}" stroke-width="2.2"/>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${o.xlabel || ""}</text>`;
+  el.innerHTML = svgEl(W, H, g);
+}
+
+function renderExample() {
+  const E = D.example; if (!E) return;
+  const months = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"];
+  const n = E.weeks, x = Array.from({ length: n }, (_, i) => i + 1);
+  document.getElementById("ex-note").textContent = `${E.name}s faktiske syklus (utsatt ${E.start}; uke ${E.first_week}–${E.first_week + n - 1} etter utsett er med, de første ukene mangler temperatur fra før utsett), med temperatur og vårperiode som de faktisk var, simulert 2000 ganger med modellen og ${E.name}s eget nivå. Linjen er andelen av simuleringene med behandling hver uke; søylene er ukene det faktisk ble behandlet.`;
+  const W = 960, H = 280, L = 56, R = 12, T = 12, B = 44, y1 = Math.max(...E.probability) * 1.25;
+  const X = v => L + (v - 1) / (n - 1) * (W - L - R), Y = v => T + (y1 - v) / y1 * (H - T - B), cw = (W - L - R) / n;
+  let g = "";
+  E.spring.forEach((s, i) => { if (s) g += `<rect x="${X(i + 1) - cw / 2}" y="${T}" width="${cw}" height="${H - T - B}" fill="var(--grid)"/>`; });
+  for (let i = 0; i <= 4; i++) { const v = y1 * i / 4; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${pct(v)}</text>`; }
+  E.observed.forEach((o, i) => { if (o) g += `<rect x="${X(i + 1) - 3}" y="${T}" width="6" height="${H - T - B}" fill="var(--obs)" opacity=".45"/>`; });
+  g += `<path d="M${x.map(i => `${X(i)},${Y(E.probability[i - 1])}`).join("L")}" fill="none" stroke="var(--sim)" stroke-width="2.4"/>`;
+  for (let i = 1; i <= n; i += 8) { const d = new Date(E.dates[i - 1] + "T00:00"); g += `<text x="${X(i)}" y="${H - B + 16}" text-anchor="middle">${i + E.first_week - 1} · ${months[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</text>`; }
+  g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">uker siden utsett</text>`;
+  document.getElementById("ex-chart").innerHTML = svgEl(W, H, g);
+  legend(document.getElementById("ex-l"), [{ label: "Simulert sannsynlighet for behandling", color: "var(--sim)" }, { label: "Faktisk behandlingsuke", color: "var(--obs)" }, { label: "Vårperiode (lusegrense 0,2)", color: "var(--grid)" }]);
+  const hist = E.hist.slice(0, 36);
+  barChart(document.getElementById("ex-hist"), { cats: hist.map((_, i) => i % 5 === 0 ? i : ""), series: [{ values: hist.map(v => v / 2000), color: "var(--sim)" }], yfmt: v => pct(v), xlabel: "behandlingsuker i syklusen" });
+  const T2 = E.total;
+  document.getElementById("ex-hist-t").textContent = `Simulert: snitt ${nb(T2.mean, 1)}, 10.–90. persentil ${nb(T2.p10, 0)}–${nb(T2.p90, 0)} behandlingsuker. Faktisk: ${T2.observed}, som er flere enn i ${pct(T2.pit)} av simuleringene.`;
+  const rows = [["Lett", E.examples[0]], ["Typisk", E.examples[1]], ["Tungt", E.examples[2]], ["Faktisk", E.observed]];
+  const W2 = 560, rh = 34, H2 = rows.length * rh + 12, L2 = 70;
+  let sg = "";
+  rows.forEach(([lab, seq], ri) => { const y = 6 + ri * rh;
+    sg += `<text class="lbl" x="${L2 - 8}" y="${y + 17}" text-anchor="end">${lab}</text><rect x="${L2}" y="${y + 4}" width="${W2 - L2 - 30}" height="18" fill="var(--surface-2)"/>`;
+    seq.forEach((v, i) => { if (v) sg += `<rect x="${L2 + i / n * (W2 - L2 - 30)}" y="${y + 4}" width="${Math.max(2, (W2 - L2 - 30) / n - 1)}" height="18" fill="${lab === "Faktisk" ? "var(--obs)" : "var(--sim)"}"/>`; });
+    sg += `<text x="${W2 - 4}" y="${y + 17}" text-anchor="end">${seq.reduce((a, b) => a + b, 0)}</text>`; });
+  document.getElementById("ex-strips").innerHTML = svgEl(W2, H2, sg);
+}
+
+function init() {
+  const V = D.validation, M = D.model;
+  document.getElementById("subtitle").textContent = `Ukemodell for lusebehandlinger, BarentsWatch 2021–2025 · ${nb(D.n)} lokalitetsuker · kombo 5`;
+  document.getElementById("facts").innerHTML = [["Lokalitetsuker", nb(D.n)], ["Lokaliteter", nb(D.sites)], ["Sykluser", nb(D.cycles)],
+    ["Uker med behandling", `${nb(D.treated_weeks)} (${pct(D.treated_share, 1)})`], ["Klynger", nb(D.clusters)], ["Temperatur", `snitt siste ${M.temperature_lag_weeks} uker`]]
+    .map(([a, b]) => `<div class="fact"><span>${a}</span><strong>${b}</strong></div>`).join("");
+  document.getElementById("flow").innerHTML = `<thead><tr><th>Steg</th><th>Lokalitetsuker</th><th>Lokaliteter</th><th>Sykluser</th></tr></thead><tbody>`
+    + D.flow.map(f => `<tr><td>${f.step}${f.site_years ? ` <span class="sub">(${nb(f.site_years)} lokalitetsår)</span>` : ""}</td><td>${nb(f.weeks)}</td><td>${nb(f.sites)}</td><td>${nb(f.cycles)}</td></tr>`).join("") + "</tbody>";
+  barChart(document.getElementById("month"), { cats: D.months, series: [{ values: D.by_month, color: "var(--accent)" }], yfmt: v => pct(v) });
+  document.getElementById("po").innerHTML = `<thead><tr><th>PO</th><th>Lokaliteter</th><th>Uker</th><th>Andel med behandling</th></tr></thead><tbody>`
+    + D.by_po.map(r => `<tr><td>PO ${r.po}</td><td>${nb(r.sites)}</td><td>${nb(r.weeks)}</td><td>${pct(r.share, 1)}</td></tr>`).join("") + "</tbody>";
+  document.getElementById("year").innerHTML = `<thead><tr><th>År</th>${D.by_year.map(r => `<th>${r.year}</th>`).join("")}</tr></thead><tbody><tr><td>Andel uker med behandling</td>${D.by_year.map(r => `<td>${pct(r.share, 1)}</td>`).join("")}</tr></tbody>`;
+  document.getElementById("sym-temp").textContent = `sjøtemperatur på 3 m (anleggenes egne målinger), snitt over de ${M.temperature_lag_weeks} foregående ukene`;
+  const best = D.selection[D.selection.length - 1];
+  document.getElementById("sel").innerHTML = `<thead><tr><th>Modell</th><th>Log-loss</th><th>R² ut av utvalget</th></tr></thead><tbody>`
+    + D.selection.map(s => `<tr class="${s === best ? "best" : ""}"><td>${s.model}</td><td>${nb(s.logloss, 4)}</td><td>${pct(s.r2_out_of_sample, 1)}</td></tr>`).join("") + "</tbody>";
+  document.getElementById("lag-note").textContent = `Temperaturens etterslep er valgt på samme måte (modell med sesong, vårgrense og temperatur): `
+    + D.lags.map(l => `${l.lag} uke${l.lag > 1 ? "r" : ""}: ${nb(l.logloss, 5)}`).join(", ") + `. Valgt: snitt over ${M.temperature_lag_weeks} uker. Forskjellene er små; temperaturen betyr lite utover sesongen.`;
+  // Coefficients.
+  const show = D.coefficients.filter(c => !/^(const|år\[|PO\[)/.test(c.term));
+  const W = 960, rowH = 26, H = 30 + rowH * show.length, L = 330, R = 30;
+  const lo = Math.min(...show.map(c => c.low)) * .9, hi = Math.max(...show.map(c => c.high)) * 1.05, X = v => L + (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) * (W - L - R);
+  let g = `<line x1="${X(1)}" x2="${X(1)}" y1="6" y2="${H - 20}" stroke="var(--muted)"/>`;
+  for (const t of [0.5, 0.75, 1, 1.5, 2, 3, 5]) if (t > lo && t < hi) g += `<text x="${X(t)}" y="${H - 4}" text-anchor="middle">${nb(t, 2)}</text>`;
+  show.forEach((c, i) => { const y = 18 + i * rowH, col = c.p < .05 ? "var(--accent)" : "var(--muted)";
+    g += `<text class="lbl" x="${L - 10}" y="${y + 4}" text-anchor="end">${c.label}</text><line x1="${X(c.low)}" x2="${X(c.high)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2"/><circle cx="${X(c.hr)}" cy="${y}" r="4.5" fill="${col}"/>`; });
+  document.getElementById("forest").innerHTML = svgEl(W, H, g) + `<p class="note">Hasardratio (logaritmisk skala) med 95 % konfidensintervall. Blå: signifikant (p &lt; 0,05).</p>`;
+  document.getElementById("coef").innerHTML = `<thead><tr><th>Ledd</th><th>Hasardratio</th><th>95 % KI</th><th>p</th></tr></thead><tbody>`
+    + D.coefficients.filter(c => c.term !== "const").map(c => `<tr><td>${c.label}</td><td class="${c.p < .05 ? "sig" : "ns"}">${nb(c.hr, 3)}${stars(c.p)}</td><td>${nb(c.low, 3)}–${nb(c.high, 3)}</td><td>${c.p < .001 ? "&lt;0,001" : nb(c.p, 3)}</td></tr>`).join("") + "</tbody>";
+  const get = t => D.coefficients.find(c => c.term === t) || {};
+  const s1 = get("uker_siden_behandling[1]"), s58 = get("uker_siden_behandling[5-8]"), sp = get("vårgrense"), te = get("temperatur"), u14 = get("uker_siden_utsett[1-4]"), u40 = get("uker_siden_utsett[40-52]");
+  document.getElementById("reading").innerHTML = [
+    `<b>Episoder:</b> uken rett etter en behandling har ${nb(s1.hr, 1)} ganger så høy rate som en uke i en syklus uten behandling ennå, og 5–8 uker etter ${nb(s58.hr, 1)} ganger. Behandlinger kommer i episoder, og det er det som forbedrer modellen mest.`,
+    `<b>Gjennom syklusen:</b> de første 4 ukene etter utsett er raten ${nb(u14.hr, 2)} av nivået i uke 13–26, og den er høyest rundt ett år etter utsett (uke 40–52: ${nb(u40.hr, 2)}).`,
+    `<b>Våren:</b> uker med lusegrense 0,2 har ${nb(sp.hr, 2)} ganger så høy rate (strengere grense gir flere behandlinger).`,
+    `<b>Temperatur:</b> én grad varmere enn ellers samme tid på året gir ${nb(te.hr, 3)} ganger raten per uke. Effekten er liten fordi sesongen allerede fanger mesteparten av temperaturforskjellene gjennom året.`].map(t => `<li>${t}</li>`).join("");
+  // Site level.
+  document.getElementById("site-note").innerHTML = `Hver lokalitet får sitt eget nivå θ: faktiske behandlingsuker (O) mot det modellen forventer for den (E), krympet mot 1 (område- og modellnivået) jo mindre historikk den har: θ = (O + a)/(E + a), med a = ${nb(M.site_shape, 1)} estimert på alle lokalitetene (empirisk Bayes). θ = 1,2 betyr 20 % høyere behandlingsrate enn modellen ellers ville gitt. `
+    + `Spredningen mellom lokaliteter er ${pct(1 / Math.sqrt(M.site_shape), 0)} (standardavvik i θ) etter at modellen har tatt hensyn til alt annet, og ekstra spredning mellom sykluser på samme lokalitet er ${pct(1 / Math.sqrt(M.cycle_shape), 0)}: episodene i modellen skaper allerede forskjellen mellom lette og tunge sykluser. I fase 2 trekkes θ fra lokalitetens fordeling (90 %-intervallet under) i hver framtid.`;
+  document.getElementById("cases").innerHTML = `<thead><tr><th>Lokalitet</th><th>PO</th><th>Uker i utvalget</th><th>Faktiske behandlingsuker (O)</th><th>Forventet (E)</th><th>θ</th><th>90 % intervall</th></tr></thead><tbody>`
+    + D.case_sites.map(c => c.missing ? `<tr><td>${c.name}</td><td colspan="6" class="sub">ikke i utvalget (ingen fullstendig syklus med observert utsett)</td></tr>`
+      : `<tr><td>${c.name} <span class="sub">${c.site}</span></td><td>${c.po}</td><td>${nb(c.weeks)}</td><td>${nb(c.observed)}</td><td>${nb(c.expected, 1)}</td><td><b>${nb(c.theta, 2)}</b></td><td>${nb(c.low, 2)}–${nb(c.high, 2)}</td></tr>`).join("") + "</tbody>";
+  barChart(document.getElementById("theta"), { w: 960, h: 240, cats: D.theta_hist.map((_, i) => nb(0.4 + 0.08 * i + 0.04, 2)), series: [{ values: D.theta_hist, color: "var(--accent)" }], xlabel: "θ (lokalitetens nivå)" });
+  // Validation.
+  document.getElementById("vfacts").innerHTML = [["Sykluser testet", nb(V.cycles)], ["Faktisk, snitt per syklus", `${nb(V.observed_mean, 2)} uker`], ["Simulert, snitt per syklus", `${nb(V.simulated_mean, 2)} uker`],
+    ["Faktisk innenfor simulert 10–90 %", `${pct(V.coverage_10_90)} (ideelt 80 %)`]].map(([a, b]) => `<div class="fact"><span>${a}</span><strong>${b}</strong></div>`).join("");
+  const S = 300, mx = Math.max(...V.scatter.flat()) * 1.05, X2 = v => 50 + v / mx * (S * 1.8 - 60), Y2 = v => S - 30 - v / mx * (S - 50);
+  let sg = `<line x1="${X2(0)}" y1="${Y2(0)}" x2="${X2(mx)}" y2="${Y2(mx)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
+  for (let v = 0; v <= mx; v += 10) sg += `<text x="${X2(v)}" y="${S - 12}" text-anchor="middle">${v}</text><text x="44" y="${Y2(v) + 4}" text-anchor="end">${v}</text>`;
+  V.scatter.forEach(([o, s]) => sg += `<circle cx="${X2(o)}" cy="${Y2(s)}" r="2.6" fill="var(--sim)" opacity=".5"/>`);
+  sg += `<text x="${S * .9}" y="${S - 0}" text-anchor="middle">faktisk</text><text transform="translate(12 ${S / 2}) rotate(-90)" text-anchor="middle">simulert snitt</text>`;
+  document.getElementById("scatter").innerHTML = svgEl(S * 1.8, S + 6, sg);
+  barChart(document.getElementById("pit"), { cats: V.pit_hist.map((_, i) => `${i * 10}–${i * 10 + 10}`), series: [{ values: V.pit_hist.map(v => v / V.cycles), color: "var(--sim)" }], yfmt: v => pct(v), xlabel: "persentil" });
+  const OS = [{ label: "Faktisk", color: "var(--obs)" }, { label: "Simulert", color: "var(--sim)" }];
+  barChart(document.getElementById("vmonth"), { cats: D.months, series: [{ values: V.month.observed, color: "var(--obs)" }, { values: V.month.simulated, color: "var(--sim)" }], yfmt: v => pct(v) });
+  legend(document.getElementById("vl1"), OS);
+  const cx = V.cycle_week.observed.map((_, i) => 4 * i + 2);
+  lineChart(document.getElementById("vcw"), { series: [{ x: cx, y: V.cycle_week.observed, color: "var(--obs)" }, { x: cx, y: V.cycle_week.simulated, color: "var(--sim)" }],
+    yfmt: v => pct(v), xticks: [10, 26, 52, 78, 104].filter(v => v <= Math.max(...cx)), xlabel: "uker siden utsett" });
+  legend(document.getElementById("vl2"), OS);
+  barChart(document.getElementById("vgap"), { cats: V.gap_bins, series: [{ values: V.gaps.observed, color: "var(--obs)" }, { values: V.gaps.simulated, color: "var(--sim)" }], yfmt: v => pct(v), xlabel: "uker" });
+  legend(document.getElementById("vl3"), OS);
+  renderExample();
+  const best2 = D.selection[D.selection.length - 1], ex = D.example, nav = D.case_sites.find(c => c.site === 11611);
+  document.getElementById("answer").innerHTML = [
+    `<b>Når det behandles, avhenger mest av episodene og sesongen.</b> Etter en behandling er sannsynligheten for en ny behandling ${nb(s1.hr, 1)} ganger høyere uka etter og ${nb(s58.hr, 1)} ganger høyere 5–8 uker etter. Behandlingene samler seg på sensommeren og høsten (august–oktober), og vårperioden med strengere lusegrense gir ${nb(sp.hr, 2)} ganger så mange.`,
+    `<b>Gjennom syklusen</b> øker behandlingsraten fram mot ett år i sjøen (uke 40–52: ${nb(u40.hr, 2)} ganger nivået i uke 13–26) og faller mot slutten.`,
+    `<b>Temperaturen</b> betyr lite fra uke til uke utover sesongen (${nb(te.hr, 3)} per °C), og saltholdighet og strøm betyr lite per uke. Nabotetthet øker behandlingsraten (${nb(get("kernel_active").hr, 2)} per gårdsekvivalent).`,
+    `<b>Lokalitetene er forskjellige:</b> etter at alt annet er tatt hensyn til, har en lokalitet typisk ${pct(1 / Math.sqrt(M.site_shape), 0)} høyere eller lavere nivå enn modellen ellers gir.${nav && !nav.missing ? ` Naveide ligger ${nb(100 * (nav.theta - 1), 0)} % over (90 % intervall ${nb(nav.low, 2)}–${nb(nav.high, 2)}).` : ""}`,
+    `<b>Modellen lager realistiske forløp:</b> på ${nb(V.cycles)} sykluser ved lokaliteter den ikke er estimert på, gir den i snitt ${nb(V.simulated_mean, 1)} behandlingsuker per syklus mot ${nb(V.observed_mean, 1)} faktisk, ${pct(V.coverage_10_90)} av de faktiske syklusene ligger innenfor det simulerte 10–90 %-spennet (80 % er perfekt), og mønsteret over året og avstanden mellom behandlinger treffer. Den kan derfor brukes til å simulere framtidige sykluser i fase 2.`,
+    `<b>Hver enkelt uke er lite forutsigbar</b> (ca. ${pct(best2.r2_out_of_sample, 0)} forklart på nye lokaliteter). Det er forventet; det som teller, er at antall, sesong og episoder blir riktige.`].map(x => `<li>${x}</li>`).join("");
+  document.getElementById("caveats").innerHTML = [
+    `<b>Til fase 2:</b> for Naveide trekkes θ fra lokalitetens fordeling, og en framtid simuleres uke for uke: sesong, vårgrense, uker siden utsett og temperatur gir sannsynligheten hver uke, og hver trukket behandling påvirker de neste ukene (episoder). Metode og omfang trekkes fra lokalitetens og områdets historikk for samme tid på året.`,
+    `<b>Ukesvariasjon er lite forutsigbar:</b> ca. ${pct(best.r2_out_of_sample, 0)} forklart per uke på nye lokaliteter. Det er forventet; det som teller for simuleringen, er at antall, sesong og episoder blir riktige, og det viser valideringen.`,
+    `<b>Temperatur og oppvarming:</b> temperatureffekten i ukemodellen (${nb(te.hr, 3)} per °C) gjelder avvik fra det normale for tiden på året. Den er mye mindre enn effekten mellom lokaliteter i steg 1 (1,165 per °C per år) og mellom varme og kalde år på samme lokalitet (1,21). Hvis oppvarming skal med senere, må vi velge hvilken som gjelder for en varig temperaturøkning.`,
+    `<b>Flere registreringer i 2024–2025:</b> BarentsWatch-formatet ble mer detaljert, og andelen uker med behandling øker. Årseffektene tar opp nivåforskjellen; i simuleringen brukes snittet av årene (avklares).`,
+    `<b>Målt og modellert temperatur:</b> modellen er estimert på anleggenes målinger på 3 m; simuleringen vil bruke PreventLice-temperatur for lokaliteten.`,
+    `<b>Ikke årsak:</b> «uker siden forrige behandling» er en tilstand, ikke en årsak. Den gjør forløpene realistiske, men sier ikke hvorfor lokaliteten behandler.`].map(t => `<li>${t}</li>`).join("");
+  document.getElementById("generated").textContent = `Laget ${M.generated} med run_weekly_lice_model.py (kombo 5). Kapittel 5-koden (stage1) er ikke endret.`;
+}
+init();
+</script>
+</body>
+</html>

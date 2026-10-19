@@ -1,8 +1,10 @@
-# Current outputs (kombo 2)
+# Outputs (kombo 5)
 
-- `optimisation/<site>/cycle_<N>/`: EAV optimisation of the harvest and transfer rule, written by `python run_optimisation.py`. `grid.csv` holds every rule on the grid, `report_data.json` the optimal rules and their weekly details, and `run_manifest.json` the status, settings and input hashes.
-  kombo 3 added `monte_carlo.json` and `monte_carlo_draws.csv` (cost uncertainty, `python run_monte_carlo.py`). kombo 4 runs all eight site-cycles and stores each admissible rule's economic skeleton, so the report can change capex per technology, economic lives and the discount rate. Folders `cycle_<N>_<plan>` are scenarios with a user treatment plan (`run_optimisation.py --treatments`).
-- `economics/economic_report.html`: interactive report built from those results by `python run_economic_report.py`, with cost sliders, lice treatments and Monte Carlo.
-- `economics/stage1_report.html`: the stage 1 regression (formula, estimates, calculator), built by `python run_stage1_report.py`.
+- `weekly_lice/`: fase 1, the weekly lice-treatment model (`model.json`, `coefficients.csv`, `model_selection.csv`), written by `python run_weekly_lice_model.py`.
+- `forward/<site>_cycle<N>/`: fase 2, the simulated futures of the cycle (`results.npz`, `meta.json`, `run_manifest.json`), written by `python run_forward.py`.
+- `economics/weekly_lice_report.html`: fase 1 report (data, model, results, Naveide example, validation).
+- `economics/forward_economic_report.html`: the simulated cycle at 70, 80, 90 and 100 NOK/kg (recommended rule, heatmaps, costs, lice and mortality), written by `python run_forward_report.py`.
+- `economics/forward_comparison_report.html`: the simulated cycle against the historical model (kombo 4 setup on the observed cycle), written by `python run_forward_report.py`.
+- `mattilsynet/`: Mattilsynet operations plans (data download, not a result).
 
-Results made with the Skretting 2012 table and constant FCR (`comparisons/`, `diagnostics/growth_plausibility/`) were removed because they do not match the current growth and feed model. Run `python run_harvest_comparison.py --site <site> --cycle <N>` or `python run_growth_plausibility.py` to regenerate them with the current engine. See `../ENDRINGER_FRA_KOMBO.md` for the changes from Kombo.
+The kombo 4 results and reports (optimisation runs, `economic_report.html`, `stage1_report.html`) are not kept in kombo 5; they are in the `kombo 4` folder and on the `kombo-4` branch. The historical model that kombo 5 compares with is recomputed by `run_forward.py` on the same rule grid.
