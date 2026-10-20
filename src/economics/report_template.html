@@ -85,6 +85,10 @@ td .sub { color: var(--muted); font-size: 12px; }
 #keyfig tr.sum td { font-weight: 700; border-top: 2px solid var(--ink); }
 #keyfig td.lab { text-align: left; white-space: nowrap; }
 #keyfig td.ind { padding-left: 26px; }
+details.tools > summary { cursor: pointer; padding: 4px 0; }
+details.tools > summary .note { display: inline; margin-left: 8px; }
+details.tools[open] > summary { margin-bottom: 12px; }
+section.tool { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
 td.pos { color: var(--pos); font-weight: 700; }
 td.neg { color: var(--neg); font-weight: 700; }
 td.left, th.left { text-align: left; white-space: normal; min-width: 220px; }
@@ -157,26 +161,19 @@ input[type=text] { font: inherit; font-size: 15px; color: var(--ink); background
   <section class="card"><div class="facts" id="facts"></div></section>
 
   <section class="card">
-    <h2>Juster kostnader, rente og levetider</h2>
-    <p class="note" id="slider-note"></p>
-    <div class="sliders" id="sliders"></div>
-    <h3>Diskonteringsrente og levetider</h3>
-    <p class="note">Renten brukes til å diskontere alle kontantstrømmer, til annuiteten for investeringene og til EAV. Denne versjonen har ingen lisenskostnad (MTB). Levetiden avgjør annuiteten for hver investering: kortere levetid gir høyere kapitalkostnad per år. Komponentene i åpen merd brukes også i nedsenkbar merd, så levetiden gjelder begge. Kapitalkostnaden per år i tabellen er ved 100 % capex.</p>
-    <div class="row"><label class="field">Diskonteringsrente (real, per år) <select id="rate"></select></label></div>
-    <div class="table-wrap"><table id="life-table"></table></div>
-    <div class="row" style="margin-top:12px"><span class="status" id="mult-status"></span><button class="button" id="reset-mult" type="button">Tilbakestill alt til grunnverdiene</button></div>
+    <h2>Økonomiske nøkkeltall per strategi <span id="key-price"></span></h2>
+    <p class="note">Optimal regel for hver strategi ved valgt pris. <b>Regnskap for syklusen</b> er summen av ukesregnskapet fra utsett til brakkleggingen er over, i faste 2024-kroner og uten diskontering. Kapitalen er en annuitet. Det er ingen lisenskostnad (MTB) i denne versjonen. <b>Nåverdi</b> er diskontert med valgt rente. Overskuddet i nåverdi er NPV, og EAV er NPV fordelt som et årlig beløp. Alle kilo er sløyd vekt. Tallene følger verktøyene nederst på siden.</p>
+    <div class="table-wrap"><table id="keyfig"></table></div>
+    <p class="note" id="keyfig-missing"></p>
+    <p class="note"><b>Break-even:</b> laveste laksepris som gir null i resultat for den optimale regelen. Udiskontert gir null i regnskapet for syklusen, nåverdi (LCOP) gir null NPV. Margin og tålt prisfall er regnet mot LCOP. Den optimale regelen er valgt for å gi høyest EAV ved valgt pris, ikke lavest break-even.
+    <b>FCR:</b> biologisk FCR er fôr ÷ all tilvekst, også tilveksten til fisk som senere dør. Økonomisk FCR er fôr ÷ netto produksjon (slaktet minus utsatt biomasse). Den økonomiske er høyere fordi fôret til død fisk ikke blir solgt. Fôret er regnet med fast biologisk FCR 1,25 kg fôr per kg tilvekst (kombo 4: Skretting-tabellens vektavhengige FCR, 0,81 ved 100 g til 1,35 ved 5,5 kg). Det gir en økonomisk FCR nær næringens 1,30 (Fiskeridirektoratet, lønnsomhetsundersøkelsen 2024).
+    <b>Tid:</b> fase 1 er tiden i semi-lukket postsmoltenhet fram til overføring, og fase 2 er tiden etter overføring fram til slakt. Brakklegging kommer etter slakt.</p>
   </section>
 
   <section class="card">
     <h2>Optimal regel per strategi <span id="opt-price"></span></h2>
     <p class="note">Modellen prøver alle regler i rutenettet og velger den med høyest EAV (årlig ekvivalent verdi) ved valgt laksepris og valgte kostnader. Regelen er vektbasert: hele kohorten slaktes i første uke der snittvekten, justert for fastedøgn, når slaktevekten. To-fase-strategiene overføres når snittvekten når overføringsvekten. «Dagens regel» er Kombo-regelen, 5 kg slakt og 1 kg overføring. <span class="flag">Grense</span> betyr at optimum ligger på kanten av rutenettet, så det sanne optimum kan ligge utenfor.</p>
     <div class="table-wrap"><table id="opt-table"></table></div>
-  </section>
-
-  <section class="card">
-    <h2>Økonomiske nøkkeltall per strategi <span id="key-price"></span></h2>
-    <p class="note">Optimal regel for hver strategi ved valgt pris. <b>Regnskap for syklusen</b> er summen av ukesregnskapet fra utsett til brakkleggingen er over, i faste 2024-kroner og uten diskontering. Kapitalen er en annuitet. Det er ingen lisenskostnad (MTB) i denne versjonen. <b>Nåverdi</b> er diskontert med valgt rente. Overskuddet i nåverdi er NPV, og EAV er NPV fordelt som et årlig beløp. Alle kilo er sløyd vekt. Tallene følger glidebryterne.</p>
-    <div class="table-wrap"><table id="keyfig"></table></div>
   </section>
 
   <section class="card">
@@ -227,6 +224,32 @@ input[type=text] { font: inherit; font-size: 15px; color: var(--ink); background
   </section>
 
   <section class="card">
+    <h2>Usikkerhet i kostnadene (Monte Carlo)</h2>
+    <p class="note" id="mc-note"></p>
+    <div class="row">
+      <label class="field">Regel <select id="mc-view">
+        <option value="fixed">Valgt på forhånd (optimal ved 100 % kostnader)</option>
+        <option value="reoptimised">Beste regel for hver trekning</option>
+      </select></label>
+    </div>
+    <div class="chart" id="chart-mc"></div>
+    <div class="table-wrap" style="margin-top:14px"><table id="mc-table"></table></div>
+  </section>
+
+  <details class="card tools" id="tools">
+    <summary><b>Verktøy: test egne forutsetninger</b> <span class="note">kostnader, rente, levetider og egne lusebehandlinger. Alle tabeller og grafer over følger innstillingene her.</span></summary>
+  <section class="tool">
+    <h2>Juster kostnader, rente og levetider</h2>
+    <p class="note" id="slider-note"></p>
+    <div class="sliders" id="sliders"></div>
+    <h3>Diskonteringsrente og levetider</h3>
+    <p class="note">Renten brukes til å diskontere alle kontantstrømmer, til annuiteten for investeringene og til EAV. Denne versjonen har ingen lisenskostnad (MTB). Levetiden avgjør annuiteten for hver investering: kortere levetid gir høyere kapitalkostnad per år. Komponentene i åpen merd brukes også i nedsenkbar merd, så levetiden gjelder begge. Kapitalkostnaden per år i tabellen er ved 100 % capex.</p>
+    <div class="row"><label class="field">Diskonteringsrente (real, per år) <select id="rate"></select></label></div>
+    <div class="table-wrap"><table id="life-table"></table></div>
+    <div class="row" style="margin-top:12px"><span class="status" id="mult-status"></span><button class="button" id="reset-mult" type="button">Tilbakestill alt til grunnverdiene</button></div>
+  </section>
+
+  <section class="tool">
     <h2>Endre lusebehandlingene (eget scenario)</h2>
     <p class="note" id="plan-note"></p>
     <div class="row">
@@ -245,53 +268,12 @@ input[type=text] { font: inherit; font-size: 15px; color: var(--ink); background
     <pre class="cmd" id="plan-cmd"></pre>
   </section>
 
-  <section class="card">
-    <h2>Kostnader, inntekt og profitt <span id="price-label"></span></h2>
-    <p class="note">Én produksjonssyklus med utsett, produksjon og brakklegging, i faste 2024-kroner. Inntekt = kg sløyd × laksepris. Totalen summerer ukesregnskapet, der kapital er annuiteter. Lisens (MTB) er ikke med som kostnad i denne versjonen, som i regnskapene til oppdretterne. Break-even (LCOP) er nåverdien av kostnadene delt på nåverdien av slaktede kilo.</p>
-    <div class="table-wrap"><table id="summary-table"></table></div>
-  </section>
-
-  <section class="card">
-    <h2>Break-even salgspris</h2>
-    <p class="note">Laveste laksepris som gir null i resultat for den optimale regelen. Udiskontert gir null profitt i tabellen over, nåverdi (LCOP) gir null netto nåverdi. Margin og tålt prisfall er regnet mot LCOP. Merk at den optimale regelen er valgt for å maksimere EAV ved valgt pris, ikke for å minimere break-even.</p>
-    <div class="table-wrap"><table id="breakeven-table"></table></div>
-  </section>
-
-  <section class="card">
-    <h2>Usikkerhet i kostnadene (Monte Carlo)</h2>
-    <p class="note" id="mc-note"></p>
-    <div class="row">
-      <label class="field">Regel <select id="mc-view">
-        <option value="fixed">Valgt på forhånd (optimal ved 100 % kostnader)</option>
-        <option value="reoptimised">Beste regel for hver trekning</option>
-      </select></label>
-    </div>
-    <div class="chart" id="chart-mc"></div>
-    <div class="table-wrap" style="margin-top:14px"><table id="mc-table"></table></div>
-  </section>
-
-  <section class="card">
-    <h2>Fôrfaktor (FCR)</h2>
-    <p class="note"><b>Biologisk FCR</b> = fôr ÷ all tilvekst, også tilveksten til fisk som senere dør. <b>Økonomisk FCR</b> = fôr ÷ netto produksjon, altså slaktet biomasse minus utsatt biomasse. Den økonomiske er høyere fordi fôret til død fisk ikke blir solgt. Fôret per uke er regnet med en fast biologisk FCR på 1,25 kg fôr per kg tilvekst (i kombo 4: Skretting-tabellens vektavhengige FCR, 0,81 ved 100 g til 1,35 ved 5,5 kg). Det gir en økonomisk FCR nær næringens 1,30 (Fiskeridirektoratet, lønnsomhetsundersøkelsen 2024).</p>
-    <div class="table-wrap"><table id="fcr-table"></table></div>
-  </section>
-
-  <section class="card">
-    <h2>Detaljert kostnadstabell</h2>
-    <p class="note">Kroner per kg sløyd fisk, med full kostnad for syklusen i parentes (millioner kroner). Tallene følger glidebryterne.</p>
-    <div class="table-wrap"><table id="cost-table"></table></div>
-  </section>
-
-  <section class="card">
-    <h2>Tid per fase</h2>
-    <p class="note">Fase 1 er tiden i semi-lukket postsmoltenhet frem til overføring, fase 2 er tiden etter overføring frem til slakt. Brakklegging kommer etter slakt.</p>
-    <div class="table-wrap"><table id="time-table"></table></div>
-  </section>
+  </details>
 
   <section class="card foot">
     <strong>Les dette før du sammenligner</strong>
     <ul>
-      <li><b>Vekst:</b> Skretting-tabellen (Føsund og Strandkleiv 2021, vedlegg B) gjelder 100–5 500 g og 5–15 °C. Uker utenfor tabellen bruker grenseverdien. Vinteruker under 5 °C får altså veksten ved 5 °C, og sommeruker over 15 °C veksten ved 15 °C. Slaktevekten er begrenset til 5,5 kg fordi tabellen slutter der. Antall uker utenfor temperaturområdet står i tabellen «Tid per fase».</li>
+      <li><b>Vekst:</b> Skretting-tabellen (Føsund og Strandkleiv 2021, vedlegg B) gjelder 100–5 500 g og 5–15 °C. Uker utenfor tabellen bruker grenseverdien. Vinteruker under 5 °C får altså veksten ved 5 °C, og sommeruker over 15 °C veksten ved 15 °C. Slaktevekten er begrenset til 5,5 kg fordi tabellen slutter der. Antall uker utenfor temperaturområdet står i nøkkeltallene under «Tid».</li>
       <li><b>Fast pris:</b> Lakseprisen er fast per kg sløyd, uten sesong- eller størrelsespremie. Da er det ingen prisgevinst ved stor fisk, og optimum trekkes mot lave slaktevekter og raske sykluser.</li>
       <li><b>To-fase-strategiene:</b> EAV regnes over hele kohortens tid, fra utsett i fase 1 til brakkperioden etter slakt er over. Tiden i semi-lukket teller altså med, akkurat som for de andre strategiene. Hvert anlegg betales bare mens kohorten bruker det.</li>
       <li><b>Justeringer og Monte Carlo:</b> Rapporten bygger opp regnskapet for hver regel på nytt fra de fysiske mengdene (fôr, smolt, behandlede merder, sløyd fisk, stående biomasse og hvilke uker hvert anlegg er i bruk). Endret rente, levetid eller capex endrer altså ikke biologien eller hvilke regler som er tillatt. Capex for nedsenkbar merd gjelder hele merden, også komponentene den har felles med åpen merd. I Monte Carlo trekkes faktorene uavhengig av hverandre, uten samvariasjon, ved grunnverdiene for rente og levetider.</li>
@@ -990,12 +972,17 @@ function renderKeyFigures(run, pr, S) {
     const gv = groupValues(s.econ), pvc = categoryPV(s.econ), pvCost = CATS.reduce((a, c) => a + pvc[c], 0);
     return { s, gv, pvc, pvCost, revenue: pr * s.gutted_kg, pvRevenue: pr * gv.pvKg };
   });
-  const cats = CATS.filter(c => F.some(f => Math.abs(f.s.costs[c]) > 1));
+  // Licence is always shown (0 in this version: no MTB cost).
+  const cats = CATS.filter(c => c === "licence" || F.some(f => Math.abs(f.s.costs[c]) > 1));
   const mn = v => nb(v / 1e6, 1), perKg = (v, kg) => nb(v / kg, 2);
   const two = (a, b, cls = "") => `<td class="sep ${cls}">${a}</td><td class="${cls}">${b}</td>`;
   const one = (a, cls = "") => `<td class="sep ${cls}" colspan="2">${a}</td>`;
   const sign = v => v >= 0 ? "pos" : "neg";
+  const neg = s => /^0(,0+)?$/.test(s) ? s : `−${s}`;
   const best = Math.max(...F.map(f => f.s.eav));
+  const ranked = H.slice().sort((a, b) => a.lcop - b.lcop).map(s => s.id);
+  const missing = S.filter(s => !s.harvested).map(s => s.label);
+  document.getElementById("keyfig-missing").textContent = missing.length ? `Ingen regel i rutenettet gir full slakt innen datagrunnlaget for: ${missing.join(", ")}.` : "";
   let h = `<thead><tr><th></th>${F.map(f => `<th class="sep" colspan="2" style="text-align:center">${f.s.eav === best ? "★ " : ""}${f.s.label}<br><span style="font-weight:400">${ruleLabel(run, f.s.key)}</span></th>`).join("")}</tr>`
     + `<tr><th></th>${F.map(() => `<th class="sep">Mill. kr</th><th>kr/kg sløyd</th>`).join("")}</tr></thead><tbody>`;
   const grp = lab => `<tr class="grp"><td>${lab}</td>${F.map(() => `<td class="sep" colspan="2"></td>`).join("")}</tr>`;
@@ -1005,27 +992,46 @@ function renderKeyFigures(run, pr, S) {
   h += row("EAV, mill. kr per år", F.map(f => one(`<b class="${sign(f.s.eav)}">${nb(f.s.eav, 1)}</b>`)));
   h += row("Nåverdi (NPV), mill. kr", F.map(f => one(mn(f.pvRevenue - f.pvCost))));
   h += row("Break-even (LCOP), kr/kg sløyd", F.map(f => one(nb(f.s.lcop, 2))));
+  h += row("Break-even, udiskontert, kr/kg sløyd", F.map(f => one(nb(f.s.total_cost / f.s.gutted_kg, 2))));
+  h += row("Break-even (LCOP) per kg levendevekt", F.map(f => one(nb(f.s.lcop * DATA.meta.yield_factor, 2))));
+  h += row("Rangering etter LCOP", F.map(f => one(`${ranked.indexOf(f.s.id) + 1} av ${ranked.length}`)));
   h += row("Margin ved valgt pris, kr/kg", F.map(f => one(`<span class="${sign(pr - f.s.lcop)}">${nb(pr - f.s.lcop, 2)}</span>`)));
+  h += row("Tålt prisfall (margin ÷ pris)", F.map(f => one(`<span class="${sign(pr - f.s.lcop)}">${pct((pr - f.s.lcop) / pr, 1)}</span>`)));
 
   h += grp("Regnskap for syklusen (nominelt, 2024-kroner)");
   h += row(`Salgsinntekt (${nb(pr)} kr/kg × kg sløyd)`, F.map(f => two(mn(f.revenue), perKg(f.revenue, f.s.gutted_kg))));
-  for (const c of cats) h += row(DATA.meta.cost_labels[c], F.map(f => two(`−${mn(f.s.costs[c])}`, `−${perKg(f.s.costs[c], f.s.gutted_kg)}`)), "", true);
-  h += row("Sum kostnader", F.map(f => two(`−${mn(f.s.total_cost)}`, `−${perKg(f.s.total_cost, f.s.gutted_kg)}`)), "sum");
+  for (const c of cats) h += row(DATA.meta.cost_labels[c], F.map(f => two(neg(mn(f.s.costs[c])), neg(perKg(f.s.costs[c], f.s.gutted_kg)))), "", true);
+  h += row("Sum kostnader", F.map(f => two(neg(mn(f.s.total_cost)), neg(perKg(f.s.total_cost, f.s.gutted_kg)))), "sum");
   h += row("Resultat (inntekt − kostnader)", F.map(f => { const v = f.revenue - f.s.total_cost; return two(`<span class="${sign(v)}">${mn(v)}</span>`, `<span class="${sign(v)}">${perKg(v, f.s.gutted_kg)}</span>`); }), "sum");
   h += row("Resultatmargin", F.map(f => one(pct((f.revenue - f.s.total_cost) / f.revenue, 1))));
 
   h += grp(`Nåverdi (diskontert, ${nb(RATE * 100, 1)} % real)`);
   h += row("Inntekt", F.map(f => two(mn(f.pvRevenue), perKg(f.pvRevenue, f.gv.pvKg))));
-  h += row("Kostnader", F.map(f => two(`−${mn(f.pvCost)}`, `−${perKg(f.pvCost, f.gv.pvKg)}`)));
+  h += row("Kostnader", F.map(f => two(neg(mn(f.pvCost)), neg(perKg(f.pvCost, f.gv.pvKg)))));
   h += row("Overskudd (NPV)", F.map(f => { const v = f.pvRevenue - f.pvCost; return two(`<span class="${sign(v)}">${mn(v)}</span>`, `<span class="${sign(v)}">${perKg(v, f.gv.pvKg)}</span>`); }), "sum");
 
   h += grp("Produksjon");
-  h += row("Slaktet etter, uker", F.map(f => one(nb(f.s.production_weeks))));
-  h += row("Syklus med brakklegging, uker", F.map(f => one(nb(f.s.production_weeks + f.s.fallow_weeks))));
   h += row("Slaktet snittvekt, kg", F.map(f => one(nb(f.s.harvest_weight_kg, 2))));
   h += row("Slaktet, tonn sløyd", F.map(f => one(nb(f.s.gutted_kg / 1000, 0))));
-  h += row("Fôr, tonn", F.map(f => one(nb(f.s.feed_t, 0))));
-  h += row("Økonomisk FCR", F.map(f => one(nb(f.s.fcr_economic, 2))));
+  h += row("Slaktet biomasse (levende), tonn", F.map(f => one(nb(f.s.harvested_live_t, 0))));
+  h += row("Utsatt biomasse, tonn", F.map(f => one(nb(f.s.stocked_t, 0))));
+  h += row("Netto produksjon (slaktet − utsatt), tonn", F.map(f => one(nb(f.s.harvested_live_t - f.s.stocked_t, 0))));
+  h += row("All tilvekst, tonn", F.map(f => one(nb(f.s.biomass_growth_t, 0))));
+  h += row("Død biomasse, tonn", F.map(f => one(nb(f.s.dead_biomass_t, 0))));
+  h += row("Fôr brukt, tonn", F.map(f => one(nb(f.s.feed_t, 0))));
+  h += row("Biologisk FCR", F.map(f => one(nb(f.s.fcr_biological, 3))));
+  h += row("Økonomisk FCR", F.map(f => one(`<b>${nb(f.s.fcr_economic, 3)}</b>`)));
+
+  h += grp("Tid");
+  h += row("Utsett", F.map(f => one(fmtDate(run.stocked))));
+  h += row("Fase 1: semi-lukket", F.map(f => one(f.s.nursery_weeks > 0 ? duration(f.s.nursery_weeks) : "–")));
+  h += row("Overføring", F.map(f => one(f.s.nursery_weeks > 0 ? fmtDate(f.s.transfer_date) : "–")));
+  h += row("Fase 2: etter overføring", F.map(f => one(f.s.nursery_weeks > 0 ? duration(f.s.growout_weeks) : "–")));
+  h += row("Slakt", F.map(f => one(fmtDate(f.s.harvest_date))));
+  h += row("Total produksjonstid", F.map(f => one(duration(f.s.production_weeks))));
+  h += row("Brakklegging", F.map(f => one(duration(f.s.fallow_weeks))));
+  h += row("Total syklus", F.map(f => one(`<b>${duration(f.s.production_weeks + f.s.fallow_weeks)}</b>`)));
+  h += row("Uker under 5 °C / over 15 °C", F.map(f => one(`${f.s.temperature_below_table_weeks} / ${f.s.temperature_above_table_weeks}`)));
 
   h += grp("Lus og dødelighet");
   h += row("Uker med lusebehandling", F.map(f => one(nb(f.s.treatment_weeks))));
@@ -1039,7 +1045,6 @@ function renderTables() {
   renderKeyFigures(run, pr, S);
   const Hs = run.harvest_weights_kg, Ts = run.transfer_weights_g;
   document.getElementById("opt-price").textContent = `ved ${nb(pr)} kr/kg${adjusted() ? " og justerte forutsetninger" : ""}`;
-  document.getElementById("price-label").textContent = `ved ${nb(pr)} kr/kg`;
   const eavs = S.map(s => s.optimal ? s.eav : -Infinity), bestE = eavs.indexOf(Math.max(...eavs));
   document.getElementById("opt-table").innerHTML =
     `<thead><tr><th>Strategi</th><th>Overføringsvekt</th><th>Slaktevekt (regel)</th><th>Slaktet snittvekt</th><th>Slaktedato</th>
@@ -1059,64 +1064,6 @@ function renderTables() {
         <td class="left">${flags.length ? flags.join("; ") : "Indre optimum"}</td></tr>`;
     }).join("") + "</tbody>";
 
-  const profits = S.map(s => s.harvested ? pr * s.gutted_kg - s.total_cost : -Infinity), best = profits.indexOf(Math.max(...profits));
-  document.getElementById("summary-table").innerHTML =
-    `<thead><tr><th>Strategi</th><th>Slaktet (tonn sløyd)</th><th>Totale kostnader</th><th>Inntekt</th><th>Profitt</th>
-      <th>Kostnad per kg</th><th>Profitt per kg</th><th>Break-even (LCOP)</th><th>EAV per år</th></tr></thead><tbody>` +
-    S.map((s, i) => {
-      if (!s.harvested) return `<tr><td>${nameCell(s)}</td><td colspan="8" style="text-align:left">Ikke slaktet</td></tr>`;
-      const revenue = pr * s.gutted_kg, profit = revenue - s.total_cost;
-      return `<tr class="${i === best ? "best" : ""}"><td>${nameCell(s)}</td><td>${nb(s.gutted_kg / 1000, 0)}</td>
-        <td>${kr(s.total_cost)}</td><td>${kr(revenue)}</td><td class="${profit >= 0 ? "pos" : "neg"}">${kr(profit)}</td>
-        <td>${nb(s.total_cost / s.gutted_kg, 2)} kr</td><td class="${profit >= 0 ? "pos" : "neg"}">${nb(profit / s.gutted_kg, 2)} kr</td>
-        <td>${nb(s.lcop, 2)} kr</td><td class="${s.eav >= 0 ? "pos" : "neg"}">${kr(s.eav * 1e6)}</td></tr>`;
-    }).join("") + "</tbody>";
-
-  const ranked = S.filter(s => s.harvested).sort((a, b) => a.lcop - b.lcop).map(s => s.id);
-  document.getElementById("breakeven-table").innerHTML =
-    `<thead><tr><th>Strategi</th><th>Rangering</th><th>Break-even, udiskontert</th><th>Break-even, nåverdi (LCOP)</th>
-      <th>Tilsvarer per kg levendevekt</th><th>Valgt pris</th><th>Margin per kg</th><th>Tålt prisfall</th></tr></thead><tbody>` +
-    S.map(s => {
-      if (!s.harvested) return `<tr><td>${nameCell(s)}</td><td colspan="7" style="text-align:left">Ikke slaktet</td></tr>`;
-      const margin = pr - s.lcop, rank = ranked.indexOf(s.id) + 1;
-      return `<tr class="${rank === 1 ? "best" : ""}"><td>${nameCell(s)}</td><td>${rank} av ${ranked.length}</td>
-        <td>${nb(s.total_cost / s.gutted_kg, 2)} kr/kg</td><td><b>${nb(s.lcop, 2)} kr/kg</b></td>
-        <td>${nb(s.lcop * DATA.meta.yield_factor, 2)} kr/kg</td><td>${nb(pr, 2)} kr/kg</td>
-        <td class="${margin >= 0 ? "pos" : "neg"}">${margin >= 0 ? "+" : ""}${nb(margin, 2)} kr</td>
-        <td class="${margin >= 0 ? "pos" : "neg"}">${nb(100 * margin / pr, 1)} %</td></tr>`;
-    }).join("") + "</tbody>";
-
-  document.getElementById("fcr-table").innerHTML =
-    `<thead><tr><th>Strategi</th><th>Fôr brukt</th><th>All tilvekst</th><th>Biologisk FCR</th><th>Slaktet biomasse</th>
-      <th>Utsatt biomasse</th><th>Netto produksjon</th><th>Økonomisk FCR</th><th>Død biomasse</th></tr></thead><tbody>` +
-    S.map(s => !s.optimal ? `<tr><td>${nameCell(s)}</td><td colspan="8"></td></tr>` :
-      `<tr><td>${nameCell(s)}</td><td>${nb(s.feed_t, 0)} t</td><td>${nb(s.biomass_growth_t, 0)} t</td><td><b>${nb(s.fcr_biological, 3)}</b></td>
-        <td>${nb(s.harvested_live_t, 0)} t</td><td>${nb(s.stocked_t, 0)} t</td><td>${nb(s.harvested_live_t - s.stocked_t, 0)} t</td>
-        <td><b>${nb(s.fcr_economic, 3)}</b></td><td>${nb(s.dead_biomass_t, 0)} t</td></tr>`).join("") + "</tbody>";
-
-  const first = S.find(s => s.harvested);
-  const order = CATS.slice().sort((a, b) => (first?.costs[b] || 0) - (first?.costs[a] || 0));
-  document.getElementById("cost-table").innerHTML =
-    `<thead><tr><th>Strategi</th><th>Totalt</th>${order.map(c => `<th>${DATA.meta.cost_labels[c]}</th>`).join("")}</tr></thead><tbody>` +
-    S.map(s => {
-      if (!s.harvested) return `<tr><td>${nameCell(s)}</td><td colspan="${order.length + 1}" style="text-align:left">Ikke slaktet</td></tr>`;
-      const cell = v => `${nb(v / s.gutted_kg, 2)} <span class="sub">(${nb(v / 1e6, 1)})</span>`;
-      return `<tr><td>${nameCell(s)}</td><td><b>${cell(s.total_cost)}</b></td>${order.map(c => `<td>${cell(s.costs[c])}</td>`).join("")}</tr>`;
-    }).join("") + "</tbody>";
-
-  document.getElementById("time-table").innerHTML =
-    `<thead><tr><th>Strategi</th><th>Utsett</th><th>Fase 1: semi-lukket</th><th>Overføring</th><th>Fase 2: etter overføring</th>
-      <th>Slakt</th><th>Total produksjonstid</th><th>Brakklegging</th><th>Total syklus</th><th>Uker under 5 °C / over 15 °C</th></tr></thead><tbody>` +
-    S.map(s => {
-      if (!s.optimal) return `<tr><td>${nameCell(s)}</td><td colspan="9"></td></tr>`;
-      const staged = s.nursery_weeks > 0;
-      return `<tr><td>${nameCell(s)}</td><td>${fmtDate(run.stocked)}</td>
-        <td>${staged ? duration(s.nursery_weeks) : "–"}</td><td>${staged ? fmtDate(s.transfer_date) : "–"}</td>
-        <td>${staged ? duration(s.growout_weeks) : "–"}</td><td>${s.harvested ? fmtDate(s.harvest_date) : "ikke slaktet"}</td>
-        <td>${duration(s.production_weeks)}</td><td>${duration(s.fallow_weeks)}</td>
-        <td><b>${duration(s.production_weeks + s.fallow_weeks)}</b></td>
-        <td>${s.temperature_below_table_weeks} / ${s.temperature_above_table_weeks}</td></tr>`;
-    }).join("") + "</tbody>";
 }
 
 function renderFacts() {

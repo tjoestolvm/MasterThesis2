@@ -20,6 +20,13 @@ Denne versjonen er kombo 4 med to endringer i forutsetningene (Aksel, 20.10.2026
 ## 4. Økonomiske nøkkeltall i rapporten
 Ny seksjon øverst i `economic_report.html`: per strategi (optimal regel ved valgt pris) EAV, NPV, LCOP og margin. Under kommer et regnskap for syklusen (salgsinntekt, hver kostnadspost, sum kostnader, resultat og resultatmargin, i mill. kr og kr/kg sløyd), nåverdi (inntekt, kostnader, overskudd), produksjon, lus og dødelighet. Tabellen følger glidebryterne.
 
+Rapporten er ryddet. Tabellene «Kostnader, inntekt og profitt», «Break-even salgspris», «Fôrfaktor (FCR)», «Detaljert kostnadstabell» og «Tid per fase» er fjernet, og alle tallene deres står nå i nøkkeltallene:
+- break-even udiskontert og per kg levendevekt, rangering og tålt prisfall
+- utsatt, slaktet og død biomasse, all tilvekst, biologisk og økonomisk FCR
+- gruppen «Tid»
+
+Sjekket automatisk: 309 tall, ingen mangler. Nøkkeltallene står øverst. Glidebryterne og redigeringen av lusebehandlinger ligger i en sammenfoldet boks nederst («Verktøy: test egne forutsetninger»).
+
 ## 5. Uavklarte behandlinger og semi-lukket
 Se README (gjelder alle kombo-versjonene).
 
