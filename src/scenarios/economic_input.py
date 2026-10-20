@@ -16,7 +16,7 @@ COLUMNS = [
 # Treatment categories from the biology's mortality classification (§ 12 of the
 # production-area regulation distinguishes medicinal from physical treatments).
 # Unresolved methods count as medicinal: the conservative reading.
-MEDICINAL = {"medicinal", "hydrogen_peroxide", "unresolved"}
+MEDICINAL = {"medicinal", "hydrogen_peroxide", "unresolved", "feed"}
 NONMEDICINAL = {"mechanical", "thermal", "freshwater"}
 
 

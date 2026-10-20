@@ -61,8 +61,10 @@ TREATMENT_TYPES = {
                           "eller presenning.", "bath", "hydrogen_peroxide"),
     "medicinal": ("Legemiddel (bad)", "#db2777", "Badebehandling med legemiddel (azametifos, cypermetrin, "
                   "deltametrin eller imidakloprid).", "bath", "medicinal"),
+    "feed": ("Fôrbehandling", "#ca8a04", "Legemiddel i fôret (for eksempel emamektinbenzoat) i om lag en uke, "
+             "uten trenging eller håndtering: ingen fasting, ingen redusert vekst og ingen ekstra dødelighet.", "feed", "feed"),
     "unresolved": ("Uavklart", "#6b7280", "Rapportert behandling der metoden eller midlet ikke kan bestemmes "
-                   "entydig, for eksempel bad med flere midler i samme uke eller fôrbehandling.", "bath", None),
+                   "entydig. Regnes som mekanisk (fra 20.10.2026), så typen vises ikke lenger.", "bath", None),
 }
 
 

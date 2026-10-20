@@ -21,8 +21,12 @@ def _method_rule(method_text: str, cfg: ModelConfig) -> dict:
                 "fasting_days": float(getattr(cfg, fast_attr)),
                 "delta_tgc": float(getattr(cfg, delta_attr)),
             }
-    # Unknown method: keep record, but impose no biological effect in v0.1.
-    return {"method": "other", "fasting_days": 0.0, "delta_tgc": 0.0}
+    # Unknown or missing method (user decision 2026-10-20): counted as a mechanical
+    # treatment (fasting, growth loss and mortality as mechanical) and flagged as
+    # assumed, so the report can show that the method was not resolved.
+    name, fast_attr, delta_attr = METHOD_RULES["mekanisk"]
+    return {"method": name, "fasting_days": float(getattr(cfg, fast_attr)),
+            "delta_tgc": float(getattr(cfg, delta_attr)), "assumed_mechanical": True}
 
 
 def _coverage_from_note(note: str, cfg: ModelConfig) -> float:
@@ -38,8 +42,14 @@ def _coverage_from_note(note: str, cfg: ModelConfig) -> float:
     if "deler av lokaliteten" in low:
         return cfg.partial_site_coverage
 
-    # Unknown scope: do not invent exposure.
-    return 0.0
+    # Unknown scope (user decision 2026-10-20): counted as part of the site, flagged.
+    return cfg.partial_site_coverage
+
+
+def _scope_unknown(note: str) -> bool:
+    low = note.lower()
+    return not ("hele lokaliteten" in low or "deler av lokaliteten" in low
+                or re.search(r"antall\s+merder\s*:\s*(\d+)", low))
 
 
 def treatment_events(row: pd.Series, cfg: ModelConfig) -> list[dict]:
@@ -65,6 +75,7 @@ def treatment_events(row: pd.Series, cfg: ModelConfig) -> list[dict]:
                 "raw_method": method_text,
                 "raw_note": note,
                 "coverage": _coverage_from_note(note, cfg),
+                "assumed_coverage": _scope_unknown(note),
             }
         )
     # Products are a weekly list, not reliably position-aligned with methods.
@@ -84,9 +95,14 @@ def treatment_events(row: pd.Series, cfg: ModelConfig) -> list[dict]:
                 if len(kinds) == 1 and None not in kinds:
                     category = kinds.pop()
                     reason = ""
-        elif category == "other":
-            category = "unresolved"
+        if event.get("assumed_mechanical"):
             reason = "unsupported_or_missing_method"
+        if category == "unresolved":
+            # Bath without a resolvable product (user decision 2026-10-20): mortality
+            # as a mechanical treatment, flagged as assumed.
+            category = "mechanical"
+            event["assumed_mechanical"] = True
+        event.setdefault("assumed_mechanical", False)
         event.update(mortality_category=category, mortality_unresolved_reason=reason,
                      raw_products=" | ".join(products))
     return events

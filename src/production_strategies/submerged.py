@@ -22,7 +22,7 @@ def episode_eligibility(row, cfg, strategy):
     text = " ".join(str(row.get(k, "")) for k in INTERVENTION_FIELDS).lower()
     if any(word in text for word in ("agd", "amoeb", "gjelle", "disease")):
         return False, "possible_non_lice_indication"
-    if any(e["method"] not in {"thermal", "mechanical", "bath"} for e in events):
+    if any(e["method"] not in {"thermal", "mechanical", "bath", "feed"} for e in events):
         return False, "unresolved_method_or_indication"
     if not strategy.assume_reported_delousing_indication:
         return False, "indication_not_confirmed"
@@ -72,7 +72,7 @@ def keep_lice_episode(number, share):
     return math.floor(number * share + 0.5) > math.floor((number - 1) * share + 0.5)
 
 
-def prepare(active, profile, strategy, cfg, *, remove_all_eligible=False):
+def prepare(active, profile, strategy, cfg, *, remove_all_eligible=False, remove_all=False):
     data = prepare_temperature(active, profile, strategy)
     audit = []
     eligible_index = 0
@@ -102,6 +102,12 @@ def prepare(active, profile, strategy, cfg, *, remove_all_eligible=False):
             elif strategy.retained_episode_parity is not None:
                 keep = eligible_index % 2 == strategy.retained_episode_parity
             eligible_index += 1
+        if remove_all:
+            # Semi-closed (user decision 2026-10-20): no treatments at all in the
+            # closed unit, whatever the reported method or indication.
+            keep = False
+            if not eligible:
+                reason = f"removed_in_semi_closed ({reason})"
         audit.append(dict(date=row.date, eligible_episode_number=number,
             eligible=eligible, eligibility_reason=reason, retained=keep,
             source_event_count=len(events), source_methods=row.get("intervention_methods", ""),

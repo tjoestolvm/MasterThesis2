@@ -527,6 +527,8 @@ function treatmentChart() {
       g.addEventListener("pointermove", ev => {
         tip.innerHTML = `<div class="tdate">${s.label}, uke fra ${fmtDate(t.date)}</div>` +
           t.types.map(type => `<div class="trow"><span class="swatch" style="background:${typeColor(type)}"></span>${typeLabel(type)}</div>`).join("") +
+          (t.assumed ? `<div class="trow">Metode ikke avklart i rapporteringen: regnet som mekanisk</div>` : "") +
+          (t.assumed_scope ? `<div class="trow">Omfang ikke oppgitt: regnet som deler av lokaliteten (50 %)</div>` : "") +
           `<div class="trow">Fase<b>${t.stage === "nursery" ? "1 (semi-lukket)" : t.stage === "growout" ? "2" : "–"}</b></div>` +
           `<div class="trow">Andel av lokaliteten<b>${pct(t.coverage)}</b></div><div class="trow">Behandlede merder<b>${nb(t.cages, 1)}</b></div>` +
           `<div class="trow">Fisk døde av behandlingen<b>${nb(t.deaths)}</b></div><div class="trow">Fastedøgn<b>${nb(t.fasting_days, 0)}</b></div>`;
