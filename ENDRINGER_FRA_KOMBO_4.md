@@ -27,7 +27,15 @@ Rapporten er ryddet. Tabellene «Kostnader, inntekt og profitt», «Break-even s
 
 Sjekket automatisk: 309 tall, ingen mangler. Nøkkeltallene står øverst. Glidebryterne og redigeringen av lusebehandlinger ligger i en sammenfoldet boks nederst («Verktøy: test egne forutsetninger»).
 
-## 5. Uavklarte behandlinger og semi-lukket
+## 5. To nye sider
+- **`parameter_report.html`** (`python run_parameter_report.py`): alle kostnader og parametere modellen bruker, lest rett fra konfigurasjonen med verdi, type (data, litteratur eller antakelse) og kilde. Sidene dekker økonomi, infrastruktur med årlig kapitalkostnad, lokaliteter, biologi, lusebehandlinger per metode, strategier og optimering.
+- **`price_optimum_report.html`** (`python run_price_optimum_report.py`, etter `run_optimisation.py`): optimal regel ved hver laksepris for hver strategi og syklus.
+  - Én teknologi: EAV over slaktevekt med én linje per pris og optimum markert.
+  - To faser: varmekart over overføringsvekt og slaktevekt ved valgt pris, med optimum ved hver pris markert og prisene skrevet i ruten.
+  - Under hver graf står optimum for alle prisene.
+- Begge er lenket fra den økonomiske rapporten.
+
+## 6. Uavklarte behandlinger og semi-lukket
 Se README (gjelder alle kombo-versjonene).
 
 ## Kontroll mot næringen (åpen merd, ved 4 kg)
@@ -40,4 +48,6 @@ cd "Kombo Uten Lisens-fcr fast"
 $env:PYTHONIOENCODING = "utf-8"
 python run_optimisation.py      # alle åtte syklusene, deretter Monte Carlo
 python run_economic_report.py   # outputs/economics/economic_report.html
+python run_parameter_report.py  # outputs/economics/parameter_report.html
+python run_price_optimum_report.py  # outputs/economics/price_optimum_report.html
 ```
