@@ -37,17 +37,19 @@ def test_coverage_and_paired_max_without_cross_combining_severity():
 @pytest.mark.parametrize('methods,products,count,categories', [
     ('mekanisk | badebehandling', 'Hydrogenperoksid', 2, ['mechanical','hydrogen_peroxide']),
     ('badebehandling', 'Azamethiphos | Deltamethrin', 1, ['medicinal']),
-    ('badebehandling', 'Azamethiphos | Hydrogenperoksid', 1, ['unresolved']),
-    ('badebehandling | badebehandling', 'Hydrogenperoksid | Deltamethrin', 2, ['unresolved','unresolved']),
-    ('fôrbehandling | badebehandling', 'Emamectin benzoat | Deltamethrin', 2, ['unresolved','unresolved']),
-    ('badebehandling', 'Annet virkestoff', 1, ['unresolved']),
-    ('badebehandling', '', 1, ['unresolved']),
-    ('annen behandling', '', 1, ['unresolved']),
+    # '*': unresolved method or product, counted as mechanical and flagged (user decision 2026-10-20).
+    ('badebehandling', 'Azamethiphos | Hydrogenperoksid', 1, ['mechanical*']),
+    ('badebehandling | badebehandling', 'Hydrogenperoksid | Deltamethrin', 2, ['mechanical*','mechanical*']),
+    ('fôrbehandling | badebehandling', 'Emamectin benzoat | Deltamethrin', 2, ['feed','mechanical*']),
+    ('badebehandling', 'Annet virkestoff', 1, ['mechanical*']),
+    ('badebehandling', '', 1, ['mechanical*']),
+    ('annen behandling', '', 1, ['mechanical*']),
 ])
 def test_product_mapping_does_not_assume_positional_alignment(methods, products, count, categories):
     e = events(methods, products, count=count)
-    assert [x['mortality_category'] for x in e] == categories
-    assert all(x['mortality_unresolved_reason'] for x in e if x['mortality_category']=='unresolved')
+    assert [x['mortality_category'] for x in e] == [c.rstrip('*') for c in categories]
+    assert [x['assumed_mechanical'] for x in e] == [c.endswith('*') for c in categories]
+    assert all(x['mortality_unresolved_reason'] for x in e if x['assumed_mechanical'])
 
 
 @pytest.mark.parametrize('changes', [

@@ -29,13 +29,14 @@ def test_remove_all_eligible_effects_without_mutating_inputs():
     pd.testing.assert_frame_equal(active,before)
 
 
-@pytest.mark.parametrize('method,note',[('ferskvann','hele lokaliteten'),('termisk','AGD')])
-def test_unresolved_or_non_lice_treatment_retained(method,note):
+@pytest.mark.parametrize('method,note',[('ferskvann','hele lokaliteten'),('termisk','AGD'),('annen behandling','')])
+def test_semi_closed_removes_every_treatment(method,note):
+    # User decision 2026-10-20: no treatments at all in the semi-closed unit.
     active,profile=fixture_data()
     active.loc[0,'intervention_methods']=method
     active.loc[0,'intervention_notes']=note
     data,audit=prepare(active,profile,semi(),ModelConfig())
-    assert audit.retained.iloc[0] and data.intervention_count.iloc[0]==1
+    assert not audit.retained.iloc[0] and data.intervention_count.iloc[0]==0
 
 
 def test_intake_is_single_depth_and_missing_day_rejected():
