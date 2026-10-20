@@ -5,16 +5,16 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 | scenario_id | status | cycle_weeks | gutted_t_per_year | live_t_per_mtb_tonne_year | protected_mtb_tonne_years | unntak_eligible | lcop_nok_per_kg_gutted | eav_mnok_per_year_at_75 | eav_mnok_per_year_at_100 | eav_mnok_per_year_at_125 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | conventional_matched | harvested | 85 | 1,385.57 | 1.75 | 0.00 | False | 85.39 | -14.28 | 20.06 | 54.40 |
-| submerged | harvested | 87 | 1,362.93 | 1.72 | 0.00 | False | 86.45 | -15.45 | 18.28 | 52.01 |
-| semi_closed | harvested | 88 | 1,466.79 | 1.76 | 0.00 | True | 95.26 | -29.40 | 6.88 | 43.15 |
-| semi_closed_to_open | harvested | 64 | 1,881.55 | 1.75 | 0.00 | False | 87.62 | -23.14 | 22.69 | 68.52 |
-| semi_closed_to_open_700g | harvested | 70 | 1,732.92 | 1.73 | 0.00 | False | 87.71 | -21.51 | 20.81 | 63.12 |
-| semi_closed_to_open_1500g | harvested | 54 | 2,278.30 | 1.76 | 0.00 | False | 86.56 | -25.53 | 29.68 | 84.89 |
-| semi_closed_to_open_2000g | harvested | 42 | 2,974.32 | 1.76 | 0.00 | False | 86.36 | -32.50 | 39.01 | 110.53 |
-| semi_closed_to_submerged | harvested | 64 | 1,883.62 | 1.73 | 0.00 | False | 88.08 | -24.01 | 21.87 | 67.75 |
-| semi_closed_to_submerged_700g | harvested | 69 | 1,732.33 | 1.73 | 0.00 | False | 88.20 | -22.35 | 19.97 | 62.30 |
-| semi_closed_to_submerged_1500g | harvested | 55 | 2,240.63 | 1.72 | 0.00 | False | 87.53 | -27.20 | 27.06 | 81.32 |
-| semi_closed_to_submerged_2000g | harvested | 43 | 2,906.96 | 1.72 | 0.00 | False | 87.24 | -34.19 | 35.66 | 105.51 |
+| submerged | harvested | 87 | 1,362.20 | 1.72 | 0.00 | True | 86.17 | -15.06 | 18.65 | 52.36 |
+| semi_closed | harvested | 88 | 1,466.79 | 1.76 | 0.00 | True | 95.13 | -29.21 | 7.07 | 43.35 |
+| semi_closed_to_open | harvested | 64 | 1,881.55 | 1.75 | 0.00 | False | 87.57 | -23.05 | 22.78 | 68.60 |
+| semi_closed_to_open_700g | harvested | 70 | 1,732.92 | 1.73 | 0.00 | False | 87.66 | -21.43 | 20.89 | 63.20 |
+| semi_closed_to_open_1500g | harvested | 54 | 2,278.30 | 1.76 | 0.00 | False | 86.51 | -25.42 | 29.78 | 84.99 |
+| semi_closed_to_open_2000g | harvested | 42 | 2,974.32 | 1.76 | 0.00 | False | 86.32 | -32.38 | 39.14 | 110.66 |
+| semi_closed_to_submerged | harvested | 64 | 1,882.59 | 1.73 | 0.00 | True | 88.04 | -23.92 | 21.93 | 67.78 |
+| semi_closed_to_submerged_700g | harvested | 69 | 1,731.37 | 1.73 | 0.00 | True | 88.16 | -22.27 | 20.03 | 62.33 |
+| semi_closed_to_submerged_1500g | harvested | 55 | 2,240.63 | 1.72 | 0.00 | False | 87.49 | -27.10 | 27.16 | 81.42 |
+| semi_closed_to_submerged_2000g | harvested | 43 | 2,906.96 | 1.72 | 0.00 | False | 87.19 | -34.06 | 35.79 | 105.64 |
 
 ![Cost breakdown](cost_breakdown.png)
 
@@ -22,12 +22,12 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 
 | LCOP, NOK/kg gutted | conventional_matched | submerged | semi_closed | semi_closed_to_open | semi_closed_to_open_700g | semi_closed_to_open_1500g | semi_closed_to_open_2000g | semi_closed_to_submerged | semi_closed_to_submerged_700g | semi_closed_to_submerged_1500g | semi_closed_to_submerged_2000g |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Base case | 85.39 | 86.45 | 95.26 | 87.62 | 87.71 | 86.56 | 86.36 | 88.08 | 88.20 | 87.53 | 87.24 |
-| Discount rate 4% (Finance Ministry R-109) | 78.35 | 79.19 | 86.17 | 80.21 | 80.25 | 79.20 | 78.97 | 80.55 | 80.69 | 79.98 | 79.67 |
-| Discount rate 10% | 92.47 | 93.75 | 104.61 | 95.11 | 95.24 | 94.00 | 93.84 | 95.69 | 95.79 | 95.17 | 94.90 |
-| Semi-closed maintenance 5% | 85.39 | 86.45 | 98.87 | 88.14 | 88.15 | 87.19 | 87.16 | 88.60 | 88.65 | 88.17 | 88.03 |
-| Semi-closed with 6 cages | 85.39 | 86.45 | 111.75 | 87.62 | 87.71 | 86.56 | 86.36 | 88.08 | 88.20 | 87.53 | 87.24 |
-| Submerged extra investment 3.3 MNOK/cage | 85.39 | 88.41 | 95.26 | 87.62 | 87.71 | 86.56 | 86.36 | 89.48 | 89.73 | 88.70 | 88.13 |
+| Base case | 85.39 | 86.17 | 95.13 | 87.57 | 87.66 | 86.51 | 86.32 | 88.04 | 88.16 | 87.49 | 87.19 |
+| Discount rate 4% (Finance Ministry R-109) | 78.35 | 78.92 | 86.04 | 80.16 | 80.21 | 79.16 | 78.93 | 80.51 | 80.66 | 79.94 | 79.62 |
+| Discount rate 10% | 92.47 | 93.46 | 104.47 | 95.06 | 95.19 | 93.95 | 93.79 | 95.65 | 95.75 | 95.12 | 94.85 |
+| Semi-closed maintenance 5% | 85.39 | 86.17 | 98.74 | 88.09 | 88.10 | 87.15 | 87.11 | 88.56 | 88.61 | 88.12 | 87.98 |
+| Semi-closed with 6 cages | 85.39 | 86.17 | 111.48 | 87.57 | 87.66 | 86.51 | 86.32 | 88.04 | 88.16 | 87.49 | 87.19 |
+| Submerged extra investment 3.3 MNOK/cage | 85.39 | 88.13 | 95.13 | 87.57 | 87.66 | 86.51 | 86.32 | 89.44 | 89.69 | 88.65 | 88.09 |
 
 ![Sensitivity](sensitivity.png)
 

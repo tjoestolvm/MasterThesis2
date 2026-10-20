@@ -1,10 +1,10 @@
 {
   "status": "complete",
-  "finished_utc": "2026-10-15T10:26:17.469442+00:00",
+  "finished_utc": "2026-10-20T12:14:04.284923+00:00",
   "site": "rundreimstranda",
   "cycle_id": 6,
-  "biology_manifest_sha256": "c13e43a48f48237b3e4b7e3feb38f61f0e2eaaa5085c94838a17d5c753c0de96",
-  "economic_input_sha256": "3ace5019a9dcfd769b0f126912580dafc62e0b98786fc203194592d4e95cae09",
+  "biology_manifest_sha256": "985f66d7075dccb1147564d7c87451ffc763d375556ce4971835fc76d5102532",
+  "economic_input_sha256": "81b1eae8f86c34e1bfc08245d2677db4fb27e7addc234edf7037c6f0dd69048b",
   "parameter_sha256": {
     "shared.json": "8094e459493fa058c3d4d2bdd4564d3ed7df16fc82f401327e257de5767f9f29",
     "technologies.json": "7762bacbb1ecc613af405ed3100bafdb3e50b283dd42b5fff10e6e9042df3388",

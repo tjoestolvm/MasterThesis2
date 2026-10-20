@@ -66,7 +66,8 @@ def test_removed_episode_removes_all_three_biological_effects():
     assert clean.weight_end_g.iloc[-1]>treated.weight_end_g.iloc[-1]
 
 
-@pytest.mark.parametrize("method,note",[("ferskvann","hele lokaliteten"),("annen behandling","hele lokaliteten"),("mekanisk","AGD")])
+# "annen behandling" (unresolved) now counts as mechanical delousing (user decision 2026-10-20).
+@pytest.mark.parametrize("method,note",[("ferskvann","hele lokaliteten"),("mekanisk","AGD")])
 def test_uncertain_or_non_lice_episodes_are_retained(method,note):
     active,profile=fixture_data()
     active.loc[0,"intervention_methods"]=method

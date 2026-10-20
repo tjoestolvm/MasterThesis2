@@ -64,12 +64,16 @@ class ModelConfig:
     fasting_days_mechanical: float = 4.0
     fasting_days_freshwater: float = 4.0
     fasting_days_bath: float = 4.0
+    # In-feed treatment (fôrbehandling, e.g. emamectin benzoate; user decision 2026-10-20):
+    # medicated feed without crowding or handling, so no fasting, growth loss or added mortality.
+    fasting_days_feed: float = 0.0
 
     # One-week post-treatment TGC reductions.
     delta_tgc_thermal: float = -0.415
     delta_tgc_mechanical: float = -0.395
     delta_tgc_freshwater: float = -0.365
     delta_tgc_bath: float = -0.365
+    delta_tgc_feed: float = 0.0
 
     # Unknown "parts of site" treatment coverage.
     partial_site_coverage: float = 0.50
@@ -88,6 +92,7 @@ class ModelConfig:
     mortality_daily_hydrogen_peroxide: float = 0.000727
     mortality_daily_freshwater: float = 0.0000905
     mortality_daily_medicinal: float = 0.0000105
+    mortality_daily_feed: float = 0.0
     # Legacy scalar probability is used ONLY in legacy mode (zero disables this mortality component).
     treatment_mortality_rate: float = 0.0
 
@@ -97,4 +102,6 @@ METHOD_RULES = {
     "mekanisk": ("mechanical", "fasting_days_mechanical", "delta_tgc_mechanical"),
     "ferskvann": ("freshwater", "fasting_days_freshwater", "delta_tgc_freshwater"),
     "badebehandling": ("bath", "fasting_days_bath", "delta_tgc_bath"),
+    "fôrbehandling": ("feed", "fasting_days_feed", "delta_tgc_feed"),
+    "forbehandling": ("feed", "fasting_days_feed", "delta_tgc_feed"),
 }
