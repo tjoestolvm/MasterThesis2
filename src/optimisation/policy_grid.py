@@ -220,7 +220,9 @@ def treatment_log(g, rows):
         out.append(dict(date=w.date.strftime("%Y-%m-%d"), stage=w.get("stage") if isinstance(w.get("stage"), str) else "full_cycle",
                         types=types or ["unresolved"], events=int(w.treatment_count), coverage=num(w.treatment_coverage, 3),
                         cages=num(cages.get(w.date, 0.0), 2), deaths=num(w.treatment_deaths, 0),
-                        fasting_days=num(w.fasting_days, 1)))
+                        fasting_days=num(w.fasting_days, 1),
+                        assumed=int(w.get("treatment_mortality_unresolved_event_count", 0) or 0),
+                        assumed_scope=int(w.get("treatment_assumed_coverage_event_count", 0) or 0)))
     return out
 
 
