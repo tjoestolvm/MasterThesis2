@@ -4,7 +4,7 @@ import json
 import math
 import pandas as pd
 from aquaculture_model.biology import run_simulation
-from aquaculture_model.cage_harvest import run_cage_harvest
+from aquaculture_model.cage_harvest import SharedRows, run_cage_harvest
 from aquaculture_model.treatments import treatment_events, aggregate_treatment_effect
 from . import conventional, semi_closed, submerged
 from .base import StrategyConfig
@@ -220,6 +220,6 @@ def run(prepared, strategy, cfg):
     if transfer_log and not transferred:
         summary.loc[0,'first_capacity_violation_date']=last.state_date
         summary.loc[0,'first_policy_violation_date']=last.state_date
-    result.attrs['cage_results']=cage_rows
-    result.attrs['transfer_events']=transfer_log
+    result.attrs['cage_results']=SharedRows(cage_rows)
+    result.attrs['transfer_events']=SharedRows(transfer_log)
     return result,summary

@@ -1,5 +1,7 @@
 {
   "initial_fish": 600000,
   "cages": 6,
-  "site_mab_kg": 4500000.0
+  "site_mab_kg": 4500000.0,
+  "fcr_source": "constant",
+  "fcr": 1.25
 }

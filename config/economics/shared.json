@@ -83,9 +83,10 @@
     "status": "assumption"
   },
   "mtb_price_nok_per_tonne": {
-    "value": 270000,
+    "value": 0,
     "unit": "NOK per tonne MTB (2026 price, not deflated)",
-    "source": "User-approved 2026-10-07. Fixed price per tonne for capacity growth and unntaksvekst in the 2026 round, set by Naerings- og fiskeridepartementet (regjeringen.no, 10 Sep 2026, https://www.regjeringen.no/no/aktuelt/ny-side8/id3172358/). Opportunity cost of licensed capacity: MTB is standing biomass at any time, capped per holder per production area (akvakulturdriftsforskriften §§ 4 nr. 8 and 47). Charged as price x real discount rate per tonne-year of standing biomass in production weeks (perpetual licence); fallow weeks free MTB for the holder's other sites",
+    "source": "Kombo Uten Lisens-fcr fast (user decision 2026-10-20): no licence (MTB) cost, as in the accounts of existing licence holders (Fiskeridirektoratet, Lønnsomhetsundersøkelse 2024: licences are not expensed). Kombo 4 used 270000 NOK per tonne (2026 fixed price, regjeringen.no) x real discount rate per tonne-year of standing biomass. ",
+    "source_kombo_4": "User-approved 2026-10-07. Fixed price per tonne for capacity growth and unntaksvekst in the 2026 round, set by Naerings- og fiskeridepartementet (regjeringen.no, 10 Sep 2026, https://www.regjeringen.no/no/aktuelt/ny-side8/id3172358/). Opportunity cost of licensed capacity: MTB is standing biomass at any time, capped per holder per production area (akvakulturdriftsforskriften §§ 4 nr. 8 and 47). Charged as price x real discount rate per tonne-year of standing biomass in production weeks (perpetual licence); fallow weeks free MTB for the holder's other sites",
     "status": "data"
   }
 }

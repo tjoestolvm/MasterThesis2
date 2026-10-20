@@ -1,6 +1,7 @@
 """Matched-period strategy comparisons using the unmodified biological engine."""
 import pandas as pd
 from aquaculture_model import detect_cycles, validate_cycles
+from aquaculture_model.cage_harvest import SharedRows
 from production_strategies import conventional, submerged, semi_closed, staged
 from production_strategies.submerged import INTERVENTION_FIELDS
 
@@ -147,7 +148,7 @@ def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None,
     if not summaries:
         raise ValueError("No complete cycles with temperature coverage for every strategy")
     combined = pd.concat(weekly, ignore_index=True)
-    combined.attrs["cage_results"] = cage_rows
-    combined.attrs["transfer_events"] = transfer_rows
+    combined.attrs["cage_results"] = SharedRows(cage_rows)
+    combined.attrs["transfer_events"] = SharedRows(transfer_rows)
     return (pd.concat(summaries, ignore_index=True), combined,
             pd.concat(audits, ignore_index=True) if audits else pd.DataFrame(), pd.DataFrame(exclusions))

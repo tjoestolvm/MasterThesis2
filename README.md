@@ -1,3 +1,7 @@
+# Kombo Uten Lisens-fcr fast
+
+Kombo 4 uten lisenskostnad (MTB) og med fast FCR 1,25. Se [ENDRINGER_FRA_KOMBO_4.md](ENDRINGER_FRA_KOMBO_4.md). Resten av denne filen beskriver kombo 4.
+
 # Site-specific salmon production model
 
 The thesis analysis has three stages. **Stage 1** ([stage1/](stage1/README.md)) is the national regression of lice-related burden under conventional farming on public site characteristics. **Stage 2** (this folder's `src/`, `config/` and `run_*.py`) is the simulation of production and cost by technology at selected sites. **Stage 3** (planned) links the two.
@@ -82,3 +86,11 @@ Optional diagnostics can be regenerated with `run_model.py`, `run_localities.py`
 No observed cohort weights, stocking counts or biomass series are available. Fallowing agreement is a plausibility check, not independent validation or a profitability ranking. Missing inputs, stocking uncertainty, treatment-recovery mapping and boundary assumptions remain limitations.
 
 See [the documentation index](docs/README.md) for current specifications, evidence and historical copies.
+
+## Endring 20.10.2026: uavklarte behandlinger og semi-lukket
+
+- **Uavklart metode regnes som mekanisk.** En behandling der metoden ikke kan bestemmes, regnes som mekanisk avlusing med fasting, redusert vekst og dødelighet som mekanisk. Det gjelder ukjent eller manglende metode, for eksempel «annen behandling» eller flere tiltak enn oppgitte metoder. Det gjelder også badebehandling der midlet ikke kan bestemmes (dødelighet som mekanisk). Før fikk slike uker ingen fasting, ingen redusert vekst og ingen dødelighet. Hendelsen merkes (`assumed_mechanical`, grunnen står i `mortality_unresolved_reason`), og rapporten skriver «Metode ikke avklart i rapporteringen: regnet som mekanisk» for uka. Nedsenkbar kan nå også redusere disse ukene, siden de regnes som avlusing.
+- **Semi-lukket har aldri lusebehandling.** Den lukkede enheten fjerner alle behandlinger, også ferskvann, behandlinger med mulig AGD-indikasjon og uavklarte. Før beholdt den behandlinger som ikke sikkert var mot lus (for eksempel én uke i Kåholmen syklus 4). Det gjelder også fase 1 i to-fase-strategiene.
+- **Ukjent omfang regnes som deler av lokaliteten (50 %).** Står det ikke hvor mye av lokaliteten som ble behandlet, brukes `partial_site_coverage` (50 %) i stedet for 0 %. Hendelsen merkes (`assumed_coverage`), og rapporten skriver «Omfang ikke oppgitt: regnet som deler av lokaliteten (50 %)».
+- **Fôrbehandling er en egen type.** Legemiddel i fôret (for eksempel emamektinbenzoat) gir ingen fasting, ingen redusert vekst og ingen ekstra dødelighet, men vanlig behandlingskostnad. Den regnes som lusebehandling: semi-lukket fjerner den, og nedsenkbar reduserer den som andre avlusinger. Før ble den regnet som «uavklart». Bare behandlinger der metoden faktisk ikke er oppgitt eller ikke kan bestemmes, regnes som mekaniske.
+- Koden: `src/aquaculture_model/treatments.py`, `biology.py`, `src/production_strategies/submerged.py` (`remove_all`), `semi_closed.py`. Testene er oppdatert. Resultatene er kjørt på nytt.

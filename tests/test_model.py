@@ -46,7 +46,7 @@ def test_runtime_fish_per_cage_boundary():
     ("Omfang: hele lokaliteten", 1),
     ("deler av lokaliteten; Antall merder: 2", .25),
     ("Antall merder: 20", 1), ("Antall merder: 0", 0),
-    ("deler av lokaliteten", .5), ("unknown", 0),
+    ("deler av lokaliteten", .5), ("unknown", .5),  # unknown scope: part of the site (2026-10-20)
 ])
 def test_coverage(note, expected):
     assert _coverage_from_note(note, ModelConfig()) == expected
@@ -64,7 +64,8 @@ def test_multiple_treatments_keep_records_and_max_overlap():
     assert effect["coverage"] == 1
     assert effect["post_delta_tgc"] == -.415
     assert effect["fasting_days"] == 4
-    assert events[-1]["coverage"] == 0
+    # Third event has no scope: counted as part of the site (user decision 2026-10-20).
+    assert events[-1]["coverage"] == cfg.partial_site_coverage and events[-1]["assumed_coverage"]
 
 
 @pytest.mark.parametrize("method,delta", [

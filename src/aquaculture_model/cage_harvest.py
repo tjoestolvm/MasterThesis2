@@ -12,6 +12,14 @@ from .growth import weekly_growth_g
 from .table_growth import fcr_at
 
 
+class SharedRows(list):
+    """Row list kept in DataFrame.attrs. pandas deep-copies attrs on every operation;
+    the rows are only read where they were stored, so copies share them (same results,
+    much faster)."""
+    def __deepcopy__(self, memo):
+        return self
+
+
 def _validate(cfg):
     if cfg.harvest_policy == "whole_cohort":
         if not math.isfinite(cfg.harvest_weight_g) or cfg.harvest_weight_g <= 0:
@@ -206,5 +214,5 @@ def run_cage_harvest(data, cfg, *, biological_template=None):
         first_capacity_violation_date=last.state_date if status=='capacity_infeasible' else pd.NaT,
         first_policy_violation_date=last.state_date if last.policy_violation else pd.NaT,
         accounting_residual_fish=cfg.initial_fish-last.fish_end-result.baseline_deaths.sum()-result.treatment_deaths.sum()-nf)])
-    result.attrs['cage_results'] = cages
+    result.attrs['cage_results'] = SharedRows(cages)
     return result, summary
