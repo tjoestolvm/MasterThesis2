@@ -13,4 +13,4 @@ The pre-registered analysis (`docs/PREREGISTRATION_RQ1.md`, v1.0, `src/analysis/
 
 New inputs: `src/fetch/development_licences.py`, `src/build/nonconventional_sites.py`, `src/build/active_neighbours.py`, `src/build/other_only_treatments.py`, `docs/evidence/development_project_sites.csv`, and the Mattilsynet operating plans copied to `data/raw/mattilsynet/`.
 
-Still open: verify the kernel constants (0.618, 0.568) against Aldrin et al. (2013).
+Resolved 2026-10-20: the kernel constants match Aldrin et al. (2013), Eq. 5 and Table 1 (phi1 = -0.351, phi2 = 0.568; 0.351/0.568 = 0.618).

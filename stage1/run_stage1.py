@@ -52,14 +52,12 @@ BUILD = [
     "src/build/other_only_treatments.py", # 'other treatment'-only weeks, 2024-25 robustness
 ]
 
+# The original pre-registered analysis (rq1_*) was removed 2026-10-20; rq1_estimate.py and
+# rq1_prespec.py are kept only because stage1_model.py assembles its data with them. The
+# design documents are in docs/archive/. The compact thesis version is in simple/.
 ANALYSIS = [
-    "src/analysis/rq1_predictor_diagnostics.py",
-    "src/analysis/rq1_estimate.py",       # refuses to run unless the pre-registered fingerprint matches
-    "src/analysis/rq1_robustness_flags.py",
-    "src/analysis/rq1_figures.py",
     "src/analysis/stage1_model.py",       # revised stage 1 model (2026-10-07): the thesis results
     "src/analysis/stage1_figures.py",     # results in outcome units: low vs high locality, effect curves
-    "src/analysis/stage1_overleaf.py",    # assemble the Overleaf text with current tables and figures
 ]
 
 STAGES = {"fetch": FETCH, "build": BUILD, "analysis": ANALYSIS}
