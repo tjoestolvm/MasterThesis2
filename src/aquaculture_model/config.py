@@ -45,7 +45,8 @@ class ModelConfig:
     # (2021), Appendix B, 100-5500 g and 5-15 C. The 2012 table remains for provenance.
     growth_table_path: str = "data/growth/skretting_fosund2021_sgr.csv"
     growth_table_boundary_policy: str = "clamp"  # "clamp" is an explicit scenario assumption
-    # Reference coefficients ONLY for mapping published treatment delta-TGC losses.
+    # Reference TGC for turning the published TGC reductions after treatment (Walde et al.
+    # 2022) into a share of growth lost: -delta / tgc_base, e.g. 0.415 / 2.5 = 17%.
     tgc_base: float = 2.5
     temperature_cap_c: float = 14.0
 

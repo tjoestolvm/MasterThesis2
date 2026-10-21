@@ -45,13 +45,10 @@ def test_daily_percentage_compounding_units_and_weight_updates():
     assert not audit['growth_weight_outside_table']
 
 
-def test_table_recovery_preserves_relative_tgc_loss_and_fasting():
-    from aquaculture_model.growth import tgc_weight_next
+def test_table_recovery_loss_share_and_fasting():
     new=config()
     args=dict(post_coverage=.4,post_delta_tgc=-.415,coverage=.5,fasting_days=4,additional_fasting_days=3)
-    reference=tgc_weight_next(1000,12,2.5,14)-1000
-    recovery=tgc_weight_next(1000,12,2.5-.415,14)-1000
-    expected=(.6+.4*recovery/reference)*(.5*4/7+.5*3/7)
+    expected=(1-.4*.415/2.5)*(.5*4/7+.5*3/7)
     new_p,new_a=weekly_growth_g(1000,12,new,**args)
     assert new_a/new_p==pytest.approx(expected)
     assert weekly_growth_g(1000,12,new,additional_fasting_days=7)[1]==0

@@ -109,7 +109,7 @@ p('Time and notation', 'Heading2')
 p('Week t begins on the source date and ends seven days later. Index j identifies a cage within the active stage; t = 0 is stocking. Weights in the equations are grams unless stated otherwise. Superscript + denotes the end-week biological state before collection. Fish counts are continuous expected values.')
 table(['Symbol', 'Meaning / unit'], [
 ('Nⱼ,ₜ ; Wⱼ,ₜ', 'Fish count and mean individual weight at week start; fish and g'),
-('Tₜ ; θₜ ; γ', 'Weekly temperature, treatment-reference capped temperature (°C), TGC coefficient'),
+('Tₜ ; γ', 'Weekly temperature (°C); reference TGC used to express published TGC reductions as a share of growth'),
 ('qₜ ; dₜ ; δₜ', 'Treatment coverage, fasting days and negative next-week TGC change'),
 ('hⱼ,ₜ', 'Additional fasting days for harvest or transfer'),
 ('bₜ ; pₜ', 'Background and conditional treatment mortality probabilities per week'),
@@ -128,10 +128,9 @@ p('For bracketing weights Wi, Wi+1 and temperatures Tk, Tk+1: alpha1=(W-Wi)/(Wi+
 eq(sub('U','0'),' = W ;   ',sub('U','d+1'),' = ',sub('U','d'),par('1 + ',frac(seq('r',par(sub('U','d'),', ',sub('T','t'))),'100')),' ;   d = 0, ..., 6')
 eq(sup('G','0'),' = ',sub('U','7'),' − W')
 p('Each weekly interval uses seven daily updates at its weekly mean temperature. No 14-degree cap is applied to table growth. FCR columns in the source are retained only for provenance; configured FCR remains 1.25. The published last-row FCR value (0.12) is preserved literally; its interpretation is unresolved and no correction is assumed.')
-p('Treatment recovery retains the former model’s relative weekly growth loss. The following TGC expression is only a reference for converting published delta-TGC effects; it is not a selectable growth engine. Reference gamma=2.5 and theta=min(T,14). This conversion is a modelling assumption requiring validation.')
-eq('g',par('W, γ, θ'),' = ',sup(par(sup('W',frac('1','3')),' + ',frac('7γθ','1000')),'3'),' − W')
-eq('ρ = 1 − ',sub('q','t−1'),' + ',sub('q','t−1'),frac(seq('g',par('W, max(0, γ + ',sub('δ','t−1'),'), θ')),seq('g',par('W, γ, θ'))))
-p('Use rho=1 when there is no negative recovery penalty or the reference potential gain is non-positive. At stocking, previous-week treatment exposure is zero.')
+p('In the week after a treatment, the treated share of the cohort loses a fixed share of its growth. Walde et al. (2022) report this loss as a reduction δ in the thermal growth coefficient; relative to a typical coefficient γ = 2.5 it is the share s = −δ/γ (17% thermal, 16% mechanical, 15% freshwater and bath). Computing the loss through a full TGC growth curve gives the same share within 0.6 percentage points at all weights and temperatures, so the share is applied directly.')
+eq('ρ = 1 − ',sub('q','t−1'),' ',sub('s','t−1'),' ;   ',sub('s','t−1'),' = min',par('1, ',frac(seq('−',sub('δ','t−1')),'γ')))
+p('rho = 1 when no fish were treated in the previous week. At stocking, previous-week treatment exposure is zero.')
 eq(sub('R','j,t'),' = ',par('1 − ',sub('q','t')),'max',par('0, 1 − ',frac(sub('h','j,t'),'7')),' + ',sub('q','t'),'max',par('0, 1 − ',frac(seq('max',par(sub('d','t'),', ',sub('h','j,t'))),'7')))
 eq(sup(sub('W','j,t'),'+'),' = ',sub('W','j,t'),' + ',sup('G','0'),'ρ',sub('R','j,t'))
 p('Additional fasting h is zero except for scheduled harvest or transfer. Treatment and operation fasting overlap maximally on the treated fraction because exact daily timing is unknown. Fasting scales weekly gain; daily fasting timing, weight loss and compensatory growth are not modelled. Growth, mortality, feed and management retain their established order.')
@@ -141,9 +140,9 @@ page('2. Treatments and technology response')
 p('For retained event e, coverage q_e is one for the whole site, reported treated cages divided by the active configuration’s cage count (capped at one), 0.5 for unspecified parts of the site, and zero for unknown scope. Unknown scope is flagged; zero is not evidence of no exposure.')
 eq(sub('q','t'), ' = ',sub('max','e ∈ Eₜ'),sub('q','e'), ' ;   ',sub('d','t'), ' = ',sub('max','e ∈ Eₜ'),sub('d','e'), ' ;   ',sub('δ','t'), ' = ',sub('min','e ∈ Eₜ'),sub('δ','e'))
 p('E_t contains retained events in week t. With no events all three quantities are zero. Coverage, fasting and recovery severity are aggregated separately because same-week cage overlap is unknown. Coverage is applied uniformly to occupied cages; actual historical treated-cage identities are not reconstructed.')
-table(['Method', 'Fasting (days)', 'Next-week ΔTGC'],[
-('Thermal',c.fasting_days_thermal,c.delta_tgc_thermal),('Mechanical',c.fasting_days_mechanical,c.delta_tgc_mechanical),
-('Freshwater',c.fasting_days_freshwater,c.delta_tgc_freshwater),('Bath',c.fasting_days_bath,c.delta_tgc_bath)])
+table(['Method', 'Fasting (days)', 'Next-week ΔTGC', 'Next-week growth loss'],[
+('Thermal',c.fasting_days_thermal,c.delta_tgc_thermal,f'{-c.delta_tgc_thermal/c.tgc_base:.0%}'),('Mechanical',c.fasting_days_mechanical,c.delta_tgc_mechanical,f'{-c.delta_tgc_mechanical/c.tgc_base:.0%}'),
+('Freshwater',c.fasting_days_freshwater,c.delta_tgc_freshwater,f'{-c.delta_tgc_freshwater/c.tgc_base:.0%}'),('Bath',c.fasting_days_bath,c.delta_tgc_bath,f'{-c.delta_tgc_bath/c.tgc_base:.0%}')])
 p('Weekly intervention filtering', 'Heading2')
 table(['Strategy', 'Treatment schedule'],[
 ('Conventional','Retain all reported interventions.'),

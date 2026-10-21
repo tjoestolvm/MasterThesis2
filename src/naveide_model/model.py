@@ -4,7 +4,6 @@ import numpy as np
 import pandas as pd
 from aquaculture_model.config import ModelConfig, METHOD_RULES
 from aquaculture_model.io import load_site_data, infer_cycle
-from aquaculture_model.growth import tgc_weight_next
 from aquaculture_model.mortality import baseline_weekly_mortality
 from aquaculture_model.treatments import (
     treatment_events, aggregate_treatment_effect, _coverage_from_note,

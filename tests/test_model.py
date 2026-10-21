@@ -8,7 +8,6 @@ from pandas.testing import assert_frame_equal
 
 from aquaculture_model import ModelConfig, run_simulation, detect_cycles, validate_cycles
 from aquaculture_model.constraints import validate_initial_conditions, constraint_status
-from aquaculture_model.growth import tgc_weight_next
 from aquaculture_model.io import load_site_data
 from aquaculture_model.mortality import baseline_weekly_mortality
 from aquaculture_model.treatments import _coverage_from_note, treatment_events, aggregate_treatment_effect
@@ -23,17 +22,6 @@ def weekly(states, temperature=10):
         "temperature_celsius": temperature,
         "intervention_count": 0,
     })
-
-
-def test_tgc_calculation_and_cap():
-    assert tgc_weight_next(1000, 10, 2.5, 14) == pytest.approx(10.175 ** 3)
-    assert tgc_weight_next(1000, 20, 2.5, 14) == tgc_weight_next(1000, 14, 2.5, 14)
-    assert tgc_weight_next(1000, 0, 2.5, 14) == pytest.approx(1000)
-
-
-def test_zero_growth_preserves_weight_exactly():
-    assert tgc_weight_next(512, 0, 2.5, 14) == 512
-    assert tgc_weight_next(512, 10, 0, 14) == 512
 
 
 def test_runtime_fish_per_cage_boundary():
@@ -81,9 +69,8 @@ def test_treatment_growth_penalty_and_one_week_carryover(method, delta):
     first = result.iloc[0]
     assert first.actual_gain_g == pytest.approx(first.potential_gain_g * (1 - .5 * 4 / 7))
     second = result.iloc[1]
-    penalized = tgc_weight_next(second.weight_start_g, 10, 2.5 + delta, 14) - second.weight_start_g
-    reference = tgc_weight_next(second.weight_start_g, 10, 2.5, 14) - second.weight_start_g
-    assert second.actual_gain_g == pytest.approx(second.potential_gain_g * (.5 + .5 * penalized/reference))
+    # half the cohort treated last week loses delta / 2.5 of its growth
+    assert second.actual_gain_g == pytest.approx(second.potential_gain_g * (1 - .5 * -delta / 2.5))
     assert result.iloc[2].actual_gain_g == result.iloc[2].potential_gain_g
 
 
