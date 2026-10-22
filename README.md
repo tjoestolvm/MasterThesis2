@@ -94,3 +94,10 @@ See [the documentation index](docs/README.md) for current specifications, eviden
 - **Ukjent omfang regnes som deler av lokaliteten (50 %).** Står det ikke hvor mye av lokaliteten som ble behandlet, brukes `partial_site_coverage` (50 %) i stedet for 0 %. Hendelsen merkes (`assumed_coverage`), og rapporten skriver «Omfang ikke oppgitt: regnet som deler av lokaliteten (50 %)».
 - **Fôrbehandling er en egen type.** Legemiddel i fôret (for eksempel emamektinbenzoat) gir ingen fasting, ingen redusert vekst og ingen ekstra dødelighet, men vanlig behandlingskostnad. Den regnes som lusebehandling: semi-lukket fjerner den, og nedsenkbar reduserer den som andre avlusinger. Før ble den regnet som «uavklart». Bare behandlinger der metoden faktisk ikke er oppgitt eller ikke kan bestemmes, regnes som mekaniske.
 - Koden: `src/aquaculture_model/treatments.py`, `biology.py`, `src/production_strategies/submerged.py` (`remove_all`), `semi_closed.py`. Testene er oppdatert. Resultatene er kjørt på nytt.
+
+## Endring 21.10.2026: redusert vekst etter behandling som fast faktor på Skretting-raten
+
+- Uka etter en behandling vokser den behandlede delen med Skrettings daglige vekstrate ganget med en fast faktor (2,5 + ΔTGC) / 2,5: 0,834 for termisk (16,6 % lavere rate), 0,842 for mekanisk (15,8 %) og 0,854 for ferskvann og bad (14,6 %). Fôrbehandling har ingen reduksjon. Før ble samme andel regnet med TGC-formelen ved fiskens vekt og temperatur (tak 14 °C), som ga 0,828–0,853.
+- TGC-formelen og temperaturtaket på 14 °C brukes ikke lenger i vekstmodellen. Prosentene bygger fortsatt på Walde mfl. (2022), siden Skretting-tabellen ikke har data om behandlinger.
+- Testet på alle 8 syklusene og alle strategiene: ingen endring i slakteuke, LCOP endres med under 0,01 kr/kg, og optimal regel er lik.
+- Koden: `src/aquaculture_model/growth.py` (`recovery_rate_factor`), `table_growth.py` (`rate_factor`). Testene er oppdatert.

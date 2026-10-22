@@ -18,12 +18,11 @@ Potential weekly gain is `G0 = U[7] - W`. This interprets the entries as ordinar
 
 The configured boundary rule holds the nearest supported rate outside the grid and records temperature/weight audit flags. This is an extrapolation assumption, not evidence. The whole-cohort target is 5 kg, but weekly potential-growth lookups or harvest overshoot can exceed the final 5.25 kg table row. `--table-boundaries error` rejects unsupported lookups, including unharvested planning trajectories. Temperature is not capped at 14 C for growth.
 
-Treatment recovery multiplies G0 by the previous TGC formulation's relative retained gain at the same starting weight and temperature:
+Treatment recovery (user decision 2026-10-21): in the week after a treatment the treated share q_previous grows at the Skretting daily rate multiplied by a fixed factor k = max(0, 2.5 + delta) / 2.5, compounded over the seven days:
 
-`rho = (1-q_previous) + q_previous * g(W, max(0,2.5+delta), min(T,14)) / g(W,2.5,min(T,14))`
+`U_k[d+1] = U_k[d] * (1 + k * r(U_k[d], T)/100)`, `G_post = U_k[7] - W`, and the week's gain before fasting is `(1-q_previous) * G0 + q_previous * G_post`.
 
-where `g(W,gamma,theta) = (W^(1/3)+7*gamma*theta/1000)^3-W`.
-Use rho=1 with no negative recovery effect or non-positive reference gain. TGC is retained solely for this conversion; it is not a growth alternative. The reference coefficients and published delta-TGC values are unchanged. This mapping is an assumption, not a newly established Skretting treatment coefficient.
+k is 0.834 (thermal, delta -0.415), 0.842 (mechanical, -0.395) and 0.854 (freshwater and bath, -0.365): Walde et al.'s (2022) relative one-week TGC reduction against the reference TGC 2.5, applied directly to the table rate. Until 2026-10-20 the same ratio was taken from the TGC formula at the fish's weight and min(T, 14) (0.828-0.853); the switch changes LCOP by less than 0.01 kr/kg and no harvest week. The TGC formula and the 14 C cap are no longer used for growth. This mapping is an assumption, not a newly established Skretting treatment coefficient.
 
 Actual gain is `G0*rho*fasting_retention`. Fasting, mortality, FCR=1.25, stocking, transfer and harvest rules are unchanged. Growth changes can nevertheless change harvest dates, exposure duration, mortality totals and feasibility.
 

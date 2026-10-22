@@ -127,6 +127,7 @@ def cost_basis(params, econ):
 
 
 def treatment_meta(params):
+    from aquaculture_model.growth import recovery_rate_factor
     cfg = ModelConfig()
     out = []
     for tid, (label, color, text, effect, mortality) in TREATMENT_TYPES.items():
@@ -135,6 +136,7 @@ def treatment_meta(params):
         loss = (None if mortality is None else
                 1 - math.exp(-cfg.treatment_mortality_days * getattr(cfg, f"mortality_daily_{mortality}")))
         out.append(dict(id=tid, label=label, color=color, text=text, fasting_days=days, delta_tgc=delta,
+                        growth_loss=1 - recovery_rate_factor(delta, cfg),
                         mortality_share=loss, mortality_days=cfg.treatment_mortality_days))
     return dict(types=out, cost_per_cage=value(params, "treatment_cost_nok_per_cage_treatment"))
 
@@ -180,6 +182,20 @@ def main():
     runs, skipped = collect()
     if not runs:
         raise SystemExit("No completed optimisation runs; run run_optimisation.py first")
+    meta = build_meta()
+    payload = json.dumps(dict(runs=runs, meta=meta), ensure_ascii=False, separators=(",", ":"))
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", payload.replace("</", "<\\/"))
+    OUT.write_text(html, encoding="utf-8")
+    for r in runs:
+        print(f"{r['name']}, syklus {r['cycle']}: {len(r['grid'])} regler")
+    for s in skipped:
+        print("Skipped", s)
+    print(f"Report: {OUT} ({OUT.stat().st_size / 1e6:.1f} MB)")
+
+
+def build_meta():
+    """Labels, colours, cost structure and treatment types shared by the report pages."""
     params = load_parameters(*(ROOT / f for f in PARAMETER_FILES))
     low, high = check_settings(load_settings(ROOT)["cost_uncertainty"])
     econ = skeleton.basis(params)
@@ -197,15 +213,7 @@ def main():
                 partial_coverage=ModelConfig().partial_site_coverage,
                 yield_factor=value(params, "live_to_gutted_yield"),
                 generated=pd.Timestamp.now().strftime("%d.%m.%Y %H:%M"))
-    payload = json.dumps(dict(runs=runs, meta=meta), ensure_ascii=False, separators=(",", ":"))
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", payload.replace("</", "<\\/"))
-    OUT.write_text(html, encoding="utf-8")
-    for r in runs:
-        print(f"{r['name']}, syklus {r['cycle']}: {len(r['grid'])} regler")
-    for s in skipped:
-        print("Skipped", s)
-    print(f"Report: {OUT} ({OUT.stat().st_size / 1e6:.1f} MB)")
+    return meta
 
 
 if __name__ == "__main__":

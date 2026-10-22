@@ -242,6 +242,15 @@ def describe(ctx, sid, transfer_g, harvest_kg):
     feed_kg, growth_kg = float(g.feed_kg.sum()), float(g.biomass_growth_kg.sum())
     treatments = treatment_log(g, rows)
     steps = (pd.concat([pd.Series([stocked]), g.state_date]).diff().dropna().dt.days != 7)
+    # Fasting days per fish (mean over the cohort), as in growth.weekly_growth_g: the treated
+    # share q fasts max(treatment, operation) days, the rest the operation days (transfer or
+    # whole-cohort harvest). Feeding days = production days minus fasting days.
+    zero = pd.Series(0.0, index=g.index)
+    q, d = g.treatment_coverage.fillna(0.0), g.fasting_days.fillna(0.0)
+    op = np.maximum(g.get("transfer_fasting_days", zero).fillna(0.0),
+                    np.where(g.harvest_fasting_cage_count.fillna(0) > 0, cfg.harvest_fasting_days, 0.0))
+    fasting = float(((1 - q) * op + q * np.maximum(d, op)).sum())
+    fasting_treatment = float((q * d).sum())
     if steps.any():
         raise ValueError(f"{sid}: weekly series is not regular")
     detail = dict(
@@ -256,6 +265,8 @@ def describe(ctx, sid, transfer_g, harvest_kg):
         transfer_date=transfer.iloc[0].strftime("%Y-%m-%d") if len(transfer) else None,
         nursery_weeks=int(stage.eq("nursery").sum()), growout_weeks=int(stage.eq("growout").sum()),
         production_weeks=len(g), fallow_weeks=int(book.phase.eq("fallow").sum()),
+        fasting_days=num(fasting, 2), fasting_days_treatment=num(fasting_treatment, 2),
+        feeding_days=num(7 * len(g) - fasting, 2),
         harvested_fish=num(g.harvested_fish.sum(), 0), harvested_live_t=num(harvested_kg / 1000, 1),
         survival_percent=num(100 * g.harvested_fish.sum() / cfg.initial_fish, 2),
         gutted_kg=point["gutted_kg"], costs=totals,

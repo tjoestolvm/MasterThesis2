@@ -16,6 +16,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from aquaculture_model.config import ModelConfig
+from aquaculture_model.growth import recovery_rate_factor
 from economics.pages import esc, page
 
 OUT = ROOT / "outputs/economics/parameter_report.html"
@@ -152,7 +153,6 @@ def main():
            else "vektavhengig fra veksttabellen (0,81 ved 100 g til 1,35 ved 5,5 kg)")
     rows = ["Vekst og fôr",
             ["Vekst", "Skretting-tabellen, 100–5 500 g og 5–15 °C; utenfor bruker modellen grenseverdien", "Føsund og Strandkleiv (2021), vedlegg B"],
-            ["Temperaturtak for vekst", f"{nb(c.temperature_cap_c, 1)} °C", "Modellantakelse"],
             ["Fôrfaktor (biologisk)", fcr, "Kombo uten lisens og fast FCR: 1,25 gir økonomisk FCR nær næringens 1,30 (Fiskeridirektoratet 2024)" if c.fcr_source == "constant" else "Skretting-tabellen"],
             ["Største slaktevekt i rutenettet", "5,5 kg (tabellen slutter der)", "Veksttabellen"],
             "Dødelighet",
@@ -174,7 +174,7 @@ def main():
                ("Bad med hydrogenperoksid", c.fasting_days_bath, c.delta_tgc_bath, c.mortality_daily_hydrogen_peroxide),
                ("Bad med legemiddel", c.fasting_days_bath, c.delta_tgc_bath, c.mortality_daily_medicinal),
                ("Fôrbehandling", getattr(c, "fasting_days_feed", 0.0), getattr(c, "delta_tgc_feed", 0.0), getattr(c, "mortality_daily_feed", 0.0))]
-    rows = [[m, f"{nb(f, 0)} døgn", nb(d, 3), f"{nb(1e4 * mr, 2)}", f"{nb(100 * (1 - (1 - mr) ** c.treatment_mortality_days), 2)} %"] for m, f, d, mr in methods]
+    rows = [[m, f"{nb(f, 0)} døgn", f"{nb(100 * (1 - recovery_rate_factor(d, c)), 1)} % ({nb(d, 3)})" if d < 0 else "–", f"{nb(1e4 * mr, 2)}", f"{nb(100 * (1 - (1 - mr) ** c.treatment_mortality_days), 2)} %"] for m, f, d, mr in methods]
     rules = ("<ul>"
              f"<li><b>Omfang:</b> «hele lokaliteten» = 100 %, «antall merder: n» = n av {nb(c.cages)} merder, «deler av lokaliteten» og ukjent omfang = {nb(100 * c.partial_site_coverage)} %.</li>"
              "<li><b>Uavklart metode eller middel</b> regnes som mekanisk, og uka merkes i rapporten.</li>"
@@ -182,8 +182,8 @@ def main():
              f"<li><b>Kostnad:</b> {nb(shared['treatment_cost_nok_per_cage_treatment']['value'])} kr per behandlet merd per behandlingsuke.</li>"
              "<li><b>Per teknologi:</b> åpen merd beholder alle rapporterte behandlinger; nedsenkbar beholder andelen R<sup>0,5</sup> av avlusingene, der R er smittepresset i dybden 15–30 m mot 1–15 m; semi-lukket har aldri behandlinger.</li></ul>")
     sections.append(card("behandlinger", "Lusebehandlinger",
-                         "Virkning per metode. TGC-tapet gjelder uka etter behandlingen. Ekstra dødelighet virker på fisken i merdene som behandles.",
-                         table(["Metode", "Fasting", "TGC-tap uka etter", "Ekstra daglig dødelighet (per 10 000)", f"Tap over {nb(c.treatment_mortality_days)} døgn"],
+                         "Virkning per metode. Uka etter behandlingen vokser den behandlede delen med Skrettings daglige vekstrate ganget med (2,5 + ΔTGC) / 2,5, der ΔTGC er fra Walde mfl. (2022). Ekstra dødelighet virker på fisken i merdene som behandles.",
+                         table(["Metode", "Fasting", "Lavere vekstrate uka etter (ΔTGC)", "Ekstra daglig dødelighet (per 10 000)", f"Tap over {nb(c.treatment_mortality_days)} døgn"],
                                rows, num_cols=(1, 2, 3, 4)) + rules))
 
     # 5. Strategies --------------------------------------------------------------

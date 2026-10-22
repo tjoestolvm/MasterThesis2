@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimum mot faste regler</title>
+<style>/*__STYLE__*/
+#sum-table tr.opt td { font-weight: 700; }
+.rulelab { display: inline-flex; align-items: center; gap: 8px; }
+.star { color: var(--warn); }
+#keyfig th .sub { color: var(--head-ink); opacity: .75; font-weight: 400; font-size: 12px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <h1>Optimum mot faste regler</h1>
+      <p class="subtitle" id="subtitle"></p>
+      <p class="subtitle"><a href="economic_report.html" style="color:var(--accent)">Økonomisk rapport →</a> &nbsp; <a href="price_optimum_report.html" style="color:var(--accent)">Optimum etter pris →</a> &nbsp; <a href="parameter_report.html" style="color:var(--accent)">Parametere og kostnader →</a></p>
+    </div>
+    <div class="filters">
+      <label class="field">Lokalitet og syklus <select id="run"></select></label>
+      <label class="field">Strategi <select id="strategy"></select></label>
+      <label class="field">Laksepris (kr/kg sløyd) <select id="price"></select></label>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="card"><div class="facts" id="facts"></div></section>
+
+  <section class="card">
+    <h2>Optimal regel mot faste regler <span id="sum-price"></span></h2>
+    <p class="note" id="sum-note"></p>
+    <div class="table-wrap"><table id="sum-table"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Økonomiske nøkkeltall per regel <span id="key-price"></span></h2>
+    <p class="note">Samme regnskap som i den økonomiske rapporten, men med én kolonne per regel for valgt strategi. ★ er den optimale regelen ved valgt pris. <b>Regnskap for syklusen</b> er summen av ukesregnskapet fra utsett til brakkleggingen er over, i faste 2024-kroner og uten diskontering. Kapitalen er en annuitet. <b>Nåverdi</b> er diskontert med 7 % real. Overskuddet i nåverdi er NPV, og EAV er NPV fordelt som et årlig beløp. Alle kilo er sløyd vekt. Kostnadene er grunnverdiene (ingen glidebrytere på denne siden).</p>
+    <div class="table-wrap"><table id="keyfig"></table></div>
+    <p class="note" id="keyfig-missing" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card">
+    <h2>EAV for alle regler</h2>
+    <p class="note" id="land-note"></p>
+    <div class="row"><div class="scale" id="land-scale"></div></div>
+    <div class="chart" id="chart-land"></div>
+  </section>
+
+  <section class="card">
+    <h2>Regler i grafene</h2>
+    <p class="note">Klikk på en regel for å skjule eller vise den i tabellen over nøkkeltall og i grafene under. ★ er optimum ved valgt pris.</p>
+    <div class="legend" id="legend"></div>
+    <div class="chip-actions"><button class="link" id="show-all" type="button">Vis alle</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Vekst: gjennomsnittsvekt per fisk</h2>
+    <p class="note" id="weight-note"></p>
+    <div class="chart" id="chart-weight"></div>
+  </section>
+
+  <section class="card">
+    <h2>Lusebehandlinger per regel</h2>
+    <p class="note" id="treat-note"></p>
+    <div class="legend" id="treat-legend"></div>
+    <div class="chart" id="chart-treat" style="margin-top:10px"></div>
+    <h3>Behandlinger per regel</h3>
+    <div class="table-wrap"><table id="treat-table"></table></div>
+  </section>
+
+  <section class="card foot">
+    <strong>Les dette før du sammenligner</strong>
+    <ul>
+      <li><b>Faste regler:</b> en regel bestemt på forhånd, uten å vite temperaturer og lusebehandlinger i syklusen. For strategiene med én teknologi er hver slaktevekt i rutenettet en fast regel (3–5,5 kg, hver 250 g). For strategiene med to faser er de faste reglene to-fase-strategiene fra Kombo: overføring ved 700, 1 000, 1 500 eller 2 000 g og slakt ved 5 kg.</li>
+      <li><b>Optimum er etterpåklokskap:</b> den optimale regelen er funnet med kjente temperaturer og behandlinger for denne syklusen. Forskjellen mellom optimum og en fast regel er derfor det mest man kunne tjent på å vite syklusen på forhånd, ikke en gevinst man kan regne med.</li>
+      <li><b>Regelen:</b> hele kohorten slaktes i første uke der snittvekten, justert for fastedøgn, når slaktevekten. To-fase-strategiene overføres når snittvekten når overføringsvekten. Slaktet snittvekt kan derfor være litt over regelen.</li>
+      <li><b>Vekst:</b> Skretting-tabellen (Føsund og Strandkleiv 2021, vedlegg B) gjelder 100–5 500 g og 5–15 °C, så slaktevekten er begrenset til 5,5 kg. Lakseprisen er fast per kg sløyd, uten sesong- eller størrelsespremie.</li>
+      <li id="generated"></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const DATA = /*__DATA__*/null;
+const SVGNS = "http://www.w3.org/2000/svg";
+const nb = (v, d = 0) => v == null || !isFinite(v) ? "–" :
+  v.toLocaleString("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 0) => v == null || !isFinite(v) ? "–" : `${nb(100 * v, d)} %`;
+const kr = v => v == null || !isFinite(v) ? "–" : `${nb(v / 1e6, 1)} mill. kr`;
+const day = s => new Date(s + "T00:00:00Z");
+const fmtDate = s => s ? day(s).toLocaleDateString("nb-NO", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "–";
+const MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"];
+const STYLE = Object.fromEntries(DATA.meta.strategies.map(s => [s.id, s]));
+const CATS = DATA.meta.categories, GROUPS = DATA.meta.groups, ECON0 = DATA.meta.econ;
+const TYPES = Object.fromEntries(DATA.meta.treatments.types.map(t => [t.id, t]));
+const RATE = ECON0.r, LIFE = Object.fromEntries(Object.entries(ECON0.items).map(([k, v]) => [k, v.life]));
+const weightLabel = g => g == null ? "–" : g >= 1000 ? `${nb(g / 1000, g % 1000 ? 1 : 0)} kg` : `${nb(g)} g`;
+const WEEK = 7 * 864e5;
+const dateAt = (d, i) => day(d.first_date).getTime() + i * WEEK;
+function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+const currentRun = () => DATA.runs.find(r => r.key === document.getElementById("run").value);
+const strategy = () => document.getElementById("strategy").value;
+const price = () => Number(document.getElementById("price").value);
+function byKey(run) { return run._byKey || (run._byKey = new Map(run.grid.map(g => [g.key, g]))); }
+
+/* ---------- ledger rebuilt from a rule's economic skeleton at base values (mirrors economics/skeleton.py) ---------- */
+const annuityFactor = (r, n) => r === 0 ? 1 / n : r / (1 - Math.pow(1 + r, -n));
+function weeklyPerAnnual(r) { const rw = Math.pow(1 + r, 1 / 52) - 1; return rw === 0 ? 1 / 52 : rw / (Math.pow(1 + rw, 52) - 1); }
+function siteCharges(site) {
+  const r = RATE, items = ECON0.items;
+  const capital = ids => ids.reduce((s, i) => s + items[i].investment * annuityFactor(r, LIFE[i]), 0);
+  const invested = ids => ids.reduce((s, i) => s + items[i].investment, 0);
+  const techs = [...new Set(site.plant.map(([t]) => t))];
+  const out = [["capital_site", capital(ECON0.site_items), site.occupied],
+    ["maintenance_site", invested(ECON0.site_items) * ECON0.maintenance_share.site, site.occupied],
+    ["labour", (ECON0.site_fte + techs.reduce((s, t) => s + ECON0.extra_fte[t], 0)) * ECON0.labour_cost, site.occupied]];
+  for (const [t, cages] of site.plant) {
+    const ids = ECON0.tech_items[t];
+    out.push([`capital_${t}`, cages * capital(ids), site.occupied],
+      [`maintenance_${t}`, cages * invested(ids) * ECON0.maintenance_share[t], site.occupied],
+      ["energy", cages * ECON0.energy_kwh[t] * ECON0.electricity, site.production]);
+  }
+  return out;
+}
+function groupValues(skel) {
+  if (skel._gv) return skel._gv;
+  const r = RATE, w = weeklyPerAnnual(r), d = t => Math.pow(1 + r, -t / 52);
+  const pv = Object.fromEntries(Object.keys(GROUPS).map(g => [g, 0])), total = { ...pv };
+  for (const c in skel.flows) for (const [t, x] of skel.flows[c]) { pv[c] += x * d(t); total[c] += x; }
+  for (const [t, tonnes] of skel.licence_t) { const x = tonnes * ECON0.mtb_price * r * w; pv.licence += x * d(t); total.licence += x; }
+  for (const site of skel.sites) for (const [g, annual, [a, z]] of siteCharges(site)) {
+    if (z < a || !annual) continue;
+    let s = 0; for (let t = a; t <= z; t++) s += d(t);
+    pv[g] += annual * w * s; total[g] += annual * w * (z - a + 1);
+  }
+  const pvKg = skel.gutted_kg.reduce((s, [t, x]) => s + x * d(t), 0);
+  return skel._gv = { pv, total, pvKg };
+}
+function categoryOf(skel, kind) {
+  const gv = groupValues(skel), out = Object.fromEntries(CATS.map(c => [c, 0]));
+  for (const g in GROUPS) out[GROUPS[g].category] += gv[kind][g];
+  return out;
+}
+const costPV = skel => Object.values(categoryOf(skel, "pv")).reduce((a, b) => a + b, 0);
+function eavFrom(npv, cycleWeeks) { const years = cycleWeeks / 52, r = RATE; return (r === 0 ? npv / years : npv * r / (1 - Math.pow(1 + r, -years))) / 1e6; }
+/** EAV (MNOK/year) of a grid rule at price p from its stored PVs; null when not admissible. */
+const eavGrid = (g, p) => g && g.admissible ? eavFrom(p * g.pv_kg - g.pv_cost, g.cycle_weeks) : null;
+/** A rule's details with costs, PVs, LCOP and EAV at base values. */
+function scaled(run, k, p) {
+  const d = k && run.details[k];
+  if (!d) return null;
+  const costs = categoryOf(d.econ, "total"), pvc = categoryOf(d.econ, "pv"), gv = groupValues(d.econ);
+  const pvCost = CATS.reduce((s, c) => s + pvc[c], 0);
+  return { ...d, costs, pvc, pvCost, pvKg: gv.pvKg, total_cost: CATS.reduce((s, c) => s + costs[c], 0),
+    lcop: pvCost / gv.pvKg, eav: eavFrom(p * gv.pvKg - pvCost, d.econ.cycle_weeks) };
+}
+
+/* ---------- the rules compared: optimum and fixed rules ---------- */
+const SINGLE_COLORS = ["#4a2c82", "#3949ab", "#1e88e5", "#0097a7", "#00897b", "#43a047", "#7cb342", "#c0a020", "#f59e0b", "#e8590c", "#b71c1c"];
+const AKSEL_COLORS = ["#1e88e5", "#00897b", "#f59e0b", "#b71c1c"];
+let RULES = null;
+function rules() {
+  if (RULES) return RULES;
+  const run = currentRun(), sid = strategy(), p = price(), staged = run.staged[sid];
+  const opt = run.optimum[sid] ? run.optimum[sid][String(p)] : null, by = byKey(run);
+  const list = run.fixed[sid].map((k, i) => ({ key: k, fixed: true, color: staged ? AKSEL_COLORS[i % AKSEL_COLORS.length] : SINGLE_COLORS[i % SINGLE_COLORS.length] }));
+  if (staged && opt && !run.fixed[sid].includes(opt)) list.unshift({ key: opt, fixed: false, color: STYLE[sid].color });
+  for (const r of list) {
+    r.g = by.get(r.key); r.optimal = r.key === opt; r.d = scaled(run, r.key, p);
+    const h = `${nb(r.g.harvest_kg, 2)} kg`;
+    r.rule = staged ? `${weightLabel(r.g.transfer_g)} → ${h}` : h;
+    r.label = staged ? (r.fixed ? r.rule : `Optimum: ${r.rule}`) : `Slakt ved ${h}`;
+  }
+  return RULES = list;
+}
+let hidden = new Set();
+const shown = () => rules().filter(r => !hidden.has(r.key));
+const ruleName = r => `${r.optimal ? '<span class="star">★</span> ' : ""}${r.label}`;
+const ruleCell = r => `<span class="rulelab"><span class="swatch" style="background:${r.color}"></span>${ruleName(r)}</span>`;
+
+function duration(weeks) {
+  if (!weeks) return "–";
+  const days = weeks * 7, y = Math.floor(days / 365.25), m = Math.round((days - y * 365.25) / 30.44);
+  const parts = [];
+  if (y) parts.push(`${y} år`);
+  if (m) parts.push(`${m} mnd`);
+  return `${weeks} uker <span class="sub">(${parts.join(" ") || "under 1 mnd"})</span>`;
+}
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+function svgEl(W, H, label) {
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label);
+  const add = (tag, attrs, parent = svg) => {
+    const e = document.createElementNS(SVGNS, tag);
+    Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+    parent.appendChild(e); return e;
+  };
+  return [svg, add];
+}
+function placeTip(tip, el, ev) {
+  tip.style.display = "block";
+  const box = el.getBoundingClientRect(), left = ev.clientX - box.left;
+  let x = left + 14;
+  if (x + tip.offsetWidth > el.clientWidth) x = Math.max(0, left - tip.offsetWidth - 14);
+  tip.style.left = `${x}px`;
+  tip.style.top = `${Math.max(0, ev.clientY - box.top - tip.offsetHeight / 2)}px`;
+}
+function monthAxis(add, X, x0, x1, y, left) {
+  const months = (x1 - x0) / 2.63e9, every = months > 30 ? 4 : months > 16 ? 3 : 2;
+  const d = new Date(x0); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
+  for (; d.getTime() <= x1; d.setUTCMonth(d.getUTCMonth() + 1)) {
+    if (d.getUTCMonth() % every) continue;
+    const x = X(d.getTime());
+    add("line", { x1: x, x2: x, y1: y, y2: y + 4, stroke: "var(--muted)" });
+    const label = d.getUTCMonth() === 0 || x < left + 40 ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : MONTHS[d.getUTCMonth()];
+    add("text", { x, y: y + 18, "text-anchor": "middle" }).textContent = label;
+  }
+}
+
+/* ---------- summary: optimum against the fixed rules ---------- */
+function renderSummary() {
+  const run = currentRun(), sid = strategy(), p = price(), staged = run.staged[sid], R = rules();
+  const opt = R.find(r => r.optimal);
+  document.getElementById("sum-price").textContent = `ved ${nb(p)} kr/kg`;
+  document.getElementById("sum-note").innerHTML = (staged
+    ? `De faste reglene er to-fase-strategiene fra Kombo: overføring ved ${DATA.meta.aksel_transfers_g.map(weightLabel).join(", ")} og slakt av hele kohorten ved ${nb(DATA.meta.aksel_harvest_kg)} kg. Optimum er den beste kombinasjonen av overføringsvekt (300–2 500 g) og slaktevekt (3–5,5 kg) i rutenettet ved valgt pris.`
+    : `Hver rad er en fast slakteregel bestemt på forhånd: hele kohorten slaktes første uke snittvekten når regelen, for hver 250 g fra 3 til 5,5 kg. ★ er regelen med høyest EAV ved valgt pris (optimum).`)
+    + ` «Tapt mot optimum» er hvor mye lavere EAV regelen gir enn optimum.`;
+  const optE = opt && opt.d ? opt.d.eav : null;
+  document.getElementById("sum-table").innerHTML =
+    `<thead><tr><th>Regel</th>${staged ? "<th>Overføring</th>" : ""}<th>Slaktet snittvekt</th><th>Slaktedato</th><th>Produksjonstid</th>
+      <th>EAV per år</th><th>Tapt mot optimum</th><th>LCOP</th><th>NPV</th><th>Slaktet, tonn sløyd</th><th>Behandlingsuker</th><th>Overlevelse</th></tr></thead><tbody>` +
+    R.map(r => {
+      const d = r.d;
+      if (!d) return `<tr><td>${ruleCell(r)}</td><td colspan="${staged ? 11 : 10}" style="text-align:left">Ikke slaktet innen datagrunnlaget (${(r.g.status || "").replaceAll("_", " ")})</td></tr>`;
+      const loss = optE == null ? null : d.eav - optE;
+      return `<tr class="${r.optimal ? "best opt" : ""}"><td>${ruleCell(r)}</td>${staged ? `<td>${fmtDate(d.transfer_date)}</td>` : ""}
+        <td>${nb(d.harvest_weight_kg, 2)} kg</td><td>${fmtDate(d.harvest_date)}</td><td>${d.production_weeks} uker</td>
+        <td class="${d.eav >= 0 ? "pos" : "neg"}">${nb(d.eav, 1)} mill. kr</td>
+        <td class="${loss != null && loss < -0.05 ? "neg" : ""}">${loss == null ? "–" : r.optimal ? "–" : `${nb(loss, 1)} mill. kr/år`}</td>
+        <td>${nb(d.lcop, 2)} kr/kg</td><td>${kr(p * d.pvKg - d.pvCost)}</td><td>${nb(d.gutted_kg / 1000, 0)}</td>
+        <td>${d.treatment_weeks}</td><td>${nb(d.survival_percent, 1)} %</td></tr>`;
+    }).join("") + "</tbody>";
+}
+
+/* ---------- full key-figure accounts, one column per rule ---------- */
+function renderKeyFigures() {
+  const run = currentRun(), pr = price(), staged = run.staged[strategy()];
+  document.getElementById("key-price").textContent = `ved ${nb(pr)} kr/kg`;
+  const F = shown().filter(r => r.d).map(r => ({ r, s: r.d, revenue: pr * r.d.gutted_kg, pvRevenue: pr * r.d.pvKg, pvCost: r.d.pvCost }));
+  const missing = rules().filter(r => !r.d).map(r => r.rule);
+  document.getElementById("keyfig-missing").textContent = missing.length ? `Ikke slaktet innen datagrunnlaget, og derfor ikke med: ${missing.join(", ")}.` : "";
+  if (!F.length) { document.getElementById("keyfig").innerHTML = ""; return; }
+  const cats = CATS.filter(c => c === "licence" || F.some(f => Math.abs(f.s.costs[c]) > 1));
+  const mn = v => nb(v / 1e6, 1), perKg = (v, kg) => nb(v / kg, 2);
+  const two = (a, b, cls = "") => `<td class="sep ${cls}">${a}</td><td class="${cls}">${b}</td>`;
+  const one = (a, cls = "") => `<td class="sep ${cls}" colspan="2">${a}</td>`;
+  const sign = v => v >= 0 ? "pos" : "neg";
+  const neg = s => /^0(,0+)?$/.test(s) ? s : `−${s}`;
+  const opt = rules().find(r => r.optimal && r.d), optE = opt ? opt.d.eav : null;
+  const ranked = F.slice().sort((a, b) => a.s.lcop - b.s.lcop).map(f => f.r.key);
+  let h = `<thead><tr><th></th>${F.map(f => `<th class="sep" colspan="2" style="text-align:center">${f.r.optimal ? "★ " : ""}${staged ? (f.r.optimal ? "Optimum" : "Fast regel") : (f.r.optimal ? "Optimum" : "Fast regel")}<br><span class="sub">${f.r.rule}</span></th>`).join("")}</tr>`
+    + `<tr><th></th>${F.map(() => `<th class="sep">Mill. kr</th><th>kr/kg sløyd</th>`).join("")}</tr></thead><tbody>`;
+  const grp = lab => `<tr class="grp"><td>${lab}</td>${F.map(() => `<td class="sep" colspan="2"></td>`).join("")}</tr>`;
+  const row = (lab, cells, cls = "", ind = false) => `<tr class="${cls}"><td class="lab${ind ? " ind" : ""}">${lab}</td>${cells.join("")}</tr>`;
+
+  h += grp("Økonomi");
+  h += row("EAV, mill. kr per år", F.map(f => one(`<b class="${sign(f.s.eav)}">${nb(f.s.eav, 1)}</b>`)));
+  h += row("Tapt mot optimum, mill. kr per år", F.map(f => one(optE == null || f.r.optimal ? "–" : `<span class="${f.s.eav - optE < -0.05 ? "neg" : ""}">${nb(f.s.eav - optE, 1)}</span>`)));
+  h += row("Nåverdi (NPV), mill. kr", F.map(f => one(mn(f.pvRevenue - f.pvCost))));
+  h += row("Break-even (LCOP), kr/kg sløyd", F.map(f => one(nb(f.s.lcop, 2))));
+  h += row("Break-even, udiskontert, kr/kg sløyd", F.map(f => one(nb(f.s.total_cost / f.s.gutted_kg, 2))));
+  h += row("Break-even (LCOP) per kg levendevekt", F.map(f => one(nb(f.s.lcop * DATA.meta.yield_factor, 2))));
+  h += row("Rangering etter LCOP (blant reglene som vises)", F.map(f => one(`${ranked.indexOf(f.r.key) + 1} av ${ranked.length}`)));
+  h += row("Margin ved valgt pris, kr/kg", F.map(f => one(`<span class="${sign(pr - f.s.lcop)}">${nb(pr - f.s.lcop, 2)}</span>`)));
+  h += row("Tålt prisfall (margin ÷ pris)", F.map(f => one(`<span class="${sign(pr - f.s.lcop)}">${pct((pr - f.s.lcop) / pr, 1)}</span>`)));
+
+  h += grp("Regnskap for syklusen (nominelt, 2024-kroner)");
+  h += row(`Salgsinntekt (${nb(pr)} kr/kg × kg sløyd)`, F.map(f => two(mn(f.revenue), perKg(f.revenue, f.s.gutted_kg))));
+  for (const c of cats) h += row(DATA.meta.cost_labels[c], F.map(f => two(neg(mn(f.s.costs[c])), neg(perKg(f.s.costs[c], f.s.gutted_kg)))), "", true);
+  h += row("Sum kostnader", F.map(f => two(neg(mn(f.s.total_cost)), neg(perKg(f.s.total_cost, f.s.gutted_kg)))), "sum");
+  h += row("Resultat (inntekt − kostnader)", F.map(f => { const v = f.revenue - f.s.total_cost; return two(`<span class="${sign(v)}">${mn(v)}</span>`, `<span class="${sign(v)}">${perKg(v, f.s.gutted_kg)}</span>`); }), "sum");
+  h += row("Resultatmargin", F.map(f => one(pct((f.revenue - f.s.total_cost) / f.revenue, 1))));
+
+  h += grp(`Nåverdi (diskontert, ${nb(RATE * 100, 1)} % real)`);
+  h += row("Inntekt", F.map(f => two(mn(f.pvRevenue), perKg(f.pvRevenue, f.s.pvKg))));
+  h += row("Kostnader", F.map(f => two(neg(mn(f.pvCost)), neg(perKg(f.pvCost, f.s.pvKg)))));
+  h += row("Overskudd (NPV)", F.map(f => { const v = f.pvRevenue - f.pvCost; return two(`<span class="${sign(v)}">${mn(v)}</span>`, `<span class="${sign(v)}">${perKg(v, f.s.pvKg)}</span>`); }), "sum");
+
+  h += grp("Produksjon");
+  h += row("Slaktet snittvekt, kg", F.map(f => one(nb(f.s.harvest_weight_kg, 2))));
+  h += row("Slaktet, tonn sløyd", F.map(f => one(nb(f.s.gutted_kg / 1000, 0))));
+  h += row("Slaktet biomasse (levende), tonn", F.map(f => one(nb(f.s.harvested_live_t, 0))));
+  h += row("Utsatt biomasse, tonn", F.map(f => one(nb(f.s.stocked_t, 0))));
+  h += row("Netto produksjon (slaktet − utsatt), tonn", F.map(f => one(nb(f.s.harvested_live_t - f.s.stocked_t, 0))));
+  h += row("All tilvekst, tonn", F.map(f => one(nb(f.s.biomass_growth_t, 0))));
+  h += row("Død biomasse, tonn", F.map(f => one(nb(f.s.dead_biomass_t, 0))));
+  h += row("Fôr brukt, tonn", F.map(f => one(nb(f.s.feed_t, 0))));
+  h += row("Biologisk FCR", F.map(f => one(nb(f.s.fcr_biological, 3))));
+  h += row("Økonomisk FCR", F.map(f => one(`<b>${nb(f.s.fcr_economic, 3)}</b>`)));
+
+  h += grp("Tid");
+  h += row("Utsett", F.map(f => one(fmtDate(run.stocked))));
+  h += row("Fase 1: semi-lukket", F.map(f => one(f.s.nursery_weeks > 0 ? duration(f.s.nursery_weeks) : "–")));
+  h += row("Overføring", F.map(f => one(f.s.nursery_weeks > 0 ? fmtDate(f.s.transfer_date) : "–")));
+  h += row("Fase 2: etter overføring", F.map(f => one(f.s.nursery_weeks > 0 ? duration(f.s.growout_weeks) : "–")));
+  h += row("Slakt", F.map(f => one(fmtDate(f.s.harvest_date))));
+  h += row("Total produksjonstid", F.map(f => one(duration(f.s.production_weeks))));
+  h += row("Fôringsdøgn (dager uten fasting)", F.map(f => one(f.s.feeding_days == null ? "–" : `${nb(f.s.feeding_days, 0)} av ${nb(7 * f.s.production_weeks)} døgn`)));
+  h += row("Fastedøgn per fisk i snitt", F.map(f => one(f.s.fasting_days == null ? "–" : nb(f.s.fasting_days, 1))), "", true);
+  h += row("herav lusebehandling", F.map(f => one(f.s.fasting_days == null ? "–" : nb(f.s.fasting_days_treatment, 1))), "", true);
+  h += row("herav overføring og slakt", F.map(f => one(f.s.fasting_days == null ? "–" : nb(f.s.fasting_days - f.s.fasting_days_treatment, 1))), "", true);
+  h += row("Brakklegging", F.map(f => one(duration(f.s.fallow_weeks))));
+  h += row("Total syklus", F.map(f => one(`<b>${duration(f.s.production_weeks + f.s.fallow_weeks)}</b>`)));
+  h += row("Uker under 5 °C / over 15 °C", F.map(f => one(`${f.s.temperature_below_table_weeks} / ${f.s.temperature_above_table_weeks}`)));
+
+  h += grp("Lus og dødelighet");
+  h += row("Uker med lusebehandling", F.map(f => one(nb(f.s.treatment_weeks))));
+  h += row("Overlevelse, % av utsatt fisk", F.map(f => one(`${nb(f.s.survival_percent, 1)} %`)));
+  h += row("Død ved behandling, % av utsatt fisk", F.map(f => one(pct(f.s.treatment_deaths / run.initial_fish, 1))));
+  document.getElementById("keyfig").innerHTML = h + "</tbody>";
+}
+
+/* ---------- EAV of every rule on the grid: curve (one technology) or heatmap (two phases) ---------- */
+function eavColor(t) {
+  const a = [219, 233, 247], b = [16, 63, 120];
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+}
+function landscape() {
+  const run = currentRun(), p = price(), sid = strategy(), staged = run.staged[sid];
+  const el = document.getElementById("chart-land"); el.innerHTML = "";
+  const R = rules(), compared = new Map(R.map(r => [r.key, r]));
+  const pts = run.grid.filter(g => g.strategy === sid).map(g => ({ ...g, eav: eavGrid(g, p) }));
+  const vals = pts.map(g => g.eav).filter(v => v != null), lo = Math.min(...vals), hi = Math.max(...vals);
+  const tip = document.createElement("div"); tip.className = "tooltip"; el.appendChild(tip);
+  const tipHtml = g => { const r = compared.get(g.key);
+    return `<div class="tdate">${staged ? `Overføring ${weightLabel(g.transfer_g)}, ` : ""}slakt ${nb(g.harvest_kg, 2)} kg</div>` +
+      (g.admissible ? `<div class="trow">EAV<b>${nb(g.eav, 1)} mill. kr/år</b></div><div class="trow">LCOP<b>${nb(g.lcop, 2)} kr/kg</b></div><div class="trow">Syklus (hele kohorten)<b>${g.cycle_weeks} uker</b></div>`
+        : `<div class="trow">Ikke tillatt: ${(g.status || "").replaceAll("_", " ")}</div>`) +
+      (r ? `<div class="trow"><b>${r.optimal ? "Optimum" : ""}${r.optimal && r.fixed && staged ? " og " : ""}${r.fixed && staged ? "fast regel" : ""}</b></div>` : ""); };
+  document.getElementById("land-note").innerHTML = staged
+    ? `Hver rute er én regel: overføringsvekt (vannrett) og slaktevekt (loddrett). Mørkere farge gir høyere EAV ved ${nb(p)} kr/kg. Tykk svart ramme er optimum. De faste reglene (slakt ved 5 kg) har farget ramme i samme farge som i grafene under. Grå ruter er ikke tillatt, for eksempel fordi kohorten ikke ble slaktet innen datagrunnlaget.`
+    : `EAV ved ${nb(p)} kr/kg for hver slakteregel. Hvert punkt har samme farge som regelen i grafene under. Stor sirkel med svart kant er optimum. × betyr at kohorten ikke ble slaktet innen datagrunnlaget.`;
+  document.getElementById("land-scale").innerHTML = staged ? `${nb(lo, 0)} <span class="bar" style="background:linear-gradient(90deg,${eavColor(0)},${eavColor(1)})"></span> ${nb(hi, 0)} mill. kr/år` : "";
+  const W = Math.max(320, el.clientWidth);
+  if (staged) {
+    const Ts = run.transfer_weights_g, Hs = run.harvest_weights_kg;
+    const m = { l: 62, r: 10, t: 10, b: 46 }, cw = (W - m.l - m.r) / Ts.length, ch = Math.max(18, Math.min(30, cw * .9));
+    const Hh = m.t + m.b + ch * Hs.length;
+    const [svg, add] = svgEl(W, Hh, "EAV for kombinasjoner av overføringsvekt og slaktevekt");
+    const cells = new Map(pts.map(g => [`${g.transfer_g}|${g.harvest_kg}`, g]));
+    Hs.forEach((h, j) => {
+      const y = m.t + (Hs.length - 1 - j) * ch;
+      add("text", { x: m.l - 8, y: y + ch / 2 + 4, "text-anchor": "end" }).textContent = `${nb(h, 2)} kg`;
+      Ts.forEach((t, i) => {
+        const g = cells.get(`${t}|${h}`), x = m.l + i * cw;
+        if (!g) return;
+        const cell = add("rect", { x: x + .5, y: y + .5, width: cw - 1, height: ch - 1, rx: 2,
+          fill: g.eav == null ? "var(--na)" : eavColor(hi > lo ? (g.eav - lo) / (hi - lo) : 1) });
+        const r = compared.get(g.key);
+        if (r && r.fixed) add("rect", { x: x + 2, y: y + 2, width: cw - 4, height: ch - 4, fill: "none", stroke: r.color, "stroke-width": 2.5, rx: 2 });
+        if (r && r.optimal) add("rect", { x: x + 1, y: y + 1, width: cw - 2, height: ch - 2, fill: "none", stroke: "var(--ink)", "stroke-width": 2.5, rx: 2 });
+        cell.addEventListener("pointermove", ev => { tip.innerHTML = tipHtml(g); placeTip(tip, el, ev); });
+        cell.addEventListener("pointerleave", () => tip.style.display = "none");
+      });
+    });
+    Ts.forEach((t, i) => { if (i % (cw < 34 ? 2 : 1)) return;
+      add("text", { x: m.l + i * cw + cw / 2, y: Hh - m.b + 16, "text-anchor": "middle" }).textContent = weightLabel(t); });
+    add("text", { x: m.l + (W - m.l - m.r) / 2, y: Hh - 6, "text-anchor": "middle" }).textContent = "Overføringsvekt (fase 1 → 2)";
+    add("text", { x: 12, y: m.t + ch * Hs.length / 2, transform: `rotate(-90 12 ${m.t + ch * Hs.length / 2})`, "text-anchor": "middle" }).textContent = "Slaktevekt";
+    el.appendChild(svg);
+  } else {
+    const H = Math.round(Math.min(340, Math.max(220, W * .32))), m = { l: 62, r: 18, t: 14, b: 40 };
+    const xs = pts.map(g => g.harvest_kg), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const pad = (hi - lo) * .15 || 1, y0 = lo - pad, y1 = hi + pad;
+    const X = v => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+    const [svg, add] = svgEl(W, H, "EAV som funksjon av slaktevekt");
+    const step = niceStep((y1 - y0) / 5);
+    for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) {
+      add("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" });
+      add("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }).textContent = nb(v, 0);
+    }
+    xs.forEach(v => add("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle" }).textContent = nb(v, 2));
+    add("text", { x: m.l + (W - m.l - m.r) / 2, y: H - 6, "text-anchor": "middle" }).textContent = "Slaktevekt i regelen (kg)";
+    add("text", { x: 14, y: (H - m.b + m.t) / 2, transform: `rotate(-90 14 ${(H - m.b + m.t) / 2})`, "text-anchor": "middle" }).textContent = "EAV (mill. kr/år)";
+    const ok = pts.filter(g => g.eav != null);
+    add("path", { d: ok.map((g, i) => `${i ? "L" : "M"}${X(g.harvest_kg)},${Y(g.eav)}`).join(""), fill: "none", stroke: "var(--muted)", "stroke-width": 1.5 });
+    for (const g of pts) {
+      if (g.eav == null) { add("text", { x: X(g.harvest_kg), y: H - m.b - 6, "text-anchor": "middle" }).textContent = "×"; continue; }
+      const r = compared.get(g.key);
+      const c = add("circle", { cx: X(g.harvest_kg), cy: Y(g.eav), r: r && r.optimal ? 8 : 5.5, fill: r ? r.color : "var(--muted)",
+        stroke: r && r.optimal ? "var(--ink)" : "var(--surface)", "stroke-width": r && r.optimal ? 2.5 : 1.5 });
+      c.addEventListener("pointermove", ev => { tip.innerHTML = tipHtml(g); placeTip(tip, el, ev); });
+      c.addEventListener("pointerleave", () => tip.style.display = "none");
+    }
+    el.appendChild(svg);
+  }
+}
+
+/* ---------- weight over time ---------- */
+function lineChart(el, { series, yLabel, yFmt, tipFmt }) {
+  el.innerHTML = "";
+  const W = Math.max(320, el.clientWidth), H = Math.round(Math.min(440, Math.max(260, W * .42)));
+  const m = { l: 62, r: 18, t: 14, b: 34 };
+  const pts = series.flatMap(s => s.points);
+  if (!pts.length) { el.textContent = "Ingen regler valgt."; return; }
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.max(...ys) * 1.06;
+  const X = t => m.l + (t - x0) / (x1 - x0 || 1) * (W - m.l - m.r);
+  const Y = v => H - m.b - v / (y1 || 1) * (H - m.t - m.b);
+  const [svg, add] = svgEl(W, H, yLabel);
+  const step = niceStep(y1 / 5);
+  for (let v = 0; v <= y1; v += step) {
+    add("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" });
+    add("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }).textContent = yFmt(v);
+  }
+  const mid = m.t + (H - m.t - m.b) / 2;
+  add("text", { x: 14, y: mid, transform: `rotate(-90 14 ${mid})`, "text-anchor": "middle" }).textContent = yLabel;
+  monthAxis(add, X, x0, x1, H - m.b, m.l);
+  add("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--muted)" });
+  // Draw the optimum last, so it lies on top.
+  for (const s of series.slice().sort((a, b) => a.optimal - b.optimal)) {
+    add("path", { d: s.points.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(""),
+      fill: "none", stroke: s.color, "stroke-width": s.optimal ? 3.5 : 1.8, "stroke-linejoin": "round" });
+    for (const mk of s.markers || []) {
+      const cx = X(mk[0]), cy = Y(mk[1]);
+      if (mk[2] === "diamond") add("rect", { x: cx - 4.5, y: cy - 4.5, width: 9, height: 9, fill: s.color,
+        stroke: "var(--surface)", transform: `rotate(45 ${cx} ${cy})` });
+      else add("circle", { cx, cy, r: s.optimal ? 6.5 : 4.5, fill: s.color, stroke: s.optimal ? "var(--ink)" : "var(--surface)", "stroke-width": s.optimal ? 2 : 1.5 });
+    }
+  }
+  const cross = add("line", { y1: m.t, y2: H - m.b, stroke: "var(--muted)", "stroke-dasharray": "3 3", visibility: "hidden" });
+  const overlay = add("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" });
+  const tip = document.createElement("div"); tip.className = "tooltip"; el.appendChild(tip);
+  el.appendChild(svg);
+  overlay.addEventListener("pointermove", ev => {
+    const box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) * W / box.width;
+    const t = x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0);
+    cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+    const rows = series.map(s => {
+      if (!s.points.length || t < s.points[0][0] - 3.5 * 864e5 || t > s.points.at(-1)[0] + 3.5 * 864e5) return null;
+      const p = s.points.reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a);
+      return { s, v: p[1] };
+    }).filter(Boolean);
+    if (!rows.length) { tip.style.display = "none"; return; }
+    tip.innerHTML = `<div class="tdate">${new Date(t).toLocaleDateString("nb-NO", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" })}</div>` +
+      rows.map(r => `<div class="trow"><span class="swatch" style="background:${r.s.color}"></span>${r.s.optimal ? "★ " : ""}${r.s.label}<b>${tipFmt(r.v)}</b></div>`).join("");
+    placeTip(tip, el, ev);
+  });
+  overlay.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); });
+}
+function renderWeight() {
+  const staged = currentRun().staged[strategy()];
+  document.getElementById("weight-note").textContent = staged
+    ? "Gjennomsnittlig levendevekt per fisk ved ukeslutt for hver regel. Ruter markerer overføring, sirkler markerer slakt av hele kohorten. Tykk linje er optimum."
+    : "Gjennomsnittlig levendevekt per fisk ved ukeslutt. Alle slaktereglene følger samme vekstkurve fram til slakt, så linjene ligger oppå hverandre og skiller seg bare i hvor de slutter. Sirklene markerer slakt av hele kohorten. Tykk linje og stor sirkel er optimum.";
+  lineChart(document.getElementById("chart-weight"), {
+    yLabel: "Gjennomsnittsvekt (kg)", yFmt: v => nb(v, v < 10 && v % 1 ? 1 : 0), tipFmt: v => `${nb(v, 2)} kg`,
+    series: shown().filter(r => r.d).map(r => {
+      const d = r.d, p = d.weight_g.map((v, i) => [dateAt(d, i), v / 1000]), markers = [];
+      if (d.transfer_date) { const q = p.find(x => x[0] === day(d.transfer_date).getTime()); if (q) markers.push([...q, "diamond"]); }
+      markers.push([p.at(-1)[0], p.at(-1)[1], "circle"]);
+      return { label: r.label, color: r.color, optimal: r.optimal, points: p, markers };
+    }),
+  });
+}
+
+/* ---------- lice treatments: one lane per rule ---------- */
+const typeLabel = id => (TYPES[id] || TYPES.unresolved).label;
+const typeColor = id => (TYPES[id] || TYPES.unresolved).color;
+function typeCounts(d) {
+  const n = {};
+  for (const t of d.treatments || []) for (const type of new Set(t.types)) n[type] = (n[type] || 0) + 1;
+  return n;
+}
+function treatmentRuleText(run, sid) {
+  const tr = run.treatment_rules[sid] || {}, share = tr.retained_lice_share, tech = STYLE[sid].technology;
+  const ep = st => (tr.lice_episodes || {})[st] || { eligible: 0, kept: 0 };
+  const sub = st => `nedsenket til 15–30 m beholder ${pct(share)} av lusebehandlingene (R<sup>0,5</sup>), ${ep(st).kept} av ${ep(st).eligible}`;
+  if (tech.length === 1) {
+    if (tech[0] === "conventional") return "Åpen merd får alle behandlingene som ble rapportert på lokaliteten, med samme uke og dekning.";
+    if (tech[0] === "submerged") return `Nedsenkbar merd: ${sub("full_cycle")}.`;
+    return "Semi-lukket har aldri lusebehandlinger.";
+  }
+  return `Fase 1 (semi-lukket) har ingen behandlinger. Fase 2: ${tech[1] === "submerged" ? sub("growout") : "som åpen merd, de rapporterte behandlingene etter overføring"}.`;
+}
+function renderTreatments() {
+  const run = currentRun(), sid = strategy(), R = shown().filter(r => r.d), all = rules().filter(r => r.d);
+  document.getElementById("treat-note").innerHTML = `Hver rad er én regel, fra utsett til slakt. Hver strek er en uke med behandling, farget etter type, og høyden viser hvor stor del av lokaliteten som ble behandlet. Grønt felt er fase 1 i semi-lukket enhet. ${treatmentRuleText(run, sid)} Behandlingene er de rapporterte på lokaliteten, så en regel som slakter senere, får med seg flere av dem.`;
+  const counts = new Map(all.map(r => [r.key, typeCounts(r.d)]));
+  const used = DATA.meta.treatments.types.filter(t => all.some(r => counts.get(r.key)[t.id]));
+  document.getElementById("treat-legend").innerHTML = used.map(t =>
+    `<span class="chip static"><span class="swatch" style="background:${t.color}"></span>${t.label}</span>`).join("") +
+    (run.staged[sid] ? `<span class="chip static"><span class="swatch" style="background:var(--nursery)"></span>Fase 1 (semi-lukket)</span>` : "");
+  const el = document.getElementById("chart-treat"); el.innerHTML = "";
+  if (!R.length) { el.textContent = "Ingen regler valgt."; }
+  else {
+    const W = Math.max(320, el.clientWidth), m = { l: 12, r: 14, t: 6, b: 34 }, laneH = 46, barH = 22;
+    const H = m.t + m.b + laneH * R.length;
+    const x0 = day(run.stocked).getTime(), x1 = Math.max(...R.map(r => dateAt(r.d, r.d.weight_g.length - 1)));
+    const X = t => m.l + (t - x0) / (x1 - x0 || 1) * (W - m.l - m.r), wk = Math.max(2.5, X(x0 + 6.5 * 864e5) - X(x0));
+    const [svg, add] = svgEl(W, H, "Lusebehandlinger per regel over tid");
+    const tip = document.createElement("div"); tip.className = "tooltip"; el.appendChild(tip);
+    R.forEach((r, j) => {
+      const s = r.d, top = m.t + j * laneH, y = top + 17, end = X(dateAt(s, s.weight_g.length - 1));
+      add("text", { x: m.l, y: top + 12, class: "lane-label" }).textContent = `${r.optimal ? "★ " : ""}${r.label}: ${s.treatment_weeks} behandlingsuker`;
+      add("rect", { x: m.l, y, width: Math.max(0, end - m.l), height: barH, fill: "var(--lane)", rx: 3 });
+      if (s.transfer_date) {
+        const xt = X(day(s.transfer_date).getTime());
+        add("rect", { x: m.l, y, width: Math.max(0, xt - m.l), height: barH, fill: "var(--nursery)", rx: 3 });
+        add("rect", { x: xt - 4, y: y + barH / 2 - 4, width: 8, height: 8, fill: r.color, transform: `rotate(45 ${xt} ${y + barH / 2})` });
+      }
+      add("line", { x1: end, x2: end, y1: y - 3, y2: y + barH + 3, stroke: r.color, "stroke-width": 3 });
+      for (const t of s.treatments) {
+        const x = X(day(t.date).getTime()), h = Math.max(4, barH * Math.min(1, t.coverage || 0)), part = h / t.types.length;
+        const g = add("g", {});
+        t.types.forEach((type, i) => add("rect", { x: x - wk / 2, y: y + barH - h + i * part, width: wk, height: part, fill: typeColor(type) }, g));
+        add("rect", { x: x - wk / 2 - 2, y, width: wk + 4, height: barH, fill: "transparent" }, g);
+        g.addEventListener("pointermove", ev => {
+          tip.innerHTML = `<div class="tdate">${r.label}, uke fra ${fmtDate(t.date)}</div>` +
+            t.types.map(type => `<div class="trow"><span class="swatch" style="background:${typeColor(type)}"></span>${typeLabel(type)}</div>`).join("") +
+            (t.assumed ? `<div class="trow">Metode ikke avklart i rapporteringen: regnet som mekanisk</div>` : "") +
+            (t.assumed_scope ? `<div class="trow">Omfang ikke oppgitt: regnet som deler av lokaliteten (50 %)</div>` : "") +
+            `<div class="trow">Andel av lokaliteten<b>${pct(t.coverage)}</b></div><div class="trow">Behandlede merder<b>${nb(t.cages, 1)}</b></div>` +
+            `<div class="trow">Fisk døde av behandlingen<b>${nb(t.deaths)}</b></div><div class="trow">Fastedøgn<b>${nb(t.fasting_days, 0)}</b></div>`;
+          placeTip(tip, el, ev);
+        });
+        g.addEventListener("pointerleave", () => tip.style.display = "none");
+      }
+    });
+    add("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--muted)" });
+    monthAxis(add, X, x0, x1, H - m.b, m.l);
+    el.appendChild(svg);
+  }
+  document.getElementById("treat-table").innerHTML =
+    `<thead><tr><th>Regel</th><th>Slaktedato</th><th>Behandlingsuker</th>${used.map(t => `<th>${t.label}</th>`).join("")}
+      <th>Behandlede merder</th><th>Fisk døde av behandling</th><th>Fastedøgn fra behandling</th><th>Behandlingskostnad</th></tr></thead><tbody>` +
+    all.map(r => { const s = r.d, c = counts.get(r.key);
+      return `<tr class="${r.optimal ? "best" : ""}"><td>${ruleCell(r)}</td><td>${fmtDate(s.harvest_date)}</td><td>${s.treatment_weeks}</td>
+      ${used.map(t => `<td>${c[t.id] || 0}</td>`).join("")}<td>${nb(s.treated_cages, 0)}</td>
+      <td>${nb(s.treatment_deaths)} <span class="sub">(${pct(s.treatment_deaths / run.initial_fish, 1)})</span></td>
+      <td>${nb(s.fasting_days_treatment, 1)}</td>
+      <td>${kr(s.costs.treatments)} <span class="sub">(${nb(s.costs.treatments / s.gutted_kg, 2)} kr/kg)</span></td></tr>`; }).join("") + "</tbody>";
+}
+
+/* ---------- page ---------- */
+function renderFacts() {
+  const run = currentRun(), sid = strategy(), p = price(), opt = rules().find(r => r.optimal);
+  document.getElementById("subtitle").textContent =
+    `${run.name} (lokalitet ${run.locality_id}), syklus ${run.cycle} · ${STYLE[sid].label} · 2024-kroner · rapport laget ${DATA.meta.generated}`;
+  const facts = [["Lokalitet", `${run.name} (${run.locality_id})`], ["Utsett", fmtDate(run.stocked)],
+    ["Smolt satt ut", `${nb(run.initial_fish)} à ${nb(run.initial_weight_g)} g`], ["MAB", `${nb(run.mab_t)} tonn`],
+    ["Strategi", STYLE[sid].label], ["Laksepris", `${nb(p)} kr/kg sløyd`],
+    ["Optimal regel", opt ? opt.rule : "ingen slakt i rutenettet"], ["Faste regler", `${run.fixed[sid].length}`],
+    ["Diskonteringsrente", `${nb(RATE * 100, 1)} %`]];
+  document.getElementById("facts").innerHTML = facts.map(([k, v]) => `<div class="fact"><span>${k}</span><strong>${v}</strong></div>`).join("");
+}
+function renderLegend() {
+  const legend = document.getElementById("legend"); legend.innerHTML = "";
+  for (const r of rules()) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", !hidden.has(r.key));
+    b.innerHTML = `<span class="swatch" style="background:${r.color}"></span>${r.optimal ? "★ " : ""}${r.label}${r.d ? "" : " (ikke slaktet)"}`;
+    b.addEventListener("click", () => {
+      hidden.has(r.key) ? hidden.delete(r.key) : hidden.add(r.key);
+      b.setAttribute("aria-pressed", !hidden.has(r.key)); renderShown();
+    });
+    legend.appendChild(b);
+  }
+}
+function renderShown() { renderKeyFigures(); renderWeight(); renderTreatments(); }
+function render() {
+  RULES = null;
+  renderFacts(); renderSummary(); landscape(); renderLegend(); renderShown();
+}
+function init() {
+  const runSel = document.getElementById("run"), sSel = document.getElementById("strategy"), pSel = document.getElementById("price");
+  runSel.innerHTML = DATA.runs.map(r => `<option value="${r.key}">${r.name} · syklus ${r.cycle} (${r.stocked.slice(0, 4)}–${r.observed_fallow.slice(0, 4)})</option>`).join("");
+  sSel.innerHTML = DATA.meta.strategies.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+  const prices = DATA.runs[0].prices;
+  pSel.innerHTML = prices.map(p => `<option value="${p}">${nb(p)} kr/kg</option>`).join("");
+  const sr = storeGet("cmp-run"), ss = storeGet("cmp-strategy"), sp = storeGet("cmp-price");
+  if (sr && DATA.runs.some(r => r.key === sr)) runSel.value = sr;
+  if (ss && STYLE[ss]) sSel.value = ss;
+  pSel.value = sp && prices.map(String).includes(sp) ? sp : String(DATA.runs[0].default_price);
+  runSel.addEventListener("change", () => { storeSet("cmp-run", runSel.value); render(); });
+  sSel.addEventListener("change", () => { storeSet("cmp-strategy", sSel.value); hidden = new Set(); render(); });
+  pSel.addEventListener("change", () => { storeSet("cmp-price", pSel.value); render(); });
+  document.getElementById("show-all").addEventListener("click", () => { hidden = new Set(); renderLegend(); renderShown(); });
+  document.getElementById("generated").textContent =
+    `Laget av run_optimisation.py og run_rule_comparison_report.py fra ${DATA.runs.length} kjøring${DATA.runs.length === 1 ? "" : "er"}. Kostnadene er grunnverdiene i config/economics, med ${nb(RATE * 100, 1)} % real diskonteringsrente.`;
+  let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { landscape(); renderWeight(); renderTreatments(); }, 150); });
+  render();
+}
+init();
+</script>
+</body>
+</html>

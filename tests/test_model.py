@@ -9,6 +9,7 @@ from pandas.testing import assert_frame_equal
 from aquaculture_model import ModelConfig, run_simulation, detect_cycles, validate_cycles
 from aquaculture_model.constraints import validate_initial_conditions, constraint_status
 from aquaculture_model.growth import tgc_weight_next
+from aquaculture_model.table_growth import weekly_table_growth
 from aquaculture_model.io import load_site_data
 from aquaculture_model.mortality import baseline_weekly_mortality
 from aquaculture_model.treatments import _coverage_from_note, treatment_events, aggregate_treatment_effect
@@ -82,8 +83,8 @@ def test_treatment_growth_penalty_and_one_week_carryover(method, delta):
     first = result.iloc[0]
     assert first.actual_gain_g == pytest.approx(first.potential_gain_g * (1 - .5 * 4 / 7))
     second = result.iloc[1]
-    penalized = tgc_weight_next(second.weight_start_g, 10, 2.5 + delta, 14) - second.weight_start_g
-    reference = tgc_weight_next(second.weight_start_g, 10, 2.5, 14) - second.weight_start_g
+    penalized = weekly_table_growth(second.weight_start_g, second.temperature_c, cfg, rate_factor=(2.5 + delta) / 2.5)[0]
+    reference = weekly_table_growth(second.weight_start_g, second.temperature_c, cfg)[0]
     assert second.actual_gain_g == pytest.approx(second.potential_gain_g * (.5 + .5 * penalized/reference))
     assert result.iloc[2].actual_gain_g == result.iloc[2].potential_gain_g
 

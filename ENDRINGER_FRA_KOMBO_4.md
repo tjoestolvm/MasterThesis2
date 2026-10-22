@@ -35,6 +35,14 @@ Sjekket automatisk: 309 tall, ingen mangler. Nøkkeltallene står øverst. Glide
   - Under hver graf står optimum for alle prisene.
 - Begge er lenket fra den økonomiske rapporten.
 
+## 5b. Side: optimum mot faste regler
+- **`rule_comparison_report.html`** (`python run_rule_comparison_report.py`, etter `run_optimisation.py`): filter for lokalitet og syklus, strategi og laksepris (standard 115 kr/kg).
+- Den optimale regelen sammenlignes med faste regler bestemt på forhånd:
+  - én teknologi (åpen, nedsenkbar, semi-lukket): hver slaktevekt i rutenettet, 3–5,5 kg i steg på 250 g;
+  - to faser: Aksels strategier fra Kombo, overføring ved 700, 1 000, 1 500 eller 2 000 g og slakt ved 5 kg.
+- Innhold: sammendrag med EAV tapt mot optimum, hele regnskapet fra nøkkeltallene med én kolonne per regel, EAV for alle regler (kurve eller varmekart med optimum og Aksels regler markert), vekst over tid og lusebehandlinger per regel. Kostnadene er grunnverdiene.
+- `run_economic_report.py` har fått `build_meta()`, som begge rapportene bruker.
+
 ## 6. Uavklarte behandlinger og semi-lukket
 Se README (gjelder alle kombo-versjonene).
 
@@ -50,4 +58,5 @@ python run_optimisation.py      # alle åtte syklusene, deretter Monte Carlo
 python run_economic_report.py   # outputs/economics/economic_report.html
 python run_parameter_report.py  # outputs/economics/parameter_report.html
 python run_price_optimum_report.py  # outputs/economics/price_optimum_report.html
+python run_rule_comparison_report.py  # outputs/economics/rule_comparison_report.html
 ```

@@ -60,14 +60,17 @@ def daily_growth_percent(weight_g, temperature_c, cfg):
     return float(np.interp(temperature_c, temps, curve))
 
 
-def weekly_table_growth(weight_g, temperature_c, cfg):
-    """Seven daily updates at the supplied weekly temperature, plus boundary audit."""
+def weekly_table_growth(weight_g, temperature_c, cfg, rate_factor=1.0):
+    """Seven daily updates at the supplied weekly temperature, plus boundary audit.
+
+    rate_factor scales the daily rate (post-treatment growth loss, growth.recovery_rate_factor).
+    """
     weights, temps, _, _ = load_growth_table(cfg.growth_table_path)
     w = float(weight_g)
     weight_outside = False
     for _ in range(7):
         weight_outside |= w < weights[0] or w > weights[-1]
-        w *= 1 + daily_growth_percent(w, temperature_c, cfg) / 100
+        w *= 1 + rate_factor * daily_growth_percent(w, temperature_c, cfg) / 100
     return w - weight_g, dict(
         growth_temperature_outside_table=temperature_c < temps[0] or temperature_c > temps[-1],
         growth_weight_outside_table=bool(weight_outside),

@@ -45,7 +45,10 @@ class ModelConfig:
     # (2021), Appendix B, 100-5500 g and 5-15 C. The 2012 table remains for provenance.
     growth_table_path: str = "data/growth/skretting_fosund2021_sgr.csv"
     growth_table_boundary_policy: str = "clamp"  # "clamp" is an explicit scenario assumption
-    # Reference coefficients ONLY for mapping published treatment delta-TGC losses.
+    # Reference TGC for converting the published delta-TGC losses into a fixed share of the
+    # Skretting daily rate kept the week after treatment: (tgc_base + delta) / tgc_base
+    # (user decision 2026-10-21). temperature_cap_c is no longer used by the growth engine
+    # (only by the legacy TGC curve and the archived Naveide model).
     tgc_base: float = 2.5
     temperature_cap_c: float = 14.0
 

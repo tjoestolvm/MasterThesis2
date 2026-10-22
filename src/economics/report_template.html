@@ -149,7 +149,7 @@ input[type=text] { font: inherit; font-size: 15px; color: var(--ink); background
     <div>
       <h1>Optimal slakt og overføring per strategi</h1>
       <p class="subtitle" id="subtitle"></p>
-      <p class="subtitle"><a href="stage1_report.html" style="color:var(--accent)">Steg 1: lusebelastning og lokalitetens egenskaper →</a> &nbsp; <a href="price_optimum_report.html" style="color:var(--accent)">Optimum etter pris →</a> &nbsp; <a href="parameter_report.html" style="color:var(--accent)">Parametere og kostnader →</a></p>
+      <p class="subtitle"><a href="stage1_report.html" style="color:var(--accent)">Steg 1: lusebelastning og lokalitetens egenskaper →</a> &nbsp; <a href="rule_comparison_report.html" style="color:var(--accent)">Optimum mot faste regler →</a> &nbsp; <a href="price_optimum_report.html" style="color:var(--accent)">Optimum etter pris →</a> &nbsp; <a href="parameter_report.html" style="color:var(--accent)">Parametere og kostnader →</a></p>
     </div>
     <div class="filters">
       <label class="field">Lokalitet og syklus <select id="run"></select></label>
@@ -167,7 +167,8 @@ input[type=text] { font: inherit; font-size: 15px; color: var(--ink); background
     <p class="note" id="keyfig-missing"></p>
     <p class="note"><b>Break-even:</b> laveste laksepris som gir null i resultat for den optimale regelen. Udiskontert gir null i regnskapet for syklusen, nåverdi (LCOP) gir null NPV. Margin og tålt prisfall er regnet mot LCOP. Den optimale regelen er valgt for å gi høyest EAV ved valgt pris, ikke lavest break-even.
     <b>FCR:</b> biologisk FCR er fôr ÷ all tilvekst, også tilveksten til fisk som senere dør. Økonomisk FCR er fôr ÷ netto produksjon (slaktet minus utsatt biomasse). Den økonomiske er høyere fordi fôret til død fisk ikke blir solgt. Fôret er regnet med fast biologisk FCR 1,25 kg fôr per kg tilvekst (kombo 4: Skretting-tabellens vektavhengige FCR, 0,81 ved 100 g til 1,35 ved 5,5 kg). Det gir en økonomisk FCR nær næringens 1,30 (Fiskeridirektoratet, lønnsomhetsundersøkelsen 2024).
-    <b>Tid:</b> fase 1 er tiden i semi-lukket postsmoltenhet fram til overføring, og fase 2 er tiden etter overføring fram til slakt. Brakklegging kommer etter slakt.</p>
+    <b>Tid:</b> fase 1 er tiden i semi-lukket postsmoltenhet fram til overføring, og fase 2 er tiden etter overføring fram til slakt. Brakklegging kommer etter slakt.
+    <b>Fôringsdøgn</b> er produksjonsdøgnene minus fastedøgnene. Fastedøgn er et snitt per fisk: en lusebehandling gir 4 døgn fasting for den delen av fisken som behandles (fôrbehandling 0), overføring og slakt gir 3 døgn for hele fiskegruppen, og faller de i samme uke gjelder den lengste fastingen.</p>
   </section>
 
   <section class="card">
@@ -687,10 +688,10 @@ function renderTreatments() {
   const unit = DATA.meta.treatments.cost_per_cage * MULT.treatments;
   document.getElementById("mort-days").textContent = nb(DATA.meta.treatments.types[0].mortality_days);
   document.getElementById("treat-type-table").innerHTML =
-    `<thead><tr><th>Type</th><th class="left">Hva det er</th><th>Fastedøgn</th><th>Redusert vekst uka etter (ΔTGC)</th>
+    `<thead><tr><th>Type</th><th class="left">Hva det er</th><th>Fastedøgn</th><th>Lavere vekstrate uka etter</th>
       <th>Ekstra dødelighet</th><th>Kostnad per behandlet merd</th>${S.map(s => `<th>${s.label}</th>`).join("")}</tr></thead><tbody>` +
     (used.length ? used : DATA.meta.treatments.types.slice(0, 1)).map(t => `<tr><td><span class="name"><span class="swatch" style="background:${t.color}"></span>${t.label}</span></td>
-      <td class="left">${t.text}</td><td>${nb(t.fasting_days, 0)}</td><td>${nb(t.delta_tgc, 3)}</td>
+      <td class="left">${t.text}</td><td>${nb(t.fasting_days, 0)}</td><td>${t.growth_loss ? `${pct(t.growth_loss, 1)} <span class="sub">(ΔTGC ${nb(t.delta_tgc, 3)})</span>` : "–"}</td>
       <td>${t.mortality_share == null ? "ikke lagt inn (ukjent)" : pct(t.mortality_share, 2)}</td><td>${nb(unit)} kr</td>
       ${S.map(s => `<td>${counts[s.id][t.id] || 0}</td>`).join("")}</tr>`).join("") + "</tbody>";
 }
@@ -1029,6 +1030,10 @@ function renderKeyFigures(run, pr, S) {
   h += row("Fase 2: etter overføring", F.map(f => one(f.s.nursery_weeks > 0 ? duration(f.s.growout_weeks) : "–")));
   h += row("Slakt", F.map(f => one(fmtDate(f.s.harvest_date))));
   h += row("Total produksjonstid", F.map(f => one(duration(f.s.production_weeks))));
+  h += row("Fôringsdøgn (dager uten fasting)", F.map(f => one(f.s.feeding_days == null ? "–" : `${nb(f.s.feeding_days, 0)} av ${nb(7 * f.s.production_weeks)} døgn`)));
+  h += row("Fastedøgn per fisk i snitt", F.map(f => one(f.s.fasting_days == null ? "–" : nb(f.s.fasting_days, 1))), "", true);
+  h += row("herav lusebehandling", F.map(f => one(f.s.fasting_days == null ? "–" : nb(f.s.fasting_days_treatment, 1))), "", true);
+  h += row("herav overføring og slakt", F.map(f => one(f.s.fasting_days == null ? "–" : nb(f.s.fasting_days - f.s.fasting_days_treatment, 1))), "", true);
   h += row("Brakklegging", F.map(f => one(duration(f.s.fallow_weeks))));
   h += row("Total syklus", F.map(f => one(`<b>${duration(f.s.production_weeks + f.s.fallow_weeks)}</b>`)));
   h += row("Uker under 5 °C / over 15 °C", F.map(f => one(`${f.s.temperature_below_table_weeks} / ${f.s.temperature_above_table_weeks}`)));
