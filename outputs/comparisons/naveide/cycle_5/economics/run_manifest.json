@@ -1,10 +1,10 @@
 {
   "status": "complete",
-  "finished_utc": "2026-10-22T11:52:22.477740+00:00",
+  "finished_utc": "2026-10-22T12:22:49.912505+00:00",
   "site": "naveide",
   "cycle_id": 5,
-  "biology_manifest_sha256": "7f1e70c4260613599369a60cf6814643d14be40a50eaee665decae2168481539",
-  "economic_input_sha256": "ba8e5c1e4e5e2d83cbe36051cee7c49a76948edac914cce7b1f4fdfe669989a0",
+  "biology_manifest_sha256": "529b1c87c683c5d87cbccec0f538eb06a26a106bfab09bc06aa662c0f06535a5",
+  "economic_input_sha256": "96a8b6a60da8523a6527ce5528eefbe26d1e2919ce5eeba7a6800d8bdbbbdea4",
   "parameter_sha256": {
     "shared.json": "c50719f8796410d38486f48ff79b2072ec8440afd219d09c8757b3cea0733f99",
     "technologies.json": "36da1d582da865922655a771a9763df875ad176abd78a4e30f6ed922c5400ad9",

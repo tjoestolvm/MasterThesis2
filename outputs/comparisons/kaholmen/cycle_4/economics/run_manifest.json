@@ -1,10 +1,10 @@
 {
   "status": "complete",
-  "finished_utc": "2026-10-22T11:52:31.899759+00:00",
+  "finished_utc": "2026-10-22T12:22:58.589588+00:00",
   "site": "kaholmen",
   "cycle_id": 4,
-  "biology_manifest_sha256": "f74c64eaf921d2a0739c79d6c496b8a67d5f4d93a11321b2a9d3b3fa409eab7e",
-  "economic_input_sha256": "55ce813527f728205ec66d65d6316e32bd7662143fb52916be03842b82acd93a",
+  "biology_manifest_sha256": "ff06cee0c8ae4e39e94b871f95c3a44bbe5405bff24fc98b11281c6d2314e65f",
+  "economic_input_sha256": "79de73c6820b1683347f78a34aca87fa3a396de39a769f1405f8a413b7825257",
   "parameter_sha256": {
     "shared.json": "c50719f8796410d38486f48ff79b2072ec8440afd219d09c8757b3cea0733f99",
     "technologies.json": "36da1d582da865922655a771a9763df875ad176abd78a4e30f6ed922c5400ad9",

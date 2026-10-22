@@ -52,11 +52,11 @@ class ModelConfig:
     # Source-table FFbio columns are preserved for provenance, not applied.
     fcr: float = 1.25
 
-    # Background mortality: mean baseline mortality of 4.8 dead per 1,000 fish per month in
-    # Norwegian salmon farming, 2014-2019 (Oliveira et al. 2021), compounded over the 78-week
-    # reference period (546 days = 17.9 months): 8.3%.
-    baseline_monthly_mortality: float = 0.0048
-    baseline_cycle_mortality: float = 1 - (1 - 0.0048) ** (78 * 7 / (365.25 / 12))
+    # Background mortality: mean mortality in months without non-medicinal lice treatments,
+    # 4.48 dead per 1,000 fish per month (Oliveira et al. 2021, Table 1; months above 2% excluded),
+    # compounded over the 78-week reference period (546 days = 17.9 months): 7.7%.
+    baseline_monthly_mortality: float = 0.00448
+    baseline_cycle_mortality: float = 1 - (1 - 0.00448) ** (78 * 7 / (365.25 / 12))
     mortality_reference_weeks: int = 78
     # Constant weekly risk, as the baseline in Walde et al. (2023); real mortality is higher after sea
     # transfer and towards harvest (Bang Jensen et al. 2020; Oliveira et al. 2021). "smooth_u" kept as option.

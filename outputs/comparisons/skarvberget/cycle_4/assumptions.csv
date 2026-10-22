@@ -10,6 +10,6 @@ Cage volume (m³),60806,60806,60000,60000 → 60806
 Density ceiling (kg/m³),25,25,45,45 → 25
 Fish-count ceiling per cage,200000,200000,200000,600000 → 200000
 Temperature depth (m),1–15,15–30,35–35,35–35 → 1–15
-Background loss reference (78 weeks),8.26917%,8.26917%,2%,2% → 8.26917%
+Background loss reference (78 weeks),7.73862%,7.73862%,2%,2% → 7.73862%
 Treatment removal,None,Keeps R^0.5 of eligible lice weeks (R = lice exposure at depth),All eligible lice weeks,All eligible lice weeks in nursery; none in open stage
 Transfer weight (kg),Not applicable,Not applicable,Not applicable,1
