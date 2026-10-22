@@ -95,6 +95,9 @@ def treatment_events(row: pd.Series, cfg: ModelConfig) -> list[dict]:
                 if len(kinds) == 1 and None not in kinds:
                     category = kinds.pop()
                     reason = ""
+        if event["method"] == "bath" and category in ("hydrogen_peroxide", "medicinal"):
+            # Growth loss of the bath product (Walde et al. 2023, Table 2).
+            event["delta_tgc"] = float(getattr(cfg, f"delta_tgc_{category}"))
         if event.get("assumed_mechanical"):
             reason = "unsupported_or_missing_method"
         if category == "unresolved":

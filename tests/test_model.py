@@ -63,27 +63,28 @@ def test_multiple_treatments_keep_records_and_max_overlap():
     assert len(events) == 3
     effect = aggregate_treatment_effect(events, cfg)
     assert effect["coverage"] == 1
-    assert effect["post_delta_tgc"] == -.415
-    assert effect["fasting_days"] == 4
+    assert effect["post_delta_tgc"] == cfg.delta_tgc_thermal
+    assert effect["fasting_days"] == cfg.fasting_days_thermal
     # Third event has no scope: counted as part of the site (user decision 2026-10-20).
     assert events[-1]["coverage"] == cfg.partial_site_coverage and events[-1]["assumed_coverage"]
 
 
-@pytest.mark.parametrize("method,delta", [
-    ("termisk behandling", -.415), ("mekanisk behandling", -.395),
-    ("ferskvannsbehandling", -.365), ("badebehandling", -.365),
+@pytest.mark.parametrize("method,effect", [
+    ("termisk behandling", "thermal"), ("mekanisk behandling", "mechanical"),
+    ("ferskvannsbehandling", "freshwater"), ("badebehandling", "bath"),
 ])
-def test_treatment_growth_penalty_and_one_week_carryover(method, delta):
+def test_treatment_growth_penalty_and_one_week_carryover(method, effect):
     cfg = ModelConfig()
+    delta, fasting = getattr(cfg, f"delta_tgc_{effect}"), getattr(cfg, f"fasting_days_{effect}")
     data = weekly([False] * 3)
     data.loc[0, "intervention_count"] = 1
     data.loc[0, "intervention_methods"] = method
     data.loc[0, "intervention_notes"] = "Antall merder: 4"
     result = run_simulation(data, cfg)
     first = result.iloc[0]
-    assert first.actual_gain_g == pytest.approx(first.potential_gain_g * (1 - .5 * 4 / 7))
+    assert first.actual_gain_g == pytest.approx(first.potential_gain_g * (1 - .5 * fasting / 7))
     second = result.iloc[1]
-    penalized = weekly_table_growth(second.weight_start_g, second.temperature_c, cfg, rate_factor=(2.5 + delta) / 2.5)[0]
+    penalized = weekly_table_growth(second.weight_start_g, second.temperature_c, cfg, rate_factor=(cfg.tgc_base + delta) / cfg.tgc_base)[0]
     reference = weekly_table_growth(second.weight_start_g, second.temperature_c, cfg)[0]
     assert second.actual_gain_g == pytest.approx(second.potential_gain_g * (.5 + .5 * penalized/reference))
     assert result.iloc[2].actual_gain_g == result.iloc[2].potential_gain_g

@@ -132,7 +132,7 @@ def treatment_meta(params):
     out = []
     for tid, (label, color, text, effect, mortality) in TREATMENT_TYPES.items():
         days = getattr(cfg, f"fasting_days_{effect}")
-        delta = getattr(cfg, f"delta_tgc_{effect}")
+        delta = getattr(cfg, f"delta_tgc_{tid}", getattr(cfg, f"delta_tgc_{effect}"))  # baths by product
         loss = (None if mortality is None else
                 1 - math.exp(-cfg.treatment_mortality_days * getattr(cfg, f"mortality_daily_{mortality}")))
         out.append(dict(id=tid, label=label, color=color, text=text, fasting_days=days, delta_tgc=delta,

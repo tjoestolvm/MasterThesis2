@@ -171,8 +171,8 @@ def main():
     methods = [("Termisk", c.fasting_days_thermal, c.delta_tgc_thermal, c.mortality_daily_thermal),
                ("Mekanisk", c.fasting_days_mechanical, c.delta_tgc_mechanical, c.mortality_daily_mechanical),
                ("Ferskvann", c.fasting_days_freshwater, c.delta_tgc_freshwater, c.mortality_daily_freshwater),
-               ("Bad med hydrogenperoksid", c.fasting_days_bath, c.delta_tgc_bath, c.mortality_daily_hydrogen_peroxide),
-               ("Bad med legemiddel", c.fasting_days_bath, c.delta_tgc_bath, c.mortality_daily_medicinal),
+               ("Bad med hydrogenperoksid", c.fasting_days_bath, c.delta_tgc_hydrogen_peroxide, c.mortality_daily_hydrogen_peroxide),
+               ("Bad med legemiddel (og bad med ukjent middel)", c.fasting_days_bath, c.delta_tgc_medicinal, c.mortality_daily_medicinal),
                ("Fôrbehandling", getattr(c, "fasting_days_feed", 0.0), getattr(c, "delta_tgc_feed", 0.0), getattr(c, "mortality_daily_feed", 0.0))]
     rows = [[m, f"{nb(f, 0)} døgn", f"{nb(100 * (1 - recovery_rate_factor(d, c)), 1)} % ({nb(d, 3)})" if d < 0 else "–", f"{nb(1e4 * mr, 2)}", f"{nb(100 * (1 - (1 - mr) ** c.treatment_mortality_days), 2)} %"] for m, f, d, mr in methods]
     rules = ("<ul>"
@@ -182,7 +182,7 @@ def main():
              f"<li><b>Kostnad:</b> {nb(shared['treatment_cost_nok_per_cage_treatment']['value'])} kr per behandlet merd per behandlingsuke.</li>"
              "<li><b>Per teknologi:</b> åpen merd beholder alle rapporterte behandlinger; nedsenkbar beholder andelen R<sup>0,5</sup> av avlusingene, der R er smittepresset i dybden 15–30 m mot 1–15 m; semi-lukket har aldri behandlinger.</li></ul>")
     sections.append(card("behandlinger", "Lusebehandlinger",
-                         "Virkning per metode. Uka etter behandlingen vokser den behandlede delen med Skrettings daglige vekstrate ganget med (2,5 + ΔTGC) / 2,5, der ΔTGC er fra Walde mfl. (2022). Ekstra dødelighet virker på fisken i merdene som behandles.",
+                         "Virkning per metode. Fasting i døgnene før behandlingen og ΔTGC er fra Walde mfl. (2023, tabell 2). Uka etter behandlingen vokser den behandlede delen med Skrettings daglige vekstrate ganget med (2,8 + ΔTGC) / 2,8, der 2,8 er TGC-en Walde måler endringen mot. Ekstra dødelighet virker på fisken i merdene som behandles.",
                          table(["Metode", "Fasting", "Lavere vekstrate uka etter (ΔTGC)", "Ekstra daglig dødelighet (per 10 000)", f"Tap over {nb(c.treatment_mortality_days)} døgn"],
                                rows, num_cols=(1, 2, 3, 4)) + rules))
 

@@ -91,7 +91,7 @@ def test_multi_site_replay_keys_and_shared_biology(tmp_path):
     _, _, weekly, summary, configs = compare_localities(tmp_path, setups)
     assert len(summary) == 2 and len(weekly) == 6
     assert not summary.duplicated(["locality_id", "cycle_id"]).any()
-    assert configs["42"].tgc_base == configs["43"].tgc_base == 2.5
+    assert configs["42"].tgc_base == configs["43"].tgc_base == 2.8
     assert summary.mean_weight_at_observed_fallow_kg.nunique() == 1
     assert set(weekly.fish_per_cage.round(0)) != set()
 

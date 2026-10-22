@@ -21,10 +21,10 @@ def tgc_weight_next(
 def recovery_rate_factor(post_delta_tgc, cfg: ModelConfig) -> float:
     """Share of the Skretting daily rate kept in the week after a treatment.
 
-    User decision 2026-10-21: Walde et al.'s (2022) one-week TGC reduction is applied as a
-    fixed relative reduction of the table rate, (tgc_base + delta) / tgc_base, e.g. thermal
-    (2.5 - 0.415) / 2.5 = 0.834. Before, the same ratio came from the TGC formula at the fish's
-    weight and capped temperature (0.828-0.833 for thermal); results differ by < 0.01 kr/kg.
+    User decisions 2026-10-21 and 2026-10-22: Walde et al.'s (2023, Table 2) one-week TGC
+    change is applied as a fixed relative reduction of the table rate,
+    (tgc_base + delta) / tgc_base, e.g. thermal (2.8 - 0.956) / 2.8 = 0.659. Until 2026-10-20
+    the ratio came from a TGC curve at the fish's weight and capped temperature.
     """
     if post_delta_tgc >= 0.0 or cfg.tgc_base <= 0.0:
         return 1.0

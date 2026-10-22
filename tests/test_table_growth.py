@@ -49,9 +49,9 @@ def test_table_recovery_scales_daily_rate_and_fasting():
     from aquaculture_model.growth import recovery_rate_factor
     new=config()
     args=dict(post_coverage=.4,post_delta_tgc=-.415,coverage=.5,fasting_days=4,additional_fasting_days=3)
-    assert recovery_rate_factor(-.415,new)==pytest.approx((2.5-.415)/2.5)
+    assert recovery_rate_factor(-.415,new)==pytest.approx((new.tgc_base-.415)/new.tgc_base)
     reference=weekly_table_growth(1000,12,new)[0]
-    recovery=weekly_table_growth(1000,12,new,rate_factor=(2.5-.415)/2.5)[0]
+    recovery=weekly_table_growth(1000,12,new,rate_factor=(new.tgc_base-.415)/new.tgc_base)[0]
     expected=(.6+.4*recovery/reference)*(.5*4/7+.5*3/7)
     new_p,new_a=weekly_growth_g(1000,12,new,**args)
     assert new_a/new_p==pytest.approx(expected)

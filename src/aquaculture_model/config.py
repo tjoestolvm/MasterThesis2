@@ -45,11 +45,12 @@ class ModelConfig:
     # (2021), Appendix B, 100-5500 g and 5-15 C. The 2012 table remains for provenance.
     growth_table_path: str = "data/growth/skretting_fosund2021_sgr.csv"
     growth_table_boundary_policy: str = "clamp"  # "clamp" is an explicit scenario assumption
-    # Reference TGC for converting the published delta-TGC losses into a fixed share of the
-    # Skretting daily rate kept the week after treatment: (tgc_base + delta) / tgc_base
-    # (user decision 2026-10-21). temperature_cap_c is no longer used by the growth engine
+    # Baseline TGC against which Walde et al. (2023, Table 2) measure the growth change after
+    # treatment. The Skretting daily rate kept the week after treatment is
+    # (tgc_base + delta) / tgc_base (user decisions 2026-10-21 and 2026-10-22), e.g. thermal
+    # (2.8 - 0.956) / 2.8 = 0.659. temperature_cap_c is no longer used by the growth engine
     # (only by the legacy TGC curve and the archived Naveide model).
-    tgc_base: float = 2.5
+    tgc_base: float = 2.8
     temperature_cap_c: float = 14.0
 
     # Feed per kg biomass gain. "table": the growth table's weight-dependent FCR
@@ -65,21 +66,27 @@ class ModelConfig:
     mortality_reference_weeks: int = 78
     mortality_profile: str = "smooth_u"  # "smooth_u" or "constant"
 
-    # Treatment assumptions. Days without feed are intentionally explicit
-    # so they can be replaced by better method-specific evidence later.
-    fasting_days_thermal: float = 4.0
-    fasting_days_mechanical: float = 4.0
-    fasting_days_freshwater: float = 4.0
-    fasting_days_bath: float = 4.0
+    # Days without feed before a treatment: Walde et al. (2023, Table 2), 5 days for every
+    # method (mean 5.6 in their data); user decision 2026-10-22, was 4 (unsourced).
+    fasting_days_thermal: float = 5.0
+    fasting_days_mechanical: float = 5.0
+    fasting_days_freshwater: float = 5.0
+    fasting_days_bath: float = 5.0
     # In-feed treatment (fôrbehandling, e.g. emamectin benzoate; user decision 2026-10-20):
     # medicated feed without crowding or handling, so no fasting, growth loss or added mortality.
     fasting_days_feed: float = 0.0
 
-    # One-week post-treatment TGC reductions.
-    delta_tgc_thermal: float = -0.415
-    delta_tgc_mechanical: float = -0.395
-    delta_tgc_freshwater: float = -0.365
-    delta_tgc_bath: float = -0.365
+    # Change in TGC in the seven days after treatment, measured against the growth rate before
+    # fasting: Walde et al. (2023, Table 2), user decision 2026-10-22. The earlier values
+    # (-0.415/-0.395/-0.365, Walde et al. 2022) were regression contrasts to the medicinal bath,
+    # not absolute effects. Baths take the value of their product; a bath whose product cannot
+    # be identified takes the smaller (medicinal) value.
+    delta_tgc_thermal: float = -0.95581
+    delta_tgc_mechanical: float = -0.92332
+    delta_tgc_freshwater: float = -0.88385
+    delta_tgc_hydrogen_peroxide: float = -0.56656
+    delta_tgc_medicinal: float = -0.36908
+    delta_tgc_bath: float = -0.36908
     delta_tgc_feed: float = 0.0
 
     # Unknown "parts of site" treatment coverage.

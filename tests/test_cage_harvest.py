@@ -60,7 +60,7 @@ def test_harvest_and_treatment_fasting_overlap_without_double_counting():
     x['intervention_count']=1
     x['intervention_methods']='termisk'
     x['intervention_notes']='hele lokaliteten'
-    cfg = config(cages=1,initial_fish=100,initial_weight_g=5430)
+    cfg = config(cages=1,initial_fish=100,initial_weight_g=5450)
     r,_ = run_operational(x,cfg)
     control = run_simulation(x,cfg,stop_at_harvest=False,stop_at_constraint=False)
     assert r.harvest_cage_count.iloc[0]==1

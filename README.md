@@ -101,3 +101,11 @@ See [the documentation index](docs/README.md) for current specifications, eviden
 - TGC-formelen og temperaturtaket på 14 °C brukes ikke lenger i vekstmodellen. Prosentene bygger fortsatt på Walde mfl. (2022), siden Skretting-tabellen ikke har data om behandlinger.
 - Testet på alle 8 syklusene og alle strategiene: ingen endring i slakteuke, LCOP endres med under 0,01 kr/kg, og optimal regel er lik.
 - Koden: `src/aquaculture_model/growth.py` (`recovery_rate_factor`), `table_growth.py` (`rate_factor`). Testene er oppdatert.
+
+## Endring 22.10.2026: parametere for lusebehandling fra Walde mfl. (2023)
+
+- **Vekstreduksjon uka etter behandling:** ΔTGC fra Walde mfl. (2023, tabell 2), målt som absolutt endring i TGC de sju døgnene etter behandling mot TGC 2,8: termisk −0,956, mekanisk −0,923, ferskvann −0,884, bad med hydrogenperoksid −0,567, bad med legemiddel −0,369. Bad der midlet ikke kan bestemmes, får legemiddelverdien. Skrettings daglige rate ganges med (2,8 + ΔTGC)/2,8: 0,659 (termisk), 0,670 (mekanisk), 0,684 (ferskvann), 0,798 (hydrogenperoksid) og 0,868 (legemiddel). Behandlet fisk mister altså rundt en tredjedel av ukens vekst etter termisk, mekanisk og ferskvann.
+- **Før:** −0,415 / −0,395 / −0,365 mot TGC 2,5 (Walde mfl. 2022). Dette var regresjonskontraster mot legemiddelbad, ikke absolutte effekter, og ga om lag halvparten av vekttapet.
+- **Fasting før behandling:** 5 døgn for alle metoder (Walde mfl. 2023, snitt 5,6 i dataene). Før 4 døgn uten kilde. Fôrbehandling har fortsatt 0.
+- **Dødeligheten etter behandling** var allerede fra Walde mfl. (2023, tabell 2) og er uendret. Reglene for uavklarte behandlinger fra 20.10 gjelder fortsatt (uavklart metode som mekanisk; bad med ukjent middel får vekstreduksjon som legemiddelbad og dødelighet som mekanisk).
+- Samme verdier som Tjøstolv la inn i `main` 22.10 (commit c0426bd). Koden: `config.py`, `treatments.py` (vekstreduksjon etter badmiddel), `run_economic_report.py` og `run_parameter_report.py`. Testene leser verdiene fra konfigurasjonen. Resultatene er kjørt på nytt.
