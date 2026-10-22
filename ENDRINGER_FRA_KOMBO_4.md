@@ -43,6 +43,15 @@ Sjekket automatisk: 309 tall, ingen mangler. Nøkkeltallene står øverst. Glide
 - Innhold: sammendrag med EAV tapt mot optimum, hele regnskapet fra nøkkeltallene med én kolonne per regel, EAV for alle regler (kurve eller varmekart med optimum og Aksels regler markert), vekst over tid og lusebehandlinger per regel. Kostnadene er grunnverdiene.
 - `run_economic_report.py` har fått `build_meta()`, som begge rapportene bruker.
 
+## 5c. Stokastisk partielt budsjett mot åpen merd
+- Etter Walde mfl. (2023): for hver strategi bare postene som skiller den fra åpen merd på samme lokalitet og i samme syklus, med kostnadene trukket 10 000 ganger. Biologien holdes fast (beslutning 22.10.2026), så bare kostnadene er usikre.
+- Fordeling: trekant rundt grunnverdien (topp i 1). ±20 % for tall fra Fiskeridirektoratet (fôr, smolt, slakt og frakt, annen drift, lønn), ±50 % for capex og antakelser (lusebehandling, overføring, vedlikehold og energi). Jevn fordeling med samme grenser som følsomhet. Samme trekk for alle strategiene. Innstillinger under `partial_budget` i `config/optimisation.json`.
+- Enhet: EAV, mill. kr per år. Hver post er gjort om til per år over sin egen syklus, så postene summerer nøyaktig til ΔEAV.
+- Regelen velges på forhånd (optimum ved grunnverdiene og valgt pris), for både strategien og åpen merd. Beste regel per trekk vises som følsomhet.
+- Utdata: `partial_budget.json` per syklus (`src/optimisation/partial_budget.py`, kjøres av `run_monte_carlo.py` og `run_optimisation.py`), og siden `partial_budget_report.html` (`python run_partial_budget_report.py`): oversikt over P(bedre enn åpen merd) for alle syklusene, budsjettabell, boksplott, tornado (standardiserte regresjonskoeffisienter) og break-even per kostnadsfaktor.
+- Den gamle Monte Carlo-seksjonen (50–150 %, jevn) i den økonomiske rapporten er uendret.
+- Tester: `tests/test_partial_budget.py`.
+
 ## 6. Uavklarte behandlinger og semi-lukket
 Se README (gjelder alle kombo-versjonene).
 
@@ -59,4 +68,5 @@ python run_economic_report.py   # outputs/economics/economic_report.html
 python run_parameter_report.py  # outputs/economics/parameter_report.html
 python run_price_optimum_report.py  # outputs/economics/price_optimum_report.html
 python run_rule_comparison_report.py  # outputs/economics/rule_comparison_report.html
+python run_partial_budget_report.py  # outputs/economics/partial_budget_report.html (etter run_monte_carlo.py)
 ```

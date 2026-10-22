@@ -23,5 +23,19 @@
     "draws": 10000,
     "seed": 20261015
   },
+  "partial_budget": {
+    "_comment": "Stochastic partial budget against open net pens (user decisions 2026-10-22, after Walde et al. 2023): biology held at the simulated values, only costs uncertain. Each factor's multiplier is drawn from a symmetric triangular distribution on [1 - h, 1 + h] (mode 1); h = 0.2 for costs from Fiskeridirektoratet (feed, smolts, harvest, other operating, labour; licence is 0 in this version), h = 0.5 for capex and for assumptions (treatments, transfer, maintenance and energy). The same draws for every strategy. Uniform distribution with the same bounds as sensitivity. Unit: EAV, MNOK per year.",
+    "baseline": "conventional_matched",
+    "distribution": "triangular",
+    "sensitivity_distribution": "uniform",
+    "draws": 10000,
+    "seed": 20261022,
+    "default_price_nok_per_kg_gutted": 115,
+    "ranges": {
+      "feed": 0.2, "smolts": 0.2, "harvest": 0.2, "other_operating": 0.2, "labour": 0.2, "licence": 0.2,
+      "capex_conventional": 0.5, "capex_submerged": 0.5, "capex_semi_closed": 0.5, "capex_site": 0.5,
+      "treatments": 0.5, "transfer": 0.5, "maintenance_energy": 0.5
+    }
+  },
   "max_extension_weeks": 52
 }

@@ -15,6 +15,7 @@ Writes outputs/optimisation/<site>/cycle_<N>/:
                        how each strategy's treatments are derived; read by run_economic_report.py
     monte_carlo.json, monte_carlo_draws.csv
                        cost uncertainty (run_monte_carlo.py)
+    partial_budget.json  stochastic partial budget against open net pens (run_monte_carlo.py)
     run_manifest.json  status, settings and input hashes
 """
 from datetime import datetime, timezone
@@ -33,7 +34,7 @@ from economics.parameters import value
 from optimisation.policy_grid import (build_context, describe_task, init_worker, key, lice_share, load_settings,
                                       num, optima, rules, PARAMETER_FILES)
 from optimisation import treatment_plan
-from run_monte_carlo import write_monte_carlo
+from run_monte_carlo import write_monte_carlo, write_partial_budget
 
 OUT = ROOT / "outputs/optimisation"
 
@@ -99,6 +100,7 @@ def run(site_key, cycle_id, processes, plan=None, plan_path=None):
               *sorted((ROOT / "src").rglob("*.py")), Path(__file__), ROOT / "run_monte_carlo.py",
               *([Path(plan_path).resolve()] if plan_path else [])]
     write_monte_carlo(output, grid, settings, r)
+    write_partial_budget(output, grid, settings, r)
     manifest.update(status="complete", finished_utc=datetime.now(timezone.utc).isoformat(), rules=len(points),
                     admissible=int(grid.admissible.sum()),
                     input_sha256={(str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p)): sha256(p) for p in inputs})

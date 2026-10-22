@@ -10,6 +10,8 @@ config/optimisation.json. Writes, in the same folder:
                             optimal and each strategy is best, per price and strategy
     monte_carlo_draws.csv   the cost multipliers of every draw and, at the default
                             price, each strategy's EAV with the fixed and the re-optimised rule
+    partial_budget.json     stochastic partial budget of each strategy against open net pens
+                            ("partial_budget" settings; optimisation.partial_budget)
 """
 from pathlib import Path
 import argparse
@@ -23,6 +25,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from economics.skeleton import FACTORS
 from economics.parameters import load_parameters, value
 from optimisation.cost_uncertainty import run as run_draws
+from optimisation import partial_budget
 from optimisation.policy_grid import load_settings, optima, PARAMETER_FILES
 
 OUT = ROOT / "outputs/optimisation"
@@ -44,6 +47,14 @@ def write_monte_carlo(output, grid, settings, r):
     return result
 
 
+def write_partial_budget(output, grid, settings, r):
+    prices = settings["price_grid_nok_per_kg_gutted"]
+    result = partial_budget.run(grid, prices, r, settings["partial_budget"], optima(grid, prices, r))
+    (output / "partial_budget.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")),
+                                                encoding="utf-8")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--site")
@@ -56,6 +67,7 @@ def main():
         output = OUT / site_key / f"cycle_{cycle_id}"
         grid = pd.read_csv(output / "grid.csv")
         result = write_monte_carlo(output, grid, settings, r)
+        budget = write_partial_budget(output, grid, settings, r)
         p0 = str(settings["default_price_nok_per_kg_gutted"])
         print(f"{site_key}, cycle {cycle_id}: {settings['cost_uncertainty']['draws']} draws")
         for sid, s in result["summary"][p0].items():
@@ -63,6 +75,11 @@ def main():
                 print(f"  {sid:28s} EAV at {p0} NOK/kg, fixed rule: median {s['fixed']['p50']:.1f}, "
                       f"90% interval {s['fixed']['p5']:.1f} to {s['fixed']['p95']:.1f}, P(loss) {s['p_loss_fixed']:.1%}, "
                       f"P(best strategy) {s['p_best_strategy']:.1%}")
+        pb = str(settings["partial_budget"]["default_price_nok_per_kg_gutted"])
+        for sid, s in (budget["summary"][pb] or {}).items():
+            if s:
+                print(f"  {sid:28s} vs open at {pb} NOK/kg: dEAV median {s['deav']['p50']:.1f}, "
+                      f"90% interval {s['deav']['p5']:.1f} to {s['deav']['p95']:.1f}, P(better) {s['p_better']:.1%}")
 
 
 if __name__ == "__main__":

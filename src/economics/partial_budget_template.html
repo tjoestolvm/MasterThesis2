@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partielt budsjett</title>
+<style>/*__STYLE__*/
+#overview td.cell { text-align: center; white-space: nowrap; }
+#overview td.cell b { display: block; font-size: 14px; }
+#overview td.cell span { font-size: 12px; color: var(--muted); }
+#overview td.hi { background: var(--ok-bg); color: var(--ok-ink); }
+#overview td.hi span { color: var(--ok-ink); }
+#overview td.mid { background: rgba(227, 165, 74, .22); }
+#overview td.lo { background: rgba(240, 122, 110, .22); }
+#budget td.lab { text-align: left; }
+#budget td.ind { padding-left: 26px; }
+#budget tr.grp td { background: var(--lane); font-weight: 700; text-align: left; }
+#budget tr.sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+#budget td .sub, #breakeven td .sub { display: block; }
+#budget th .sub { color: var(--head-ink); opacity: .75; font-weight: 400; font-size: 12px; display: block; }
+.tornados { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.tornados h3 { margin: 0 0 6px; }
+.pos { color: var(--pos); } .neg { color: var(--neg); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <h1>Partielt budsjett mot åpen merd</h1>
+      <p class="subtitle" id="subtitle"></p>
+      <p class="subtitle"><a href="economic_report.html" style="color:var(--accent)">Økonomisk rapport →</a> &nbsp; <a href="rule_comparison_report.html" style="color:var(--accent)">Optimum mot faste regler →</a> &nbsp; <a href="parameter_report.html" style="color:var(--accent)">Parametere og kostnader →</a></p>
+    </div>
+    <div class="filters">
+      <label class="field">Lokalitet og syklus <select id="run"></select></label>
+      <label class="field">Laksepris (kr/kg sløyd) <select id="price"></select></label>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>Metode</h2>
+    <p class="note" id="method"></p>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <section class="card">
+    <h2>Oversikt: slår strategien åpen merd? <span id="ov-price"></span></h2>
+    <p class="note">For hver lokalitet og syklus: sannsynligheten for at strategien gir høyere EAV enn åpen merd, P(ΔEAV &gt; 0), og median ΔEAV i mill. kr per år. Grønn: minst 90 %, gul: 50–90 %, rød: under 50 %. Klikk på en rad for å se budsjettet for syklusen.</p>
+    <div class="table-wrap"><table id="overview"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Partielt budsjett <span id="bud-title"></span></h2>
+    <p class="note">Hver post er forskjellen mot åpen merd i mill. kr per år (EAV). <b class="pos">+</b> er bedre enn åpen merd (mer inntekt eller lavere kostnad), <b class="neg">−</b> dårligere. Hovedtallet er ved grunnverdiene; i parentes 90 %-intervallet over kostnadstrekkene. Postene summerer til ΔEAV. Inntekten har ingen usikkerhet, fordi biologien og prisen holdes fast.</p>
+    <div class="table-wrap"><table id="budget"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Fordeling av ΔEAV mot åpen merd</h2>
+    <p class="note">Boks: 25–75 %, strek i boksen: median, linje: 5–95 %, rute: snitt. Stiplet tynn linje under er 5–95 % med jevn fordeling (følsomhet). Rød linje er null: til høyre for den er strategien bedre enn åpen merd.</p>
+    <div class="chart" id="chart-box"></div>
+    <div class="table-wrap" style="margin-top:14px"><table id="sens"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Hva avgjør forskjellen? (tornado)</h2>
+    <p class="note">Standardiserte regresjonskoeffisienter mellom hver kostnadsfaktor og ΔEAV over trekkene, som i Walde mfl. (2023), figur 3. En koeffisient på −0,8 betyr at ett standardavvik høyere faktor gir 0,8 standardavvik lavere ΔEAV. Negativ: dyrere faktor svekker strategien mot åpen merd. Positiv: dyrere faktor rammer åpen merd mest. Faktorer med |koeffisient| under 0,02 er utelatt.</p>
+    <div class="tornados" id="tornados"></div>
+  </section>
+
+  <section class="card">
+    <h2>Break-even: hvor mye kan en kostnad endres?</h2>
+    <p class="note">Hvor mye én kostnadsfaktor må endres (alle andre ved grunnverdien) før strategien og åpen merd gir lik EAV. For eksempel: «capex semi-lukket enhet +80 %» betyr at semi-lukket fortsatt er bedre enn åpen merd til capex er 80 % høyere enn grunnverdien. Et negativt tall betyr at faktoren må ned for at strategien skal slå åpen merd, eller, for poster der åpen merd har høyest kostnad (lusebehandling), hvor mye den må falle før fordelen forsvinner. <b class="neg">Rødt</b>: endringen ligger innenfor spennet faktoren trekkes fra, så konklusjonen kan snu innenfor usikkerheten vi har lagt inn. Bare endringer mellom −100 % og +500 % vises.</p>
+    <div class="table-wrap"><table id="breakeven"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Kostnadsfaktorer og spenn</h2>
+    <p class="note">Hver faktor ganger sin kostnadsgruppe. Vedlikehold av en teknologi følger både capex for teknologien og faktoren for vedlikehold og energi. Faktorene trekkes uavhengig av hverandre, og de samme trekkene brukes for alle strategiene og for åpen merd.</p>
+    <div class="table-wrap"><table id="ranges"></table></div>
+  </section>
+
+  <section class="card foot">
+    <strong>Les dette før du bruker tallene</strong>
+    <ul>
+      <li><b>Bare kostnadene er usikre.</b> Biologien (vekst, dødelighet, lusebehandlinger og slaktede kilo) er den simulerte, og lakseprisen er den valgte. Funnene er derfor betinget på biologien i syklusen og prisen.</li>
+      <li><b>Regelen velges på forhånd:</b> hver strategi, også åpen merd, bruker regelen med høyest EAV ved grunnverdiene og valgt pris. «Beste regel per trekk» i følsomhetstabellen lar regelen velges etter at kostnadene er kjent.</li>
+      <li><b>EAV</b> er nåverdien for én kohort fordelt som et årlig beløp over kohortens tid fra utsett til brakkleggingen er over. Hver post er gjort om til per år over sin egen syklus, så en kortere syklus gir høyere inntekt og kostnad per år.</li>
+      <li><b>Etterpåklokskap:</b> temperaturer og behandlinger er de som faktisk skjedde i syklusen.</li>
+      <li>Metode etter Walde, C.S., Jensen, B.B., Stormoen, M., Asche, F., Misund, B. og Pettersen, J.M. (2023). The economic impact of decreased mortality and increased growth associated with preventing, replacing or improving current methods for delousing farmed Atlantic salmon in Norway. <i>Preventive Veterinary Medicine</i> 221, 106062.</li>
+      <li id="generated"></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const DATA = /*__DATA__*/null;
+const SVGNS = "http://www.w3.org/2000/svg";
+const nb = (v, d = 0) => v == null || !isFinite(v) ? "–" :
+  v.toLocaleString("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 0) => v == null || !isFinite(v) ? "–" : `${nb(100 * v, d)} %`;
+const sgn = (v, d = 1) => v == null || !isFinite(v) ? "–" : (v > 0.0005 ? "+" : v < -0.0005 ? "−" : "") + nb(Math.abs(v), d);
+const cls = v => v > 0.0005 ? "pos" : v < -0.0005 ? "neg" : "";
+const fmtDate = s => s ? new Date(s + "T00:00:00Z").toLocaleDateString("nb-NO", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "–";
+const M = DATA.meta, SET = M.settings, BASE = SET.baseline;
+const STYLE = Object.fromEntries(M.strategies.map(s => [s.id, s]));
+const ALT = M.strategies.filter(s => s.id !== BASE);
+function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+const currentRun = () => DATA.runs.find(r => r.key === document.getElementById("run").value);
+const price = () => document.getElementById("price").value;
+const weightLabel = g => g >= 1000 ? `${nb(g / 1000, g % 1000 ? 1 : 0)} kg` : `${nb(g)} g`;
+function ruleLabel(key) {
+  const [, t, h] = key.split("|");
+  return `${Number(t) ? weightLabel(Number(t)) + " → " : ""}${nb(Number(h), 2)} kg`;
+}
+const budgetOf = (run, p) => run.budget.summary[p] || {};
+const nameCell = s => `<span class="name"><span class="swatch" style="background:${s.color}"></span>${s.label}</span>`;
+function svgEl(W, H, label) {
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label);
+  const add = (tag, attrs, parent = svg) => {
+    const e = document.createElementNS(SVGNS, tag);
+    Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+    parent.appendChild(e); return e;
+  };
+  return [svg, add];
+}
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+
+function renderMethod() {
+  const dist = SET.distribution === "triangular" ? "trekantfordeling" : "jevn fordeling";
+  document.getElementById("method").innerHTML = `Stokastisk partielt budsjett etter Walde mfl. (2023): bare postene som er forskjellige mellom en strategi og åpen merd på samme lokalitet og i samme syklus tas med, og kostnadene trekkes ${nb(SET.draws)} ganger. Biologien holdes fast. Hver kostnadsfaktor ganges med en tilfeldig faktor fra en ${dist} rundt 1: ±20 % for tall fra Fiskeridirektoratet, ±50 % for capex og antakelser. Samme trekk brukes for alle strategiene, så usikkerhet i felles poster (for eksempel fôrpris) faller bort i differansen. Resultatet er fordelingen av ΔEAV = EAV(strategi) − EAV(åpen merd) i mill. kr per år.`;
+}
+function renderFacts() {
+  const run = currentRun(), p = price(), b = Object.values(budgetOf(run, p)).find(Boolean);
+  document.getElementById("subtitle").textContent = `${run.name} (lokalitet ${run.locality_id}), syklus ${run.cycle} · ${nb(Number(p))} kr/kg sløyd · rapport laget ${M.generated}`;
+  const facts = [["Lokalitet", `${run.name} (${run.locality_id})`], ["Utsett", fmtDate(run.stocked)], ["Laksepris", `${nb(Number(p))} kr/kg sløyd`],
+    ["Grunnlinje", b ? `Åpen merd, ${ruleLabel(b.baseline.rule)}` : "–"], ["Fordeling", SET.distribution === "triangular" ? "Trekant (topp i 1)" : "Jevn"],
+    ["Følsomhet", SET.sensitivity_distribution === "uniform" ? "Jevn fordeling" : "Trekant"], ["Trekk", nb(SET.draws)]];
+  document.getElementById("facts").innerHTML = facts.map(([k, v]) => `<div class="fact"><span>${k}</span><strong>${v}</strong></div>`).join("");
+}
+function renderOverview() {
+  const p = price();
+  document.getElementById("ov-price").textContent = `ved ${nb(Number(p))} kr/kg`;
+  document.getElementById("overview").innerHTML = `<thead><tr><th>Lokalitet og syklus</th>${ALT.map(s => `<th style="text-align:center">${s.label}</th>`).join("")}</tr></thead><tbody>` +
+    DATA.runs.map(r => {
+      const b = budgetOf(r, p);
+      return `<tr data-run="${r.key}" style="cursor:pointer${r.key === currentRun().key ? ";outline:2px solid var(--accent);outline-offset:-2px" : ""}"><td>${r.name} · syklus ${r.cycle}</td>` + ALT.map(s => {
+        const v = b[s.id];
+        if (!v) return `<td class="cell">–</td>`;
+        const c = v.p_better >= .9 ? "hi" : v.p_better >= .5 ? "mid" : "lo";
+        return `<td class="cell ${c}"><b>${pct(v.p_better)}</b><span>${sgn(v.deav.p50)} mill. kr/år</span></td>`;
+      }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+  document.querySelectorAll("#overview tr[data-run]").forEach(tr => tr.addEventListener("click", () => {
+    document.getElementById("run").value = tr.dataset.run; storeSet("pb-run", tr.dataset.run); render();
+  }));
+}
+function renderBudget() {
+  const run = currentRun(), p = price(), b = budgetOf(run, p), S = ALT.filter(s => b[s.id]);
+  document.getElementById("bud-title").textContent = `${run.name} syklus ${run.cycle}, ${nb(Number(p))} kr/kg`;
+  if (!S.length) { document.getElementById("budget").innerHTML = ""; return; }
+  const base = b[S[0].id].baseline;
+  const cell = (v, q) => `<td class="${cls(v)}">${sgn(v)}${q ? `<span class="sub">(${sgn(q.p5)} til ${sgn(q.p95)})</span>` : ""}</td>`;
+  const cats = DATA.runs[0].budget.categories;
+  let h = `<thead><tr><th>Mill. kr per år mot åpen merd</th>${S.map(s => `<th>${s.label}<span class="sub">${ruleLabel(b[s.id].rule)}</span></th>`).join("")}</tr></thead><tbody>`;
+  const row = (lab, cells, c = "", ind = false) => `<tr class="${c}"><td class="lab${ind ? " ind" : ""}">${lab}</td>${cells.join("")}</tr>`;
+  const grp = lab => `<tr class="grp"><td>${lab}</td>${S.map(() => "<td></td>").join("")}</tr>`;
+  h += grp(`Regel og produksjon (åpen merd: ${ruleLabel(base.rule)}, ${base.production_weeks} uker, ${nb(base.gutted_t, 0)} tonn sløyd)`);
+  h += row("Produksjonstid, uker (endring mot åpen merd)", S.map(s => `<td>${b[s.id].production_weeks} <span class="sub">(${sgn(b[s.id].production_weeks - base.production_weeks, 0)})</span></td>`));
+  h += row("Syklus med brakklegging, uker", S.map(s => `<td>${b[s.id].cycle_weeks} <span class="sub">(${sgn(b[s.id].cycle_weeks - base.cycle_weeks, 0)})</span></td>`));
+  h += row("Slaktet, tonn sløyd", S.map(s => `<td>${nb(b[s.id].gutted_t, 0)} <span class="sub">(${sgn(b[s.id].gutted_t - base.gutted_t, 0)})</span></td>`));
+  h += grp("Inntekt");
+  h += row(`Salgsinntekt (${nb(Number(p))} kr/kg)`, S.map(s => cell(b[s.id].revenue)), "", true);
+  h += grp("Kostnader (+ = lavere enn åpen merd)");
+  for (const c of cats) {
+    if (!S.some(s => Math.abs(b[s.id].items[c].base) > 0.005 || Math.abs(b[s.id].items[c].p95 - b[s.id].items[c].p5) > 0.005)) continue;
+    h += row(M.cost_labels[c], S.map(s => cell(b[s.id].items[c].base, b[s.id].items[c])), "", true);
+  }
+  h += row("Sum kostnader", S.map(s => cell(b[s.id].base - b[s.id].revenue)), "sum");
+  h += row("ΔEAV ved grunnverdiene", S.map(s => cell(b[s.id].base)), "sum");
+  h += grp(`Usikkerhet (${nb(SET.draws)} kostnadstrekk)`);
+  h += row("ΔEAV, median", S.map(s => cell(b[s.id].deav.p50)));
+  h += row("ΔEAV, 90 %-intervall", S.map(s => `<td>${sgn(b[s.id].deav.p5)} til ${sgn(b[s.id].deav.p95)}</td>`));
+  h += row("<b>P(bedre enn åpen merd)</b>", S.map(s => `<td><b>${pct(b[s.id].p_better, 1)}</b></td>`));
+  document.getElementById("budget").innerHTML = h + "</tbody>";
+}
+function renderBox() {
+  const run = currentRun(), p = price(), b = budgetOf(run, p), S = ALT.filter(s => b[s.id]);
+  const el = document.getElementById("chart-box"); el.innerHTML = "";
+  if (!S.length) return;
+  const W = Math.max(320, el.clientWidth), m = { l: 190, r: 24, t: 10, b: 40 }, lane = 54, H = m.t + m.b + lane * S.length;
+  const all = S.flatMap(s => [b[s.id].deav.p5, b[s.id].deav.p95, b[s.id].sensitivity.deav.p5, b[s.id].sensitivity.deav.p95, 0]);
+  let x0 = Math.min(...all), x1 = Math.max(...all); const pad = (x1 - x0) * .06 || 1; x0 -= pad; x1 += pad;
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  const [svg, add] = svgEl(W, H, "Fordeling av ΔEAV mot åpen merd");
+  const step = niceStep((x1 - x0) / 6);
+  for (let v = Math.ceil(x0 / step) * step; v <= x1; v += step) {
+    add("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "var(--grid)" });
+    add("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle" }).textContent = nb(v, step < 1 ? 1 : 0);
+  }
+  add("text", { x: m.l + (W - m.l - m.r) / 2, y: H - 6, "text-anchor": "middle" }).textContent = "ΔEAV mot åpen merd (mill. kr per år)";
+  S.forEach((s, j) => {
+    const q = b[s.id].deav, u = b[s.id].sensitivity.deav, y = m.t + j * lane + lane / 2 - 6, bh = 20;
+    add("text", { x: m.l - 10, y: y + 5, "text-anchor": "end", class: "lane-label" }).textContent = s.label;
+    add("line", { x1: X(q.p5), x2: X(q.p95), y1: y, y2: y, stroke: s.color, "stroke-width": 2 });
+    for (const v of [q.p5, q.p95]) add("line", { x1: X(v), x2: X(v), y1: y - 6, y2: y + 6, stroke: s.color, "stroke-width": 2 });
+    add("rect", { x: X(q.p25), y: y - bh / 2, width: Math.max(1, X(q.p75) - X(q.p25)), height: bh, fill: s.color, "fill-opacity": .25, stroke: s.color, "stroke-width": 1.5, rx: 3 });
+    add("line", { x1: X(q.p50), x2: X(q.p50), y1: y - bh / 2, y2: y + bh / 2, stroke: s.color, "stroke-width": 3 });
+    add("rect", { x: X(q.mean) - 4, y: y - 4, width: 8, height: 8, fill: "var(--surface)", stroke: s.color, "stroke-width": 1.5, transform: `rotate(45 ${X(q.mean)} ${y})` });
+    add("line", { x1: X(u.p5), x2: X(u.p95), y1: y + bh / 2 + 8, y2: y + bh / 2 + 8, stroke: s.color, "stroke-width": 1, "stroke-dasharray": "3 3" });
+  });
+  add("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: "var(--neg)", "stroke-width": 2 });
+  el.appendChild(svg);
+  document.getElementById("sens").innerHTML = `<thead><tr><th>P(bedre enn åpen merd)</th>${S.map(s => `<th>${s.label}</th>`).join("")}</tr></thead><tbody>` +
+    `<tr><td>Trekantfordeling, regel valgt på forhånd (hovedresultat)</td>${S.map(s => `<td><b>${pct(b[s.id].p_better, 1)}</b></td>`).join("")}</tr>` +
+    `<tr><td>Jevn fordeling, regel valgt på forhånd</td>${S.map(s => `<td>${pct(b[s.id].sensitivity.p_better, 1)} <span class="sub">(median ${sgn(b[s.id].sensitivity.deav.p50)})</span></td>`).join("")}</tr>` +
+    `<tr><td>Trekantfordeling, beste regel per trekk</td>${S.map(s => `<td>${pct(b[s.id].reoptimised.p_better, 1)} <span class="sub">(median ${sgn(b[s.id].reoptimised.deav.p50)})</span></td>`).join("")}</tr></tbody>`;
+}
+function renderTornado() {
+  const run = currentRun(), p = price(), b = budgetOf(run, p), S = ALT.filter(s => b[s.id]);
+  const box = document.getElementById("tornados"); box.innerHTML = "";
+  for (const s of S) {
+    const t = b[s.id].tornado.filter(c => Math.abs(c.coef) >= 0.02);
+    const div = document.createElement("div"); div.className = "chart";
+    div.innerHTML = `<h3>${nameCell(s)} <span class="sub" style="font-weight:400;font-size:12px;color:var(--muted)">R² ${nb(b[s.id].r2, 3)}</span></h3>`;
+    box.appendChild(div);
+    const W = Math.max(300, div.clientWidth), m = { l: 170, r: 40, t: 4, b: 22 }, rowH = 24, H = m.t + m.b + rowH * Math.max(1, t.length);
+    const [svg, add] = svgEl(W, H, `Tornado for ${s.label}`);
+    const X = v => m.l + (v + 1) / 2 * (W - m.l - m.r);
+    add("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: "var(--muted)" });
+    for (const v of [-1, -0.5, 0.5, 1]) add("text", { x: X(v), y: H - 6, "text-anchor": "middle" }).textContent = nb(v, 1);
+    t.forEach((c, i) => {
+      const y = m.t + i * rowH;
+      add("text", { x: m.l - 8, y: y + rowH / 2 + 4, "text-anchor": "end" }).textContent = M.factor_labels[c.factor];
+      add("rect", { x: Math.min(X(0), X(c.coef)), y: y + 4, width: Math.abs(X(c.coef) - X(0)), height: rowH - 8, rx: 2,
+        fill: c.coef < 0 ? "var(--neg)" : "var(--pos)" });
+      // Value inside a wide bar (next to the zero line), otherwise just outside its end.
+      const wide = Math.abs(X(c.coef) - X(0)) > 46, inside = wide ? X(0) + (c.coef < 0 ? -4 : 4) : X(c.coef) + (c.coef < 0 ? -4 : 4);
+      const v = add("text", { x: inside, y: y + rowH / 2 + 4, "text-anchor": c.coef < 0 ? "end" : "start" });
+      v.textContent = nb(c.coef, 2); if (wide) { v.style.fill = "#fff"; v.style.fontWeight = 600; }
+    });
+    div.appendChild(svg);
+  }
+}
+function renderBreakeven() {
+  const run = currentRun(), p = price(), b = budgetOf(run, p), S = ALT.filter(s => b[s.id]);
+  const factors = DATA.runs[0].budget.factors.filter(f => S.some(s => b[s.id].breakeven[f] != null));
+  const show = m => { const d = m - 1; return d < -1 || d > 5 ? null : d; };
+  document.getElementById("breakeven").innerHTML = `<thead><tr><th>Kostnadsfaktor</th><th>Spenn i trekkene</th>${S.map(s => `<th>${s.label}</th>`).join("")}</tr></thead><tbody>` +
+    factors.map(f => `<tr><td>${M.factor_labels[f]}</td><td>±${nb(100 * SET.ranges[f])} %</td>` + S.map(s => {
+      const m = b[s.id].breakeven[f], d = m == null ? null : show(m);
+      if (d == null) return `<td>–</td>`;
+      const inside = Math.abs(d) <= SET.ranges[f];
+      return `<td class="${inside ? "neg" : ""}">${sgn(100 * d, 0)} %${inside ? '<span class="sub">innenfor spennet</span>' : ""}</td>`;
+    }).join("") + "</tr>").join("") + "</tbody>";
+}
+function renderRanges() {
+  document.getElementById("ranges").innerHTML = `<thead><tr><th>Kostnadsfaktor</th><th>Spenn</th><th class="left">Grunnlag</th></tr></thead><tbody>` +
+    DATA.runs[0].budget.factors.map(f => `<tr><td>${M.factor_labels[f]}</td><td>${nb(100 * (1 - SET.ranges[f]))}–${nb(100 * (1 + SET.ranges[f]))} %</td><td class="left">${M.source[f]}</td></tr>`).join("") + "</tbody>";
+}
+function render() {
+  renderFacts(); renderOverview(); renderBudget(); renderBox(); renderTornado(); renderBreakeven();
+}
+function init() {
+  const runSel = document.getElementById("run"), pSel = document.getElementById("price");
+  runSel.innerHTML = DATA.runs.map(r => `<option value="${r.key}">${r.name} · syklus ${r.cycle} (${r.stocked.slice(0, 4)}–${r.observed_fallow.slice(0, 4)})</option>`).join("");
+  pSel.innerHTML = M.prices.map(p => `<option value="${p}">${nb(p)} kr/kg</option>`).join("");
+  const sr = storeGet("pb-run"), sp = storeGet("pb-price");
+  if (sr && DATA.runs.some(r => r.key === sr)) runSel.value = sr;
+  pSel.value = sp && M.prices.map(String).includes(sp) ? sp : String(M.default_price);
+  runSel.addEventListener("change", () => { storeSet("pb-run", runSel.value); render(); });
+  pSel.addEventListener("change", () => { storeSet("pb-price", pSel.value); render(); });
+  document.getElementById("generated").textContent = `Laget av run_monte_carlo.py (optimisation/partial_budget.py) og run_partial_budget_report.py fra ${DATA.runs.length} kjøringer. Frø ${SET.seed}.`;
+  renderMethod(); renderRanges();
+  let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { renderBox(); renderTornado(); }, 150); });
+  render();
+}
+init();
+</script>
+</body>
+</html>
