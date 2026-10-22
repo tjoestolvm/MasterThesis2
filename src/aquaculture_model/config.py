@@ -45,9 +45,9 @@ class ModelConfig:
     # (2021), Appendix B, 100-5500 g and 5-15 C. The 2012 table remains for provenance.
     growth_table_path: str = "data/growth/skretting_fosund2021_sgr.csv"
     growth_table_boundary_policy: str = "clamp"  # "clamp" is an explicit scenario assumption
-    # Reference TGC for turning the published TGC reductions after treatment (Walde et al.
-    # 2022) into a share of growth lost: -delta / tgc_base, e.g. 0.415 / 2.5 = 17%.
-    tgc_base: float = 2.5
+    # Baseline TGC against which Walde et al. (2023, Table 2) measure the growth change after
+    # treatment; the share of a week's growth lost is -delta / tgc_base (thermal 0.956 / 2.8 = 34%).
+    tgc_base: float = 2.8
     temperature_cap_c: float = 14.0
 
     # Feed per kg biomass gain. "table": the growth table's weight-dependent FCR
@@ -63,18 +63,22 @@ class ModelConfig:
     mortality_reference_weeks: int = 78
     mortality_profile: str = "smooth_u"  # "smooth_u" or "constant"
 
-    # Treatment assumptions. Days without feed are intentionally explicit
-    # so they can be replaced by better method-specific evidence later.
-    fasting_days_thermal: float = 4.0
-    fasting_days_mechanical: float = 4.0
-    fasting_days_freshwater: float = 4.0
-    fasting_days_bath: float = 4.0
+    # Days without feed before a treatment: Walde et al. (2023, Table 2), 5 days for every
+    # method (mean 5.6 in their data).
+    fasting_days_thermal: float = 5.0
+    fasting_days_mechanical: float = 5.0
+    fasting_days_freshwater: float = 5.0
+    fasting_days_bath: float = 5.0
 
-    # One-week post-treatment TGC reductions.
-    delta_tgc_thermal: float = -0.415
-    delta_tgc_mechanical: float = -0.395
-    delta_tgc_freshwater: float = -0.365
-    delta_tgc_bath: float = -0.365
+    # Change in TGC in the seven days after treatment, measured against the growth rate before
+    # fasting: Walde et al. (2023, Table 2). Baths take the value of their product; a bath whose
+    # product cannot be identified takes the smaller (medicinal) value.
+    delta_tgc_thermal: float = -0.95581
+    delta_tgc_mechanical: float = -0.92332
+    delta_tgc_freshwater: float = -0.88385
+    delta_tgc_hydrogen_peroxide: float = -0.56656
+    delta_tgc_medicinal: float = -0.36908
+    delta_tgc_bath: float = -0.36908
 
     # Unknown "parts of site" treatment coverage.
     partial_site_coverage: float = 0.50

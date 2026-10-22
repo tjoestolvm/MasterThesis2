@@ -90,8 +90,9 @@ def test_retained_treatment_penalty_crosses_transfer_and_fasting_overlaps():
     assert first.post_effect_from_previous_week_coverage==1
     assert first.post_effect_from_previous_week_delta_tgc==config().delta_tgc_freshwater
     _,gain=weekly_growth_g(last.weight_start_g,last.temperature_c,config(),
-        last.post_effect_from_previous_week_coverage,last.post_effect_from_previous_week_delta_tgc,1,4)
-    assert last.actual_gain_g==pytest.approx(gain)  # 3 extra days overlap four treatment days
+        last.post_effect_from_previous_week_coverage,last.post_effect_from_previous_week_delta_tgc,1,
+        config().fasting_days_freshwater)
+    assert last.actual_gain_g==pytest.approx(gain)  # 3 extra days overlap the treatment fasting days
 
 
 def test_short_input_does_not_force_transfer():

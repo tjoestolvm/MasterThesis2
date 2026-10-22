@@ -48,7 +48,7 @@ def test_daily_percentage_compounding_units_and_weight_updates():
 def test_table_recovery_loss_share_and_fasting():
     new=config()
     args=dict(post_coverage=.4,post_delta_tgc=-.415,coverage=.5,fasting_days=4,additional_fasting_days=3)
-    expected=(1-.4*.415/2.5)*(.5*4/7+.5*3/7)
+    expected=(1-.4*.415/new.tgc_base)*(.5*4/7+.5*3/7)
     new_p,new_a=weekly_growth_g(1000,12,new,**args)
     assert new_a/new_p==pytest.approx(expected)
     assert weekly_growth_g(1000,12,new,additional_fasting_days=7)[1]==0

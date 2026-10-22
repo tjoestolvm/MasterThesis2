@@ -89,6 +89,8 @@ def treatment_events(row: pd.Series, cfg: ModelConfig) -> list[dict]:
             reason = "unsupported_or_missing_method"
         event.update(mortality_category=category, mortality_unresolved_reason=reason,
                      raw_products=" | ".join(products))
+        if event["method"] == "bath" and category in ("hydrogen_peroxide", "medicinal"):
+            event["delta_tgc"] = float(getattr(cfg, f"delta_tgc_{category}"))  # growth loss of the bath product
     return events
 
 
