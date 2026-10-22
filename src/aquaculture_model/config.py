@@ -59,12 +59,16 @@ class ModelConfig:
     fcr_source: str = "table"
     fcr: float = 1.25
 
-    # Background mortality.
-    # 10% is an explicit modelling assumption for mortality excluding
-    # treatment and disease effects. It is calibrated over 78 weeks.
-    baseline_cycle_mortality: float = 0.10
+    # Background mortality (user decision 2026-10-22, as in Tjøstolv's main): mean baseline
+    # mortality of 4.8 dead per 1,000 fish per month in Norwegian salmon farming, 2014-2019
+    # (Oliveira et al. 2021), compounded over the 78-week reference period (546 days = 17.9
+    # months): 8.3%. Was 10% (unsourced) with a U-shaped profile.
+    baseline_monthly_mortality: float = 0.0048
+    baseline_cycle_mortality: float = 1 - (1 - 0.0048) ** (78 * 7 / (365.25 / 12))
     mortality_reference_weeks: int = 78
-    mortality_profile: str = "smooth_u"  # "smooth_u" or "constant"
+    # Constant weekly risk, as the baseline in Walde et al. (2023); real mortality is higher after sea
+    # transfer and towards harvest (Bang Jensen et al. 2020; Oliveira et al. 2021). "smooth_u" kept as option.
+    mortality_profile: str = "constant"  # "constant" or "smooth_u"
 
     # Days without feed before a treatment: Walde et al. (2023, Table 2), 5 days for every
     # method (mean 5.6 in their data); user decision 2026-10-22, was 4 (unsourced).

@@ -156,7 +156,7 @@ def main():
             ["Fôrfaktor (biologisk)", fcr, "Kombo uten lisens og fast FCR: 1,25 gir økonomisk FCR nær næringens 1,30 (Fiskeridirektoratet 2024)" if c.fcr_source == "constant" else "Skretting-tabellen"],
             ["Største slaktevekt i rutenettet", "5,5 kg (tabellen slutter der)", "Veksttabellen"],
             "Dødelighet",
-            ["Grunndødelighet", f"{nb(100 * c.baseline_cycle_mortality, 0)} % over {nb(c.mortality_reference_weeks)} uker, U-formet over syklusen", "Modellantakelse (uten behandling og sykdom)"],
+            ["Grunndødelighet", f"{nb(1000 * c.baseline_monthly_mortality, 1)} døde per 1 000 fisk per måned, flat ukerisiko: {nb(100 * c.baseline_cycle_mortality, 1)} % over {nb(c.mortality_reference_weeks)} uker", "Oliveira mfl. (2021), snitt 2014–2019; flat som i Walde mfl. (2023)"],
             ["Semi-lukket grunndødelighet", f"{nb(100 * scen['semi_closed'].get('baseline_cycle_mortality', c.baseline_cycle_mortality), 0)} %", "Modellantakelse"],
             ["Dødelighet etter behandling", f"virker i {nb(c.treatment_mortality_days)} døgn etter hver behandling", "Walde mfl. (2023), tabell 2"],
             "Anlegg og regelverk",

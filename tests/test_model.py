@@ -94,7 +94,7 @@ def test_treatment_growth_penalty_and_one_week_carryover(method, effect):
 def test_baseline_mortality_calibration(profile):
     cfg = replace(ModelConfig(), mortality_profile=profile)
     rates = [baseline_weekly_mortality(i, cfg) for i in range(78)]
-    assert np.prod(1 - np.array(rates)) == pytest.approx(.9, abs=1e-12)
+    assert np.prod(1 - np.array(rates)) == pytest.approx(1 - cfg.baseline_cycle_mortality, abs=1e-12)
     assert baseline_weekly_mortality(100, cfg) == rates[-1]
 
 

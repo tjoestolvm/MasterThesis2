@@ -101,7 +101,7 @@ def test_background_mortality_calibrates_over_shared_reference(value):
     cfg=semi(baseline_cycle_mortality=value).model_config(base)
     survival=np.prod([1-baseline_weekly_mortality(t,cfg) for t in range(cfg.mortality_reference_weeks)])
     assert survival==pytest.approx(1-value,abs=1e-12)
-    assert base.baseline_cycle_mortality==0.10
+    assert base.baseline_cycle_mortality==pytest.approx(1 - (1 - base.baseline_monthly_mortality) ** (78 * 7 / (365.25 / 12)))
     assert cfg.mortality_reference_weeks==78 and cfg.mortality_profile==base.mortality_profile
 
 

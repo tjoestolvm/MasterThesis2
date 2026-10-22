@@ -102,6 +102,14 @@ See [the documentation index](docs/README.md) for current specifications, eviden
 - Testet på alle 8 syklusene og alle strategiene: ingen endring i slakteuke, LCOP endres med under 0,01 kr/kg, og optimal regel er lik.
 - Koden: `src/aquaculture_model/growth.py` (`recovery_rate_factor`), `table_growth.py` (`rate_factor`). Testene er oppdatert.
 
+## Endring 22.10.2026: grunndødelighet fra Oliveira mfl. (2021), flat
+
+- **Nivå:** 4,8 døde per 1 000 fisk per måned (snitt for norsk lakseoppdrett 2014–2019, Oliveira mfl. 2021), som gir **8,3 % over 78 uker**. Før 10 % uten kilde.
+- **Form:** flat ukerisiko gjennom syklusen, som grunndødeligheten hos Walde mfl. (2023). Før U-formet (høyere rett etter utsett og mot slakt). U-formen finnes fortsatt som valg (`mortality_profile = "smooth_u"`).
+- **Semi-lukket** har fortsatt 2 % over 78 uker, nå også flat.
+- Samme oppsett som Tjøstolv la inn i `main` 22.10 (commit 42634f8). Merk: 4,8 er snittet over alle måneder, også måneder med behandling, så noe av behandlingsdødeligheten telles to ganger sammen med Walde-dødeligheten (snitt uten ikke-medikamentell behandling: 4,48).
+- Koden: `config.py`. Testene er oppdatert. Resultatene er kjørt på nytt.
+
 ## Endring 22.10.2026: parametere for lusebehandling fra Walde mfl. (2023)
 
 - **Vekstreduksjon uka etter behandling:** ΔTGC fra Walde mfl. (2023, tabell 2), målt som absolutt endring i TGC de sju døgnene etter behandling mot TGC 2,8: termisk −0,956, mekanisk −0,923, ferskvann −0,884, bad med hydrogenperoksid −0,567, bad med legemiddel −0,369. Bad der midlet ikke kan bestemmes, får legemiddelverdien. Skrettings daglige rate ganges med (2,8 + ΔTGC)/2,8: 0,659 (termisk), 0,670 (mekanisk), 0,684 (ferskvann), 0,798 (hydrogenperoksid) og 0,868 (legemiddel). Behandlet fisk mister altså rundt en tredjedel av ukens vekst etter termisk, mekanisk og ferskvann.
