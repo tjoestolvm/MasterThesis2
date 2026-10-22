@@ -1,2 +1,2 @@
 date,status,from_stage,to_stage,mean_weight_kg,fish_before,fish_after,transfer_deaths,biomass_before_kg,biomass_after_kg,from_cages,to_cages,fish_per_receiving_cage,fasting_days,receiving_mab_ok,receiving_density_ok,receiving_fish_count_ok,cycle_id,scenario_id,locality_id
-2022-01-17,transferred,nursery,growout,1.037653988588222,596545.2131575876,596545.2131575876,0.0,619007.5198061819,619007.5198061819,1,6,99424.20219293126,3.0,True,True,True,5,semi_closed_to_open,13612
+2022-01-17,transferred,nursery,growout,1.037653988588222,596745.3451089074,596745.3451089074,0.0,619215.1875237129,619215.1875237129,1,6,99457.55751815124,3.0,True,True,True,5,semi_closed_to_open,13612

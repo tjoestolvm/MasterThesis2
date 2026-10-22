@@ -54,7 +54,8 @@ def test_complete_staged_run_conserves_fish_and_biomass_at_both_levels(policy,ta
 
 
 def test_open_stage_mortality_uses_continuing_age_and_shared_profile():
-    cfg=config();r,s=run((data(),data()),strategy(),cfg)
+    cfg=config(mortality_profile='smooth_u')  # continuing age only shows with an age-dependent profile
+    r,s=run((data(),data()),strategy(),cfg)
     open_first=r.loc[r.stage.eq('growout')].iloc[0]
     assert open_first.week_index>0
     assert open_first.baseline_mortality_rate==pytest.approx(baseline_weekly_mortality(int(open_first.week_index),cfg))

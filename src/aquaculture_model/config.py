@@ -57,7 +57,9 @@ class ModelConfig:
     # treatment and disease effects. It is calibrated over 78 weeks.
     baseline_cycle_mortality: float = 0.10
     mortality_reference_weeks: int = 78
-    mortality_profile: str = "smooth_u"  # "smooth_u" or "constant"
+    # Constant weekly risk, as the baseline in Walde et al. (2023); real mortality is higher after sea
+    # transfer and towards harvest (Bang Jensen et al. 2020; Oliveira et al. 2021). "smooth_u" kept as option.
+    mortality_profile: str = "constant"  # "constant" or "smooth_u"
 
     # Days without feed before a treatment: Walde et al. (2023, Table 2), 5 days for every
     # method (mean 5.6 in their data).
