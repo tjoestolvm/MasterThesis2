@@ -35,8 +35,8 @@ Skretting 2012 table growth; clamp boundary policy. Shared FCR 1.25 is provision
 | days_to_first_harvest | 525 | 539 | 546 | 546 |
 | days_to_final_harvest | 525 | 539 | 546 | 546 |
 | harvested_fish | 540,537.40 | 539,736.04 | 588,000.00 | 551,765.34 |
-| harvested_live_biomass_t | 2,718.94 | 2,737.45 | 2,979.90 | 2,780.02 |
-| mean_harvest_weight_kg | 5.03 | 5.07 | 5.07 | 5.04 |
+| harvested_live_biomass_t | 2,704.10 | 2,731.80 | 2,979.90 | 2,765.18 |
+| mean_harvest_weight_kg | 5.00 | 5.06 | 5.07 | 5.01 |
 | background_deaths_percent | 9.42 | 9.80 | 2.00 | 7.53 |
 | treatment_deaths_percent | 0.49 | 0.24 | 0.00 | 0.51 |
 | harvested_percent | 90.09 | 89.96 | 98.00 | 91.96 |
@@ -44,13 +44,13 @@ Skretting 2012 table growth; clamp boundary policy. Shared FCR 1.25 is provision
 | weeks_after_observed_fallowing | 0 | 0 | 0 | 0 |
 | remaining_fish | 0.00 | 0.00 | 0.00 | 0.00 |
 | remaining_biomass_t | 0.00 | 0.00 | 0.00 | 0.00 |
-| cumulative_feed_t | 3,438.02 | 3,466.32 | 3,644.55 | 3,517.05 |
+| cumulative_feed_t | 3,418.50 | 3,458.89 | 3,644.55 | 3,497.46 |
 | retained_treatment_weeks | 4 | 2 | 1 | 4 |
 | eligible_lice_weeks | 0 | 3 | 3 | 3 |
 | lice_exposure_ratio | — | 0.03 | — | — |
 | retained_lice_share | — | 0.18 | — | — |
 | treatment_weighted_exposure | 2.50 | 1.50 | 1.00 | 2.50 |
-| peak_standing_biomass_t | 2,724.40 | 2,743.03 | 2,981.08 | 2,785.73 |
+| peak_standing_biomass_t | 2,709.53 | 2,737.38 | 2,981.08 | 2,770.86 |
 | capacity_status | pass | pass | pass | pass |
 | harvest_window_status | not_applicable | not_applicable | not_applicable | not_applicable |
 | temperature_boundary_weeks | 0 | 0 | 0 | 0 |

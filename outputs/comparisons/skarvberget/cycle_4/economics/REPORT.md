@@ -4,10 +4,10 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 
 | scenario_id | status | cycle_weeks | gutted_t_per_year | live_t_per_mtb_tonne_year | protected_mtb_tonne_years | unntak_eligible | lcop_nok_per_kg_gutted | eav_mnok_per_year_at_75 | eav_mnok_per_year_at_100 | eav_mnok_per_year_at_125 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| conventional_matched | harvested | 93 | 1,275.48 | 1.65 | 0.00 | False | 87.28 | -15.44 | 16.00 | 47.44 |
+| conventional_matched | harvested | 93 | 1,270.17 | 1.65 | 0.00 | False | 87.36 | -15.47 | 15.84 | 47.15 |
 | submerged | harvested | 94 | 1,234.28 | 1.60 | 0.00 | True | 89.03 | -17.06 | 13.34 | 43.75 |
 | semi_closed | harvested | 96 | 1,366.47 | 1.65 | 0.00 | True | 98.14 | -31.12 | 2.50 | 36.12 |
-| semi_closed_to_open | harvested | 62 | 1,971.80 | 1.68 | 0.00 | False | 89.18 | -26.95 | 20.58 | 68.11 |
+| semi_closed_to_open | harvested | 62 | 1,963.72 | 1.68 | 0.00 | False | 89.26 | -26.99 | 20.34 | 67.67 |
 
 ![Cost breakdown](cost_breakdown.png)
 
@@ -15,12 +15,12 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 
 | LCOP, NOK/kg gutted | conventional_matched | submerged | semi_closed | semi_closed_to_open |
 | --- | --- | --- | --- | --- |
-| Base case | 87.28 | 89.03 | 98.14 | 89.18 |
-| Discount rate 4% (Finance Ministry R-109) | 79.72 | 81.16 | 88.33 | 81.35 |
-| Discount rate 10% | 94.89 | 96.96 | 108.26 | 97.10 |
-| Semi-closed maintenance 5% | 87.28 | 89.03 | 102.04 | 89.82 |
-| Semi-closed with 6 cages | 87.28 | 89.03 | 115.84 | 89.18 |
-| Submerged extra investment 3.3 MNOK/cage | 87.28 | 91.21 | 98.14 | 89.18 |
+| Base case | 87.36 | 89.03 | 98.14 | 89.26 |
+| Discount rate 4% (Finance Ministry R-109) | 79.79 | 81.16 | 88.33 | 81.43 |
+| Discount rate 10% | 94.97 | 96.96 | 108.26 | 97.18 |
+| Semi-closed maintenance 5% | 87.36 | 89.03 | 102.04 | 89.90 |
+| Semi-closed with 6 cages | 87.36 | 89.03 | 115.84 | 89.26 |
+| Submerged extra investment 3.3 MNOK/cage | 87.36 | 91.21 | 98.14 | 89.26 |
 
 ![Sensitivity](sensitivity.png)
 

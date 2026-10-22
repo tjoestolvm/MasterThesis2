@@ -13,6 +13,7 @@ submerged,5,2023-10-09,11,True,lice_indication_assumed_from_export,False,1,mekan
 submerged,5,2023-10-16,12,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.07300458164304158,0.270193600299936,83.0,
 submerged,5,2023-10-23,13,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.07300458164304158,0.270193600299936,83.0,
 submerged,5,2023-10-30,14,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.07300458164304158,0.270193600299936,83.0,
+submerged,5,2023-11-13,15,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.07300458164304158,0.270193600299936,83.0,
 semi_closed,5,2022-10-10,1,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,
 semi_closed,5,2023-02-27,2,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,
 semi_closed,5,2023-04-10,3,True,lice_indication_assumed_from_export,False,2,badebehandling | mekanisk behandling,Omfang: deler av lokaliteten | Omfang: deler av lokaliteten,Azamethiphos,,,,
@@ -43,3 +44,5 @@ semi_closed_to_open,5,2023-10-23,13,True,open_stage_historical_episode_retained,
 semi_closed_to_open,5,2023-10-30,14,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
 semi_closed_to_open,5,2023-11-13,15,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
 semi_closed_to_open,5,2023-11-20,16,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open,5,2023-12-11,17,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open,5,2023-12-18,18,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
