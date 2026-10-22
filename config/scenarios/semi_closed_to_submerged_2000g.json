@@ -1,9 +1,0 @@
-{
-  "scenario_id": "semi_closed_to_submerged_2000g",
-  "nursery_scenario_id": "semi_closed",
-  "growout_scenario_id": "submerged",
-  "transfer_weight_g": 2000.0,
-  "transfer_fasting_days": 3.0,
-  "nursery_cages": 1,
-  "nursery_max_fish_per_cage": 600000
-}

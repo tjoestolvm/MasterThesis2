@@ -8,10 +8,9 @@ from .cashflows import CATEGORIES
 
 LABELS = {"feed": "Feed", "smolts": "Smolts", "treatments": "Treatments", "harvest": "Harvest and slaughter",
           "other_operating": "Other operating", "labour": "Labour", "infrastructure_capital": "Infrastructure capital",
-          "infrastructure_operation": "Maintenance and energy", "licence": "Licence capacity (MTB)",
-          "transfer": "Transfer (phase 1 to 2)"}
+          "infrastructure_operation": "Maintenance and energy", "licence": "Licence capacity (MTB)"}
 # Validated categorical palette, fixed order (adjacent pairs pass CVD separation).
-COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948', '#8a8780', '#0b6e74']
+COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948', '#8a8780']
 
 
 def parameter_register(params):
@@ -90,8 +89,7 @@ def write_report(summary, register, params_text, title, output, sensitivity=None
              'repeating cycle (stocking, production, fallow). EAV = equivalent annual profit at each price scenario. '
              'Licence capacity (MTB) is charged at price x discount rate per tonne-year of standing biomass; '
              'live_t_per_mtb_tonne_year = live harvest per tonne-year of standing biomass. '
-             'cycle_weeks = weeks from stocking through the last fallow week (both phases for staged cohorts); '
-             'output and EAV are per year of that cycle. '
+             'cycle_weeks = weeks the (grow-out) site is occupied per cohort; output and EAV are per site-year. '
              'protected_mtb_tonne_years = red-area capacity used in closed units (no MTB charge). '
              'unntak_eligible = meets the § 12 treatment and lice criteria (lice by proxy). '
              'Prices are scenarios, not forecasts.', '',

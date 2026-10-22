@@ -15,43 +15,6 @@ Common cohort: 600,000 fish at 150 g, six growout cages. Conventional uses 1-15 
 
 Shared harvest rule: whole-cohort collection at the first fasting-adjusted weekly mean reaching 5 kg, three fasting days for the entire cohort, MAB 3,120 t. Weekly overshoot is retained. No upper-weight cutoff or vessel schedule is imposed. Failures retain fish rather than counting them as harvested. Equal fish numbers do not imply equal investment or facility use. Costs are not modelled.
 
-## kombo 4: capex per technology, economic lives and discount rate (all eight site-cycles)
-
-kombo 4 builds on kombo 3 and runs all eight site-cycles of kombo 2 again. Summary in Norwegian: [ENDRINGER_FRA_KOMBO_3.md](ENDRINGER_FRA_KOMBO_3.md).
-
-1. **Economic skeleton.** For every admissible rule, `src/economics/skeleton.py` stores what does not depend on prices, lives or the discount rate: weekly variable costs at base prices, kg gutted, chargeable standing biomass and, per site, the plant and the weeks it is occupied and in production. `skeleton.price` rebuilds the ledger from it; `tests/test_skeleton.py` checks that it equals `cashflows.ledger` exactly, also for another discount rate, other lives and investments, and `policy_grid.price` refuses a rule where the two differ.
-2. **Report controls.** One slider per cost factor (50-150 %), now with capex separately for open cages, submerged cages, semi-closed units and the site (feed barge and workboat); maintenance is a share of investment and follows both the technology's capex and the maintenance-and-energy slider. A table sets the economic life of every investment component, and a dropdown sets the real discount rate. The page rebuilds every rule's ledger in the browser (the same equations as `skeleton.py`) and re-selects the optimal rule.
-3. **Monte Carlo** draws the 13 cost factors (capex per technology included) at the base discount rate and lives.
-4. **Editable lice-treatment plan.** The report shows every input week per strategy (and per phase for staged strategies) as a grid: green without treatment, red with treatment. Clicking a week adds, changes or removes a treatment (type and scope). Treatments change the biology (fasting, growth loss, mortality), so the plan is downloaded as JSON and simulated again: `python run_optimisation.py --treatments <plan>.json` writes `outputs/optimisation/<site>/cycle_<N>_<plan name>/`, which the report lists as a scenario. Overrides are written into the same report fields the biology reads (`src/optimisation/treatment_plan.py`), after each strategy's own rule.
-
-5. **Stage 1 report.** `python run_stage1_report.py` re-estimates the stage 1 regression from `stage1/data/processed` with the unchanged `stage1/src/analysis/stage1_model.py` and writes `outputs/economics/stage1_report.html`: data and sample, the model formula with the estimated coefficients, rate ratios, low/high effects, robustness checks, a calculator that applies the formula to any site, and observed against predicted treatment weeks at the case sites. Needs `statsmodels` (`stage1/requirements.txt`).
-
-## kombo 3: lice treatments, cost sliders and Monte Carlo (Naveide cycle 5)
-
-kombo 3 builds on kombo 2 and is run for Naveide cycle 5 only (`runs` in `config/optimisation.json`). Summary in Norwegian: [ENDRINGER_FRA_KOMBO_2.md](ENDRINGER_FRA_KOMBO_2.md).
-
-1. **Lice treatments in the report.** For the optimal rule of each strategy: a chart of every treatment week by type and share of the site treated, a table of how each strategy's schedule is derived from the reported one (open as reported, submerged keeps R^0.5 of lice episodes, semi-closed removes them), and a table of the treatment types with fasting days, post-treatment TGC loss, excess mortality (Walde et al. 2023), cost and counts.
-2. **Cost sliders.** One slider per cost category (feed, smolts, treatments, harvest, other operating, labour, capital, maintenance and energy, licence, transfer), 50-150 % of base. The page re-selects the optimal rule and recomputes EAV, LCOP, break-even and all cost tables at once. Each category's present value per rule is stored in the grid (`pv_<category>`), and a category scales linearly with its unit costs, so no simulation is repeated. `report_data.json` therefore holds details for every admissible rule.
-3. **Monte Carlo over costs.** `python run_monte_carlo.py` (also run at the end of `run_optimisation.py`) draws all categories independently, uniform within 50-150 % (`cost_uncertainty` in `config/optimisation.json`; multipliers are bounded at zero, so no cost can be negative), 10,000 draws. It reports, per price and strategy, the EAV distribution for the rule chosen at base costs and for the best rule per draw, the probability of a loss, how often the base rule stays optimal and how often each strategy is best (`monte_carlo.json`, `monte_carlo_draws.csv`).
-
-Biology, harvested kilos and the salmon price are not drawn. Open questions are in `docs/DISKUSJON_AKSEL_TJOSTOLV.md` (item 15).
-
-## kombo 2: EAV optimisation of the harvest and transfer rule
-
-kombo 2 builds on Kombo (2026-10-15) with three changes (summary in Norwegian: [ENDRINGER_FRA_KOMBO.md](ENDRINGER_FRA_KOMBO.md)):
-
-1. **Growth and feed.** Skretting (2018) as reproduced in Føsund & Strandkleiv (2021), Appendix B (`data/growth/skretting_fosund2021_sgr.csv`, 100-5500 g, 5-15 C), with its weight-dependent FCR (0.81-1.35) applied at the mid-week mean weight (`fcr_source="table"` in `ModelConfig`). Outside the table the boundary values are held and audited. The 2012 table and constant FCR 1.25 remain available and are used by the legacy regression tests.
-2. **Optimisation.** `python run_optimisation.py` simulates and prices every rule on the grid in `config/optimisation.json` (harvest weight 3.0-5.5 kg for every strategy, capped at the top of the growth table; transfer weight 300-2500 g for the staged strategies) and selects the rule with the highest EAV at each price on the price grid. The rule is a weight rule, not a date. Output: `outputs/optimisation/<site>/cycle_<N>/`.
-3. **Report.** `python run_economic_report.py` writes `outputs/economics/economic_report.html`: optimal rule per strategy, the EAV landscape over all rules, weight/biomass/cumulative-cost charts, costs, break-even, biological and economic FCR, and time per phase, with location and price filters.
-
-Prices are fixed per kg gutted; Monte Carlo is planned. Open modelling questions are in `docs/DISKUSJON_AKSEL_TJOSTOLV.md` (items 11-15). The Word specification has not been rebuilt for these changes.
-
-## Kombo: post-smolt strategies and HTML economic report
-
-This folder is a copy of Tjøstolv's model (2026-10-15) with Aksel's post-smolt strategies added: semi-closed nursery followed by open **or submerged** grow-out, at 700, 1,000, 1,500 and 2,000 g transfer weight (`config/scenarios/semi_closed_to_*.json`, `src/production_strategies/staged.py`). The four original strategies give identical results to Tjøstolv's runs. The Word specification has not been rebuilt for the new strategies.
-
-After the biology and economics runs, `python run_economic_report.py` writes `outputs/economics/economic_report.html`: one page with location/cycle and salmon-price filters, weight, site-biomass and cumulative-cost charts, cost/revenue/profit summary, detailed cost table (NOK/kg with full cost) and time per phase. Hestholmen and Grasholman have no runs: their PreventLice profiles do not cover every strategy's depth band.
-
 ## Economic comparison
 
 Run `python run_economic_comparison.py --site <site> --cycle <N>` after the biology run. It reads only `economic_input.csv` and the run manifest, and reports levelised production cost per kg gutted and equivalent annual value under price scenarios. Parameters live in `config/economics/` and are all still `missing`. See [economic assumptions](docs/assumptions/economics.md).

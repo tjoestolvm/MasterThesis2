@@ -1,0 +1,19 @@
+scenario_id,cycle_id,date,eligible_episode_number,eligible,eligibility_reason,retained,source_event_count,source_methods,source_notes,source_products,lice_exposure_ratio,retained_lice_share,lice_profile_weeks,stage
+submerged,5,2023-06-19,1,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.02117957547035993,0.14553204276158543,56.0,
+submerged,5,2023-07-17,2,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.02117957547035993,0.14553204276158543,56.0,
+submerged,5,2023-07-31,3,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.02117957547035993,0.14553204276158543,56.0,
+submerged,5,2023-08-07,4,True,lice_indication_assumed_from_export,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.02117957547035993,0.14553204276158543,56.0,
+submerged,5,2023-08-14,5,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.02117957547035993,0.14553204276158543,56.0,
+submerged,5,2023-09-11,6,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,0.02117957547035993,0.14553204276158543,56.0,
+semi_closed,5,2023-06-19,1,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,
+semi_closed,5,2023-07-17,2,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,
+semi_closed,5,2023-07-31,3,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,
+semi_closed,5,2023-08-07,4,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,
+semi_closed,5,2023-08-14,5,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,
+semi_closed,5,2023-09-11,6,True,lice_indication_assumed_from_export,False,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,
+semi_closed_to_open,5,2023-06-19,1,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open,5,2023-07-17,2,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open,5,2023-07-31,3,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open,5,2023-08-07,4,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open,5,2023-08-14,5,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout
+semi_closed_to_open,5,2023-09-11,6,True,open_stage_historical_episode_retained,True,1,mekanisk behandling,Omfang: deler av lokaliteten,,,,,growout

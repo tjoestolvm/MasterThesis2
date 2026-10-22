@@ -22,7 +22,7 @@ def write_params(tmp_path, *, r=0.0, prices=(80,)):
               "insurance_nok_per_kg_gutted": p(.5), "other_operating_cost_nok_per_kg_gutted": p(2),
               "treatment_cost_nok_per_cage_treatment": p(100_000), "site_fte": p(5),
               "labour_cost_nok_per_fte": p(1_040_000), "electricity_price_nok_per_kwh": p(1),
-              "mtb_price_nok_per_tonne": p(200_000), "transfer_cost_nok_per_transfer": p(100_000)}
+              "mtb_price_nok_per_tonne": p(200_000)}
     def item(i, n): return {"investment_nok": p(i), "economic_life_years": p(n)}
     def opex(fte=0, kwh=0, closed=0): return {"maintenance_share_of_investment_per_year": p(.05),
                                               "energy_kwh_per_cage_year": p(kwh), "extra_fte_per_site": p(fte),
@@ -189,13 +189,10 @@ def test_staged_cohort_charges_each_site_only_while_occupied(tmp_path):
     assert book.infrastructure_capital.sum() == pytest.approx((nursery_capital * 7 + growout_capital * 9) / 52)
     assert book.labour.sum() == pytest.approx((annual_labour([plant[0]], params) * 7
                                                + annual_labour([plant[1]], params) * 9) / 52)
-    # One transfer cost, at the end of the last nursery week (week 4).
-    assert book.transfer.tolist() == [0.0] * 4 + [100_000.0] + [0.0] * 9
-    assert ledger(rows(weeks=10), [("conventional", 2)], params, fallow_weeks=3).transfer.sum() == 0
     result = evaluate(book, params)
-    # Annual measures cover the whole cohort: 4 nursery + 6 grow-out + 3 fallow weeks.
-    assert result["cycle_weeks"] == 13
-    assert result["gutted_t_per_year"] == pytest.approx(800 * 52 / 13)
+    # The cohort repeats when the grow-out site is free: 6 production + 3 fallow weeks.
+    assert result["cycle_weeks"] == 9
+    assert result["gutted_t_per_year"] == pytest.approx(800 * 52 / 9)
 
 
 def test_red_area_capacity_is_free_only_in_qualifying_units(tmp_path):

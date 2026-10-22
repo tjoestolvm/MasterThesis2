@@ -40,20 +40,16 @@ class ModelConfig:
     harvest_max_batch_biomass_kg: float | None = None
 
     # Growth
-    growth_engine: str = "skretting_table"  # sole supported engine
-    # kombo 2 (user decision 2026-10-15): Skretting (2018) as in Føsund & Strandkleiv
-    # (2021), Appendix B, 100-5500 g and 5-15 C. The 2012 table remains for provenance.
-    growth_table_path: str = "data/growth/skretting_fosund2021_sgr.csv"
+    growth_engine: str = "skretting_table"  # sole supported engine, Skretting 2012
+    growth_table_path: str = "data/growth/skretting_2012_sgr.csv"
     growth_table_boundary_policy: str = "clamp"  # "clamp" is an explicit scenario assumption
     # Baseline TGC against which Walde et al. (2023, Table 2) measure the growth change after
     # treatment; the share of a week's growth lost is -delta / tgc_base (thermal 0.956 / 2.8 = 34%).
     tgc_base: float = 2.8
     temperature_cap_c: float = 14.0
 
-    # Feed per kg biomass gain. "table": the growth table's weight-dependent FCR
-    # (0.81 at 100 g to 1.35 at 5.5 kg), at the mid-week mean weight (user decision
-    # 2026-10-15). "constant": the earlier shared assumption `fcr`.
-    fcr_source: str = "table"
+    # Feed: provisional shared feed-per-biomass-gain assumption.
+    # Source-table FFbio columns are preserved for provenance, not applied.
     fcr: float = 1.25
 
     # Background mortality.

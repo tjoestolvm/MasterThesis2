@@ -6,7 +6,7 @@ import pandas as pd
 from aquaculture_model.biology import run_simulation
 from aquaculture_model.cage_harvest import run_cage_harvest
 from aquaculture_model.treatments import treatment_events, aggregate_treatment_effect
-from . import conventional, semi_closed, submerged
+from . import conventional, semi_closed
 from .base import StrategyConfig
 from .transfer import allocate_transfer
 
@@ -24,8 +24,8 @@ class StagedStrategyConfig:
     temperature_source: str = 'preventlice'
 
     def __post_init__(self):
-        if self.nursery.technology != 'semi_closed' or self.growout.technology not in {'conventional', 'submerged'}:
-            raise ValueError('Staged strategies require a semi-closed nursery followed by conventional or submerged grow-out')
+        if self.nursery.technology != 'semi_closed' or self.growout.technology != 'conventional':
+            raise ValueError('First staged strategy requires semi-closed then conventional')
         if self.nursery_cages != 1:
             raise ValueError('First staged strategy supports one nursery unit')
         if not isinstance(self.nursery_max_fish_per_cage,int) or self.nursery_max_fish_per_cage <= 0:
@@ -47,8 +47,7 @@ class StagedStrategyConfig:
 
     @property
     def minimum_site_depth_m(self):
-        depths = [d for d in (self.nursery.minimum_site_depth_m, self.growout.minimum_site_depth_m) if d is not None]
-        return max(depths) if depths else None
+        return self.nursery.minimum_site_depth_m
 
     @property
     def depth_min_m(self):
@@ -70,15 +69,7 @@ def load_staged_strategy(path, technologies):
 def prepare(active, profile, strategy, cfg):
     configs=strategy.stage_configs(cfg)
     nursery,audit=semi_closed.prepare(active,profile,strategy.nursery,configs['nursery'])
-    audit=audit.assign(stage='nursery') if not audit.empty else audit
-    if strategy.growout.technology == 'submerged':
-        # Same lice-exposure rule as the full-cycle submerged strategy; its audit
-        # describes the grow-out stage and is matched to grow-out weeks by the runner.
-        growout,growout_audit=submerged.prepare(active,profile,strategy.growout,configs['growout'])
-        if not growout_audit.empty:
-            audit=pd.concat([audit,growout_audit.assign(stage='growout')],ignore_index=True)
-    else:
-        growout=conventional.prepare(active,profile,strategy.growout)
+    growout=conventional.prepare(active,profile,strategy.growout)
     return (nursery.reset_index(drop=True),growout.reset_index(drop=True)),audit
 
 
@@ -186,7 +177,7 @@ def run(prepared, strategy, cfg):
                            transfer_in_biomass_kg=0.,transfer_out_biomass_kg=0.,transfer_fasting_days=0.)
                 cage_rows.append(row)
             growout['stage']='growout';growout['stage_end']='growout'
-            growout['stage_technology']=strategy.growout.technology
+            growout['stage_technology']='conventional'
             growout['stage_baseline_cycle_mortality']=open_cfg.baseline_cycle_mortality
             growout['stage_cages']=open_cfg.cages
             growout['stage_cage_volume_m3']=open_cfg.cage_volume_m3

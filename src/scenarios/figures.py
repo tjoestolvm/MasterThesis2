@@ -18,14 +18,6 @@ STRATEGIES = {
     'submerged': ('Submerged', '#2a78d6', '-'),
     'semi_closed': ('Semi-closed', '#1baf7a', '-'),
     'semi_closed_to_open': ('Semi-closed → open', '#eb6834', (0, (4, 2))),
-    # Transfer-weight variants and submerged grow-out (Aksel's post-smolt scenarios).
-    'semi_closed_to_open_700g': ('Semi-closed → open (700 g)', '#f4a582', (0, (4, 2))),
-    'semi_closed_to_open_1500g': ('Semi-closed → open (1,500 g)', '#c2410c', (0, (4, 2))),
-    'semi_closed_to_open_2000g': ('Semi-closed → open (2,000 g)', '#7c2d12', (0, (4, 2))),
-    'semi_closed_to_submerged': ('Semi-closed → submerged', '#7c3aed', (0, (1, 1.5))),
-    'semi_closed_to_submerged_700g': ('Semi-closed → submerged (700 g)', '#c4b5fd', (0, (1, 1.5))),
-    'semi_closed_to_submerged_1500g': ('Semi-closed → submerged (1,500 g)', '#5b21b6', (0, (1, 1.5))),
-    'semi_closed_to_submerged_2000g': ('Semi-closed → submerged (2,000 g)', '#2e1065', (0, (1, 1.5))),
 }
 BACKGROUND, TREATMENT = '#4a3aa7', '#e34948'
 STYLE = {

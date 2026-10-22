@@ -14,10 +14,7 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from scenarios.figures import STYLE, STRATEGIES as ALL_STRATEGIES, WIDTH, INK, MUTED
-
-# The thesis tables compare the four core strategies only.
-STRATEGIES = {k: ALL_STRATEGIES[k] for k in ("conventional_matched", "submerged", "semi_closed", "semi_closed_to_open")}
+from scenarios.figures import STYLE, STRATEGIES, WIDTH, INK, MUTED
 
 RUNS = ROOT / "outputs/comparisons"
 OUT = RUNS / "cross_site"

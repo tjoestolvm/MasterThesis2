@@ -4,7 +4,6 @@ import math
 import pandas as pd
 from .config import ModelConfig
 from .growth import weekly_growth_g
-from .table_growth import fcr_at
 from .mortality import baseline_weekly_mortality, treatment_mortality_probability, validate_treatment_mortality
 from .treatments import treatment_events, aggregate_treatment_effect
 from .constraints import validate_initial_conditions, constraint_status
@@ -59,7 +58,7 @@ def run_simulation(data: pd.DataFrame, cfg: ModelConfig, *, stop_at_harvest: boo
 
         biomass_kg = fish * weight_g / 1000.0
         biomass_growth_kg = start_fish * actual_gain_g / 1000.0
-        feed_kg = max(0.0, fcr_at((start_weight_g + weight_g) / 2, cfg) * biomass_growth_kg)
+        feed_kg = max(0.0, cfg.fcr * biomass_growth_kg)
 
         status = constraint_status(fish, weight_g, cfg)
         pre_status = constraint_status(start_fish, weight_g, cfg)

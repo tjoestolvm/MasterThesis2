@@ -108,7 +108,7 @@ def test_historical_matched_periods_reference_and_mass_balance(historical):
 
 
 def test_selected_partial_harvest_policy_on_naveide():
-    cfg=replace(ModelConfig(),growth_table_path="data/growth/skretting_2012_sgr.csv", fcr_source="constant")  # legacy 2012-table regression
+    cfg=ModelConfig()
     cfg=replace(cfg,harvest_policy="capacity_partial",harvest_weight_g=cfg.operational_harvest_weight_g)
     site=load_site_data(ROOT/"data/lusekoordinering/naveide_timeseries.csv",11611)
     profile=pd.read_csv(ROOT/"data/PreventLice/site_11611_raw.csv",parse_dates=["date"])

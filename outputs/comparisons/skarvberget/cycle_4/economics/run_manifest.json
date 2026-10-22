@@ -1,0 +1,24 @@
+{
+  "status": "complete",
+  "finished_utc": "2026-10-07T10:40:29.631543+00:00",
+  "site": "skarvberget",
+  "cycle_id": 4,
+  "biology_manifest_sha256": "e718a389056e698de894225dff5ee4337e440beb3a203f855ed6eb3cc160e05c",
+  "economic_input_sha256": "c87eeaf445b177fd271c441149e329e6e20f1e25f8f3004760a16218b746dad1",
+  "parameter_sha256": {
+    "shared.json": "c50719f8796410d38486f48ff79b2072ec8440afd219d09c8757b3cea0733f99",
+    "technologies.json": "36da1d582da865922655a771a9763df875ad176abd78a4e30f6ed922c5400ad9",
+    "sites.json": "3975c6952f52aad33f411f982bd440b1438f479eebb3bc56f52d3db30d6ed59b",
+    "sensitivity.json": "29f082b129bc88e16883ed0f2098512b682df2086ee950632f1dfbb1dc095496"
+  },
+  "code_sha256": {
+    "run_economic_comparison.py": "7085b6b6d1ccae7790c6e3a9ab328e264517ba6f6d4de89e51f706b2a391afb5",
+    "src\\economics\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src\\economics\\cashflows.py": "0904cb479b165a1709087d6b45176cbd18b29915a8e09cce17f2953c09a3afb4",
+    "src\\economics\\metrics.py": "fdda1b8708ca5710a36ce4d6fd83609076fd4f3b4b1f627fb15161ff0d50877a",
+    "src\\economics\\parameters.py": "2e85fbee59ab5b487194e57eaaa48c3c65f239352e40d09c08d98f65210e8234",
+    "src\\economics\\regulation.py": "44b335e60fd7f5aa28a7b2638ef9564316165605ee3abed17fda208f66eecd59",
+    "src\\economics\\report.py": "5298afcb30c680d5325abc3f5f46ee88308eb402b32a9e5fcc89770afdd4b9a2",
+    "src\\economics\\sensitivity.py": "95e345204ebfeb332e877b40b3e31580309bc0a507ee0e6ff826e55b52aa979a"
+  }
+}
