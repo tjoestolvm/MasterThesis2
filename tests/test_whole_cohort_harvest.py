@@ -16,6 +16,7 @@ def inputs(n=12):
 def config(**changes):
     values=dict(harvest_policy='whole_cohort',initial_fish=600,initial_weight_g=4900,cages=6)
     values.update(changes)
+    values.setdefault('harvest_fasting_degree_days', None)  # fixed-day regression tests
     return replace(ModelConfig(),**values)
 
 
@@ -74,3 +75,12 @@ def test_treatment_fasting_overlaps_and_short_horizon_stays_incomplete():
 def test_invalid_whole_cohort_settings(changes):
     with pytest.raises(ValueError):
         run_operational(inputs(),config(**changes))
+
+
+def test_harvest_fasting_is_fifty_degree_days_capped_at_a_week():
+    from aquaculture_model.cage_harvest import harvest_fasting
+    cfg = ModelConfig()
+    assert harvest_fasting(cfg, 10) == pytest.approx(5)
+    assert harvest_fasting(cfg, 14) == pytest.approx(50 / 14)
+    assert harvest_fasting(cfg, 5) == 7
+    assert harvest_fasting(replace(cfg, harvest_fasting_degree_days=None), 10) == cfg.harvest_fasting_days

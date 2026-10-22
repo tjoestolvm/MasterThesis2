@@ -11,7 +11,17 @@ from .biology import run_simulation
 from .growth import weekly_growth_g
 
 
+def harvest_fasting(cfg, temperature_c):
+    """Days without feed before harvest: degree-days / temperature, at most 7 (fixed days if no degree-days)."""
+    if cfg.harvest_fasting_degree_days is None:
+        return cfg.harvest_fasting_days
+    return min(7.0, cfg.harvest_fasting_degree_days / max(float(temperature_c), 1e-9))
+
+
 def _validate(cfg):
+    dd = cfg.harvest_fasting_degree_days
+    if dd is not None and (not math.isfinite(dd) or dd < 0):
+        raise ValueError("Harvest fasting degree-days must be non-negative and finite")
     if cfg.harvest_policy == "whole_cohort":
         if not math.isfinite(cfg.harvest_weight_g) or cfg.harvest_weight_g <= 0:
             raise ValueError("Harvest target must be positive and finite")
@@ -51,7 +61,7 @@ def _advance(fish, weight, source, selected, cfg):
                 source['post_effect_from_previous_week_coverage'],
                 source['post_effect_from_previous_week_delta_tgc'])
         q, d = source['treatment_coverage'], source['fasting_days']
-        h = max(cfg.harvest_fasting_days if i in selected else 0.,
+        h = max(harvest_fasting(cfg, source['temperature_c']) if i in selected else 0.,
                 source.get('additional_fasting_days', 0.))
         _, gain[i] = weekly_growth_g(*args, q, d, additional_fasting_days=h)
         if cfg.growth_engine == 'skretting_table':
@@ -174,7 +184,7 @@ def run_cage_harvest(data, cfg, *, biological_template=None):
                 feed_kg=max(0,cfg.fcr*growth[i]), biomass_growth_kg=growth[i],
                 mortality_biomass_kg=dead_b[i], peak_biomass_kg=step['peak_biomass'][i],
                 density_end_kg_m3=bend[i]/cfg.cage_volume_m3,
-                harvest_fasting_days=cfg.harvest_fasting_days if i in selected else 0.,
+                harvest_fasting_days=harvest_fasting(cfg, source['temperature_c']) if i in selected else 0.,
                 harvested_fish=harvested[i], harvested_biomass_kg=hb[i],
                 occupied=bool(occupied[i])))
         fish, weight = end_fish, w1

@@ -1,4 +1,4 @@
-﻿from dataclasses import replace
+from dataclasses import replace
 import numpy as np
 import pandas as pd
 import pytest
@@ -12,7 +12,7 @@ def inputs(n=24, temp=8):
 
 def config(**changes):
     values = dict(initial_fish=800,initial_weight_g=4500,site_mab_kg=100000,
-                  cages=8,harvest_policy='cage_by_cage',harvest_weight_g=5500)
+                  cages=8,harvest_policy='cage_by_cage',harvest_weight_g=5500,harvest_fasting_degree_days=None)
     values.update(changes)
     return replace(ModelConfig(),**values)
 

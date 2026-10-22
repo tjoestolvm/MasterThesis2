@@ -4,10 +4,10 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 
 | scenario_id | status | cycle_weeks | gutted_t_per_year | live_t_per_mtb_tonne_year | protected_mtb_tonne_years | unntak_eligible | lcop_nok_per_kg_gutted | eav_mnok_per_year_at_75 | eav_mnok_per_year_at_100 | eav_mnok_per_year_at_125 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| conventional_matched | harvested | 77 | 1,574.69 | 1.94 | 0.00 | False | 82.53 | -11.81 | 27.42 | 66.65 |
-| submerged | harvested | 73 | 1,676.41 | 2.10 | 0.00 | False | 80.12 | -8.57 | 33.30 | 75.18 |
-| semi_closed | harvested | 73 | 1,760.72 | 2.15 | 220.14 | True | 86.29 | -19.86 | 24.12 | 68.10 |
-| semi_closed_to_open | harvested | 58 | 2,112.02 | 1.95 | 61.74 | False | 83.86 | -18.42 | 33.56 | 85.54 |
+| conventional_matched | harvested | 77 | 1,558.17 | 1.92 | 0.00 | False | 82.87 | -12.22 | 26.60 | 65.42 |
+| submerged | harvested | 73 | 1,666.22 | 2.09 | 0.00 | False | 80.30 | -8.83 | 32.79 | 74.41 |
+| semi_closed | harvested | 74 | 1,780.70 | 2.12 | 223.74 | True | 86.14 | -19.81 | 24.64 | 69.09 |
+| semi_closed_to_open | harvested | 58 | 2,089.80 | 1.93 | 61.74 | False | 84.22 | -18.97 | 32.46 | 83.90 |
 
 ![Cost breakdown](cost_breakdown.png)
 
@@ -15,12 +15,12 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 
 | LCOP, NOK/kg gutted | conventional_matched | submerged | semi_closed | semi_closed_to_open |
 | --- | --- | --- | --- | --- |
-| Base case | 82.53 | 80.12 | 86.29 | 83.86 |
-| Discount rate 4% (Finance Ministry R-109) | 76.25 | 74.29 | 79.69 | 77.57 |
-| Discount rate 10% | 88.80 | 85.95 | 93.06 | 90.18 |
-| Semi-closed maintenance 5% | 82.53 | 80.12 | 89.27 | 84.29 |
-| Semi-closed with 6 cages | 82.53 | 80.12 | 99.76 | 83.86 |
-| Submerged extra investment 3.3 MNOK/cage | 82.53 | 81.70 | 86.29 | 83.86 |
+| Base case | 82.87 | 80.30 | 86.14 | 84.22 |
+| Discount rate 4% (Finance Ministry R-109) | 76.53 | 74.44 | 79.47 | 77.86 |
+| Discount rate 10% | 89.22 | 86.17 | 92.97 | 90.61 |
+| Semi-closed maintenance 5% | 82.87 | 80.30 | 89.09 | 84.65 |
+| Semi-closed with 6 cages | 82.87 | 80.30 | 99.47 | 84.22 |
+| Submerged extra investment 3.3 MNOK/cage | 82.87 | 81.90 | 86.14 | 84.22 |
 
 ![Sensitivity](sensitivity.png)
 

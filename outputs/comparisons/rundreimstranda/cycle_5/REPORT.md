@@ -30,27 +30,27 @@ Skretting 2012 table growth; clamp boundary policy. Shared FCR 1.25 is provision
 | Outcome | Conventional | Submerged | Semi-closed | Semi-closed to open |
 | --- | --- | --- | --- | --- |
 | policy_status | harvested | harvested | harvested | harvested |
-| first_harvest_date | 2023-02-06 00:00:00 | 2022-12-05 00:00:00 | 2022-12-05 00:00:00 | 2023-01-23 00:00:00 |
-| final_harvest_date | 2023-02-06 00:00:00 | 2022-12-05 00:00:00 | 2022-12-05 00:00:00 | 2023-01-23 00:00:00 |
-| days_to_first_harvest | 532 | 469 | 469 | 518 |
-| days_to_final_harvest | 532 | 469 | 469 | 518 |
-| harvested_fish | 533,788.44 | 547,377.69 | 579,107.46 | 543,652.75 |
-| harvested_live_biomass_t | 2,716.54 | 2,749.49 | 2,976.83 | 2,742.78 |
-| mean_harvest_weight_kg | 5.09 | 5.02 | 5.14 | 5.05 |
-| background_deaths_percent | 7.47 | 6.66 | 1.71 | 5.77 |
+| first_harvest_date | 2023-02-06 00:00:00 | 2022-12-12 00:00:00 | 2022-12-05 00:00:00 | 2023-01-30 00:00:00 |
+| final_harvest_date | 2023-02-06 00:00:00 | 2022-12-12 00:00:00 | 2022-12-05 00:00:00 | 2023-01-30 00:00:00 |
+| days_to_first_harvest | 532 | 476 | 469 | 525 |
+| days_to_final_harvest | 532 | 476 | 469 | 525 |
+| harvested_fish | 533,788.44 | 546,812.75 | 579,107.46 | 543,091.65 |
+| harvested_live_biomass_t | 2,686.51 | 2,807.07 | 2,955.16 | 2,760.93 |
+| mean_harvest_weight_kg | 5.03 | 5.13 | 5.10 | 5.08 |
+| background_deaths_percent | 7.47 | 6.75 | 1.71 | 5.86 |
 | treatment_deaths_percent | 3.57 | 2.11 | 1.77 | 3.63 |
-| harvested_percent | 88.96 | 91.23 | 96.52 | 90.61 |
+| harvested_percent | 88.96 | 91.14 | 96.52 | 90.52 |
 | remaining_percent | 0.00 | 0.00 | 0.00 | 0.00 |
-| weeks_after_observed_fallowing | 2 | 0 | 0 | 0 |
+| weeks_after_observed_fallowing | 2 | 0 | 0 | 1 |
 | remaining_fish | 0.00 | 0.00 | 0.00 | 0.00 |
 | remaining_biomass_t | 0.00 | 0.00 | 0.00 | 0.00 |
-| cumulative_feed_t | 3,485.87 | 3,482.67 | 3,683.21 | 3,515.61 |
+| cumulative_feed_t | 3,448.29 | 3,558.31 | 3,656.11 | 3,541.90 |
 | retained_treatment_weeks | 19 | 11 | 9 | 19 |
 | eligible_lice_weeks | 0 | 10 | 10 | 10 |
 | lice_exposure_ratio | — | 0.04 | — | — |
 | retained_lice_share | — | 0.19 | — | — |
 | treatment_weighted_exposure | 11.50 | 7.50 | 6.50 | 11.50 |
-| peak_standing_biomass_t | 2,719.35 | 2,752.34 | 2,977.61 | 2,745.61 |
+| peak_standing_biomass_t | 2,692.07 | 2,809.97 | 2,955.92 | 2,766.64 |
 | capacity_status | pass | pass | pass | pass |
 | harvest_window_status | not_applicable | not_applicable | not_applicable | not_applicable |
 | temperature_boundary_weeks | 0 | 0 | 0 | 0 |
