@@ -1,14 +1,14 @@
 """Interactive report of the EAV-optimal harvest and transfer rules (no model is re-run here).
 
-Reads outputs/optimisation/<site>/cycle_<N>/report_data.json and monte_carlo.json
+Reads outputs/optimisation/<site>/cycle_<N>/report_data.json
 (written by run_optimisation.py) and writes one self-contained page,
 outputs/economics/economic_report.html, with filters for location (site and cycle) and
-salmon price, a slider per cost factor including capex per technology (within the Monte
-Carlo bounds), the economic life of every investment component and the discount rate.
+salmon price, a slider per cost factor including capex per technology (within the
+cost_uncertainty bounds), the economic life of every investment component and the discount rate.
 The page rebuilds each rule's ledger from its economic skeleton. For the chosen settings
 it shows, per strategy, the rule with the highest EAV, the
 EAV landscape over all rules, the weekly biology, costs, lice treatments, FCR and phase
-times of the optimal rule, and the Monte Carlo distribution of EAV.
+times of the optimal rule. Cost uncertainty is on partial_budget_report.html (run_partial_budget_report.py).
 """
 import json
 import math
@@ -171,8 +171,6 @@ def collect():
                 skipped.append(f"{site}/{folder.name}: optimisation not complete")
                 continue
             run = json.loads(data.read_text(encoding="utf-8"))
-            mc = folder / "monte_carlo.json"
-            run["monte_carlo"] = json.loads(mc.read_text(encoding="utf-8")) if mc.is_file() else None
             add_schedules(run)
             runs.append(run)
     return runs, skipped

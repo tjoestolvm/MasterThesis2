@@ -224,19 +224,6 @@ input[type=text] { font: inherit; font-size: 15px; color: var(--ink); background
     <div class="table-wrap"><table id="treat-type-table"></table></div>
   </section>
 
-  <section class="card">
-    <h2>Usikkerhet i kostnadene (Monte Carlo)</h2>
-    <p class="note" id="mc-note"></p>
-    <div class="row">
-      <label class="field">Regel <select id="mc-view">
-        <option value="fixed">Valgt på forhånd (optimal ved 100 % kostnader)</option>
-        <option value="reoptimised">Beste regel for hver trekning</option>
-      </select></label>
-    </div>
-    <div class="chart" id="chart-mc"></div>
-    <div class="table-wrap" style="margin-top:14px"><table id="mc-table"></table></div>
-  </section>
-
   <details class="card tools" id="tools">
     <summary><b>Verktøy: test egne forutsetninger</b> <span class="note">kostnader, rente, levetider og egne lusebehandlinger. Alle tabeller og grafer over følger innstillingene her.</span></summary>
   <section class="tool">
@@ -277,7 +264,7 @@ input[type=text] { font: inherit; font-size: 15px; color: var(--ink); background
       <li><b>Vekst:</b> Skretting-tabellen (Føsund og Strandkleiv 2021, vedlegg B) gjelder 100–5 500 g og 5–15 °C. Uker utenfor tabellen bruker grenseverdien. Vinteruker under 5 °C får altså veksten ved 5 °C, og sommeruker over 15 °C veksten ved 15 °C. Slaktevekten er begrenset til 5,5 kg fordi tabellen slutter der. Antall uker utenfor temperaturområdet står i nøkkeltallene under «Tid».</li>
       <li><b>Fast pris:</b> Lakseprisen er fast per kg sløyd, uten sesong- eller størrelsespremie. Da er det ingen prisgevinst ved stor fisk, og optimum trekkes mot lave slaktevekter og raske sykluser.</li>
       <li><b>To-fase-strategiene:</b> EAV regnes over hele kohortens tid, fra utsett i fase 1 til brakkperioden etter slakt er over. Tiden i semi-lukket teller altså med, akkurat som for de andre strategiene. Hvert anlegg betales bare mens kohorten bruker det.</li>
-      <li><b>Justeringer og Monte Carlo:</b> Rapporten bygger opp regnskapet for hver regel på nytt fra de fysiske mengdene (fôr, smolt, behandlede merder, sløyd fisk, stående biomasse og hvilke uker hvert anlegg er i bruk). Endret rente, levetid eller capex endrer altså ikke biologien eller hvilke regler som er tillatt. Capex for nedsenkbar merd gjelder hele merden, også komponentene den har felles med åpen merd. I Monte Carlo trekkes faktorene uavhengig av hverandre, uten samvariasjon, ved grunnverdiene for rente og levetider.</li>
+      <li><b>Justeringer:</b> Rapporten bygger opp regnskapet for hver regel på nytt fra de fysiske mengdene (fôr, smolt, behandlede merder, sløyd fisk, stående biomasse og hvilke uker hvert anlegg er i bruk). Endret rente, levetid eller capex endrer altså ikke biologien eller hvilke regler som er tillatt. Capex for nedsenkbar merd gjelder hele merden, også komponentene den har felles med åpen merd. Usikkerheten i kostnadene er analysert på siden <a href="partial_budget_report.html" style="color:var(--accent)">Partielt budsjett mot åpen merd</a>.</li>
       <li><b>Lusebehandlinger:</b> Behandlingene er de rapporterte på lokaliteten, justert per strategi. Modellen har ingen lusemodell, så endret slaktetidspunkt endrer bare hvilke av de rapporterte behandlingene fisken rekker å få.</li>
       <li><b>Etterpåklokskap:</b> Optimum er funnet med kjente temperaturer og behandlinger for denne syklusen, altså i ettertid.</li>
       <li id="generated"></li>
@@ -813,57 +800,6 @@ function downloadPlan() {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-/* ---------- Monte Carlo ---------- */
-function renderMonteCarlo() {
-  const run = currentRun(), mc = run.monte_carlo, p = String(price());
-  const note = document.getElementById("mc-note"), el = document.getElementById("chart-mc"), table = document.getElementById("mc-table");
-  if (!mc) { note.textContent = "Ingen Monte Carlo-resultater for denne kjøringen. Kjør run_monte_carlo.py."; el.innerHTML = ""; table.innerHTML = ""; return; }
-  const st = mc.settings, view = document.getElementById("mc-view").value, S = mc.summary[p];
-  note.innerHTML = `Alle ${FACTORS.length} kostnadsfaktorene (inkludert capex for hver teknologi) trekkes ${nb(st.draws)} ganger, uavhengig av hverandre, ${st.distribution === "uniform" ? "jevnt fordelt" : "trekantfordelt med topp på 100 %"} mellom ${pct(st.low)} og ${pct(st.high)} av grunnverdien. Kostnadene kan derfor aldri bli negative. Vedlikehold skalerer med både capex og «vedlikehold og energi». Laksepris (${nb(price())} kr/kg), biologien, diskonteringsrenten (${nb(ECON0.r * 100, 1)} %) og levetidene er faste på grunnverdiene. <b>Valgt på forhånd</b>: regelen som er optimal ved 100 % kostnader beholdes, slik oppdretteren må velge før kostnadene er kjent. <b>Beste regel for hver trekning</b>: regelen velges etter at kostnadene er kjent. Glidebryterne, renten og levetidene over påvirker ikke denne delen.`;
-  const rows = DATA.meta.strategies.filter(s => S[s.id]).map(s => ({ ...s, ...S[s.id], q: S[s.id][view] }));
-  el.innerHTML = "";
-  const W = Math.max(320, el.clientWidth), m = { l: 12, r: 18, t: 6, b: 40 }, laneH = 46;
-  const H = m.t + m.b + laneH * rows.length;
-  const lo = Math.min(0, ...rows.map(r => r.q.p5)), hi = Math.max(...rows.map(r => r.q.p95)), pad = (hi - lo) * .05 || 1;
-  const x0 = lo - pad, x1 = hi + pad, X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
-  const [svg, add] = svgEl(W, H, "Fordeling av EAV per strategi");
-  const step = niceStep((x1 - x0) / 6);
-  for (let i = Math.ceil(x0 / step); i * step <= x1; i++) {
-    const v = i * step || 0;
-    add("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: v === 0 ? "var(--muted)" : "var(--grid)", "stroke-dasharray": v === 0 ? "4 3" : "" });
-    add("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle" }).textContent = nb(v, 0);
-  }
-  add("text", { x: m.l + (W - m.l - m.r) / 2, y: H - 6, "text-anchor": "middle" }).textContent = "EAV (mill. kr/år): strek = 90 % av trekkene, boks = midterste 50 %, hvit strek = median";
-  const tip = document.createElement("div"); tip.className = "tooltip"; el.appendChild(tip);
-  rows.forEach((s, j) => {
-    const top = m.t + j * laneH, y = top + 24, q = s.q;
-    add("text", { x: m.l, y: top + 13, class: "lane-label" }).textContent = `${s.label} (${ruleLabel(run, s.base_rule)})`;
-    const g = add("g", {});
-    add("line", { x1: X(q.p5), x2: X(q.p95), y1: y, y2: y, stroke: s.color, "stroke-width": 2 }, g);
-    [q.p5, q.p95].forEach(v => add("line", { x1: X(v), x2: X(v), y1: y - 6, y2: y + 6, stroke: s.color, "stroke-width": 2 }, g));
-    add("rect", { x: X(q.p25), y: y - 9, width: Math.max(1, X(q.p75) - X(q.p25)), height: 18, fill: s.color, rx: 3 }, g);
-    add("line", { x1: X(q.p50), x2: X(q.p50), y1: y - 9, y2: y + 9, stroke: "var(--surface)", "stroke-width": 2.5 }, g);
-    add("rect", { x: m.l, y: top, width: W - m.l - m.r, height: laneH - 4, fill: "transparent" }, g);
-    g.addEventListener("pointermove", ev => {
-      tip.innerHTML = `<div class="tdate">${s.label}</div>` + [["5 %", q.p5], ["25 %", q.p25], ["Median", q.p50], ["Snitt", q.mean], ["75 %", q.p75], ["95 %", q.p95]]
-        .map(([k, v]) => `<div class="trow">${k}<b>${nb(v, 1)} mill. kr/år</b></div>`).join("") +
-        `<div class="trow">Sannsynlighet for tap<b>${pct(view === "fixed" ? s.p_loss_fixed : s.p_loss_reoptimised, 1)}</b></div>`;
-      placeTip(tip, el, ev);
-    });
-    g.addEventListener("pointerleave", () => tip.style.display = "none");
-  });
-  el.appendChild(svg);
-  const bestP = Math.max(...rows.map(r => r.p_best_strategy));
-  table.innerHTML =
-    `<thead><tr><th>Strategi</th><th>Regel ved 100 %</th><th>Median EAV</th><th>90 % intervall</th><th>Sannsynlighet for tap</th>
-      <th>Sannsynlighet for beste strategi</th><th>Regelen fortsatt optimal</th><th class="left">Vanligste optimale regler</th></tr></thead><tbody>` +
-    rows.map(s => `<tr class="${s.p_best_strategy === bestP ? "best" : ""}"><td>${nameCell(s)}</td><td>${ruleLabel(run, s.base_rule)}</td>
-      <td>${nb(s.q.p50, 1)} mill. kr</td><td>${nb(s.q.p5, 1)} til ${nb(s.q.p95, 1)}</td>
-      <td class="${(view === "fixed" ? s.p_loss_fixed : s.p_loss_reoptimised) > 0 ? "neg" : ""}">${pct(view === "fixed" ? s.p_loss_fixed : s.p_loss_reoptimised, 1)}</td>
-      <td>${pct(s.p_best_strategy, 1)}</td><td>${pct(s.p_base_rule_optimal, 1)}</td>
-      <td class="left">${s.optimal_rules.slice(0, 3).map(o => `${ruleLabel(run, o.key)} (${pct(o.share, 0)})`).join(", ")}</td></tr>`).join("") + "</tbody>";
-}
-
 /* ---------- cost sliders, discount rate and economic lives ---------- */
 const factorLabel = f => DATA.meta.factor_labels[f];
 /** Groups whose cost a factor moves (capex also moves the maintenance of that plant). */
@@ -1104,7 +1040,6 @@ function render(full = true) {
   if (full) { renderSliders(); renderEconControls(); }
   sliderLabels(); updateLifeTable();
   renderFacts(); renderLegend(); landscape(); renderCharts(); renderTreatments(); renderPlan(); renderTables();
-  if (full) renderMonteCarlo();
 }
 
 function init() {
@@ -1113,7 +1048,7 @@ function init() {
   const prices = DATA.runs[0].prices;
   priceSel.innerHTML = prices.map(p => `<option value="${p}">${nb(p)} kr/kg</option>`).join("");
   landSel.innerHTML = DATA.meta.strategies.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
-  const sr = storeGet("opt-run"), sp = storeGet("opt-price"), sl = storeGet("opt-land"), sv = storeGet("opt-mc-view");
+  const sr = storeGet("opt-run"), sp = storeGet("opt-price"), sl = storeGet("opt-land");
   if (sr && DATA.runs.some(r => r.key === sr)) runSel.value = sr;
   priceSel.value = sp && prices.map(String).includes(sp) ? sp : String(DATA.runs[0].default_price);
   landSel.value = sl && STYLE[sl] ? sl : "semi_closed_to_open";
@@ -1124,14 +1059,11 @@ function init() {
   document.getElementById("plan-name").addEventListener("input", () => renderPlanChanges(currentRun()));
   document.getElementById("plan-download").addEventListener("click", downloadPlan);
   document.getElementById("plan-clear").addEventListener("click", () => { const run = currentRun(); run._edits = {}; savePlanEdits(run); PLAN_SEL = null; renderPlan(); });
-  const mcSel = document.getElementById("mc-view");
-  if (sv === "fixed" || sv === "reoptimised") mcSel.value = sv;
   try { visible = new Set(JSON.parse(storeGet("opt-visible"))); } catch (e) { visible = new Set(); }
   if (!visible.size) visible = new Set(DATA.meta.strategies.map(s => s.id));
   runSel.addEventListener("change", () => { storeSet("opt-run", runSel.value); PLAN_SEL = null; render(); });
   priceSel.addEventListener("change", () => { storeSet("opt-price", priceSel.value); render(); });
   landSel.addEventListener("change", () => { storeSet("opt-land", landSel.value); landscape(); });
-  mcSel.addEventListener("change", () => { storeSet("opt-mc-view", mcSel.value); renderMonteCarlo(); });
   document.getElementById("reset-mult").addEventListener("click", () => {
     MULT = Object.fromEntries(FACTORS.map(f => [f, 1]));
     RATE = ECON0.r; LIFE = Object.fromEntries(Object.entries(ECON0.items).map(([k, v]) => [k, v.life])); STAMP++;
@@ -1141,8 +1073,8 @@ function init() {
     visible = new Set(DATA.meta.strategies.map(s => s.id)); storeSet("opt-visible", JSON.stringify([...visible])); renderLegend(); renderCharts(); treatmentChart();
   });
   document.getElementById("generated").textContent =
-    `Laget av run_optimisation.py, run_monte_carlo.py og run_economic_report.py fra ${DATA.runs.length} kjøring${DATA.runs.length === 1 ? "" : "er"}. Grunnverdi for diskonteringsrenten: ${nb(ECON0.r * 100, 1)} % real.`;
-  let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { landscape(); renderCharts(); treatmentChart(); renderMonteCarlo(); }, 150); });
+    `Laget av run_optimisation.py og run_economic_report.py fra ${DATA.runs.length} kjøring${DATA.runs.length === 1 ? "" : "er"}. Grunnverdi for diskonteringsrenten: ${nb(ECON0.r * 100, 1)} % real.`;
+  let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { landscape(); renderCharts(); treatmentChart(); }, 150); });
   render();
 }
 init();
