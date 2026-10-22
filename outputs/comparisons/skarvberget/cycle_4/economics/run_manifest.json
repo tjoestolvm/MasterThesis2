@@ -1,10 +1,10 @@
 {
   "status": "complete",
-  "finished_utc": "2026-10-22T11:47:23.320581+00:00",
+  "finished_utc": "2026-10-22T11:52:45.101692+00:00",
   "site": "skarvberget",
   "cycle_id": 4,
-  "biology_manifest_sha256": "191ddc60d39d8ff1151b055c36209d7003749298d37e6f85e0c8c620fe1c688d",
-  "economic_input_sha256": "ea1b7a99b3b24a0cb90242f2d4258f5f76863015b624dc678151115995ab5fe3",
+  "biology_manifest_sha256": "f8208c2bb5e3febf7c0dc1c5db45a011f4e2542119b9e2b1bdedf217119f0a45",
+  "economic_input_sha256": "7fcee1ad08f3e88f88b79895eebeaedb288556fe6eecf7893c91f4bceb70e59d",
   "parameter_sha256": {
     "shared.json": "c50719f8796410d38486f48ff79b2072ec8440afd219d09c8757b3cea0733f99",
     "technologies.json": "36da1d582da865922655a771a9763df875ad176abd78a4e30f6ed922c5400ad9",
