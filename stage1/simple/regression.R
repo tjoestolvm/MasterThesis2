@@ -203,3 +203,48 @@ p <- ggplot(res, aes(lon, lat, colour = ratio)) +
         panel.grid.major.y = element_line(colour = "#ecebe6", linewidth = .3)) +
   guides(colour = guide_colourbar(title.position = "top"))
 ggsave(file.path(out, "residual_map.pdf"), p, width = 5.2, height = 6.4, device = cairo_pdf)
+
+# ---------------------------------------------------------------------------
+# 5. Link to the cost model: where is the break-even burden exceeded?
+# ---------------------------------------------------------------------------
+# The cost model (run_breakeven.py, ../outputs/breakeven) gives, per case-site cycle and strategy, the break-even
+# burden: weeks per year with a handling or bath treatment (thermal, mechanical, freshwater, bath) at which the
+# strategy costs the same as a conventional cage. The regression counts weeks with any treatment, so the burden is
+# converted with the share of treatment weeks that held a handling or bath treatment (2024-25, when the method
+# is reported). A site exceeds the break-even burden when its handling weeks per year are above it.
+handling_share <- with(subset(d, year >= 2024), sum(treat_weeks_handling) / sum(treat_weeks))
+cat("\nShare of treatment weeks with a handling or bath treatment (2024-25):", round(handling_share, 3), "\n")
+
+be <- read.csv("../outputs/breakeven/breakeven_summary.csv")
+be <- subset(be, !is.na(breakeven_weeks_per_year))
+
+# Handling weeks per year: observed for site-years with fish at least half the year; predicted from the
+# site-year's characteristics (average year effect)
+full <- subset(d, weeks_with_fish >= 26)
+observed <- full$treat_weeks_handling / full$weeks_with_fish * 52       # 2024-25 only (NA before)
+pred_x <- function(row) predict_burden(coef(treat), row, 52) * handling_share
+predicted <- apply(d[vars], 1, pred_x)
+typical <- sapply(d[vars], median)
+mu_typical <- pred_x(typical)
+
+# Temperature at which a site with otherwise typical characteristics reaches the burden
+temp_at <- function(n) typical[["temp"]] + log(n / mu_typical) / coef(treat)[["temp"]]
+
+link <- data.frame(be[, c("site", "cycle", "scenario_id")], breakeven = be$breakeven_weeks_per_year,
+                   temp_threshold = sapply(be$breakeven_weeks_per_year, temp_at),
+                   share_observed = sapply(be$breakeven_weeks_per_year, function(n) mean(observed > n, na.rm = TRUE)),
+                   share_predicted = sapply(be$breakeven_weeks_per_year, function(n) mean(predicted > n)))
+cat("Typical site: ", round(mu_typical, 1), "handling weeks per year at", round(typical[["temp"]], 1), "C\n")
+print(link, digits = 3, row.names = FALSE)
+write.csv(link, file.path(out, "breakeven_link.csv"), row.names = FALSE)
+
+# Case sites: predicted and observed handling weeks per year
+case <- c(naveide = 11611, rundreimstranda = 13612, kaholmen = 12348, skarvberget = 11357)
+cs <- do.call(rbind, lapply(names(case), function(k) {
+  g <- subset(d, site_nr == case[[k]]); f <- subset(full, site_nr == case[[k]] & year >= 2024)
+  data.frame(site = k, years = nrow(g), predicted = mean(apply(g[vars], 1, pred_x)),
+             observed_2024_25 = if (nrow(f)) mean(f$treat_weeks_handling / f$weeks_with_fish * 52) else NA,
+             temp = mean(g$temp))
+}))
+print(cs, digits = 3, row.names = FALSE)
+write.csv(cs, file.path(out, "breakeven_case_sites.csv"), row.names = FALSE)
