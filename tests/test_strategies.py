@@ -88,10 +88,10 @@ def test_indication_assumption_must_be_explicit():
 @pytest.fixture(scope="module")
 def historical():
     cfg=ModelConfig()
-    site=load_site_data(ROOT/"data/lusekoordinering/naveide_timeseries.csv",11611)
-    profile=pd.read_csv(ROOT/"data/PreventLice/site_11611_raw.csv",parse_dates=["date"])
+    site=load_site_data(ROOT/"tests/fixtures/naveide/naveide_timeseries.csv",11611)
+    profile=pd.read_csv(ROOT/"tests/fixtures/naveide/site_11611_raw.csv",parse_dates=["date"])
     # Regression of the earlier setup: semi-closed shared the site cage count; submerged used alternate episodes.
-    strategies=[replace(StrategyConfig(**x),cages=None,lice_exposure_power=None,retained_episode_parity=1 if x['technology']=='submerged' else None) for x in json.loads((ROOT/"config/scenarios/naveide.json").read_text())]
+    strategies=[replace(StrategyConfig(**x),cages=None,lice_exposure_power=None,retained_episode_parity=1 if x['technology']=='submerged' else None) for x in json.loads((ROOT/"config/scenarios/strategies.json").read_text())]
     return site, compare(site,profile,cfg,strategies)
 
 
@@ -113,9 +113,9 @@ def test_historical_matched_periods_reference_and_mass_balance(historical):
 def test_selected_partial_harvest_policy_on_naveide():
     cfg=ModelConfig()
     cfg=replace(cfg,harvest_policy="capacity_partial",harvest_weight_g=cfg.operational_harvest_weight_g)
-    site=load_site_data(ROOT/"data/lusekoordinering/naveide_timeseries.csv",11611)
-    profile=pd.read_csv(ROOT/"data/PreventLice/site_11611_raw.csv",parse_dates=["date"])
-    settings=[StrategyConfig(**x) for x in json.loads((ROOT/"config/scenarios/naveide.json").read_text())]
+    site=load_site_data(ROOT/"tests/fixtures/naveide/naveide_timeseries.csv",11611)
+    profile=pd.read_csv(ROOT/"tests/fixtures/naveide/site_11611_raw.csv",parse_dates=["date"])
+    settings=[StrategyConfig(**x) for x in json.loads((ROOT/"config/scenarios/strategies.json").read_text())]
     settings = [s for s in settings if s.technology != "semi_closed"]  # legacy two-strategy policy regression
     summary,weekly,_,_=compare(site,profile,cfg,settings,operational=True)
     assert (summary.loc[summary.cycle_id.eq(5),"policy_status"]=="harvested").all()

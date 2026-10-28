@@ -89,7 +89,7 @@ def test_pre_mortality_diagnostic_does_not_change_stopping_policy():
 
 def test_historical_growth_unchanged_and_summary_death_balance():
     root = Path(__file__).resolve().parents[1]
-    data = load_site_data(root/'data/lusekoordinering/naveide_timeseries.csv',11611)
+    data = load_site_data(root/'tests/fixtures/naveide/naveide_timeseries.csv',11611)
     result,summary = validate_cycles(data,ModelConfig())
     legacy,old_summary = validate_cycles(data,replace(ModelConfig(),treatment_mortality_mode='legacy'))
     np.testing.assert_array_equal(result.weight_end_g,legacy.weight_end_g)

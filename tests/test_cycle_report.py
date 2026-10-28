@@ -17,12 +17,12 @@ ROOT=Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope='module')
 def comparison():
-    cfg=replace(ModelConfig(),**json.loads((ROOT/'config/scenarios/naveide_setup.json').read_text()))
+    cfg=replace(ModelConfig(),**json.loads((ROOT/'config/scenarios/setup.json').read_text()))
     cfg=replace(cfg,harvest_policy='whole_cohort')
-    strategies=[StrategyConfig(**r) for r in json.loads((ROOT/'config/scenarios/naveide.json').read_text())]
+    strategies=[StrategyConfig(**r) for r in json.loads((ROOT/'config/scenarios/strategies.json').read_text())]
     strategies.append(load_staged_strategy(ROOT/'config/scenarios/semi_closed_to_open.json',strategies))
-    site=load_site_data(ROOT/'data/lusekoordinering/naveide_timeseries.csv',cfg.locality_id)
-    profile=pd.read_csv(ROOT/'data/PreventLice/site_11611_raw.csv',parse_dates=['date'])
+    site=load_site_data(ROOT/'tests/fixtures/naveide/naveide_timeseries.csv',cfg.locality_id)
+    profile=pd.read_csv(ROOT/'tests/fixtures/naveide/site_11611_raw.csv',parse_dates=['date'])
     summary,weekly,audit,excluded=compare(site,profile,cfg,strategies,operational=True,cycle_id=5)
     return cfg,strategies,site,profile,summary,weekly,audit
 

@@ -2,8 +2,8 @@
 
 Reads data/sites/cycles.csv and data/sites/site_weeks.csv (build_site_inputs.py) and the PreventLice
 site files (fetch_preventlice.py). Each cycle is run with the four strategies in
-config/scenarios/naveide.json and semi_closed_to_open.json, the shared setup in
-config/scenarios/naveide_setup.json, and the site's own number of production-unit positions.
+config/scenarios/strategies.json and semi_closed_to_open.json, the shared setup in
+config/scenarios/setup.json, and the site's own number of production-unit positions.
 
 Writes:
   outputs/all_cycles/summary.csv       one row per cycle and strategy: biology, LCOP and its items
@@ -55,10 +55,10 @@ def load_cycles():
 
 def model_inputs(row):
     """Configuration, strategies, site weeks, PreventLice profile and cycle number for one cycle."""
-    setup = json.loads((SCENARIOS / "naveide_setup.json").read_text(encoding="utf-8"))
+    setup = json.loads((SCENARIOS / "setup.json").read_text(encoding="utf-8"))
     cfg = replace(ModelConfig(), locality_id=int(row.locality_id), **{**setup, "site_cages": int(row.site_cages)},
                   harvest_policy="whole_cohort")
-    strategies = [StrategyConfig(**r) for r in json.loads((SCENARIOS / "naveide.json").read_text(encoding="utf-8"))]
+    strategies = [StrategyConfig(**r) for r in json.loads((SCENARIOS / "strategies.json").read_text(encoding="utf-8"))]
     strategies.append(load_staged_strategy(SCENARIOS / "semi_closed_to_open.json", strategies))
     site = load_site_data(SITE_WEEKS, int(row.locality_id))
     profile = pd.read_csv(PREVENTLICE / f"site_{int(row.locality_id)}_raw.csv", parse_dates=["date"])
@@ -98,8 +98,7 @@ def run_cycle(row):
                  observed_fallow_start=row.observed_fallow_start.date(),
                  mean_temperature_c=float(weekly.loc[weekly.scenario_id.eq("conventional_matched"), "temperature_c"].mean()))
     out = pd.DataFrame(results).assign(**ident)
-    sens = run_cases(rows, plants, params, load_cases(SENSITIVITY, str(po)), str(po),
-                     fallow_name=fallow, red_name=red).assign(key=row.key)
+    sens = run_cases(rows, plants, params, load_cases(SENSITIVITY), po).assign(key=row.key)
     detail = OUT / "cycles" / row.key
     detail.mkdir(parents=True, exist_ok=True)
     weekly.to_csv(detail / "weekly_results.csv", index=False)
@@ -133,7 +132,8 @@ def main(workers, limit=None):
     first = ["key", "locality_id", "locality_name", "production_area_code", "stocked", "scenario_id"]
     summary = summary[first + [c for c in summary.columns if c not in first]].sort_values(["production_area_code", "key", "scenario_id"])
     summary.to_csv(OUT / "summary.csv", index=False)
-    pd.concat(sensitivities, ignore_index=True).to_csv(OUT / "sensitivity.csv", index=False)
+    (pd.concat(sensitivities, ignore_index=True).sort_values(["key", "case_id", "scenario_id"], kind="stable")
+     .to_csv(OUT / "sensitivity.csv", index=False))
     pd.DataFrame(excluded, columns=["key", "reason"]).sort_values("key").to_csv(OUT / "excluded.csv", index=False)
     print(f"Cycles run: {summary.key.nunique()} of {len(cycles)}; excluded or incomplete: {len(excluded)}")
 

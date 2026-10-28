@@ -4,7 +4,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-from pandas.testing import assert_frame_equal
 
 from aquaculture_model import ModelConfig, run_simulation, detect_cycles, validate_cycles
 from aquaculture_model.constraints import validate_initial_conditions, constraint_status
@@ -203,7 +202,7 @@ def test_validation_mab_and_treatment_totals_after_crossing():
 
 @pytest.fixture(scope="module")
 def site():
-    return load_site_data(ROOT / "data/lusekoordinering/naveide_timeseries.csv", 11611)
+    return load_site_data(ROOT / "tests/fixtures/naveide/naveide_timeseries.csv", 11611)
 
 
 def test_historical_cycles_and_shared_stocking(site):
@@ -215,15 +214,6 @@ def test_historical_cycles_and_shared_stocking(site):
         assert group.iloc[0].fish_start == 690_000
         assert group.iloc[0].weight_start_g == 150
         assert group.iloc[0].post_effect_from_previous_week_coverage == 0
-
-
-def test_compatibility_replay_matches_shared_engine_prefix(site):
-    from naveide_model.model import run_multiple_cycles
-    cfg = ModelConfig()
-    actual, _ = run_multiple_cycles(site, cfg)
-    diagnostic, _ = validate_cycles(site, cfg)
-    prefix = diagnostic.merge(actual[['cycle_id', 'week_index']], on=['cycle_id', 'week_index'])
-    assert_frame_equal(prefix[actual.columns], actual, check_exact=False, rtol=1e-13, atol=1e-10)
 
 
 def test_loader_duplicate_and_interpolation_flags(tmp_path):

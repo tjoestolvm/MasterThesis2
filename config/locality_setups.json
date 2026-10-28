@@ -1,9 +1,0 @@
-{
-  "11611": {
-    "cages": 8,
-    "cage_volume_m3": 60806.0,
-    "initial_fish": 690000,
-    "site_mab_kg": 3120000.0,
-    "provenance": "Existing Naveide baseline assumptions; not inferred from observed stocking or independently verified NYTEK geometry."
-  }
-}

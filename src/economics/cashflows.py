@@ -24,20 +24,6 @@ TREATMENT_PRICE = {"thermal": "thermal", "mechanical": "mechanical", "freshwater
 BASE = {"submerged": "conventional"}
 
 
-def infrastructure(manifest):
-    """{scenario_id: [(technology, cages), ...]} from a biology run manifest."""
-    configs = manifest["effective_model_configs"]
-    out = {}
-    for s in manifest["strategies"]:
-        sid = s["scenario_id"]
-        if s["technology"] == "staged":
-            out[sid] = [(s["nursery"]["technology"], configs[sid]["nursery"]["cages"]),
-                        (s["growout"]["technology"], configs[sid]["growout"]["cages"])]
-        else:
-            out[sid] = [(s["technology"], configs[sid]["cages"])]
-    return out
-
-
 def components(params, prefix):
     """{component: (investment NOK, economic life years)} for parameters under prefix."""
     found = defaultdict(dict)

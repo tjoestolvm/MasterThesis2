@@ -64,7 +64,7 @@ def test_configuration_rules():
 
 
 def test_naveide_cycle_5_exposure_ratio():
-    profile = pd.read_csv(ROOT / "data/PreventLice/site_11611_raw.csv", parse_dates=["date"])
+    profile = pd.read_csv(ROOT / "tests/fixtures/naveide/site_11611_raw.csv", parse_dates=["date"])
     dates = pd.date_range("2022-09-05", "2023-12-04", freq="7D")
     ratio, weeks = lice_exposure_ratio(profile, dates, (15, 30), (1, 15))
     assert weeks == len(dates)

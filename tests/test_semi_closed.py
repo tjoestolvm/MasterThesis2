@@ -83,10 +83,10 @@ def test_full_cycle_operational_semiclosed_preserves_shared_policy_and_reports_f
     root=Path(__file__).resolve().parents[1]
     # Regression of the earlier setup: semi-closed shared the site cage count.
     settings=[replace(StrategyConfig(**x),cages=None,lice_exposure_power=None,retained_episode_parity=1 if x['technology']=='submerged' else None,
-                      **({'cage_volume_m3':60000} if x['technology']=='semi_closed' else {})) for x in json.loads((root/'config/scenarios/naveide.json').read_text())]  # earlier 60,000 m3 unit
+                      **({'cage_volume_m3':60000} if x['technology']=='semi_closed' else {})) for x in json.loads((root/'config/scenarios/strategies.json').read_text())]  # earlier 60,000 m3 unit
     cfg=replace(ModelConfig(),harvest_policy='cage_by_cage',harvest_weight_g=5500,harvest_fasting_degree_days=None)
-    site=load_site_data(root/'data/lusekoordinering/naveide_timeseries.csv',11611)
-    profile=pd.read_csv(root/'data/PreventLice/site_11611_raw.csv',parse_dates=['date'])
+    site=load_site_data(root/'tests/fixtures/naveide/naveide_timeseries.csv',11611)
+    profile=pd.read_csv(root/'tests/fixtures/naveide/site_11611_raw.csv',parse_dates=['date'])
     summary,weekly,audit,_=compare(site,profile,cfg,settings,operational=True)
     semi_summary=summary.loc[summary.scenario_id.eq('semi_closed')].set_index('cycle_id')
     assert (semi_summary.max_density_kg_m3==45).all()
@@ -126,13 +126,13 @@ def test_selected_six_cage_setup_reports_semi_closed_window_failure():
     from aquaculture_model.io import load_site_data
     from scenarios.runner import compare
     root=Path(__file__).resolve().parents[1]
-    setup={**json.loads((root/'config/scenarios/naveide_setup.json').read_text()),'initial_fish':600000,'cages':6}  # earlier site cohort
+    setup={**json.loads((root/'config/scenarios/setup.json').read_text()),'initial_fish':600000,'cages':6}  # earlier site cohort
     cfg=replace(ModelConfig(),**setup,harvest_policy='cage_by_cage',harvest_weight_g=5500,harvest_fasting_degree_days=None)
     # Regression of the earlier setup: semi-closed shared the site cage count.
     strategies=[replace(StrategyConfig(**s),cages=None,lice_exposure_power=None,retained_episode_parity=1 if s['technology']=='submerged' else None,
-                        **({'cage_volume_m3':60000} if s['technology']=='semi_closed' else {})) for s in json.loads((root/'config/scenarios/naveide.json').read_text())]
-    site=load_site_data(root/'data/lusekoordinering/naveide_timeseries.csv',11611)
-    profile=pd.read_csv(root/'data/PreventLice/site_11611_raw.csv',parse_dates=['date'])
+                        **({'cage_volume_m3':60000} if s['technology']=='semi_closed' else {})) for s in json.loads((root/'config/scenarios/strategies.json').read_text())]
+    site=load_site_data(root/'tests/fixtures/naveide/naveide_timeseries.csv',11611)
+    profile=pd.read_csv(root/'tests/fixtures/naveide/site_11611_raw.csv',parse_dates=['date'])
     summary,weekly,_,_=compare(site,profile,cfg,strategies,operational=True)
     assert (summary.initial_fish==600000).all() and (summary.cages==6).all()
     complete=summary.loc[summary.cycle_id.eq(5)]

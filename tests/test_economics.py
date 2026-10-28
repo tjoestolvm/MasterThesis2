@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from economics.parameters import load_parameters, missing, Parameter
 from economics.metrics import annuity_factor, weekly_from_annual, discount, equivalent_annual, weekly_rate
-from economics.cashflows import ledger, evaluate, infrastructure, annual_plant_costs, annual_labour, CATEGORIES
+from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_labour, CATEGORIES
 
 
 def p(value, status="assumption"):
@@ -152,18 +152,10 @@ def test_unharvested_scenario_has_no_cost_per_kg(tmp_path):
     assert math.isnan(result["lcop_nok_per_kg_gutted"]) and math.isnan(result["eav_mnok_per_year_at_80"])
 
 
-def test_staged_infrastructure_counts_both_stages():
-    manifest = {"strategies": [{"scenario_id": "a", "technology": "conventional"},
-                               {"scenario_id": "s", "technology": "staged", "nursery": {"technology": "semi_closed"},
-                                "growout": {"technology": "conventional"}}],
-                "effective_model_configs": {"a": {"cages": 6}, "s": {"nursery": {"cages": 1}, "growout": {"cages": 6}}}}
-    assert infrastructure(manifest) == {"a": [("conventional", 6)], "s": [("semi_closed", 1), ("conventional", 6)]}
-
-
 def test_project_parameter_files_are_valid():
     from pathlib import Path
     root = Path(__file__).resolve().parents[1] / "config/economics"
-    params = load_parameters(root / "shared.json", root / "technologies.json", root / "sites.json")
+    params = load_parameters(root / "shared.json", root / "technologies.json", root / "production_areas.json")
     for name, param in params.items():
         assert param.status == "missing" or param.source.strip(), name
 
@@ -173,21 +165,21 @@ def test_sensitivity_cases_override_one_thing_at_a_time(tmp_path):
     params = write_params(tmp_path)
     (tmp_path / "s.json").write_text(json.dumps({"cases": [
         {"id": "r", "label": "rate", "parameters": {"discount_rate_real_annual": .1}},
-        {"id": "f", "label": "fallow", "parameters": {"sites.{site}.fallow_weeks": 2}},
+        {"id": "f", "label": "fallow", "parameters": {"fallow_weeks": 2}},
         {"id": "c", "label": "cages", "cages": {"a": 4}},
-        {"id": "red", "label": "red-area cut", "parameters": {"sites.{site}.red_area_capacity_cut_share": .2}}]}))
-    params["sites.x.fallow_weeks"] = Parameter("sites.x.fallow_weeks", 4, "weeks", "test", "data")
-    params["sites.x.red_area_capacity_cut_share"] = Parameter("sites.x.red_area_capacity_cut_share", 0, "share", "test", "data")
-    cases = load_cases(tmp_path / "s.json", "x")
-    assert cases[1]["parameters"] == {"sites.x.fallow_weeks": 2}
+        {"id": "red", "label": "red-area cut", "parameters": {"red_area_capacity_cut_share.po3": .2}}]}))
+    params["fallow_weeks"] = Parameter("fallow_weeks", 4, "weeks", "test", "data")
+    params["red_area_capacity_cut_share.po3"] = Parameter("red_area_capacity_cut_share.po3", 0, "share", "test", "data")
+    cases = load_cases(tmp_path / "s.json")
+    assert cases[1]["parameters"] == {"fallow_weeks": 2}
     changed = apply_case(params, cases[0])
     assert changed["discount_rate_real_annual"].value == .1 and params["discount_rate_real_annual"].value == 0
     data = rows(treated_kg=200_000).assign(scenario_id="a")
-    out = run_cases(data, {"a": [("conventional", 2)]}, params, cases, "x").set_index("case_id")
-    # The red-area cut is a site parameter too: only the qualifying closed unit uses it.
-    charged = {**write_params(tmp_path, r=.05), **{k: params[k] for k in params if k.startswith("sites.")}}
-    closed = run_cases(data, {"a": [("semi_closed", 1)]}, charged, cases, "x").set_index("case_id")
-    open_ = run_cases(data, {"a": [("conventional", 2)]}, charged, cases, "x").set_index("case_id")
+    out = run_cases(data, {"a": [("conventional", 2)]}, params, cases, 3).set_index("case_id")
+    # The red-area cut is a production-area parameter: only the qualifying closed unit uses it.
+    charged = {**write_params(tmp_path, r=.05), **{k: params[k] for k in ("fallow_weeks", "red_area_capacity_cut_share.po3")}}
+    closed = run_cases(data, {"a": [("semi_closed", 1)]}, charged, cases, 3).set_index("case_id")
+    open_ = run_cases(data, {"a": [("conventional", 2)]}, charged, cases, 3).set_index("case_id")
     assert closed.loc["base", "lcop_licence"] > 0
     assert closed.loc["red", "lcop_licence"] == pytest.approx(closed.loc["base", "lcop_licence"] * (1 - .2 / .8))
     assert open_.loc["red", "lcop_licence"] == pytest.approx(open_.loc["base", "lcop_licence"])
