@@ -21,6 +21,28 @@
       "parameters": {
         "submerged.per_cage.submergence_extra.investment_nok": 3292512
       }
+    },
+    {
+      "id": "semi_closed_capex_low",
+      "label": "Semi-closed unit 52 MNOK (manufacturer budget about 1,000 NOK/m3, Seafarming Systems Aquatraz C2)",
+      "parameters": {
+        "semi_closed.per_cage.cage.investment_nok": 52000000
+      }
+    },
+    {
+      "id": "semi_closed_capex_high",
+      "label": "Semi-closed unit 66.7 MNOK (Akvafuture final report 2020, Table 5-1: 6.38 MNOK per 6,000 m3, 2019 NOK x 133.6/110.8)",
+      "parameters": {
+        "semi_closed.per_cage.cage.investment_nok": 66700000
+      }
+    },
+    {
+      "id": "red_cut_accumulated",
+      "label": "Red-area cut usable in closed units 16.94% in PO3 and PO4 (accumulated cuts; 2026 draft regulation, utilisation 83.06%)",
+      "parameters": {
+        "sites.naveide.red_area_capacity_cut_share": 0.1694,
+        "sites.rundreimstranda.red_area_capacity_cut_share": 0.1694
+      }
     }
   ]
 }

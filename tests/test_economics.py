@@ -174,14 +174,23 @@ def test_sensitivity_cases_override_one_thing_at_a_time(tmp_path):
     (tmp_path / "s.json").write_text(json.dumps({"cases": [
         {"id": "r", "label": "rate", "parameters": {"discount_rate_real_annual": .1}},
         {"id": "f", "label": "fallow", "parameters": {"sites.{site}.fallow_weeks": 2}},
-        {"id": "c", "label": "cages", "cages": {"a": 4}}]}))
+        {"id": "c", "label": "cages", "cages": {"a": 4}},
+        {"id": "red", "label": "red-area cut", "parameters": {"sites.{site}.red_area_capacity_cut_share": .2}}]}))
     params["sites.x.fallow_weeks"] = Parameter("sites.x.fallow_weeks", 4, "weeks", "test", "data")
+    params["sites.x.red_area_capacity_cut_share"] = Parameter("sites.x.red_area_capacity_cut_share", 0, "share", "test", "data")
     cases = load_cases(tmp_path / "s.json", "x")
     assert cases[1]["parameters"] == {"sites.x.fallow_weeks": 2}
     changed = apply_case(params, cases[0])
     assert changed["discount_rate_real_annual"].value == .1 and params["discount_rate_real_annual"].value == 0
     data = rows(treated_kg=200_000).assign(scenario_id="a")
     out = run_cases(data, {"a": [("conventional", 2)]}, params, cases, "x").set_index("case_id")
+    # The red-area cut is a site parameter too: only the qualifying closed unit uses it.
+    charged = {**write_params(tmp_path, r=.05), **{k: params[k] for k in params if k.startswith("sites.")}}
+    closed = run_cases(data, {"a": [("semi_closed", 1)]}, charged, cases, "x").set_index("case_id")
+    open_ = run_cases(data, {"a": [("conventional", 2)]}, charged, cases, "x").set_index("case_id")
+    assert closed.loc["base", "lcop_licence"] > 0
+    assert closed.loc["red", "lcop_licence"] == pytest.approx(closed.loc["base", "lcop_licence"] * (1 - .2 / .8))
+    assert open_.loc["red", "lcop_licence"] == pytest.approx(open_.loc["base", "lcop_licence"])
     assert out.loc["f", "cycle_weeks"] == 12 and out.loc["base", "cycle_weeks"] == 14
     assert out.loc["c", "lcop_treatments"] == pytest.approx(out.loc["base", "lcop_treatments"])  # per kg treated
     assert out.loc["c", "lcop_infrastructure_capital"] > out.loc["base", "lcop_infrastructure_capital"]

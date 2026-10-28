@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "finished_utc": "2026-10-28T09:03:50.958238+00:00",
+  "finished_utc": "2026-10-28T09:30:22.834571+00:00",
   "site": "naveide",
   "cycle_id": 5,
   "biology_manifest_sha256": "ba7cb6fc337c19a5b48d1356ebfbb4d9a503036a6ec023394d3bbc4b64c26f7c",
@@ -9,16 +9,16 @@
     "shared.json": "6445a8455cd1fa88d726b84060ac7fa2b11ade39b7f69e2dec1ee586977b8f3f",
     "technologies.json": "b88b113073e7ee5e71d55bd6533d20d360615703099923df367124aeeae5836f",
     "sites.json": "3975c6952f52aad33f411f982bd440b1438f479eebb3bc56f52d3db30d6ed59b",
-    "sensitivity.json": "fefe2f146f2a7ef5f1d45cb6e9291526aa1135fc2128f45c4e63c9f73b8aeb40"
+    "sensitivity.json": "87c72032111b58a9f083e40fc64068f1d22eee1f081558ccf0449b5b057b98f4"
   },
   "code_sha256": {
-    "run_economic_comparison.py": "63c87d8b1184904172c084b4eb240ff9c3feba540d9866718ea36e9eacfc2819",
+    "run_economic_comparison.py": "707920ccb8c821d0d83b5a1646bdc4f60d284c0cf4209e403bd25c0142ae0c67",
     "src\\economics\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "src\\economics\\cashflows.py": "b703ef5a4568584b3af178b4684a7e657bd4051b6d24e3d9b55efbdfa45d1c18",
     "src\\economics\\metrics.py": "fdda1b8708ca5710a36ce4d6fd83609076fd4f3b4b1f627fb15161ff0d50877a",
     "src\\economics\\parameters.py": "2e85fbee59ab5b487194e57eaaa48c3c65f239352e40d09c08d98f65210e8234",
     "src\\economics\\regulation.py": "44b335e60fd7f5aa28a7b2638ef9564316165605ee3abed17fda208f66eecd59",
     "src\\economics\\report.py": "740c8f1054466776ab7b4d77b6ca219cb7bff435ea2a10f73349218d4ba35880",
-    "src\\economics\\sensitivity.py": "0469852ca823ff6ddb81427b433dd3bfa94fe1c8301f07efde3d5dfce2d6a084"
+    "src\\economics\\sensitivity.py": "2db701394e650a3cbcd8e96727e4012aaa52cbf7c50e71fd675e59d94249f58a"
   }
 }

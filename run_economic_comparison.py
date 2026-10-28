@@ -62,7 +62,7 @@ def main(site, cycle_id):
     title = f"{manifest['site']['name']}, cycle {cycle_id}"
     prices = value(params, "price_scenarios_nok_per_kg_gutted")
     cost_figure(summary, prices, title, output / "cost_breakdown.png")
-    sensitivity = run_cases(rows, plant, params, load_cases(SENSITIVITY, site), site, red_cut_share)
+    sensitivity = run_cases(rows, plant, params, load_cases(SENSITIVITY, site), site)
     sensitivity.to_csv(output / "sensitivity.csv", index=False)
     sensitivity_figure(sensitivity, title, output / "sensitivity.png")
     write_report(summary, register,

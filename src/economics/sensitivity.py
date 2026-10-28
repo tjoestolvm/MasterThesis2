@@ -29,12 +29,17 @@ def apply_case(params, case):
     return out
 
 
-def run_cases(rows, plant, params, cases, site, red_cut_share=0.0):
-    """Base plus each case: LCOP and EAV per scenario, in long format."""
+def run_cases(rows, plant, params, cases, site):
+    """Base plus each case: LCOP and EAV per scenario, in long format.
+
+    Site parameters (fallow, red-area capacity cut) are read from the case's parameters,
+    so a case may override them.
+    """
     results = []
     for case in [{"id": "base", "label": "Base case", "parameters": {}, "cages": {}}, *cases]:
         p = apply_case(params, case)
         fallow = value(p, f"sites.{site}.fallow_weeks")
+        red_cut_share = value(p, f"sites.{site}.red_area_capacity_cut_share")
         for scenario_id, g in rows.groupby("scenario_id", sort=False):
             installed = plant[scenario_id]
             if scenario_id in case["cages"]:

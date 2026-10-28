@@ -19,6 +19,9 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 | Discount rate 4% (Finance Ministry R-109) | 71.32 | 66.57 | 78.11 | 76.23 |
 | Discount rate 10% | 84.96 | 77.67 | 91.69 | 91.38 |
 | Submerged extra investment 3.3 MNOK/cage | 79.73 | 74.13 | 86.41 | 85.53 |
+| Semi-closed unit 52 MNOK (manufacturer budget about 1,000 NOK/m3, Seafarming Systems Aquatraz C2) | 79.73 | 73.42 | 84.89 | 85.00 |
+| Semi-closed unit 66.7 MNOK (Akvafuture final report 2020, Table 5-1: 6.38 MNOK per 6,000 m3, 2019 NOK x 133.6/110.8) | 79.73 | 73.42 | 88.91 | 86.40 |
+| Red-area cut usable in closed units 16.94% in PO3 and PO4 (accumulated cuts; 2026 draft regulation, utilisation 83.06%) | 79.73 | 73.42 | 84.92 | 85.38 |
 
 ![Sensitivity](sensitivity.png)
 
