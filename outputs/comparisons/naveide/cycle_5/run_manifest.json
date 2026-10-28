@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "started_utc": "2026-10-26T14:59:01.748576+00:00",
+  "started_utc": "2026-10-28T09:03:47.960882+00:00",
   "site": {
     "locality_id": 11611,
     "name": "Naveide",
@@ -477,7 +477,7 @@
   },
   "selected_cycle_id": 5,
   "max_extension_weeks": 52,
-  "finished_utc": "2026-10-26T14:59:08.097836+00:00",
+  "finished_utc": "2026-10-28T09:03:49.684650+00:00",
   "input_sha256": {
     "data\\lusekoordinering\\naveide_timeseries.csv": "e9de631691075030d0475ea8758fba5772507a56441c892253b24c7a74220488",
     "data\\PreventLice\\site_11611_raw.csv": "aebf62c127010fa95de0c1e87d82f54775fdfbf325634e2598353eeee075e73b",
@@ -489,7 +489,7 @@
     "src\\aquaculture_model\\__init__.py": "54cee1715a9d51fc8e853c07fb45b7ecf8826faacb78787683db7b64b2a4a655",
     "src\\aquaculture_model\\biology.py": "fdc6aaa408179a337aef2cfb1923b68e05828cbf34c60c76d6dd20c2d088be7c",
     "src\\aquaculture_model\\cage_harvest.py": "65b3ab165e34766bdf18f5edbb9c951a1acd3ca1109cdc6eb53fe166aa68a174",
-    "src\\aquaculture_model\\config.py": "01055049b7a4810d48007c13a7b3ab8c6d4b9d081a3ccce385786373fec1d5da",
+    "src\\aquaculture_model\\config.py": "a0ef7e304a7116ef87b8e3a583d870d1fe8ccf8fdee0be122effdbac2b1f2eb4",
     "src\\aquaculture_model\\constraints.py": "c0c4650a89fb119709902e960d10fae63021f69fb1b819c6355bd6935bbf4137",
     "src\\aquaculture_model\\growth.py": "4e89fedce0d737e5fce28200bf463b518fd3816b546ac59669b53633c00ba9ea",
     "src\\aquaculture_model\\harvest.py": "7067e7c2a5005ccf970e8c5e1e426ff8a8825523ce4278b346931e6f0fd72172",

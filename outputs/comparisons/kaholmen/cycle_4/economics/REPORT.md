@@ -4,10 +4,10 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 
 | scenario_id | status | cycle_weeks | gutted_t_per_year | live_t_per_mtb_tonne_year | protected_mtb_tonne_years | unntak_eligible | lcop_nok_per_kg_gutted | eav_mnok_per_year_at_75 | eav_mnok_per_year_at_100 | eav_mnok_per_year_at_125 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| conventional_matched | harvested | 82 | 496.29 | 1.81 | 0.00 | False | 74.76 | 0.12 | 12.44 | 24.77 |
-| submerged | harvested | 80 | 507.47 | 1.90 | 0.00 | True | 74.01 | 0.50 | 13.12 | 25.73 |
-| semi_closed | harvested | 79 | 539.21 | 1.98 | 0.00 | True | 88.15 | -7.05 | 6.36 | 19.78 |
-| semi_closed_to_open | harvested | 53 | 772.89 | 1.84 | 0.00 | False | 81.35 | -4.79 | 14.07 | 32.93 |
+| conventional_matched | harvested | 82 | 496.29 | 1.81 | 0.00 | False | 75.98 | -0.48 | 11.83 | 24.15 |
+| submerged | harvested | 80 | 507.47 | 1.90 | 0.00 | True | 75.30 | -0.15 | 12.46 | 25.07 |
+| semi_closed | harvested | 79 | 539.21 | 1.98 | 0.00 | True | 91.68 | -8.94 | 4.46 | 17.87 |
+| semi_closed_to_open | harvested | 53 | 772.89 | 1.84 | 0.00 | False | 83.57 | -6.45 | 12.37 | 31.18 |
 
 ![Cost breakdown](cost_breakdown.png)
 
@@ -15,16 +15,16 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 
 | LCOP, NOK/kg gutted | conventional_matched | submerged | semi_closed | semi_closed_to_open |
 | --- | --- | --- | --- | --- |
-| Base case | 74.76 | 74.01 | 88.15 | 81.35 |
-| Discount rate 4% (Finance Ministry R-109) | 68.19 | 67.72 | 80.15 | 74.01 |
-| Discount rate 10% | 81.33 | 80.31 | 96.33 | 88.80 |
-| Submerged extra investment 3.3 MNOK/cage | 74.76 | 74.89 | 88.15 | 81.35 |
+| Base case | 75.98 | 75.30 | 91.68 | 83.57 |
+| Discount rate 4% (Finance Ministry R-109) | 68.06 | 67.70 | 81.80 | 74.61 |
+| Discount rate 10% | 80.91 | 80.03 | 97.97 | 89.23 |
+| Submerged extra investment 3.3 MNOK/cage | 75.98 | 76.09 | 91.68 | 83.57 |
 
 ![Sensitivity](sensitivity.png)
 
 Cases are defined in `config/economics/sensitivity.json`; full results including EAV in `sensitivity.csv`.
 
-Parameters labelled assumption or scenario: discount_rate_real_annual, price_scenarios_nok_per_kg_gutted, smolt_price_nok_per_fish, site_cost_share_per_unit, electricity_price_nok_per_kwh, conventional.per_cage.ring_and_mooring.investment_nok, conventional.per_cage.net.investment_nok, conventional.per_cage.equipment.investment_nok, conventional.energy_kwh_per_cage_year, conventional.extra_fte_per_site, submerged.per_cage.submergence_extra.investment_nok, submerged.energy_kwh_per_cage_year, submerged.extra_fte_per_site, semi_closed.energy_kwh_per_cage_year, semi_closed.meets_closed_unit_conditions, sites.naveide.fallow_weeks, sites.naveide.red_area_capacity_cut_share, sites.kaholmen.fallow_weeks, sites.rundreimstranda.fallow_weeks, sites.hestholmen.fallow_weeks, sites.grasholman.fallow_weeks, sites.skarvberget.fallow_weeks.
+Parameters labelled assumption or scenario: discount_rate_real_annual, price_scenarios_nok_per_kg_gutted, smolt_price_nok_per_fish, site_cost_share_per_unit, conventional.per_cage.ring_and_mooring.investment_nok, conventional.per_cage.net.investment_nok, conventional.per_cage.equipment.investment_nok, conventional.energy_kwh_per_cage_year, conventional.extra_fte_per_site, submerged.per_cage.submergence_extra.investment_nok, submerged.per_cage.submergence_extra.economic_life_years, submerged.energy_kwh_per_cage_year, submerged.extra_fte_per_site, semi_closed.per_cage.mooring.investment_nok, semi_closed.per_cage.net.investment_nok, semi_closed.energy_kwh_per_cage_year, semi_closed.meets_closed_unit_conditions, sites.naveide.fallow_weeks, sites.naveide.red_area_capacity_cut_share, sites.kaholmen.fallow_weeks, sites.rundreimstranda.fallow_weeks, sites.hestholmen.fallow_weeks, sites.grasholman.fallow_weeks, sites.skarvberget.fallow_weeks.
 Full register with sources: `parameters.csv`. Weekly cash flows: `details/weekly_cashflows.csv`.
 
 Reproduce: `python run_economic_comparison.py --site kaholmen --cycle 4`.

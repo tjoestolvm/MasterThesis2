@@ -19,7 +19,7 @@
       "id": "submerged_high",
       "label": "Submerged extra investment 3.3 MNOK/cage",
       "parameters": {
-        "submerged.per_cage.submergence_extra.investment_nok": 3296000
+        "submerged.per_cage.submergence_extra.investment_nok": 3292512
       }
     }
   ]

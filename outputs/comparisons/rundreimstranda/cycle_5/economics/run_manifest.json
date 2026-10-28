@@ -1,15 +1,15 @@
 {
   "status": "complete",
-  "finished_utc": "2026-10-26T14:59:21.922076+00:00",
+  "finished_utc": "2026-10-28T09:03:54.768416+00:00",
   "site": "rundreimstranda",
   "cycle_id": 5,
-  "biology_manifest_sha256": "276754d62b7bc93877afa96d502ff5a787b9b0070b2d951ec627c4ae3a2aab05",
+  "biology_manifest_sha256": "9cc72b2471ddc2696c531136fcbe4dd3797c3f2f9e3d69a2109aa669c2de0c85",
   "economic_input_sha256": "7681beb399d839c3c90dfe7bcd75b3be5c4ac73e2e481d866053dc73f856c8d8",
   "parameter_sha256": {
-    "shared.json": "fe91fb5087aa9ca9f531585f64737e1721a7736e44d0d741975b2bb9837017c3",
-    "technologies.json": "b38a11c41f9f3261d4af7cc873816007fde5788b211e365b0ff9cf544f1d29f9",
+    "shared.json": "6445a8455cd1fa88d726b84060ac7fa2b11ade39b7f69e2dec1ee586977b8f3f",
+    "technologies.json": "b88b113073e7ee5e71d55bd6533d20d360615703099923df367124aeeae5836f",
     "sites.json": "3975c6952f52aad33f411f982bd440b1438f479eebb3bc56f52d3db30d6ed59b",
-    "sensitivity.json": "366c13edf04c18d0ee5a673644bbf3c1a13d0c6cfec014122c20cd6dd401cc6b"
+    "sensitivity.json": "fefe2f146f2a7ef5f1d45cb6e9291526aa1135fc2128f45c4e63c9f73b8aeb40"
   },
   "code_sha256": {
     "run_economic_comparison.py": "63c87d8b1184904172c084b4eb240ff9c3feba540d9866718ea36e9eacfc2819",

@@ -18,39 +18,39 @@ Every value is `{"value", "unit", "source", "status"}` with status `literature`,
 
 | File | Parameters |
 |---|---|
-| `shared.json` | real discount rate, live-to-gutted yield, price scenarios, feed price, smolt price, harvest cost and insurance per kg gutted, other operating cost per kg gutted, treatment cost per treated cage, site staffing (FTE) and cost per FTE, electricity price, MTB price |
+| `shared.json` | real discount rate, yields, price scenarios, feed price, smolt price, harvest cost and insurance per kg gutted, other operating cost per kg gutted, treatment cost per kg treated by method, transfer cost, nursery fallow, labour per FTE and tonnes per FTE, site cost share per unit, electricity price, MTB price |
 | `technologies.json` | site components (feed barge, workboat) and per-cage components per technology, each with investment and economic life; maintenance share, energy per cage-year and extra staffing per technology |
 | `sites.json` | fallow weeks per site |
 
-All values are 2024 NOK, except the MTB price (2026). Values enter the files only after user approval; the rest stay `missing`.
+All values are 2024 NOK. Values enter the files only after user approval; the rest stay `missing`.
 
-## Approved so far (2026-10-05)
+## Current values (source audit 2026-10-28)
 
-| Parameter | Value | Status |
-|---|---|---|
-| Live-to-gutted yield | 0.833 (NS 9417:2023) | literature |
-| Price scenarios | 75, 100, 125 NOK/kg gutted | scenario |
-| Feed price | 19.73 NOK/kg (Fiskeridirektoratet 2024) | data |
-| Smolt price | 26 NOK per 150 g smolt (small-smolt county proxy) | assumption |
-| Harvest, slaughter and freight | 5.25 NOK/kg gutted (Fiskeridirektoratet 2024) | data |
-| Insurance | 0.29 NOK/kg gutted (Fiskeridirektoratet 2024) | data |
-| Treatment | 100,000 NOK per treated cage per treatment week (user/supervisor estimate) | assumption |
-| Labour cost | 1,070,965 NOK per FTE (Fiskeridirektoratet 2024) | data |
-| Submerged extra investment | 1 MNOK per cage, 10 years (Nofima 24/2017) | assumption |
-| Discount rate | 7% real (sensitivity 4%, 10%) | assumption |
-| Other operating costs | 14.78 NOK/kg gutted (Fiskeridirektoratet 2024: other + production fee) | data |
-| Fallow | 10 weeks, all sites (Mattilsynet driftsplaner median 9.75 weeks; user decision 2026-10-06) | assumption |
-| Site staffing | 6 FTE; +1 for semi-closed | assumption / literature |
-| Conventional cage | ring and mooring 2.85 MNOK (8 yr), net 0.62 (3 yr), equipment 0.33 (3 yr), 2017 values × CPI 1.268 | assumption |
-| Feed barge / workboat | 25.4 MNOK / 0.57 MNOK per site, 10 yr | literature |
-| Maintenance | 5% of investment per year (conventional, submerged, site items) | literature |
-| Semi-closed cage | 58.3 MNOK incl. mooring, 15 yr; 3 cages | assumption |
-| Semi-closed pumping | 459,900 kWh per cage-year, production weeks only | assumption |
-| Energy, conventional and submerged | 0 (omitted; no air-supply data) | assumption |
-| Semi-closed maintenance | 2% of investment (sensitivity 5%) (user-confirmed 2026-10-06) | assumption |
-| Electricity | 0.85 NOK/kWh incl. grid and tax (user-confirmed 2026-10-06) | assumption |
-| Red-area capacity cut | 6% of site MAB at Naveide (PO3 red, 2026); 0 elsewhere. Semi-closed assumed to meet § 15 (user decision 2026-10-07) | assumption |
-| MTB price | 270,000 NOK/t, 2026 fixed price for growth (regjeringen.no, 10 Sep 2026); charged at 7%/yr on average standing biomass (user decision 2026-10-07) | data |
+Full source strings are in the JSON files. SNF 07/18 = Bjørndal & Tusvik (2018), *Økonomisk analyse av alternative produksjonsformer innan oppdrett*, SNF-rapport 07/18. CPI = SSB table 03014 (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6, 2025 137.7.
+
+| Parameter | Value | Source | Status |
+|---|---|---|---|
+| Discount rate | 7.7% real (sensitivity 4%, 10%) | Mowi Norway Farming pre-tax WACC 10.9% (Annual Report 2023, Note 8) less 3% inflation | assumption |
+| Live-to-gutted yield; live per round | 0.833; 1.067 | NS 9417:2023 (Lønnsomhetsundersøkelse 2024, pp. 76-77) | literature |
+| Feed price | 19.73 NOK/kg | Lønnsomhetsundersøkelse 2024, Table C.5.3 | data |
+| Smolt price | 26 NOK per 150 g smolt | Nøkkeltall 2024, Tabell 21, small-smolt counties (by county, not size) | assumption |
+| Harvest incl. freight; insurance | 5.25; 0.29 NOK/kg gutted | Lønnsomhetsundersøkelse 2024, Table E.1.6, × 1.125 | data |
+| Other operating | 8.56 NOK/kg gutted | 'Annet' 2022 (Lønnsomhetsundersøkelse 2022, Table C.4.6) × CPI × 1.125, plus production fee 0.935 | data |
+| Treatment | 0.40 / 0.28 / 0.54 / 1.45 / 0.40 NOK per kg treated (thermal, mechanical, H2O2, freshwater, medicinal) | Walde et al. (2023), Table 2 (from Iversen et al. 2017), × CPI; lower bound, maintenance excluded | literature |
+| Labour | 1,070,965 NOK per FTE; 288 t round per FTE | Lønnsomhetsundersøkelse 2024, Table C.4.5 and p. 17 | data |
+| Electricity | 1.15 NOK/kWh | SSB 09364 energy 52.6 øre + RME grid rent 47.4 øre + electricity tax 14.7 øre (2024) | data |
+| MTB price | 262,000 NOK/t (2024 NOK) | 2026 fixed price 270,000 (regjeringen.no, 10 Sep 2026) × 133.6/137.7 | data |
+| Transfer | 0.95 NOK per kg live moved | Nofima 24/2017, Table 8 well-boat hire (proxy) × CPI | literature |
+| Fallow; nursery fallow | 10 weeks; 2 weeks | Mattilsynet driftsplaner median; Lerøy Vest green-licence reports 2018/2020 | assumption / data |
+| Site share per unit | 1/3 | SNF 07/18 sites hold 2,665-3,674 t (range 0.27-0.41) | assumption |
+| Feed barge; small workboat; large workboat share | 25.3; 0.57; 0.63 MNOK per site, 10 yr | SNF 07/18, Tabell 2 × CPI (large boat 3.0 MNOK shared by six sites) | literature |
+| Conventional cage | ring and mooring 2.85 (8 yr), net 0.62 (3 yr), equipment 0.33 (3 yr) MNOK | 3.0 MNOK (2017) per 160 m cage, split as SNF 07/18, Tabell 2 × CPI | assumption |
+| Maintenance | 5% of investment per year (all technologies) | SNF 07/18, Tabell 3 | literature |
+| Submerged extra | 1.27 MNOK per cage, 10 yr | Snorkel-cage figure, Nofima 24/2017 p. 18 × CPI; no published cost for submerged pens (p. 19); lower bound | assumption |
+| Semi-closed unit | 57.54 MNOK, 15 yr, no residual value | Aquatraz: Aunsmo & Aunsmo (FHF 2022, slide 7), final report 2022 pp. 67-68; 2021 NOK × CPI; excludes mooring | literature |
+| Semi-closed mooring; net | 2.85 MNOK (8 yr); 0.62 MNOK (3 yr) | As the conventional cage (Aquatraz uses standard frame moorings; the net wears out before the unit) | assumption |
+| Semi-closed energy; extra staff | 459,900 kWh per year; +1 FTE per site, 1/3 per unit | Aquatraz C2 specification 45-60 kW; SNF 07/18, Tabell 5 | assumption / literature |
+| Red-area capacity cut | 6% (PO3, Naveide); 0 elsewhere | Regjeringen 19 Jun 2026; produksjonsområdeforskriften §§ 14-15. Lower bound: the accumulated cut is 16.94% in PO3 and PO4 | assumption |
 
 ## Modelling choices
 

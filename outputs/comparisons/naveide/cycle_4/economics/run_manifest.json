@@ -1,15 +1,15 @@
 {
   "status": "complete",
-  "finished_utc": "2026-10-26T14:58:59.438860+00:00",
+  "finished_utc": "2026-10-28T09:03:47.097720+00:00",
   "site": "naveide",
   "cycle_id": 4,
-  "biology_manifest_sha256": "c562eb0cc16f324d0fed44b0ec96b92af959c08c75f08835f3945774c718946f",
+  "biology_manifest_sha256": "187c444657b50282a2cadc978779507256e8d05f28cab6a823ba02131452ef2c",
   "economic_input_sha256": "468fac779621c89c9562535262e413633b398c5ca383a3343415e701e85bebf2",
   "parameter_sha256": {
-    "shared.json": "fe91fb5087aa9ca9f531585f64737e1721a7736e44d0d741975b2bb9837017c3",
-    "technologies.json": "b38a11c41f9f3261d4af7cc873816007fde5788b211e365b0ff9cf544f1d29f9",
+    "shared.json": "6445a8455cd1fa88d726b84060ac7fa2b11ade39b7f69e2dec1ee586977b8f3f",
+    "technologies.json": "b88b113073e7ee5e71d55bd6533d20d360615703099923df367124aeeae5836f",
     "sites.json": "3975c6952f52aad33f411f982bd440b1438f479eebb3bc56f52d3db30d6ed59b",
-    "sensitivity.json": "366c13edf04c18d0ee5a673644bbf3c1a13d0c6cfec014122c20cd6dd401cc6b"
+    "sensitivity.json": "fefe2f146f2a7ef5f1d45cb6e9291526aa1135fc2128f45c4e63c9f73b8aeb40"
   },
   "code_sha256": {
     "run_economic_comparison.py": "63c87d8b1184904172c084b4eb240ff9c3feba540d9866718ea36e9eacfc2819",

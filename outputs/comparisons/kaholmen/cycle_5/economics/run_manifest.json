@@ -1,15 +1,15 @@
 {
   "status": "complete",
-  "finished_utc": "2026-10-26T14:59:43.458756+00:00",
+  "finished_utc": "2026-10-28T09:04:02.316194+00:00",
   "site": "kaholmen",
   "cycle_id": 5,
-  "biology_manifest_sha256": "b56795af840651c44727e397a042093d0188788c8a60bce15d1354f6ad44a520",
+  "biology_manifest_sha256": "cd4d0513845501370ce8bd57620557bbbf10803ab97599ba7bc474bc7c0c4dee",
   "economic_input_sha256": "73b0522f7a5a401954028eb96fe625735272ff297c602ac1bd2168d9f01d8214",
   "parameter_sha256": {
-    "shared.json": "fe91fb5087aa9ca9f531585f64737e1721a7736e44d0d741975b2bb9837017c3",
-    "technologies.json": "b38a11c41f9f3261d4af7cc873816007fde5788b211e365b0ff9cf544f1d29f9",
+    "shared.json": "6445a8455cd1fa88d726b84060ac7fa2b11ade39b7f69e2dec1ee586977b8f3f",
+    "technologies.json": "b88b113073e7ee5e71d55bd6533d20d360615703099923df367124aeeae5836f",
     "sites.json": "3975c6952f52aad33f411f982bd440b1438f479eebb3bc56f52d3db30d6ed59b",
-    "sensitivity.json": "366c13edf04c18d0ee5a673644bbf3c1a13d0c6cfec014122c20cd6dd401cc6b"
+    "sensitivity.json": "fefe2f146f2a7ef5f1d45cb6e9291526aa1135fc2128f45c4e63c9f73b8aeb40"
   },
   "code_sha256": {
     "run_economic_comparison.py": "63c87d8b1184904172c084b4eb240ff9c3feba540d9866718ea36e9eacfc2819",

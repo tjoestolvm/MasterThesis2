@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "started_utc": "2026-10-26T14:59:34.679456+00:00",
+  "started_utc": "2026-10-28T09:03:59.418247+00:00",
   "site": {
     "locality_id": 12348,
     "name": "K\u00e5holmen",
@@ -477,7 +477,7 @@
   },
   "selected_cycle_id": 5,
   "max_extension_weeks": 52,
-  "finished_utc": "2026-10-26T14:59:40.234224+00:00",
+  "finished_utc": "2026-10-28T09:04:01.024783+00:00",
   "input_sha256": {
     "data\\lusekoordinering\\12348_timeseries.csv": "b7f8e4fe8aa0173fa7a12c18e5f1c8550ea6b462ff1c56c3b96b4d7b7fe0bfe3",
     "data\\PreventLice\\site_12348_raw.csv": "a294f8371c86809fd1b1b186889d30c71d49f0708acb4c58341dc118de157ef3",
@@ -489,7 +489,7 @@
     "src\\aquaculture_model\\__init__.py": "54cee1715a9d51fc8e853c07fb45b7ecf8826faacb78787683db7b64b2a4a655",
     "src\\aquaculture_model\\biology.py": "fdc6aaa408179a337aef2cfb1923b68e05828cbf34c60c76d6dd20c2d088be7c",
     "src\\aquaculture_model\\cage_harvest.py": "65b3ab165e34766bdf18f5edbb9c951a1acd3ca1109cdc6eb53fe166aa68a174",
-    "src\\aquaculture_model\\config.py": "01055049b7a4810d48007c13a7b3ab8c6d4b9d081a3ccce385786373fec1d5da",
+    "src\\aquaculture_model\\config.py": "a0ef7e304a7116ef87b8e3a583d870d1fe8ccf8fdee0be122effdbac2b1f2eb4",
     "src\\aquaculture_model\\constraints.py": "c0c4650a89fb119709902e960d10fae63021f69fb1b819c6355bd6935bbf4137",
     "src\\aquaculture_model\\growth.py": "4e89fedce0d737e5fce28200bf463b518fd3816b546ac59669b53633c00ba9ea",
     "src\\aquaculture_model\\harvest.py": "7067e7c2a5005ccf970e8c5e1e426ff8a8825523ce4278b346931e6f0fd72172",
