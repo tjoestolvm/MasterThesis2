@@ -1,6 +1,0 @@
-﻿iso_year,n_localities_in_frame,n_weeks_expected,n_weeks_with_row,n_weeks_fish_present,n_weeks_counted,n_weeks_fish_present_not_counted,n_treatment_weeks,n_treatment_weeks_medicinal,n_treatment_weeks_nonmedicinal,n_treatment_rows_raw,n_treatment_rows_dedup,max_treatment_rows_in_a_week,n_orphan_rows,n_fish_count_conflicts,n_treatment_without_fish,n_temp_implausible,n_with_nytek,pct_grid_filled,pct_fish_weeks_counted
-2021,971,50492,49930,29210,28502,708,3558,916,2709,3731,3639,5,3,0,6,0,25740,98.89,97.58
-2022,974,50648,50090,28522,27702,820,3930,977,3032,4082,4025,4,0,0,4,0,26000,98.9,97.13
-2023,973,50596,50304,29337,28695,642,3707,995,2775,3868,3776,3,0,0,2,2,26156,99.42,97.81
-2024,978,50856,50375,29491,28492,999,3782,755,3082,5334,4256,14,0,0,3,17,26520,99.05,96.61
-2025,981,51012,50554,29606,29257,382,4426,612,3841,7715,5114,14,0,33,7,23,26728,99.1,98.82

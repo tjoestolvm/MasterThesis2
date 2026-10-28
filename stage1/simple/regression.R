@@ -10,6 +10,7 @@ library(ggplot2)
 out <- "simple/output"
 dir.create(out, showWarnings = FALSE)
 set.seed(1)
+setFixest_nthreads(1)  # single thread: estimates and simulated intervals identical on every run
 
 d <- read.csv("simple/site_year.csv")
 
@@ -30,15 +31,19 @@ treat <- fepois(treat_weeks ~ temp + sal + curr_log2 + nbr_density + factor(year
 lice  <- fepois(lice_sum ~ temp + sal + curr_log2 + nbr_density + factor(year),
                 offset = ~log(weeks_counted), cluster = ~cell, data = subset(d, weeks_counted > 0))
 
-# Robustness: R1 without 'other treatment'-only weeks, R2 + latitude (R3, cleaner fish, is in the full pipeline)
+# Robustness: R1 without 'other treatment'-only weeks, R2 + latitude, R3 + cleaner-fish stocking in the
+# year (conditional on management, not a causal effect of cleaner fish)
 d$treat_weeks_r1 <- d$treat_weeks - d$treat_weeks_other_only
 r1 <- update(treat, treat_weeks_r1 ~ .)
 r2 <- update(treat, . ~ . + lat)
+r3 <- update(treat, . ~ . + cleaner_fish)
+lice_r2 <- update(lice, . ~ . + lat)
+lice_r3 <- update(lice, . ~ . + cleaner_fish)
 
 vars   <- c("temp", "sal", "curr_log2", "nbr_density")
 labels <- c(temp = "Temperature (per 1 \\textdegree C)", sal = "Salinity (per 1 unit)",
             curr_log2 = "Current speed (per doubling)", nbr_density = "Neighbour density (per farm-equivalent)",
-            lat = "Latitude (per 1\\textdegree)")
+            lat = "Latitude (per 1\\textdegree)", cleaner_fish = "Cleaner fish stocked (yes/no)")
 
 # Rate ratios exp(beta): the factor by which expected burden changes per unit of each characteristic
 rate_ratios <- function(m) {
@@ -75,6 +80,35 @@ tex <- c("\\begin{tabular}{lcc}", "\\toprule",
          "Year effects & Yes & Yes \\\\", "\\bottomrule", "\\end{tabular}")
 writeLines(tex, file.path(out, "rate_ratios.tex"))
 
+# Robustness table (appendix): rate ratios with significance stars, Main and R1-R3
+rr_cell <- function(m, v) {
+  if (is.null(m)) return("")
+  r <- rate_ratios(m)
+  if (!v %in% r$term) return("")
+  sprintf("%.3f%s", r$RR[r$term == v], stars(r$p[r$term == v]))
+}
+rob_vars <- c(vars, "lat", "cleaner_fish")
+rob_rows <- function(models) sapply(rob_vars, function(v)
+  paste0(paste(c(labels[[v]], sapply(models, rr_cell, v = v)), collapse = " & "), " \\\\"))
+writeLines(c("\\begin{tabular}{lcccc}", "\\toprule", "Variable & Main & R1 & R2 & R3 \\\\", "\\midrule",
+             "\\multicolumn{5}{l}{\\emph{Treatment weeks}} \\\\", rob_rows(list(treat, r1, r2, r3)),
+             "\\multicolumn{5}{l}{\\emph{Adult female lice}} \\\\", rob_rows(list(lice, NULL, lice_r2, lice_r3)),
+             "\\bottomrule", "\\end{tabular}"), file.path(out, "robustness.tex"))
+
+# Descriptives of the estimation sample (main text)
+desc_vars <- c(treat_rate = "Treatment weeks per fish week", lice_mean = "Adult female lice per fish",
+               weeks_with_fish = "Weeks with fish", temp = "Temperature (C)", sal = "Salinity",
+               current = "Current speed (m/s)", nbr_density = "Neighbour density", lat = "Latitude (N)",
+               cleaner_fish = "Cleaner fish stocked (share)")
+dd <- transform(d, treat_rate = treat_weeks / weeks_with_fish)
+desc <- do.call(rbind, lapply(names(desc_vars), function(v) {
+  x <- dd[[v]]
+  data.frame(variable = desc_vars[[v]], mean = mean(x, na.rm = TRUE), std = sd(x, na.rm = TRUE),
+             min = min(x, na.rm = TRUE), median = median(x, na.rm = TRUE), max = max(x, na.rm = TRUE))
+}))
+desc[-1] <- round(desc[-1], 3)
+write.csv(desc, file.path(out, "descriptives.csv"), row.names = FALSE)
+
 # ---------------------------------------------------------------------------
 # 3. Predictions in outcome units: treatment weeks per year, adult female lice per fish
 # ---------------------------------------------------------------------------
@@ -91,6 +125,7 @@ draws <- function(m, n = 2000) MASS::mvrnorm(n, coef(m), vcov(m))  # coefficient
 
 fits <- list(list(name = "Treatment weeks per year", m = treat, data = d, scale = 52, dec = 1),
              list(name = "Adult female lice per fish", m = lice, data = subset(d, weeks_counted > 0), scale = 1, dec = 3))
+set.seed(1)  # draws are reproducible whatever is estimated before them
 for (i in seq_along(fits)) {
   fits[[i]]$typical <- sapply(fits[[i]]$data[vars], median)
   fits[[i]]$draws   <- draws(fits[[i]]$m)

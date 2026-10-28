@@ -6,10 +6,13 @@ Input files (downloaded earlier, in stage1/data/):
   raw/akvakulturregisteret_slettede.json   aquaculture register, withdrawn sites
   raw/barentswatch_lice_YYYY.csv           weekly lice reports
   raw/barentswatch_treatments_YYYY.csv     weekly treatment reports
-  interim/norkyst/*.parquet                NorKyst-800 ocean model at each site (one day per week)
+  raw/rensefisk_utsett_lokalitet.csv       cleaner fish stocked per site and month (Fiskeridirektoratet)
+  interim/norkyst/*.parquet                NorKyst-800 ocean model at each site (one day per week; 4 h download,
+                                           not committed). Its site-year means are kept in
+  processed/norkyst_covariates.csv         (committed), which is used when the parquet files are absent
   processed/nonconventional_sites.csv      sites that do not use open-net cages (evidence list)
 
-Output: stage1/simple/site_year.csv
+Output: simple/site_year.csv and simple/output/sample_flow.csv
 
 Run from the stage1 folder:  python simple/prepare_data.py
 """
@@ -115,12 +118,19 @@ for year, g in sy.dropna(subset=["lat"]).groupby("year"):
 # ---------------------------------------------------------------------------
 # 4. NorKyst-800: temperature, salinity (3 m, weeks 1-40 of each year) and current (2021-2024)
 # ---------------------------------------------------------------------------
-nk = pd.concat(pd.read_parquet(f) for f in sorted((DATA / "interim/norkyst").glob("*.parquet")))
-nk = nk[nk["depth_m"] == 3]
-daily = nk.groupby(["site_nr", "date", "iso_year", "iso_week"])[["temp_c", "sal_psu", "speed_ms"]].mean().reset_index()
-temp_sal = (daily[daily["iso_week"] <= 40].groupby(["site_nr", "iso_year"])[["temp_c", "sal_psu"]].mean()
-            .reset_index().rename(columns={"iso_year": "year", "temp_c": "temp", "sal_psu": "sal"}))
-current = daily[daily["iso_year"] <= 2024].groupby("site_nr")["speed_ms"].mean().rename("current")
+COVARIATES = DATA / "processed/norkyst_covariates.csv"
+files = sorted((DATA / "interim/norkyst").glob("*.parquet"))
+if files:
+    nk = pd.concat(pd.read_parquet(f) for f in files)
+    nk = nk[nk["depth_m"] == 3]
+    daily = nk.groupby(["site_nr", "date", "iso_year", "iso_week"])[["temp_c", "sal_psu", "speed_ms"]].mean().reset_index()
+    temp_sal = (daily[daily["iso_week"] <= 40].groupby(["site_nr", "iso_year"])[["temp_c", "sal_psu"]].mean()
+                .reset_index().rename(columns={"iso_year": "year", "temp_c": "temp", "sal_psu": "sal"}))
+    current = daily[daily["iso_year"] <= 2024].groupby("site_nr")["speed_ms"].mean().rename("current")
+    temp_sal.join(current, on="site_nr").to_csv(COVARIATES, index=False, float_format="%.17g")  # exact round trip
+cov = pd.read_csv(COVARIATES)
+temp_sal = cov[["site_nr", "year", "temp", "sal"]]
+current = cov.groupby("site_nr")["current"].first()
 
 # ---------------------------------------------------------------------------
 # 5. Put it together: the study population, one row per site and year
@@ -133,16 +143,23 @@ d = (d.merge(outcomes, on=["site_nr", "year"], how="left")
       .merge(temp_sal, on=["site_nr", "year"], how="left")
       .join(current, on="site_nr"))
 d["nbr_density"] = [density.get((s, y), np.nan) for s, y in zip(d["site_nr"], d["year"])]
+# Cleaner fish (robustness check R3): any stocking at the site in the year; no record = none stocked
+rf = pd.read_csv(DATA / "raw/rensefisk_utsett_lokalitet.csv", sep=";", encoding="utf-8-sig")
+stocked = set(zip(rf.loc[rf["UTSETT_STK"] > 0, "LOKNR"], rf.loc[rf["UTSETT_STK"] > 0, "AAR"]))
+d["cleaner_fish"] = [float((s, y) in stocked) for s, y in zip(d["site_nr"], d["year"])]
 d["weeks_with_fish"] = d["weeks_with_fish"].fillna(0)
 d["conventional"] = ~d["site_nr"].isin(noncon)
 d["cell"] = (np.floor(d["lat"] / 0.5).astype(int).astype(str) + "_"
              + np.floor(d["lon"] / 1.0).astype(int).astype(str))  # 0.5 deg x 1 deg cells for clustering
 
-print("site-years in the population:", len(d), "| sites:", d["site_nr"].nunique())
-s = d[d["weeks_with_fish"] > 0]
-print("  with fish reported:", len(s), "| sites:", s["site_nr"].nunique())
-s = s.dropna(subset=["temp", "sal", "current", "nbr_density"])
-print("  with all characteristics:", len(s), "| sites:", s["site_nr"].nunique())
-s = s[s["conventional"]]
-print("  conventional only:", len(s), "| sites:", s["site_nr"].nunique())
+flow, s = [], d
+for step, keep in [("Site-years in the population (2021-2025)", lambda x: x),
+                   ("with fish reported at least one week", lambda x: x[x["weeks_with_fish"] > 0]),
+                   ("with all characteristics", lambda x: x.dropna(subset=["temp", "sal", "current", "nbr_density"])),
+                   ("excluding non-conventional production", lambda x: x[x["conventional"]])]:
+    s = keep(s)
+    flow.append(dict(step=step, site_years=len(s), sites=s["site_nr"].nunique()))
+    print(f"{step}: {len(s)} site-years, {s['site_nr'].nunique()} sites")
+Path("simple/output").mkdir(exist_ok=True)
+pd.DataFrame(flow).to_csv("simple/output/sample_flow.csv", index=False)
 d.to_csv("simple/site_year.csv", index=False)

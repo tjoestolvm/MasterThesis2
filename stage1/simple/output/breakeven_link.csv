@@ -1,4 +1,4 @@
 "scenario_id","cycles","breakeven_found","median_breakeven","temp_threshold_at_median","share_cycles_predicted_above","share_siteyears_above_median"
 "semi_closed",91,0,NA,NA,0,0
 "semi_closed_to_open",91,0,NA,NA,0,0
-"submerged",91,78,3.41004154668021,4.98067119418622,0.692307692307692,0.725328947368421
+"submerged",91,78,3.41004154668021,4.98067119418529,0.692307692307692,0.725328947368421

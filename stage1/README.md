@@ -1,37 +1,60 @@
-# Stage 1: lice-related burden under conventional farming
+# Chapter 5: lice burden under conventional farming
 
-Research question 1, first part: which publicly observable site characteristics are associated with lice-related burden under conventional open-net farming? A national panel of Norwegian salmon localities, 2021–2025 (4,196 locality-years, 946 localities), with two outcomes: weeks with recorded lice treatment per week with fish, and mean adult female lice per counted week. Stage 2 (the simulation, `../src`) turns burden into production and cost by technology; stage 3 (planned) will link the two.
+Which publicly observable site characteristics are associated with lice burden at conventional open-net
+salmon sites? A national panel of Norwegian grow-out sites, 2021–2025: one row per site and year, two
+outcomes (weeks with a reported lice treatment, and adult female lice per fish), estimated by Poisson
+pseudo-maximum likelihood with year effects and standard errors clustered by geographic cell.
+Estimation sample: 3,961 site-years at 895 conventional sites.
 
-## Run
+## Rerun
 
-From this folder, with the packages in `requirements.txt` installed:
+From this folder:
 
 ```powershell
-python run_stage1.py                  # build from data/raw, then estimate (no download)
-python run_stage1.py --stages analysis
+python simple/prepare_data.py          # data/ -> simple/site_year.csv and simple/output/sample_flow.csv
+Rscript simple/regression.R            # -> simple/output/ (tables, figures, link to the cost model)
 python -m pytest
 ```
 
-`python run_stage1.py --fetch` re-downloads the public sources first. BarentsWatch needs `BARENTSWATCH_CLIENT_ID` and `BARENTSWATCH_CLIENT_SECRET` in a local `.env` (template: `.env.example`; never commit `.env`).
+`regression.R` needs the R packages `fixest`, `ggplot2` and `MASS`. Its last section reads
+`../outputs/breakeven/breakeven_summary.csv`, so run `python ../run_breakeven.py` first when the cost
+model has changed. Both scripts are deterministic (fixed seed, single-threaded estimation).
 
-## Contents
+## Data flow
 
-| Folder | What |
-|---|---|
-| `src/fetch` | Downloads: BarentsWatch lice and treatments, Aquaculture Register, NYTEK, cleaner fish, environmental survey depths, NorKyst-800 |
-| `src/build` | Population frame, site-week panel, site-year outcomes, neighbour geography, depth, NorKyst summaries, NYTEK technology flags |
-| `src/analysis` | Pre-registered specification (`rq1_prespec.py`), estimation, robustness, figures |
-| `docs` | Pre-registration, model specification, decisions, limitations, synthesis of results |
-| `output` | Regression tables and figures |
+| Step | Script | Writes |
+|---|---|---|
+| BarentsWatch lice and treatment reports 2021–25 (API, needs credentials) | `src/fetch/barentswatch.py` | `data/raw/barentswatch_*_YYYY.csv` |
+| Aquaculture register, active and withdrawn sites | `src/fetch/akvakulturregisteret.py` | `data/raw/akvakulturregisteret*`, `data/processed/akvakultur_*.csv` |
+| NYTEK installation certificates | `src/fetch/nytek.py` | `data/raw/nytek_certificates.json`, `data/processed/nytek_sites.csv` |
+| Development licences | `src/fetch/development_licences.py` | `data/raw/development_licences/` |
+| Cleaner fish stocked per site and month (Fiskeridirektoratet) | `src/fetch/rensefisk.py` | `data/raw/rensefisk_utsett_lokalitet.csv` |
+| Salmon grow-out sites per year | `src/build/population_frame.py` | `data/processed/population_frame.csv` |
+| NYTEK technology flags | `src/build/technology_flags.py` | `data/processed/technology_flags.csv` |
+| Non-conventional sites (closed, semi-closed, submerged, development) with evidence tiers | `src/build/nonconventional_sites.py` | `data/processed/nonconventional_sites.csv` |
+| NorKyst-800 at each site, 3 m, one day per ISO week (about 4 h) | `src/fetch/norkyst_sites.py` | `data/interim/norkyst/*.parquet` (not committed) |
+| Site-year panel, sample flow | `simple/prepare_data.py` | `simple/site_year.csv`, `data/processed/norkyst_covariates.csv` |
 
-## Data
+Run fetch and build scripts from this folder as modules, e.g. `python -m src.fetch.barentswatch`.
+BarentsWatch needs `BARENTSWATCH_CLIENT_ID` and `BARENTSWATCH_CLIENT_SECRET` in `.env` in this folder
+(template `.env.example`; never commit `.env`). `data/raw` holds downloads exactly as received, with
+SHA-256 hashes in `MANIFEST.csv` and a `.meta.json` per file. The NorKyst extracts are not committed;
+their site-year means are (`data/processed/norkyst_covariates.csv`, full precision), and
+`prepare_data.py` uses them when the extracts are absent, with identical results.
 
-`data/raw` holds the downloads exactly as received, with SHA-256 hashes in `MANIFEST.csv` and the `.meta.json` files. Two items are kept out of git: `data/interim/` (NorKyst-800 extracts, 120 MB, and the site-week panel) and `data/raw/envreportreg_reports.json` (51 MB). Both are re-created by the fetch and build stages; the processed tables built from them are committed. PreventLice (3.6 GB) is not stored here; `data/processed/preventlice_manifest.csv` is a committed input.
+## Definitions in `prepare_data.py`
 
-## Provenance
+- Population: commercial salmon grow-out sites in the aquaculture register in the year (withdrawn sites
+  until withdrawal); sites with only harvest cages are neighbours, not population.
+- Weeks with fish: weeks where BarentsWatch does not flag the site as probably without fish.
+- Treatment weeks: weeks with fish and at least one reported treatment record of any type.
+- Temperature and salinity: NorKyst-800 at 3 m, mean over ISO weeks 1–40 of the year; current: mean
+  speed at 3 m over 2021–2024.
+- Neighbour density: sum over other registered grow-out sites with fish of exp(−0.618 d^0.568), d in km
+  (Aldrin et al. 2013).
+- Non-conventional sites (tiers 1–2 in `nonconventional_sites.csv`) are excluded from estimation but
+  remain neighbours. Tier 3 (submersion capability, contradictory records) is kept and flagged.
+- Cleaner fish (robustness check R3): any stocking at the site in the year.
 
-Moved on 2026-10-07 from the `Master_thesis` repository (commit `a4a79cb`, branch `thesis-v2-framework`), where it ran as phases 1–2 of `run_all.py`. The code was not changed. After the move, the rebuilt input tables were byte-identical to those recorded in the original estimation manifest, and every regression table (coefficients, Holm, robustness, diagnostics) was identical to the original run.
-
-## Revised model (2026-10-07) — the thesis results
-
-`src/analysis/stage1_model.py` writes `output/tables/stage1/` and `output/figures/stage1/`: sample flow, descriptive statistics, main results (rate ratios, two outcomes), three robustness checks and a coefficient figure. Changes from the pre-registered model and their reasons are listed in [docs/REVISION_2026-10.md](docs/REVISION_2026-10.md); the pre-registered analysis still runs and writes `output/tables/rq1/`. Thesis text for this stage (data, cleaning, model): [docs/thesis_draft_stage1.tex](docs/thesis_draft_stage1.tex).
+`docs/evidence/` holds the hand-made list of development-project sites used by the non-conventional
+screening; `docs/archive/` holds earlier specifications.
