@@ -22,8 +22,9 @@ def episode_eligibility(row, cfg, strategy):
     text = " ".join(str(row.get(k, "")) for k in INTERVENTION_FIELDS).lower()
     if any(word in text for word in ("agd", "amoeb", "gjelle", "disease")):
         return False, "possible_non_lice_indication"
-    if any(e["method"] not in {"thermal", "mechanical", "bath"} for e in events):
-        return False, "unresolved_method_or_indication"
+    # Every method counts: the records are reported measures against salmon lice (thermal,
+    # mechanical, freshwater, bath, in-feed and other). Freshwater may also target gill disease;
+    # the reports do not say so, unless a note does (above).
     if not strategy.assume_reported_delousing_indication:
         return False, "indication_not_confirmed"
     return True, "lice_indication_assumed_from_export"

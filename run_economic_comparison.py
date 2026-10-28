@@ -20,7 +20,7 @@ from economics.sensitivity import load_cases, run_cases
 from economics.regulation import unntak_eligibility
 
 PARAMETER_FILES = [ROOT / "config/economics/shared.json", ROOT / "config/economics/technologies.json",
-                   ROOT / "config/economics/sites.json"]
+                   ROOT / "config/economics/sites.json", ROOT / "config/economics/production_areas.json"]
 SENSITIVITY = ROOT / "config/economics/sensitivity.json"
 
 

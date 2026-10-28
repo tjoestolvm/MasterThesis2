@@ -27,12 +27,15 @@ def fixture_data():
     return active,profile
 
 
-def test_depth_exposure_requires_full_daily_coverage():
+def test_depth_exposure_allows_at_most_two_missing_days_per_week():
     active,profile=fixture_data()
     profile.loc[profile.depth.eq(2),"meanTemp"]=12
     assert weekly_depth_temperature(profile,active.date,1,2).tolist()==[11]*4
+    # A day missing at one depth is an incomplete day; the week is the mean of its complete days.
+    assert weekly_depth_temperature(profile.iloc[1:],active.date,1,2).tolist()==[11]*4
+    first_days=profile.date.unique()[:3]
     with pytest.raises(ValueError,match="Incomplete"):
-        weekly_depth_temperature(profile.iloc[1:],active.date,1,2)
+        weekly_depth_temperature(profile[~profile.date.isin(first_days)],active.date,1,2)
     with pytest.raises(ValueError,match="Duplicate"):
         weekly_depth_temperature(pd.concat([profile,profile.iloc[:1]]),active.date,1,2)
 
@@ -66,7 +69,7 @@ def test_removed_episode_removes_all_three_biological_effects():
     assert clean.weight_end_g.iloc[-1]>treated.weight_end_g.iloc[-1]
 
 
-@pytest.mark.parametrize("method,note",[("ferskvann","hele lokaliteten"),("annen behandling","hele lokaliteten"),("mekanisk","AGD")])
+@pytest.mark.parametrize("method,note",[("mekanisk","AGD"),("ferskvann","Omfang: hele lokaliteten | AGD")])
 def test_uncertain_or_non_lice_episodes_are_retained(method,note):
     active,profile=fixture_data()
     active.loc[0,"intervention_methods"]=method

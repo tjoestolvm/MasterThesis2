@@ -73,28 +73,19 @@ treat_weeks = treat[["site_nr", "year", "week"]].drop_duplicates().assign(treate
 # weeks where every treatment is 'annen behandling' (other treatment), used in a robustness check
 other_only = (treat.assign(other=treat["Type behandling"].eq("annen behandling"))
                    .groupby(["site_nr", "year", "week"])["other"].all().rename("other_only").reset_index())
-# weeks with a handling or bath treatment (thermal, mechanical, freshwater, bath), as in the cost model's
-# break-even analysis; the method is reported from 2024 only
-HANDLING = ["termisk behandling", "mekanisk behandling", "ferskvannsbehandling", "badebehandling"]
-handling = (treat.assign(handling=treat["Type behandling"].isin(HANDLING))
-                 .groupby(["site_nr", "year", "week"])["handling"].any().reset_index())
 
 week = (lice.merge(treat_weeks, on=["site_nr", "year", "week"], how="left")
-            .merge(other_only, on=["site_nr", "year", "week"], how="left")
-            .merge(handling, on=["site_nr", "year", "week"], how="left"))
+            .merge(other_only, on=["site_nr", "year", "week"], how="left"))
 week["treated"] = week["treated"].eq(True) & week["fish"]  # count treatments only in weeks with fish
 week["other_only"] = week["other_only"].eq(True) & week["treated"]
-week["handling"] = week["handling"].eq(True) & week["treated"]
 week["af_counted"] = week["Voksne hunnlus"].where(week["counted"])
 
 outcomes = week.groupby(["site_nr", "year"]).agg(
     weeks_with_fish=("fish", "sum"),
     treat_weeks=("treated", "sum"),
     treat_weeks_other_only=("other_only", "sum"),
-    treat_weeks_handling=("handling", "sum"),
     weeks_counted=("counted", "sum"),
     lice_mean=("af_counted", "mean")).reset_index()
-outcomes.loc[outcomes.year < 2024, "treat_weeks_handling"] = np.nan  # method not reported before 2024
 
 # ---------------------------------------------------------------------------
 # 3. Coordinates and neighbour density

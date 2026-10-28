@@ -1,8 +1,4 @@
-site,cycle,gap_beta_0.25,gap_beta_0.5,gap_beta_1,kept_share_beta_0.25,kept_share_beta_0.5,kept_share_beta_1
-kaholmen,4,-0.7,-0.69,-1.35,0.43,0.18,0.03
-kaholmen,5,-1.5,-2.01,-2.54,0.38,0.15,0.02
-naveide,4,-1.38,-2.36,-3.37,0.41,0.17,0.03
-naveide,5,-4.51,-6.31,-7.61,0.52,0.27,0.07
-rundreimstranda,5,-3.72,-4.79,-5.75,0.43,0.19,0.04
-skarvberget,3,0.68,0.69,0.44,0.42,0.18,0.03
-skarvberget,4,1.37,1.24,1.24,0.51,0.26,0.07
+beta,median_gap,p10_gap,p90_gap,share_cheaper,median_kept_share
+0.25,0.201,-0.885,0.953,0.341,0.516
+0.5,-0.06,-1.767,0.744,0.527,0.266
+1.0,-0.227,-2.061,0.709,0.56,0.071

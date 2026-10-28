@@ -80,7 +80,7 @@ def test_treatment_schedule_switches_on_calendar_date_and_temperature_switches()
     assert b.post_effect_from_previous_week_coverage.iloc[1]==1
     assert not audit.retained.any()  # runner reclassifies open-stage audit rows
     with pytest.raises(ValueError,match='Incomplete'):
-        prepare(active,profile.iloc[1:],strategy(),config())
+        prepare(active,profile[~profile.date.isin(profile.date.unique()[:3])],strategy(),config())
 
 
 def test_retained_treatment_penalty_crosses_transfer_and_fasting_overlaps():

@@ -77,10 +77,15 @@ class StrategyConfig:
             raise ValueError("Required site depth must exceed occupied band bottom")
 
 
-def weekly_depth_temperature(profile: pd.DataFrame, dates, low: int, high: int) -> pd.Series:
-    """Require every day and integer depth. Never extrapolate or fill missing data.
+MAX_MISSING_DAYS = 2  # days per week a PreventLice profile may lack
 
-    Uniform depth mean then seven-day mean; engine retains its weekly 14 C cap.
+
+def weekly_depth_temperature(profile: pd.DataFrame, dates, low: int, high: int) -> pd.Series:
+    """Uniform depth mean then mean over the week's complete days. Never extrapolate.
+
+    A day counts only when every depth in the band has a value. Up to MAX_MISSING_DAYS
+    days of a week may be missing (PreventLice lacks 12 and 16 Nov 2024 at some sites);
+    a week with more missing days is rejected. The engine retains its weekly 14 C cap.
     This is an assumed exposure distribution, not observed fish occupancy.
     """
     selected = profile.loc[profile.depth.between(low, high)]
@@ -91,7 +96,8 @@ def weekly_depth_temperature(profile: pd.DataFrame, dates, low: int, high: int) 
     for start in dates:
         days = pd.date_range(start, periods=7, freq="D")
         values = grid.reindex(index=days, columns=range(low, high+1))
-        if values.isna().any().any() or not all(math.isfinite(v) for v in values.to_numpy().ravel()):
+        complete = values.apply(lambda day: all(math.isfinite(v) for v in day), axis=1)
+        if (~complete).sum() > MAX_MISSING_DAYS:
             raise ValueError(f"Incomplete temperature profile for week {start:%Y-%m-%d}, band {low}-{high} m")
-        result.append(float(values.mean(axis=1).mean()))
+        result.append(float(values.loc[complete].mean(axis=1).mean()))
     return pd.Series(result, index=pd.DatetimeIndex(dates), name="temperature_celsius")

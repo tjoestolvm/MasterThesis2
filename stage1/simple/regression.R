@@ -207,44 +207,30 @@ ggsave(file.path(out, "residual_map.pdf"), p, width = 5.2, height = 6.4, device 
 # ---------------------------------------------------------------------------
 # 5. Link to the cost model: where is the break-even burden exceeded?
 # ---------------------------------------------------------------------------
-# The cost model (run_breakeven.py, ../outputs/breakeven) gives, per case-site cycle and strategy, the break-even
-# burden: weeks per year with a handling or bath treatment (thermal, mechanical, freshwater, bath) at which the
-# strategy costs the same as a conventional cage. The regression counts weeks with any treatment, so the burden is
-# converted with the share of treatment weeks that held a handling or bath treatment (2024-25, when the method
-# is reported). A site exceeds the break-even burden when its handling weeks per year are above it.
-handling_share <- with(subset(d, year >= 2024), sum(treat_weeks_handling) / sum(treat_weeks))
-cat("\nShare of treatment weeks with a handling or bath treatment (2024-25):", round(handling_share, 3), "\n")
-
+# The cost model (run_breakeven.py, ../outputs/breakeven) gives, per simulated cycle (2024-25 stockings
+# at conventional sites) and strategy, the break-even burden: treatment weeks per year at which the
+# strategy costs the same as a conventional cage. A treatment week there is a week with any reported
+# treatment, as here. For each cycle, the regression gives the expected burden at that site
+# (its characteristics in the years it is observed, average year effect).
 be <- read.csv("../outputs/breakeven/breakeven_summary.csv")
-be <- subset(be, !is.na(breakeven_weeks_per_year))
-
-# Handling weeks per year: observed for site-years with fish at least half the year; predicted from the
-# site-year's characteristics (average year effect)
-full <- subset(d, weeks_with_fish >= 26)
-observed <- full$treat_weeks_handling / full$weeks_with_fish * 52       # 2024-25 only (NA before)
-pred_x <- function(row) predict_burden(coef(treat), row, 52) * handling_share
-predicted <- apply(d[vars], 1, pred_x)
+pred_x <- function(row) predict_burden(coef(treat), row, 52)
+site_pred <- sapply(split(d[vars], d$site_nr), function(x) mean(apply(x, 1, pred_x)))
+be$predicted <- site_pred[as.character(be$locality_id)]
+full <- subset(d, weeks_with_fish >= 26 & year >= 2024)
+observed <- full$treat_weeks / full$weeks_with_fish * 52                # site-years with fish at least half the year
 typical <- sapply(d[vars], median)
 mu_typical <- pred_x(typical)
-
-# Temperature at which a site with otherwise typical characteristics reaches the burden
 temp_at <- function(n) typical[["temp"]] + log(n / mu_typical) / coef(treat)[["temp"]]
 
-link <- data.frame(be[, c("site", "cycle", "scenario_id")], breakeven = be$breakeven_weeks_per_year,
-                   temp_threshold = sapply(be$breakeven_weeks_per_year, temp_at),
-                   share_observed = sapply(be$breakeven_weeks_per_year, function(n) mean(observed > n, na.rm = TRUE)),
-                   share_predicted = sapply(be$breakeven_weeks_per_year, function(n) mean(predicted > n)))
-cat("Typical site: ", round(mu_typical, 1), "handling weeks per year at", round(typical[["temp"]], 1), "C\n")
+link <- do.call(rbind, lapply(split(be, be$scenario_id), function(g) {
+  n <- g$breakeven_weeks_per_year
+  data.frame(scenario_id = g$scenario_id[1], cycles = nrow(g), breakeven_found = sum(!is.na(n)),
+             median_breakeven = median(n, na.rm = TRUE),
+             temp_threshold_at_median = if (any(!is.na(n))) temp_at(median(n, na.rm = TRUE)) else NA,
+             share_cycles_predicted_above = mean(!is.na(n) & g$predicted > n),
+             share_siteyears_above_median = if (any(!is.na(n))) mean(observed > median(n, na.rm = TRUE)) else 0)
+}))
+cat("\nTypical site:", round(mu_typical, 1), "treatment weeks per year at", round(typical[["temp"]], 1), "C\n")
 print(link, digits = 3, row.names = FALSE)
 write.csv(link, file.path(out, "breakeven_link.csv"), row.names = FALSE)
-
-# Case sites: predicted and observed handling weeks per year
-case <- c(naveide = 11611, rundreimstranda = 13612, kaholmen = 12348, skarvberget = 11357)
-cs <- do.call(rbind, lapply(names(case), function(k) {
-  g <- subset(d, site_nr == case[[k]]); f <- subset(full, site_nr == case[[k]] & year >= 2024)
-  data.frame(site = k, years = nrow(g), predicted = mean(apply(g[vars], 1, pred_x)),
-             observed_2024_25 = if (nrow(f)) mean(f$treat_weeks_handling / f$weeks_with_fish * 52) else NA,
-             temp = mean(g$temp))
-}))
-print(cs, digits = 3, row.names = FALSE)
-write.csv(cs, file.path(out, "breakeven_case_sites.csv"), row.names = FALSE)
+write.csv(be, file.path(out, "breakeven_cycles.csv"), row.names = FALSE)

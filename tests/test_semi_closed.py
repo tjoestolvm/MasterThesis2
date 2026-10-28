@@ -29,13 +29,23 @@ def test_remove_all_eligible_effects_without_mutating_inputs():
     pd.testing.assert_frame_equal(active,before)
 
 
-@pytest.mark.parametrize('method,note',[('ferskvann','hele lokaliteten'),('termisk','AGD')])
-def test_unresolved_or_non_lice_treatment_retained(method,note):
+@pytest.mark.parametrize('method,note',[('termisk','AGD'),('ferskvannsbehandling','Omfang: hele lokaliteten | AGD')])
+def test_non_lice_treatment_retained(method,note):
     active,profile=fixture_data()
     active.loc[0,'intervention_methods']=method
     active.loc[0,'intervention_notes']=note
     data,audit=prepare(active,profile,semi(),ModelConfig())
     assert audit.retained.iloc[0] and data.intervention_count.iloc[0]==1
+
+
+@pytest.mark.parametrize('method',['ferskvannsbehandling','fôrbehandling','annen behandling','ikke-medikamentell'])
+def test_every_reported_lice_treatment_removed(method):
+    # The reports are measures against salmon lice, whatever the method.
+    active,profile=fixture_data()
+    active.loc[0,'intervention_methods']=method
+    active.loc[0,'intervention_notes']='Omfang: deler av lokaliteten; Antall merder: 2'
+    data,audit=prepare(active,profile,semi(),ModelConfig())
+    assert audit.eligible.iloc[0] and not audit.retained.iloc[0] and data.intervention_count.iloc[0]==0
 
 
 def test_intake_is_single_depth_and_missing_day_rejected():
@@ -44,7 +54,7 @@ def test_intake_is_single_depth_and_missing_day_rejected():
     data,_=prepare(active,profile,semi(depth_min_m=2),ModelConfig())
     assert (data.temperature_celsius==12).all()
     with pytest.raises(ValueError,match='Incomplete'):
-        prepare(active,profile.iloc[:-1],semi(depth_min_m=2),ModelConfig())
+        prepare(active,profile[~profile.date.isin(profile.date.unique()[-3:])],semi(depth_min_m=2),ModelConfig())
 
 
 def test_only_declared_capacity_changes_and_mab_still_applies():
