@@ -4,10 +4,10 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 
 | scenario_id | status | cycle_weeks | gutted_t_per_year | live_t_per_mtb_tonne_year | protected_mtb_tonne_years | unntak_eligible | lcop_nok_per_kg_gutted | eav_mnok_per_year_at_75 | eav_mnok_per_year_at_100 | eav_mnok_per_year_at_125 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| conventional_matched | harvested | 86 | 1,408.95 | 1.74 | 0.00 | False | 84.80 | -13.68 | 21.21 | 56.11 |
-| submerged | harvested | 87 | 1,376.67 | 1.73 | 0.00 | False | 85.84 | -14.77 | 19.30 | 53.37 |
-| semi_closed | harvested | 88 | 1,449.80 | 1.74 | 0.00 | True | 95.76 | -29.77 | 6.09 | 41.94 |
-| semi_closed_to_open | harvested | 65 | 1,891.30 | 1.73 | 0.00 | False | 87.05 | -22.19 | 23.84 | 69.88 |
+| conventional_matched | harvested | 86 | 469.65 | 1.74 | 0.00 | False | 75.58 | -0.27 | 11.36 | 22.99 |
+| submerged | harvested | 87 | 458.89 | 1.73 | 0.00 | False | 76.13 | -0.51 | 10.84 | 22.20 |
+| semi_closed | harvested | 88 | 483.27 | 1.74 | 0.00 | True | 92.58 | -8.41 | 3.55 | 15.50 |
+| semi_closed_to_open | harvested | 65 | 630.43 | 1.73 | 0.00 | False | 81.88 | -4.22 | 11.12 | 26.47 |
 
 ![Cost breakdown](cost_breakdown.png)
 
@@ -15,18 +15,16 @@ Levelised production cost (LCOP) = present value of all costs / present value of
 
 | LCOP, NOK/kg gutted | conventional_matched | submerged | semi_closed | semi_closed_to_open |
 | --- | --- | --- | --- | --- |
-| Base case | 84.80 | 85.84 | 95.76 | 87.05 |
-| Discount rate 4% (Finance Ministry R-109) | 77.70 | 78.60 | 86.57 | 79.58 |
-| Discount rate 10% | 91.93 | 93.12 | 105.21 | 94.59 |
-| Semi-closed maintenance 5% | 84.80 | 85.84 | 99.41 | 87.56 |
-| Semi-closed with 6 cages | 84.80 | 85.84 | 112.44 | 87.05 |
-| Submerged extra investment 3.3 MNOK/cage | 84.80 | 87.78 | 95.76 | 87.05 |
+| Base case | 75.58 | 76.13 | 92.58 | 81.88 |
+| Discount rate 4% (Finance Ministry R-109) | 68.66 | 69.11 | 83.41 | 74.09 |
+| Discount rate 10% | 82.52 | 83.17 | 102.02 | 89.80 |
+| Submerged extra investment 3.3 MNOK/cage | 75.58 | 77.10 | 92.58 | 81.88 |
 
 ![Sensitivity](sensitivity.png)
 
 Cases are defined in `config/economics/sensitivity.json`; full results including EAV in `sensitivity.csv`.
 
-Parameters labelled assumption or scenario: discount_rate_real_annual, price_scenarios_nok_per_kg_gutted, smolt_price_nok_per_fish, treatment_cost_nok_per_cage_treatment, site_fte, electricity_price_nok_per_kwh, conventional.per_cage.ring_and_mooring.investment_nok, conventional.per_cage.net.investment_nok, conventional.per_cage.equipment.investment_nok, conventional.energy_kwh_per_cage_year, conventional.extra_fte_per_site, submerged.per_cage.submergence_extra.investment_nok, submerged.energy_kwh_per_cage_year, submerged.extra_fte_per_site, semi_closed.per_cage.cage.investment_nok, semi_closed.maintenance_share_of_investment_per_year, semi_closed.energy_kwh_per_cage_year, semi_closed.meets_closed_unit_conditions, sites.naveide.fallow_weeks, sites.naveide.red_area_capacity_cut_share, sites.kaholmen.fallow_weeks, sites.rundreimstranda.fallow_weeks, sites.hestholmen.fallow_weeks, sites.grasholman.fallow_weeks, sites.skarvberget.fallow_weeks.
+Parameters labelled assumption or scenario: discount_rate_real_annual, price_scenarios_nok_per_kg_gutted, smolt_price_nok_per_fish, site_cost_share_per_unit, electricity_price_nok_per_kwh, conventional.per_cage.ring_and_mooring.investment_nok, conventional.per_cage.net.investment_nok, conventional.per_cage.equipment.investment_nok, conventional.energy_kwh_per_cage_year, conventional.extra_fte_per_site, submerged.per_cage.submergence_extra.investment_nok, submerged.energy_kwh_per_cage_year, submerged.extra_fte_per_site, semi_closed.energy_kwh_per_cage_year, semi_closed.meets_closed_unit_conditions, sites.naveide.fallow_weeks, sites.naveide.red_area_capacity_cut_share, sites.kaholmen.fallow_weeks, sites.rundreimstranda.fallow_weeks, sites.hestholmen.fallow_weeks, sites.grasholman.fallow_weeks, sites.skarvberget.fallow_weeks.
 Full register with sources: `parameters.csv`. Weekly cash flows: `details/weekly_cashflows.csv`.
 
 Reproduce: `python run_economic_comparison.py --site skarvberget --cycle 3`.

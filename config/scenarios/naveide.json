@@ -27,8 +27,8 @@
     "minimum_site_depth_m": 60,
     "adequate_oxygen_assumed": true,
     "max_density_kg_m3": 45,
-    "cage_volume_m3": 60000,
+    "cage_volume_m3": 52000,
     "baseline_cycle_mortality": 0.02,
-    "cages": 3
+    "cages": 1
   }
 ]

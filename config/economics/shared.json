@@ -47,21 +47,71 @@
     "status": "data"
   },
   "other_operating_cost_nok_per_kg_gutted": {
-    "value": 14.78,
+    "value": 8.54,
     "unit": "NOK per kg gutted (2024)",
-    "source": "User-approved 2026-10-05. Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024, Table C.4.6: 'other' 12.32 + production fee 0.82 NOK/kg round weight x 1.125. Fish health (3.65) and environment/maintenance (3.44) excluded because treatments and maintenance are modelled separately. May overlap leased equipment after 2023",
+    "source": "User-approved 2026-10-26. Fiskeridirektoratet, Lønnsomhetsundersøkelse (kostnad per kg, hele landet): 'annet' 2022 6.23 NOK/kg round weight x 133.6/122.8 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6) + production fee 2024 0.82, x 1.125 round per gutted. 2022 is used because the 2023 restructuring (separate operating companies) moved equipment costs into 'annet', which would double-count the modelled capital. Fish health and environment/maintenance excluded because treatments and maintenance are modelled separately",
     "status": "data"
   },
-  "treatment_cost_nok_per_cage_treatment": {
-    "value": 100000,
-    "unit": "NOK per treated cage per treatment week",
-    "source": "User/supervisor estimate of direct delousing cost, 2026-10-05. Nofima rapport 24/2017 per-kg costings (0.2-1.1 NOK/kg treated, 2016-17) are lower-bound references",
-    "status": "assumption"
+  "treatment_cost_nok_per_kg_treated": {
+    "thermal": {
+      "value": 0.403,
+      "unit": "NOK per kg live weight treated (2024)",
+      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: thermal 0.37 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
+      "status": "literature"
+    },
+    "mechanical": {
+      "value": 0.283,
+      "unit": "NOK per kg live weight treated (2024)",
+      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: mechanical 0.26 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
+      "status": "literature"
+    },
+    "hydrogen_peroxide": {
+      "value": 0.544,
+      "unit": "NOK per kg live weight treated (2024)",
+      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: hydrogen_peroxide 0.5 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
+      "status": "literature"
+    },
+    "freshwater": {
+      "value": 1.447,
+      "unit": "NOK per kg live weight treated (2024)",
+      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: freshwater 1.33 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
+      "status": "literature"
+    },
+    "medicinal": {
+      "value": 0.403,
+      "unit": "NOK per kg live weight treated (2024)",
+      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: medicinal 0.37 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
+      "status": "literature"
+    }
   },
-  "site_fte": {
-    "value": 6,
-    "unit": "FTE per site",
-    "source": "User-approved 2026-10-05. Derived: conventional site output approx. 1,700 t round weight per year / 288 t per FTE (Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024, Table C.4.5); held equal across strategies",
+  "transfer_cost_nok_per_kg_live": {
+    "value": 0.95,
+    "unit": "NOK per kg live weight moved (2024)",
+    "source": "User-approved 2026-10-26. Iversen, Hermansen, Nystøyl & Hess (2017), Kostnadsutvikling i lakseoppdrett, Nofima rapport 24/2017, pp. 30-31, Table 8: well-boat hire 0.75 NOK/kg (15,000 NOK/h at 20 t/h, 2017 prices), x 133.6/105.5 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). One transfer of 200,000 fish of about 1 kg ≈ 190,000 NOK",
+    "status": "literature"
+  },
+  "nursery_fallow_weeks": {
+    "value": 2,
+    "unit": "weeks",
+    "source": "User-approved 2026-10-26. Lerøy Vest AS, green-licence reports to Fiskeridirektoratet 2018 and 2020, p. 2: 'Det er krav om minimum 2 ukers brakklegging mellom hvert utsett' (semi-closed post-smolt unit). The nursery's other idle time is assumed to serve other cohorts",
+    "status": "data"
+  },
+  "labour_round_tonnes_per_fte": {
+    "value": 288,
+    "unit": "tonnes round weight produced per FTE",
+    "source": "Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024 (publ. 2025), Table C.4.5. User-approved 2026-10-26: labour follows output",
+    "status": "data"
+  },
+  "live_per_round_weight": {
+    "value": 1.067,
+    "unit": "kg live per kg round weight",
+    "source": "NS 9417:2023, as used in Fiskeridirektoratet's profitability survey",
+    "status": "literature"
+  },
+  "site_cost_share_per_unit": {
+    "value": 0.3333,
+    "unit": "share of site-level costs (feed barge, workboat, site maintenance) per production unit",
+    "source": "User-approved 2026-10-26. One unit of 200,000 fish holds about 1,000 t at harvest; the sites behind the feed-barge and workboat costs hold about 2,900-3,700 t at peak (Bjørndal & Tusvik 2018, SNF-rapport 07/18), i.e. about three units",
     "status": "assumption"
   },
   "labour_cost_nok_per_fte": {

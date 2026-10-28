@@ -3,12 +3,12 @@ Harvest policy,whole_cohort,whole_cohort,whole_cohort,whole_cohort
 Harvest target (kg),5,5,5,5
 Harvest fasting (days),3,3,3,3
 Site MAB (t),"4,680","4,680","4,680","4,680"
-Initial fish,"600,000","600,000","600,000","600,000"
+Initial fish,"200,000","200,000","200,000","200,000"
 Initial weight (g),150,150,150,150
-Cages (nursery → receiving for staged),6,6,3,1 → 6
-Cage volume (m³),60806,60806,60000,60000 → 60806
+Cages (nursery → receiving for staged),1,1,1,1 → 1
+Cage volume (m³),60806,60806,52000,52000 → 60806
 Density ceiling (kg/m³),25,25,45,45 → 25
-Fish-count ceiling per cage,200000,200000,200000,600000 → 200000
+Fish-count ceiling per cage,200000,200000,200000,200000 → 200000
 Temperature depth (m),1–15,15–30,35–35,35–35 → 1–15
 Background loss reference (78 weeks),7.73862%,7.73862%,2%,2% → 7.73862%
 Treatment removal,None,Keeps R^0.5 of eligible lice weeks (R = lice exposure at depth),All eligible lice weeks,All eligible lice weeks in nursery; none in open stage

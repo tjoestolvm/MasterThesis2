@@ -71,7 +71,7 @@ def test_assumptions_use_resolved_configuration(comparison):
     table=assumptions_table(cfg,strategies).set_index('Parameter')
     assert table.loc['Cages (nursery → receiving for staged)','Semi-closed to open']==f'1 → {cfg.cages}'
     assert table.loc['Initial fish','Conventional']==f'{cfg.initial_fish:,}'
-    assert table.loc['Cage volume (m³)','Semi-closed']=='60000'
+    assert table.loc['Cage volume (m³)','Semi-closed']=='52000'
 
 
 def test_economic_input_reconciles_with_biology(comparison):

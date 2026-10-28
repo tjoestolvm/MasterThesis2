@@ -152,10 +152,10 @@
     "per_cage": {
       "cage": {
         "investment_nok": {
-          "value": 58260000,
-          "unit": "NOK per cage incl. mooring (2024)",
-          "source": "User-approved 2026-10-05. Manufacturer budget price approx. 1,000 NOK/m3 x 60,000 m3 (Seafarming Systems, Aquatraz C2 product page, 2025), indexed 2025->2024 with SSB CPI (97.1/100). Consistent with Aquatraz final report 2022 (Sandstad et al.): conventional cage + 49 MNOK. Inclusion of mooring not stated",
-          "status": "assumption"
+          "value": 57540000,
+          "unit": "NOK per unit (2024)",
+          "source": "User-approved 2026-10-26. Realised Aquatraz cost: '50 mill for AQT ... Avskrives over 15 år ... ingen restverdi' (Aunsmo & Aunsmo, FHF lusekonferanse 7 Apr 2022, slide 7; final report 2022: '49 mill. ∆investering i teknologi'), 2021 NOK x 133.6/116.1 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). Unit of 52,000 m³ farming volume (generation 3). Mooring probably not included (built for existing frame moorings)",
+          "status": "literature"
         },
         "economic_life_years": {
           "value": 15,
@@ -166,10 +166,10 @@
       }
     },
     "maintenance_share_of_investment_per_year": {
-      "value": 0.02,
+      "value": 0.05,
       "unit": "fraction of investment per year",
-      "source": "Assistant proposal, confirmed by user 2026-10-06: steel hull with 20-year design life (Aquatraz final report 2022), closer to ship maintenance (approx. 1.5-3% per year) than plastic pens (5%, Bjørndal et al. 2018). Sensitivity 5%",
-      "status": "assumption"
+      "source": "User-approved 2026-10-26. Bjørndal & Tusvik (2018), SNF-rapport 07/18, closed sea units: 'Service og vedlikehald 5 % av investering i anleggsutstyr' (same as open pens)",
+      "status": "literature"
     },
     "energy_kwh_per_cage_year": {
       "value": 459900,

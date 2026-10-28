@@ -19,7 +19,7 @@ class StagedStrategyConfig:
     transfer_weight_g: float = 1000.
     transfer_fasting_days: float = 3.
     nursery_cages: int = 1
-    nursery_max_fish_per_cage: int = 600000
+    nursery_max_fish_per_cage: int = 200000  # § 47a
     technology: str = 'staged'
     temperature_source: str = 'preventlice'
 

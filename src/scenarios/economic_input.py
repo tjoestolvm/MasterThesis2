@@ -9,7 +9,7 @@ COLUMNS = [
     "scenario_id", "technology", "stage", "week_index", "date", "state_date", "beyond_observed_fallow",
     "smolts_stocked", "fish_start", "weight_start_g", "weight_end_g", "biomass_start_kg",
     "feed_kg", "baseline_deaths", "treatment_deaths", "mortality_biomass_kg",
-    "treatment_count", "treatment_methods", "treatment_coverage", "treated_cages", "treated_biomass_kg",
+    "treatment_count", "treatment_methods", "treatment_categories", "treatment_coverage", "treated_cages", "treated_biomass_kg",
     "harvested_fish", "harvested_live_biomass_kg",
     "medicinal_treatment", "nonmedicinal_treatment", "adult_female_lice_proxy",
 ]
@@ -76,6 +76,7 @@ def economic_input(weekly, summary, strategies, cfg, site_lice=None):
         })
         out.loc[0, "smolts_stocked"] = float(initial[scenario_id])
         categories = g.get("treatment_mortality_categories", pd.Series("", index=g.index))
+        out["treatment_categories"] = categories.fillna("").to_numpy()
         out["medicinal_treatment"] = _flag(categories, MEDICINAL)
         out["nonmedicinal_treatment"] = _flag(categories, NONMEDICINAL)
         strategy = by_id[scenario_id]

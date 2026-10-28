@@ -33,7 +33,7 @@ def _coverage_from_note(note: str, cfg: ModelConfig) -> float:
     match = re.search(r"antall\s+merder\s*:\s*(\d+)", low)
     if match:
         n_cages = int(match.group(1))
-        return float(np.clip(n_cages / cfg.cages, 0.0, 1.0))
+        return float(np.clip(n_cages / cfg.site_cages, 0.0, 1.0))
 
     if "deler av lokaliteten" in low:
         return cfg.partial_site_coverage

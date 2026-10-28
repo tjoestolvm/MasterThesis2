@@ -19,6 +19,9 @@ class ModelConfig:
     # Site / production setup
     locality_id: int = 11611
     cages: int = 8
+    # Cages at the site, the denominator for reported 'k cages' treatment coverage; independent of the
+    # number of units modelled (one unit of 200,000 fish per strategy, akvakulturdriftsforskriften § 47a).
+    site_cages: int = 8
     cage_volume_m3: float = 60_806.0
     max_fish_per_cage: int = 200_000
     max_density_kg_m3: float = 25.0

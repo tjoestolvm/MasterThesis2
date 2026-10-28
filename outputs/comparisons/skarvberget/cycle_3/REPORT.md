@@ -12,12 +12,12 @@ Conditional scenarios under shared equations and harvest rules; no profitability
 | Harvest target (kg) | 5 | 5 | 5 | 5 |
 | Harvest fasting (days) | 3 | 3 | 3 | 3 |
 | Site MAB (t) | 4,500 | 4,500 | 4,500 | 4,500 |
-| Initial fish | 600,000 | 600,000 | 600,000 | 600,000 |
+| Initial fish | 200,000 | 200,000 | 200,000 | 200,000 |
 | Initial weight (g) | 150 | 150 | 150 | 150 |
-| Cages (nursery → receiving for staged) | 6 | 6 | 3 | 1 → 6 |
-| Cage volume (m³) | 60806 | 60806 | 60000 | 60000 → 60806 |
+| Cages (nursery → receiving for staged) | 1 | 1 | 1 | 1 → 1 |
+| Cage volume (m³) | 60806 | 60806 | 52000 | 52000 → 60806 |
 | Density ceiling (kg/m³) | 25 | 25 | 45 | 45 → 25 |
-| Fish-count ceiling per cage | 200000 | 200000 | 200000 | 600000 → 200000 |
+| Fish-count ceiling per cage | 200000 | 200000 | 200000 | 200000 → 200000 |
 | Temperature depth (m) | 1–15 | 15–30 | 35–35 | 35–35 → 1–15 |
 | Background loss reference (78 weeks) | 7.73862% | 7.73862% | 2% | 2% → 7.73862% |
 | Treatment removal | None | Keeps R^0.5 of eligible lice weeks (R = lice exposure at depth) | All eligible lice weeks | All eligible lice weeks in nursery; none in open stage |
@@ -34,8 +34,8 @@ Skretting 2012 table growth; clamp boundary policy. Shared FCR 1.25 is provision
 | final_harvest_date | 2021-11-01 00:00:00 | 2021-11-08 00:00:00 | 2021-11-15 00:00:00 | 2021-11-22 00:00:00 |
 | days_to_first_harvest | 532 | 539 | 546 | 553 |
 | days_to_final_harvest | 532 | 539 | 546 | 553 |
-| harvested_fish | 551,880.23 | 552,733.76 | 588,000.00 | 560,483.56 |
-| harvested_live_biomass_t | 2,797.34 | 2,765.04 | 2,945.39 | 2,838.09 |
+| harvested_fish | 183,960.08 | 184,244.59 | 196,000.00 | 186,827.85 |
+| harvested_live_biomass_t | 932.45 | 921.68 | 981.80 | 946.03 |
 | mean_harvest_weight_kg | 5.07 | 5.00 | 5.01 | 5.06 |
 | background_deaths_percent | 7.52 | 7.63 | 2.00 | 6.08 |
 | treatment_deaths_percent | 0.50 | 0.25 | 0.00 | 0.51 |
@@ -44,13 +44,13 @@ Skretting 2012 table growth; clamp boundary policy. Shared FCR 1.25 is provision
 | weeks_after_observed_fallowing | 0 | 0 | 0 | 0 |
 | remaining_fish | 0.00 | 0.00 | 0.00 | 0.00 |
 | remaining_biomass_t | 0.00 | 0.00 | 0.00 | 0.00 |
-| cumulative_feed_t | 3,500.81 | 3,457.26 | 3,598.62 | 3,546.64 |
+| cumulative_feed_t | 1,166.94 | 1,152.42 | 1,199.54 | 1,182.21 |
 | retained_treatment_weeks | 4 | 2 | 1 | 4 |
 | eligible_lice_weeks | 0 | 3 | 3 | 3 |
 | lice_exposure_ratio | — | 0.03 | — | — |
 | retained_lice_share | — | 0.18 | — | — |
 | treatment_weighted_exposure | 2.50 | 1.50 | 1.00 | 2.50 |
-| peak_standing_biomass_t | 2,800.23 | 2,767.90 | 2,946.15 | 2,841.68 |
+| peak_standing_biomass_t | 933.41 | 922.63 | 982.05 | 947.23 |
 | capacity_status | pass | pass | pass | pass |
 | harvest_window_status | not_applicable | not_applicable | not_applicable | not_applicable |
 | temperature_boundary_weeks | 0 | 0 | 0 | 0 |

@@ -31,4 +31,4 @@ def test_kaholmen_uses_register_mab_with_shared_comparison_setup():
     nav = json.loads((ROOT/SITES['naveide']['setup']).read_text(encoding='utf-8'))
     kah = json.loads((ROOT/SITES['kaholmen']['setup']).read_text(encoding='utf-8'))
     assert kah['site_mab_kg'] == 3_900_000
-    assert {k: kah[k] for k in ('initial_fish', 'cages')} == nav
+    assert {k: kah[k] for k in ('initial_fish', 'cages', 'site_cages')} == nav

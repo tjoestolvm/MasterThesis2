@@ -16,7 +16,10 @@ from .metrics import annuity_factor, weekly_from_annual, discount, equivalent_an
 from .parameters import value
 
 CATEGORIES = ["feed", "smolts", "treatments", "harvest", "other_operating", "labour",
-              "infrastructure_capital", "infrastructure_operation", "licence"]
+              "infrastructure_capital", "infrastructure_operation", "licence", "transfer"]
+# Treatment cost per kg treated by method (Walde et al. 2023); unidentified methods as medicinal.
+TREATMENT_PRICE = {"thermal": "thermal", "mechanical": "mechanical", "freshwater": "freshwater",
+                   "hydrogen_peroxide": "hydrogen_peroxide", "medicinal": "medicinal", "unresolved": "medicinal"}
 # A technology also carries the per-cage components of its base technology.
 BASE = {"submerged": "conventional"}
 
@@ -52,12 +55,16 @@ def cage_components(params, technology):
 
 
 def annual_plant_costs(plant, params):
-    """Annual capital charge, maintenance and energy (full-year operation) for one site's plant."""
+    """Annual capital charge, maintenance and energy (full-year operation) for one unit's plant.
+
+    Site components (feed barge, workboat) serve several units; one unit carries its share.
+    """
     r = value(params, "discount_rate_real_annual")
+    share = value(params, "site_cost_share_per_unit")
     site_items = components(params, "site.")
-    capital = sum(i * annuity_factor(r, n) for i, n in site_items.values())
-    maintenance = (sum(i for i, _ in site_items.values())
-                   * value(params, "site_maintenance_share_of_investment_per_year"))
+    capital = share * sum(i * annuity_factor(r, n) for i, n in site_items.values())
+    maintenance = share * (sum(i for i, _ in site_items.values())
+                           * value(params, "site_maintenance_share_of_investment_per_year"))
     energy = 0.0
     for technology, cages in plant:
         items = cage_components(params, technology)
@@ -70,19 +77,23 @@ def annual_plant_costs(plant, params):
 
 
 def annual_labour(plant, params):
-    """Base site staffing plus each distinct technology's extra staffing."""
-    fte = value(params, "site_fte") + sum(value(params, f"{t}.extra_fte_per_site") for t in {t for t, _ in plant})
+    """Technology-specific extra staffing for one unit: its share of the site's extra staff.
+
+    Base staffing follows output instead (labour_round_tonnes_per_fte, see ledger).
+    """
+    fte = value(params, "site_cost_share_per_unit") * sum(
+        value(params, f"{t}.extra_fte_per_site") for t in {t for t, _ in plant})
     return fte * value(params, "labour_cost_nok_per_fte")
 
 
-def stage_sites(rows, plant, production, cycle):
+def stage_sites(rows, plant, production, cycle, nursery_fallow=0):
     """[(plant, occupied weeks, production weeks)] per site used by one cohort.
 
-    A staged cohort uses two sites: the nursery site from stocking through its own
-    fallow after transfer, and the grow-out site from transfer through harvest and
-    fallow. Each site is charged only while this cohort occupies it, so the
-    nursery's idle time serves other grow-out sites. A single-stage cohort uses
-    one site for the whole cycle.
+    A staged cohort uses two units: the nursery from stocking through its own fallow
+    between batches (nursery_fallow weeks), and the grow-out cage from transfer through
+    harvest and the site's fallow. Each is charged only while this cohort occupies it, so
+    the nursery's idle time serves other cohorts. A single-stage cohort uses one unit for
+    the whole cycle.
     """
     stage = rows["stage"] if "stage" in rows else pd.Series("full_cycle", index=rows.index)
     nursery = int(stage.eq("nursery").sum())
@@ -91,15 +102,17 @@ def stage_sites(rows, plant, production, cycle):
     if len(plant) != 2:
         raise ValueError("A staged cohort needs one nursery and one grow-out installation")
     fallow = cycle - production
-    return [([plant[0]], range(1, min(nursery + fallow, cycle) + 1), range(1, nursery + 1)),
+    return [([plant[0]], range(1, min(nursery + int(nursery_fallow), cycle) + 1), range(1, nursery + 1)),
             ([plant[1]], range(nursery + 1, cycle + 1), range(nursery + 1, production + 1))]
 
 
-def ledger(rows, plant, params, fallow_weeks, protected_t=0.0):
+def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
     """Weekly costs by category and gutted harvest for one scenario's repeating cycle.
 
-    protected_t: capacity cut in a red production area that may still be used in
-    units meeting the closed-unit conditions (no MTB charge on that biomass).
+    red_cut_share: share of licensed capacity cut in a red production area. The cut capacity
+    belongs to each licence and may be used only in units meeting the closed-unit conditions
+    (produksjonsområdeforskriften §§ 14-15). A qualifying unit uses the cut capacity of the
+    licences behind its own biomass, share / (1 - share) of it, with no MTB charge (lower bound).
     """
     r = value(params, "discount_rate_real_annual")
     rows = rows.sort_values("week_index").reset_index(drop=True)
@@ -113,20 +126,26 @@ def ledger(rows, plant, params, fallow_weeks, protected_t=0.0):
     weeks = range(1, production + 1)
     gutted = rows.harvested_live_biomass_kg.to_numpy() * value(params, "live_to_gutted_yield")
     book.loc[weeks, "feed"] = rows.feed_kg.to_numpy() * value(params, "feed_price_nok_per_kg")
-    book.loc[weeks, "treatments"] = (rows.treated_cages.to_numpy()
-                                     * value(params, "treatment_cost_nok_per_cage_treatment"))
+    price = {k: value(params, f"treatment_cost_nok_per_kg_treated.{v}") for k, v in TREATMENT_PRICE.items()}
+    week_price = rows.treatment_categories.fillna("").map(
+        lambda text: max([price[c.strip()] for c in text.split("|") if c.strip() in price], default=0.0))
+    book.loc[weeks, "treatments"] = rows.treated_biomass_kg.to_numpy() * week_price.to_numpy()
     book.loc[weeks, "gutted_kg"] = gutted
     book.loc[weeks, "harvest"] = gutted * value(params, "harvest_cost_nok_per_kg_gutted")
     book.loc[weeks, "other_operating"] = gutted * (value(params, "other_operating_cost_nok_per_kg_gutted")
                                                    + value(params, "insurance_nok_per_kg_gutted"))
-    sites = stage_sites(rows, plant, production, cycle)
+    sites = stage_sites(rows, plant, production, cycle, value(params, "nursery_fallow_weeks"))
+    if len(sites) == 2:  # transfer by well-boat at the end of the last nursery week
+        nursery_weeks = len(sites[0][2])
+        moved_kg = float(rows.biomass_start_kg.iloc[nursery_weeks])
+        book.loc[nursery_weeks, "transfer"] = moved_kg * value(params, "transfer_cost_nok_per_kg_live")
     # A perpetual licence costs its forgone return: price x r per tonne-year held.
     standing_t = rows.biomass_start_kg.to_numpy() / 1000
     qualifying = pd.Series(0.0, index=weeks)
     for site_plant, _, site_production in sites:
         if any(value(params, f"{t}.meets_closed_unit_conditions") for t, _ in site_plant):
             qualifying.loc[site_production] = standing_t[[w - 1 for w in site_production]]
-    protected = qualifying.clip(upper=protected_t).to_numpy()
+    protected = (qualifying * red_cut_share / (1 - red_cut_share)).to_numpy()
     book.loc[weeks, "standing_biomass_t"] = standing_t
     book.loc[weeks, "protected_mtb_t"] = protected
     book.loc[weeks, "licence"] = (standing_t - protected) * weekly_from_annual(
@@ -137,8 +156,14 @@ def ledger(rows, plant, params, fallow_weeks, protected_t=0.0):
         book.loc[occupied, "infrastructure_capital"] += weekly_from_annual(capital, r)
         book.loc[occupied, "infrastructure_operation"] += weekly_from_annual(maintenance, r)
         book.loc[site_production, "infrastructure_operation"] += weekly_from_annual(energy, r)
+    # Base staffing follows output: round-weight harvest per year of the (grow-out) unit's
+    # occupancy divided by the industry's tonnes per FTE.
+    occupied = sites[-1][1]
+    round_t = rows.harvested_live_biomass_kg.sum() / value(params, "live_per_round_weight") / 1000
+    fte = round_t * 52 / len(occupied) / value(params, "labour_round_tonnes_per_fte")
+    book.loc[occupied, "labour"] += weekly_from_annual(fte * value(params, "labour_cost_nok_per_fte"), r)
     # Output is counted per year of the (grow-out) site's occupancy.
-    book.loc[sites[-1][1], "site_occupied"] = True
+    book.loc[occupied, "site_occupied"] = True
     return book
 
 

@@ -47,12 +47,11 @@ def main(site, cycle_id):
     rows = pd.read_csv(source, parse_dates=["date", "state_date"])
     plant = infrastructure(manifest)
     fallow_weeks = value(params, f"sites.{site}.fallow_weeks")
-    # Red-area capacity usable only in qualifying closed units (t).
-    protected_t = (value(params, f"sites.{site}.red_area_capacity_cut_share")
-                   * manifest["biological_config"]["site_mab_kg"] / 1000)
+    # Share of licensed capacity cut in a red area, usable only in qualifying closed units.
+    red_cut_share = value(params, f"sites.{site}.red_area_capacity_cut_share")
     results, ledgers = [], []
     for scenario_id, g in rows.groupby("scenario_id", sort=False):
-        book = ledger(g, plant[scenario_id], params, fallow_weeks, protected_t)
+        book = ledger(g, plant[scenario_id], params, fallow_weeks, red_cut_share)
         results.append(dict(scenario_id=scenario_id, **evaluate(book, params), **unntak_eligibility(g)))
         ledgers.append(book.assign(scenario_id=scenario_id))
     summary = pd.DataFrame(results)
@@ -63,7 +62,7 @@ def main(site, cycle_id):
     title = f"{manifest['site']['name']}, cycle {cycle_id}"
     prices = value(params, "price_scenarios_nok_per_kg_gutted")
     cost_figure(summary, prices, title, output / "cost_breakdown.png")
-    sensitivity = run_cases(rows, plant, params, load_cases(SENSITIVITY, site), site, protected_t)
+    sensitivity = run_cases(rows, plant, params, load_cases(SENSITIVITY, site), site, red_cut_share)
     sensitivity.to_csv(output / "sensitivity.csv", index=False)
     sensitivity_figure(sensitivity, title, output / "sensitivity.png")
     write_report(summary, register,

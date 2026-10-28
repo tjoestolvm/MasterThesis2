@@ -1,4 +1,5 @@
 {
-  "initial_fish": 600000,
-  "cages": 6
+  "initial_fish": 200000,
+  "cages": 1,
+  "site_cages": 6
 }

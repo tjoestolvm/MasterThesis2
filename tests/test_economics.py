@@ -20,7 +20,10 @@ def write_params(tmp_path, *, r=0.0, prices=(80,)):
               "price_scenarios_nok_per_kg_gutted": p(list(prices), "scenario"), "feed_price_nok_per_kg": p(15),
               "smolt_price_nok_per_fish": p(10), "harvest_cost_nok_per_kg_gutted": p(5),
               "insurance_nok_per_kg_gutted": p(.5), "other_operating_cost_nok_per_kg_gutted": p(2),
-              "treatment_cost_nok_per_cage_treatment": p(100_000), "site_fte": p(5),
+              "treatment_cost_nok_per_kg_treated": {"thermal": p(.4), "mechanical": p(.3), "hydrogen_peroxide": p(.5),
+                                                    "freshwater": p(1.3), "medicinal": p(.4)},
+              "transfer_cost_nok_per_kg_live": p(1), "nursery_fallow_weeks": p(2),
+              "labour_round_tonnes_per_fte": p(250), "live_per_round_weight": p(1), "site_cost_share_per_unit": p(1),
               "labour_cost_nok_per_fte": p(1_040_000), "electricity_price_nok_per_kwh": p(1),
               "mtb_price_nok_per_tonne": p(200_000)}
     def item(i, n): return {"investment_nok": p(i), "economic_life_years": p(n)}
@@ -36,13 +39,19 @@ def write_params(tmp_path, *, r=0.0, prices=(80,)):
     return load_parameters(tmp_path / "shared.json", tmp_path / "tech.json")
 
 
-def rows(weeks=10, harvest_kg=1_000_000.0, treated_cages=0.0):
+def rows(weeks=10, harvest_kg=1_000_000.0, treated_kg=0.0, category="thermal"):
     df = pd.DataFrame(dict(week_index=range(weeks), smolts_stocked=0.0, feed_kg=1000.0, biomass_start_kg=520_000.0,
-                           treated_cages=0.0, harvested_live_biomass_kg=0.0))
+                           treated_cages=0.0, treated_biomass_kg=0.0, treatment_categories="",
+                           harvested_live_biomass_kg=0.0))
     df.loc[0, "smolts_stocked"] = 100_000
     df.loc[weeks - 1, "harvested_live_biomass_kg"] = harvest_kg
-    df.loc[2, "treated_cages"] = treated_cages
+    df.loc[2, "treated_biomass_kg"] = treated_kg
+    df.loc[2, "treatment_categories"] = category if treated_kg else ""
     return df
+
+
+# Output-based labour: 1,000 t round per cycle / 250 t per FTE x 1.04 MNOK (synthetic values).
+OUTPUT_LABOUR = 1000 / 250 * 1_040_000
 
 
 def test_parameter_rules(tmp_path):
@@ -75,15 +84,20 @@ def test_textbook_discounting():
 
 def test_ledger_accounting_without_discounting(tmp_path):
     params = write_params(tmp_path)
-    book = ledger(rows(treated_cages=3), [("conventional", 2)], params, fallow_weeks=4)
+    book = ledger(rows(treated_kg=300_000), [("conventional", 2)], params, fallow_weeks=4)
     assert len(book) == 1 + 10 + 4 and book.time_weeks.iloc[-1] == 14
     assert book.feed.sum() == pytest.approx(10 * 1000 * 15)
     assert book.smolts.sum() == book.smolts.iloc[0] == pytest.approx(100_000 * 10)
-    assert book.treatments.sum() == pytest.approx(3 * 100_000)
+    assert book.treatments.sum() == pytest.approx(300_000 * .4)
+    mixed = ledger(rows(treated_kg=300_000, category="mechanical | freshwater"), [("conventional", 2)], params, 4)
+    assert mixed.treatments.sum() == pytest.approx(300_000 * 1.3)  # costliest method of the week
+    unknown = ledger(rows(treated_kg=300_000, category="unresolved"), [("conventional", 2)], params, 4)
+    assert unknown.treatments.sum() == pytest.approx(300_000 * .4)  # unidentified method as medicinal
     assert book.gutted_kg.sum() == pytest.approx(800_000)
     assert book.harvest.sum() == pytest.approx(800_000 * 5)
     assert book.other_operating.sum() == pytest.approx(800_000 * 2.5)
-    assert book.labour.sum() == pytest.approx(5 * 1_040_000 * 14 / 52)
+    assert book.labour.sum() == pytest.approx(OUTPUT_LABOUR)
+    assert book.transfer.sum() == 0
     capital = 20_000_000 / 10 + 2 * (2_000_000 / 8 + 300_000 / 3)
     assert book.infrastructure_capital.sum() == pytest.approx(capital * 14 / 52)
     maintenance = .05 * (20_000_000 + 2 * 2_300_000)
@@ -110,8 +124,18 @@ def test_technology_specific_plant_costs(tmp_path):
     fallow = book.phase.eq("fallow")
     assert book.loc[fallow, "infrastructure_operation"].sum() == pytest.approx(maintenance * 4 / 52)
     assert book.infrastructure_operation.sum() == pytest.approx(maintenance * 14 / 52 + energy * 10 / 52)
-    # Extra staffing is counted once per distinct technology at the site.
-    assert annual_labour([("semi_closed", 1), ("conventional", 6)], params) == pytest.approx(6 * 1_040_000)
+    # Extra staffing is counted once per distinct technology, as the unit's share of the site's extra staff.
+    assert annual_labour([("semi_closed", 1), ("conventional", 6)], params) == pytest.approx(1_040_000)
+
+
+def test_site_costs_are_shared_between_units(tmp_path):
+    params = write_params(tmp_path)
+    whole, whole_maint, _ = annual_plant_costs([("conventional", 1)], params)
+    params["site_cost_share_per_unit"] = Parameter("site_cost_share_per_unit", 1 / 3, "share", "test", "assumption")
+    shared, shared_maint, _ = annual_plant_costs([("conventional", 1)], params)
+    assert whole - shared == pytest.approx(2 / 3 * 20_000_000 / 10)
+    assert whole_maint - shared_maint == pytest.approx(2 / 3 * .05 * 20_000_000)
+    assert annual_labour([("semi_closed", 1)], params) == pytest.approx(1_040_000 / 3)
 
 
 def test_discounting_raises_cost_of_early_spending(tmp_path):
@@ -156,10 +180,10 @@ def test_sensitivity_cases_override_one_thing_at_a_time(tmp_path):
     assert cases[1]["parameters"] == {"sites.x.fallow_weeks": 2}
     changed = apply_case(params, cases[0])
     assert changed["discount_rate_real_annual"].value == .1 and params["discount_rate_real_annual"].value == 0
-    data = rows(treated_cages=2).assign(scenario_id="a")
+    data = rows(treated_kg=200_000).assign(scenario_id="a")
     out = run_cases(data, {"a": [("conventional", 2)]}, params, cases, "x").set_index("case_id")
     assert out.loc["f", "cycle_weeks"] == 12 and out.loc["base", "cycle_weeks"] == 14
-    assert out.loc["c", "lcop_treatments"] == pytest.approx(2 * out.loc["base", "lcop_treatments"])
+    assert out.loc["c", "lcop_treatments"] == pytest.approx(out.loc["base", "lcop_treatments"])  # per kg treated
     assert out.loc["c", "lcop_infrastructure_capital"] > out.loc["base", "lcop_infrastructure_capital"]
     with pytest.raises(KeyError):
         apply_case(params, {"id": "bad", "label": "", "parameters": {"nope": 1}})
@@ -185,10 +209,12 @@ def test_staged_cohort_charges_each_site_only_while_occupied(tmp_path):
     book = ledger(staged, plant, params, fallow_weeks=3)
     nursery_capital, _, _ = annual_plant_costs([plant[0]], params)
     growout_capital, _, _ = annual_plant_costs([plant[1]], params)
-    # Nursery site: weeks 1-7 (4 production + 3 fallow); grow-out site: weeks 5-13.
-    assert book.infrastructure_capital.sum() == pytest.approx((nursery_capital * 7 + growout_capital * 9) / 52)
-    assert book.labour.sum() == pytest.approx((annual_labour([plant[0]], params) * 7
-                                               + annual_labour([plant[1]], params) * 9) / 52)
+    # Nursery: weeks 1-6 (4 production + 2 weeks between batches); grow-out cage: weeks 5-13.
+    assert book.infrastructure_capital.sum() == pytest.approx((nursery_capital * 6 + growout_capital * 9) / 52)
+    assert book.labour.sum() == pytest.approx((annual_labour([plant[0]], params) * 6
+                                               + annual_labour([plant[1]], params) * 9) / 52 + OUTPUT_LABOUR)
+    # Transfer by well-boat at the end of the last nursery week: 520 t moved at 1 NOK/kg.
+    assert book.transfer.tolist()[4] == pytest.approx(520_000) and book.transfer.sum() == pytest.approx(520_000)
     result = evaluate(book, params)
     # The cohort repeats when the grow-out site is free: 6 production + 3 fallow weeks.
     assert result["cycle_weeks"] == 9
@@ -198,14 +224,16 @@ def test_staged_cohort_charges_each_site_only_while_occupied(tmp_path):
 def test_red_area_capacity_is_free_only_in_qualifying_units(tmp_path):
     params = write_params(tmp_path, r=0.07)
     weekly = weekly_from_annual(200_000 * 0.07, 0.07)
-    closed = ledger(rows(), [("semi_closed", 1)], params, fallow_weeks=0, protected_t=100)
-    open_ = ledger(rows(), [("conventional", 2)], params, fallow_weeks=0, protected_t=100)
-    assert closed.licence.iloc[1:11].tolist() == pytest.approx([(520 - 100) * weekly] * 10)
+    # The unit uses the cut capacity of the licences behind its own biomass: 6/94 of it.
+    free = 520 * .06 / .94
+    closed = ledger(rows(), [("semi_closed", 1)], params, fallow_weeks=0, red_cut_share=.06)
+    open_ = ledger(rows(), [("conventional", 2)], params, fallow_weeks=0, red_cut_share=.06)
+    assert closed.licence.iloc[1:11].tolist() == pytest.approx([(520 - free) * weekly] * 10)
     assert open_.licence.iloc[1:11].tolist() == pytest.approx([520 * weekly] * 10)
-    assert evaluate(closed, params)["protected_mtb_tonne_years"] == pytest.approx(1000 / 52)
+    assert evaluate(closed, params)["protected_mtb_tonne_years"] == pytest.approx(10 * free / 52)
     staged = rows().assign(stage=["nursery"] * 4 + ["growout"] * 6)
-    book = ledger(staged, [("semi_closed", 1), ("conventional", 2)], params, fallow_weeks=0, protected_t=100)
-    assert book.protected_mtb_t.iloc[1:11].tolist() == [100] * 4 + [0] * 6
+    book = ledger(staged, [("semi_closed", 1), ("conventional", 2)], params, fallow_weeks=0, red_cut_share=.06)
+    assert book.protected_mtb_t.iloc[1:11].tolist() == pytest.approx([free] * 4 + [0] * 6)
 
 
 def test_unntak_criteria():
