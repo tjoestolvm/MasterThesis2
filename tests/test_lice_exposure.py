@@ -16,12 +16,17 @@ def exponential_profile(weeks=4, decay=0.2, max_depth=19, start="2023-01-02"):
                          for d in days for z in range(1, max_depth + 1)])
 
 
-def test_ratio_matches_analytic_exponential_and_extrapolates_beyond_data():
-    profile = exponential_profile()
+def test_ratio_uses_only_depths_with_data_and_never_extrapolates():
+    profile = exponential_profile()  # data to 19 m
     dates = pd.date_range("2023-01-02", periods=4, freq="7D")
     ratio, weeks = lice_exposure_ratio(profile, dates, (15, 30), (1, 15))
-    expected = np.mean(np.exp(-0.2 * np.arange(15, 31))) / np.mean(np.exp(-0.2 * np.arange(1, 16)))
+    # The 15-30 m band is represented by its covered part, 15-19 m.
+    expected = np.mean(np.exp(-0.2 * np.arange(15, 20))) / np.mean(np.exp(-0.2 * np.arange(1, 16)))
     assert weeks == 4 and ratio == pytest.approx(expected, rel=1e-9)
+    # A profile that rises with depth is not amplified beyond the data.
+    rising = profile.assign(meanCopDensity=np.exp(0.1 * profile.depth))
+    ratio, _ = lice_exposure_ratio(rising, dates, (15, 30), (1, 15))
+    assert ratio == pytest.approx(np.mean(np.exp(0.1 * np.arange(15, 20))) / np.mean(np.exp(0.1 * np.arange(1, 16))))
 
 
 def test_ratio_weights_weeks_by_infection_pressure():
@@ -68,8 +73,8 @@ def test_naveide_cycle_5_exposure_ratio():
     dates = pd.date_range("2022-09-05", "2023-12-04", freq="7D")
     ratio, weeks = lice_exposure_ratio(profile, dates, (15, 30), (1, 15))
     assert weeks == len(dates)
-    assert 0.06 < ratio < 0.09
-    assert 0.24 < ratio ** 0.5 < 0.30
+    assert 0.11 < ratio < 0.15
+    assert 0.33 < ratio ** 0.5 < 0.39
 
 
 def test_ratio_uses_observed_period_not_extension_weeks():

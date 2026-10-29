@@ -31,17 +31,14 @@ def episode_eligibility(row, cfg, strategy):
 
 
 # Depth range used to fit the weekly log-linear decline of copepodid density.
-FIT_MIN_DEPTH_M = 5
-
-
 def lice_exposure_ratio(profile, dates, band, reference):
-    """Pressure-weighted copepodid density in `band` relative to `reference`.
+    """Pressure-weighted copepodid density in `band` relative to `reference`, from the data only.
 
-    For each source week, average the seven daily profiles by depth. Depths below
-    the deepest observation are extended with that week's log-linear fit over
-    FIT_MIN_DEPTH_M to the deepest observed depth. Weeks without enough positive
-    observations are excluded from both sums. R = sum(band means) / sum(reference
-    means), so weeks with high infection pressure dominate.
+    For each source week, average the seven daily profiles by depth and take the mean over the
+    depths of each band that the lice model covers (PreventLice reaches about 19 m, so a 15-30 m
+    band uses 15-19 m, its upper and most exposed part). Nothing is extrapolated. Weeks without
+    data at both bands are skipped. R = sum(band means) / sum(reference means), so weeks with
+    high infection pressure dominate.
     """
     data = profile.dropna(subset=["meanCopDensity"])
     sums = np.zeros(2)
@@ -49,18 +46,10 @@ def lice_exposure_ratio(profile, dates, band, reference):
     for start in pd.DatetimeIndex(dates):
         week = data.loc[data.date.between(start, start + pd.Timedelta(days=6))]
         mean = week.groupby("depth").meanCopDensity.mean()
-        if mean.empty or mean.index.max() < reference[1]:
+        layers = [mean.loc[(mean.index >= lo) & (mean.index <= hi)] for lo, hi in (band, reference)]
+        if any(layer.empty for layer in layers) or layers[1].sum() <= 0:
             continue
-        fit = mean.loc[mean.index >= FIT_MIN_DEPTH_M]
-        fit = fit.loc[fit > 0]
-        if len(fit) < 5:
-            continue
-        slope, intercept = np.polyfit(fit.index.to_numpy(float), np.log(fit.to_numpy()), 1)
-        def density(depth):
-            return mean.loc[depth] if depth in mean.index else math.exp(intercept + slope * depth)
-        means = [np.mean([density(z) for z in range(lo, hi + 1)]) for lo, hi in (band, reference)]
-        if means[1] <= 0:
-            continue
+        means = [layer.mean() for layer in layers]
         sums += means
         used += 1
     if used == 0:

@@ -2,7 +2,7 @@ key,reason
 10425_2025-01-13,"not every strategy reached harvest: conventional_matched, submerged, semi_closed, semi_closed_to_open"
 10803_2024-05-06,not every strategy reached harvest: semi_closed_to_open
 10858_2024-10-14,"not every strategy reached harvest: conventional_matched, semi_closed"
-11074_2024-08-26,"not every strategy reached harvest: conventional_matched, submerged, semi_closed"
+11074_2024-08-26,"not every strategy reached harvest: conventional_matched, semi_closed"
 11273_2025-05-05,"not every strategy reached harvest: conventional_matched, submerged, semi_closed, semi_closed_to_open"
 11530_2024-12-02,"not every strategy reached harvest: conventional_matched, submerged, semi_closed, semi_closed_to_open"
 11559_2025-03-10,"not every strategy reached harvest: conventional_matched, submerged, semi_closed, semi_closed_to_open"
@@ -26,7 +26,7 @@ key,reason
 33417_2025-02-17,"not every strategy reached harvest: conventional_matched, submerged, semi_closed, semi_closed_to_open"
 33777_2024-06-10,"not every strategy reached harvest: submerged, semi_closed, semi_closed_to_open"
 35817_2024-12-23,"not every strategy reached harvest: conventional_matched, submerged, semi_closed, semi_closed_to_open"
-35997_2024-05-20,not every strategy reached harvest: semi_closed_to_open
+35997_2024-05-20,"not every strategy reached harvest: submerged, semi_closed_to_open"
 36257_2024-08-26,"not every strategy reached harvest: conventional_matched, submerged, semi_closed, semi_closed_to_open"
 36877_2025-05-05,"not every strategy reached harvest: conventional_matched, submerged, semi_closed, semi_closed_to_open"
 40017_2024-07-08,"not every strategy reached harvest: submerged, semi_closed, semi_closed_to_open"
