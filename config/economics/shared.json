@@ -131,5 +131,11 @@
     "unit": "NOK per tonne MTB (2024 NOK)",
     "source": "User-approved 2026-10-28 after source audit. Fixed price 270,000 NOK per tonne for capacity growth and unntaksvekst in the 2026 round, set by Nærings- og fiskeridepartementet (regjeringen.no, 10 Sep 2026, https://www.regjeringen.no/no/aktuelt/ny-side8/id3172358/), deflated to 2024 NOK with the latest annual CPI: x 133.6/137.7 (SSB table 03014, 2024 and 2025). For comparison, the 2024 auction averaged about 305,000 NOK/t (17,330 t for 5.29 bn NOK). Opportunity cost of licensed capacity: MTB is standing biomass at any time, capped per holder per production area (akvakulturdriftsforskriften §§ 4 nr. 8 and 47). Charged as price x real discount rate per tonne-year of standing biomass in production weeks (perpetual licence); fallow weeks free MTB for the holder's other sites",
     "status": "data"
+  },
+  "preventive_lice_cost_nok_per_kg_gutted": {
+    "value": 0.9,
+    "unit": "NOK per kg gutted from open-net production (2024)",
+    "source": "User-approved 2026-10-29. Cleaner fish 0.83: purchase 735.2 MNOK for 33.4 million cleaner fish stocked by salmon and trout farms in 2022 (Fiskeridirektoratet, akvakulturstatistikk rensefisk, sta-laks-mat-10) over 1,636,900 t salmon and trout sold (Nøkkeltall fra norsk havbruksnæring 2023, Table 20) = 0.449 NOK/kg round; x 1.51 for transport, hides, feed and extra net cleaning relative to purchase (Iversen et al. 2017, Nofima rapport 24/2017, Table 5: (1.25 - 0.27 labour)/0.65); x 133.6/122.8 (SSB CPI 03014); x 1.125 round per gutted. Lice skirts about 0.1: 0.06-0.11 NOK/kg excluding labour (Nofima 24/2017, Table 2, 2017 NOK) x 133.6/105.5 x 1.125. Cleaner fish sit in the profitability survey's 'fiskehelse' item (Lønnsomhetsundersøkelse 2022, p. 23), which the model otherwise omits, so there is no double counting. Lasers and labour excluded",
+    "status": "literature"
   }
 }

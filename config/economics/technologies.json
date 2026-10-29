@@ -118,6 +118,12 @@
       "unit": "1 = qualifies, 0 = does not",
       "source": "Open net cage: no tight barrier. Produksjonsomraadeforskriften (FOR-2017-01-16-61) §§ 14-15, in force 10 Oct 2025: capacity cut in a red area may be used only in units with at least one tight barrier, an intake preventing lice eggs and larvae, sludge collection, double escape protection and independent verification",
       "status": "data"
+    },
+    "uses_preventive_lice_measures": {
+      "value": 1,
+      "unit": "1 = uses preventive lice measures, 0 = does not",
+      "source": "Open net pen: cleaner fish and lice skirts in normal use",
+      "status": "literature"
     }
   },
   "submerged": {
@@ -160,6 +166,12 @@
       "unit": "1 = qualifies, 0 = does not",
       "source": "Submerged net cage: no tight barrier. Produksjonsomraadeforskriften (FOR-2017-01-16-61) §§ 14-15, in force 10 Oct 2025: capacity cut in a red area may be used only in units with at least one tight barrier, an intake preventing lice eggs and larvae, sludge collection, double escape protection and independent verification",
       "status": "data"
+    },
+    "uses_preventive_lice_measures": {
+      "value": 1,
+      "unit": "1 = uses preventive lice measures, 0 = does not",
+      "source": "User decision 2026-10-29: still an open net pen; no source shows submerged pens avoid cleaner fish or other preventive measures (conservative for submerged)",
+      "status": "assumption"
     }
   },
   "semi_closed": {
@@ -230,6 +242,12 @@
       "unit": "1 = qualifies, 0 = does not",
       "source": "User decision 2026-10-07: Aquatraz-type unit (tarpaulin barrier, 35 m intake, sludge collection) assumed to qualify; whether a deep intake 'prevents' lice larvae intake is not verified. Produksjonsomraadeforskriften (FOR-2017-01-16-61) §§ 14-15, in force 10 Oct 2025: capacity cut in a red area may be used only in units with at least one tight barrier, an intake preventing lice eggs and larvae, sludge collection, double escape protection and independent verification",
       "status": "assumption"
+    },
+    "uses_preventive_lice_measures": {
+      "value": 0,
+      "unit": "1 = uses preventive lice measures, 0 = does not",
+      "source": "No cleaner fish used in semi-closed units with deep intake: Aquatraz final report 2022, p. 75 ('ingen bruk av rensefisk'); Tveterås et al. 2021 (STIIM), pp. 24 and 26",
+      "status": "literature"
     }
   }
 }

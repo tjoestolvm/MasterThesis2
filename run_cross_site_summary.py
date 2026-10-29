@@ -23,7 +23,7 @@ ALTERNATIVES = ["submerged", "semi_closed", "semi_closed_to_open"]
 LABEL = {"submerged": "Submerged", "semi_closed": "Semi-closed", "semi_closed_to_open": r"Semi-closed $\to$ open"}
 ITEMS = {"feed": "Feed", "smolts": "Smolts", "treatments": "Treatments", "labour": "Labour",
          "infrastructure_capital": "Capital", "infrastructure_operation": "Maintenance and energy",
-         "licence": "Licence (MTB)", "transfer": "Transfer"}
+         "licence": "Licence (MTB)", "transfer": "Transfer", "lice_prevention": "Lice prevention"}
 CASES = {"discount_4": "Discount rate 4\\%", "discount_10": "Discount rate 10\\%",
          "semi_closed_capex_low": "Semi-closed unit 52 MNOK", "semi_closed_capex_high": "Semi-closed unit 66.7 MNOK",
          "submerged_high": "Submerged extra 3.3 MNOK", "red_cut_accumulated": "Red-area cut 16.94\\% (PO3, PO4)"}

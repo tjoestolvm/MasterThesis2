@@ -25,9 +25,10 @@ def write_params(tmp_path, *, r=0.0, prices=(80,)):
               "transfer_cost_nok_per_kg_live": p(1), "nursery_fallow_weeks": p(2),
               "labour_round_tonnes_per_fte": p(250), "live_per_round_weight": p(1), "site_cost_share_per_unit": p(1),
               "labour_cost_nok_per_fte": p(1_040_000), "electricity_price_nok_per_kwh": p(1),
-              "mtb_price_nok_per_tonne": p(200_000)}
+              "mtb_price_nok_per_tonne": p(200_000), "preventive_lice_cost_nok_per_kg_gutted": p(0)}
     def item(i, n): return {"investment_nok": p(i), "economic_life_years": p(n)}
     def opex(fte=0, kwh=0, closed=0): return {"maintenance_share_of_investment_per_year": p(.05),
+                                              "uses_preventive_lice_measures": p(1 - closed),
                                               "energy_kwh_per_cage_year": p(kwh), "extra_fte_per_site": p(fte),
                                               "meets_closed_unit_conditions": p(closed)}
     tech = {"site": {"feed_barge": item(20_000_000, 10)}, "site_maintenance_share_of_investment_per_year": p(.05),
@@ -220,6 +221,20 @@ def test_staged_cohort_charges_each_site_only_while_occupied(tmp_path):
     # The cohort repeats when the grow-out site is free: 6 production + 3 fallow weeks.
     assert result["cycle_weeks"] == 9
     assert result["gutted_t_per_year"] == pytest.approx(800 * 52 / 9)
+
+
+def test_lice_prevention_charged_on_growth_in_open_nets(tmp_path):
+    params = write_params(tmp_path)
+    params["preventive_lice_cost_nok_per_kg_gutted"] = Parameter("preventive_lice_cost_nok_per_kg_gutted", 1, "NOK/kg", "test", "data")
+    # 1,000 t live harvested x 0.8 yield = 800 t gutted.
+    assert ledger(rows(), [("conventional", 2)], params, 0).lice_prevention.sum() == pytest.approx(800_000)
+    assert ledger(rows(), [("submerged", 2)], params, 0).lice_prevention.sum() == pytest.approx(800_000)
+    assert ledger(rows(), [("semi_closed", 1)], params, 0).lice_prevention.sum() == 0
+    # Staged: 120 t stocked, 520 t moved to the open cage, 1,000 t harvested -> 480 of 880 t grown in the open net.
+    staged = rows(weeks=10).assign(stage=["nursery"] * 4 + ["growout"] * 6)
+    staged.loc[0, "biomass_start_kg"] = 120_000
+    book = ledger(staged, [("semi_closed", 1), ("conventional", 2)], params, 0)
+    assert book.lice_prevention.sum() == pytest.approx(800_000 * 480 / 880)
 
 
 def test_red_area_capacity_is_free_only_in_qualifying_units(tmp_path):

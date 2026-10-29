@@ -16,7 +16,7 @@ from .metrics import annuity_factor, weekly_from_annual, discount, equivalent_an
 from .parameters import value
 
 CATEGORIES = ["feed", "smolts", "treatments", "harvest", "other_operating", "labour",
-              "infrastructure_capital", "infrastructure_operation", "licence", "transfer"]
+              "infrastructure_capital", "infrastructure_operation", "licence", "transfer", "lice_prevention"]
 # Treatment cost per kg treated by method (Walde et al. 2023); unidentified methods as medicinal.
 TREATMENT_PRICE = {"thermal": "thermal", "mechanical": "mechanical", "freshwater": "freshwater",
                    "hydrogen_peroxide": "hydrogen_peroxide", "medicinal": "medicinal", "unresolved": "medicinal"}
@@ -125,6 +125,17 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
         nursery_weeks = len(sites[0][2])
         moved_kg = float(rows.biomass_start_kg.iloc[nursery_weeks])
         book.loc[nursery_weeks, "transfer"] = moved_kg * value(params, "transfer_cost_nok_per_kg_live")
+    # Preventive lice measures (cleaner fish, lice skirts) per kg gutted, on the share of the cohort's
+    # growth that takes place in units using them (open nets); closed units do not need them.
+    uses = [max(value(params, f"{t}.uses_preventive_lice_measures") for t, _ in site_plant)
+            for site_plant, _, _ in sites]
+    if len(sites) == 2:
+        harvested = float(rows.harvested_live_biomass_kg.sum())
+        gains = [moved_kg - float(rows.biomass_start_kg.iloc[0]), harvested - moved_kg]
+        open_share = sum(u * g for u, g in zip(uses, gains)) / sum(gains)
+    else:
+        open_share = uses[0]
+    book.loc[weeks, "lice_prevention"] = gutted * value(params, "preventive_lice_cost_nok_per_kg_gutted") * open_share
     # A perpetual licence costs its forgone return: price x r per tonne-year held.
     standing_t = rows.biomass_start_kg.to_numpy() / 1000
     qualifying = pd.Series(0.0, index=weeks)
