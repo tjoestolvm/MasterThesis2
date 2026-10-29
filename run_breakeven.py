@@ -193,8 +193,11 @@ def main(workers=18):
                           censored_above=int(complete[~complete].index.min()) if (~complete).any() else None))
     table = pd.DataFrame(table)
     table.to_csv(OUT / "breakeven_summary.csv", index=False)
-    conv = data[data.scenario_id.eq("conventional_matched") & data.burden.eq(0)].set_index("key").lcop_nok_per_kg_gutted
-    example_figure(data, conv.sort_values().index[len(conv) // 2], OUT / "breakeven_example.png")
+    # Same example cycle as the results figures: median conventional cost with the reported treatments
+    history = pd.read_csv(ROOT / "outputs/all_cycles/summary.csv")
+    conv = (history[history.scenario_id.eq("conventional_matched") & history.key.isin(data.key)]
+            .set_index("key").lcop_nok_per_kg_gutted.sort_values())
+    example_figure(data, conv.index[len(conv) // 2], OUT / "breakeven_example.png")
     for sid, g in table.groupby("scenario_id"):
         b = g.breakeven_weeks_per_year
         print(f"{sid:20s} cycles {len(g)}  break-even found {b.notna().sum()}  median {b.median():.1f}  "

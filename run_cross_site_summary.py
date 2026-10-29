@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from scenarios.figures import STYLE, STRATEGIES, WIDTH, INK, MUTED
+from scenarios import results_figures as rf
 
 RUNS = ROOT / "outputs/all_cycles"
 OUT = RUNS / "tables"
@@ -133,5 +134,17 @@ if __name__ == "__main__":
     gaps_table(data)
     budget_table(data)
     figure(data, OUT / "gap_by_cycle")
+    # Results figures (Chapter 6): example cycle = the cycle with the median conventional cost
+    conv = data[data.scenario_id.eq("conventional_matched")].set_index("key").lcop_nok_per_kg_gutted.sort_values()
+    example = conv.index[len(conv) // 2]
+    rf.example_cycle(pd.read_csv(RUNS / "cycles" / example / "weekly_results.csv"), OUT / "example_cycle")
+    rf.biological_differences(data, OUT / "biology_differences")
+    rf.gap_against_burden(data, OUT / "gap_against_burden")
+    site_year = pd.read_csv(ROOT / "stage1/simple/site_year.csv")
+    recent = site_year[site_year.conventional & site_year.year.ge(2024) & site_year.weeks_with_fish.ge(26)]
+    rf.breakeven_against_sites(pd.read_csv(ROOT / "outputs/breakeven/breakeven_summary.csv"),
+                               recent.treat_weeks / recent.weeks_with_fish * 52, OUT / "breakeven_sites")
+    rf.map_of_cycles(data, site_year.groupby("site_nr")[["lat", "lon"]].mean(), OUT / "map_submerged_gap")
+    print(f"Example cycle: {example}")
     print(gaps(data).describe().round(2).to_string())
     print(f"Results: {OUT}")
