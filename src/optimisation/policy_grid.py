@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from aquaculture_model import ModelConfig, detect_cycles
+from aquaculture_model.cage_harvest import harvest_fasting
 from aquaculture_model.harvest import run_operational
 from aquaculture_model.io import load_site_data
 from economics.cashflows import CATEGORIES, evaluate, ledger
@@ -248,7 +249,8 @@ def describe(ctx, sid, transfer_g, harvest_kg):
     zero = pd.Series(0.0, index=g.index)
     q, d = g.treatment_coverage.fillna(0.0), g.fasting_days.fillna(0.0)
     op = np.maximum(g.get("transfer_fasting_days", zero).fillna(0.0),
-                    np.where(g.harvest_fasting_cage_count.fillna(0) > 0, cfg.harvest_fasting_days, 0.0))
+                    np.where(g.harvest_fasting_cage_count.fillna(0) > 0,
+                             [harvest_fasting(cfg, t) for t in g.temperature_c], 0.0))
     fasting = float(((1 - q) * op + q * np.maximum(d, op)).sum())
     fasting_treatment = float((q * d).sum())
     if steps.any():

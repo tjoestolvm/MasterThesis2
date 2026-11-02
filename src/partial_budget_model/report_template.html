@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partiell budsjetteringsmodell</title>
+<style>/*__STYLE__*/
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px 22px; }
+#ov-fr { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+.panel h3 { margin: 0 0 4px; font-size: 14px; }
+.tooltip table.ttab { border-collapse: collapse; font-size: 12.5px; }
+.tooltip table.ttab th { background: none; color: var(--muted); font-weight: 600; font-size: 11.5px; padding: 0 0 4px 12px; text-align: right; position: static; }
+.tooltip table.ttab tr { background: none; }
+.tooltip table.ttab td { border: 0; padding: 2px 0 2px 12px; background: none; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; vertical-align: middle; height: auto; }
+.tooltip table.ttab td:first-child { padding-left: 0; text-align: left; font-weight: 400; }
+.chart .tooltip svg { display: inline-block; width: auto; height: auto; flex: none; }
+.tooltip table.ttab td:first-child svg { vertical-align: middle; margin-right: 6px; }
+#ov-slope td .sub { display: block; }
+.panel .unit { color: var(--muted); font-size: 12px; margin: 0 0 4px; }
+.chart text { fill: var(--muted); font-size: 11px; }
+.chart text.dl { font-weight: 600; font-size: 11px; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink); margin: 6px 0 12px; }
+.legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+.site { border-top: 3px solid var(--line); margin-top: 28px; }
+.site > h2 { font-size: 20px; }
+.site h3 { font-size: 15px; }
+td.hm { text-align: center; font-variant-numeric: tabular-nums; }
+td:first-child .sub { display: block; }
+.items td:first-child { text-align: left; }
+.items tr.sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+.pos { color: var(--pos); } .neg { color: var(--neg); }
+th.grp { text-align: center; }
+td.gl, th.gl { border-left: 1px solid var(--line); }
+details > summary { cursor: pointer; font-weight: 600; margin: 8px 0; }
+.toc a { color: var(--accent); margin-right: 14px; font-size: 13.5px; text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <h1>Partiell budsjetteringsmodell</h1>
+      <p class="subtitle" id="subtitle"></p>
+      <p class="subtitle toc" id="toc"></p>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>Hva modellen gjør</h2>
+    <p class="note" id="method"></p>
+  </section>
+
+  <section class="card" id="oversikt">
+    <h2>Oversikt: hvor mye kan anlegget koste?</h2>
+    <p class="note">Høyeste investering der strategien gir like høy EAV som åpen merd (median over de lånte syklusene), mot laksepris. Én linje per case-syklus; stiplet grå linje er dagens investering. Ligger en linje over den grå, lønner strategien seg med dagens pris på anlegget. Hold musen over grafen for tallene.</p>
+    <div class="legend-row" id="leg-sites"></div>
+    <div class="grid" id="ov-price"></div>
+  </section>
+
+  <section class="card">
+    <h2>Semi-lukket → nedsenkbar: hvilke kombinasjoner lønner seg?</h2>
+    <p class="note">Strategien har to investeringer: den semi-lukkede enheten i fase 1 og nedsenkingsutstyret på merdene i fase 2. Linjen er alle kombinasjoner der strategien går i null mot åpen merd (median over de lånte syklusene). Under og til venstre for linjen lønner strategien seg. Billigere enhet gir rom for dyrere nedsenking, og omvendt. Prikken er dagens priser. Én graf per laksepris, med samme akser.</p>
+    <div class="legend-row" id="leg-fr"></div>
+    <div class="grid" id="ov-fr"></div>
+    <h3 style="margin-top:22px">Stigningstall</h3>
+    <p class="note">Hvor mye dyrere nedsenkingen kan bli per merd for hver million enheten blir billigere, og omvendt. −0,18 betyr at 1 mill. kr billigere enhet gir rom for 0,18 mill. kr dyrere nedsenking per merd. Det samme betyr at 1 mill. kr dyrere nedsenking per merd må veies opp av om lag 5,6 mill. kr billigere enhet (1 / 0,18). Stigningen kommer av forholdet mellom kapitalkostnaden og vedlikeholdet for de to investeringene. Den endrer seg lite med lusesituasjonen, men kan endre seg når slakteregelen skifter.</p>
+    <div class="table-wrap"><table id="ov-slope"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Fra god til svært dårlig lusesyklus (75 kr/kg)</h2>
+    <p class="note">Høyeste investering for hver case-syklus i gode, typiske, dårlige og svært dårlige lusesykluser (sortert etter hvor mange behandlingsuker åpen merd fikk). Ring er den observerte syklusen. Stiplet linje er dagens investering. Jo lenger til høyre, jo mer kan anlegget koste.</p>
+    <div class="legend-row" id="leg-types"></div>
+    <div class="grid" id="ov-types"></div>
+  </section>
+
+  <section class="card">
+    <h2>Fra verste til beste tilfelle (75 kr/kg)</h2>
+    <p class="note">Høyeste investering (median over de lånte syklusene) for hver case-syklus i fem scenarier. <b>Kostnadsnivå:</b> alle driftskostnadene 20 % lavere eller høyere samtidig, fordi kostnadene ofte følger hverandre. <b>Beste og verste tilfelle:</b> hver forutsetning (rente, behandling, fôr, vedlikehold og energi, lønn, smolt, slakt, annen drift) står på den siden som er gunstigst eller verst for strategien. Stiplet linje er dagens investering.</p>
+    <div class="legend-row" id="leg-scen"></div>
+    <div class="grid" id="ov-scen"></div>
+  </section>
+
+  <section class="card">
+    <h2>Andel sykluser der strategien slår åpen merd</h2>
+    <p class="note">Med dagens investeringer, alle lånte sykluser. Prisene står ved siden av hverandre. Blå: strategien slår åpen merd i de fleste syklusene; oransje: i få; nøytral: omtrent halvparten.</p>
+    <div class="table-wrap"><table id="ov-heat"></table></div>
+  </section>
+
+  <div id="sites"></div>
+
+  <section class="card foot">
+    <strong>Les dette før du bruker tallene</strong>
+    <ul id="notes"></ul>
+  </section>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+const SVGNS = "http://www.w3.org/2000/svg";
+const nb = (v, d = 0) => v == null || !isFinite(v) ? "–" : (Math.abs(v) < 1e-9 ? 0 : v).toLocaleString("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = v => v == null || !isFinite(v) ? "–" : `${nb(100 * v, 0)} %`;
+const sgn = (v, d = 1) => v == null || !isFinite(v) ? "–" : (v >= 0.5 * 10 ** -d ? "+" : v <= -0.5 * 10 ** -d ? "−" : "") + nb(Math.abs(v), d);
+const M = DATA.meta, ST = Object.fromEntries(M.strategies.map(s => [s.id, s]));
+const ALT = M.strategies.filter(s => s.id !== "conventional_matched");
+const P0 = String(DATA.runs[0].default_price);
+const PRICES = DATA.runs[0].prices;
+const quant = (a, q) => { const s = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y); if (!s.length) return null;
+  const i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+const mean = a => { const s = a.filter(x => x != null && isFinite(x)); return s.length ? s.reduce((x, y) => x + y, 0) / s.length : null; };
+function ruleLabel(key) { if (!key) return "–"; const [, t, h] = key.split("|");
+  return `${Number(t) ? (Number(t) >= 1000 ? nb(Number(t) / 1000, Number(t) % 1000 ? 1 : 0) + " kg" : Number(t) + " g") + " → " : ""}${nb(Number(h), 2)} kg`; }
+
+/* Colours: each site takes a categorical slot in fixed order; its second cycle is dashed.
+   Cycle types are one hue, light (good) to dark (very bad). */
+const SITE_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"];
+const siteOrder = [...new Set(DATA.runs.map(r => r.site))];
+const runStyle = r => { const i = siteOrder.indexOf(r.site), same = DATA.runs.filter(x => x.site === r.site);
+  return { color: SITE_COLORS[i % SITE_COLORS.length], dash: same.indexOf(r) > 0 ? "6 4" : "", label: `${r.name} ${r.cycle}` }; };
+const TYPES = ["good", "typ", "bad", "vbad", "obs"];
+const TYPE_STYLE = { good: { label: "God lusesyklus", color: "#a9c9ef" }, typ: { label: "Typisk", color: "#5a97e0" },
+  bad: { label: "Dårlig", color: "#2a6cc4" }, vbad: { label: "Svært dårlig", color: "#163a6e" }, obs: { label: "Observert syklus", color: "var(--ink)" } };
+const COLS = [
+  { sid: "semi_closed", key: "be_semi", label: "Semi-lukket", unit: "mill. kr per semi-lukket enhet", inv: "semi_closed", d: 0 },
+  { sid: "semi_closed_to_open", key: "be_semi", label: "Semi-lukket → åpen", unit: "mill. kr per semi-lukket enhet", inv: "semi_closed", d: 0 },
+  { sid: "submerged", key: "be_sub", label: "Nedsenkbar", unit: "mill. kr ekstra per merd for nedsenking", inv: "submerged", d: 1 },
+  { sid: "semi_closed_to_submerged", key: "be_semi", label: "Semi-lukket → nedsenkbar", unit: "mill. kr per semi-lukket enhet, med nedsenking til dagens pris", inv: "semi_closed", d: 0 }];
+const HP = [60, 75, 90, 100].filter(p => DATA.runs[0].prices.includes(p));
+const PRICE_COLORS = ["#9fd8bf", "#4fb88c", "#1a8a5e", "#0d5a3c"];
+const FR_UNIT = "Vannrett: semi-lukket enhet, mill. kr · loddrett: nedsenking, mill. kr ekstra per merd";
+/* Scenarios, from worst to best for the strategy: a diverging ramp with neutral ink at base. */
+const SCEN = ["worst", "costs_high", "base", "costs_low", "best"];
+const SCEN_STYLE = { worst: { label: "Verste tilfelle", color: "#c4461a" }, costs_high: { label: "Høyt kostnadsnivå", color: "#f0a07e" },
+  base: { label: "Grunnverdier", color: "var(--ink)" }, costs_low: { label: "Lavt kostnadsnivå", color: "#8db7ea" }, best: { label: "Beste tilfelle", color: "#1f62b8" } };
+for (const r of DATA.runs) {   // results written before the scenarios: labels only
+  for (const [k, v] of Object.entries(r.variants)) if (typeof v === "string") r.variants[k] = { label: v, group: k === "base" ? null : k.split("_")[0], kind: k === "base" ? "base" : "single" };
+  r.groups = r.groups || {}; r.choices = r.choices || {}; r.variant_prices = r.variant_prices || r.prices;
+}
+const series = (r, p, v, sid, key) => (((r.data[String(p)] || {})[v] || {})[sid] || {})[key] || [];
+
+/* Cycle groups by open-net treatment weeks in the model (borrowed cycles only; index 0 is observed). */
+function groups(r) {
+  if (r._g) return r._g;
+  const tw = r.bio.conventional_matched.map(b => b ? b.treatment_weeks : null);
+  const idx = r.scenarios.map((_, i) => i).filter(i => i > 0 && tw[i] != null);
+  const vals = idx.map(i => tw[i]), q25 = quant(vals, .25), q75 = quant(vals, .75), q90 = quant(vals, .9);
+  let typ = idx.filter(i => tw[i] > q25 && tw[i] < q75); if (!typ.length) typ = idx.filter(i => tw[i] >= q25 && tw[i] <= q75);
+  const g = { all: idx, good: idx.filter(i => tw[i] <= q25), typ, bad: idx.filter(i => tw[i] >= q75), vbad: idx.filter(i => tw[i] >= q90), obs: [0] };
+  return r._g = { tw, g, q: { q25, q75, q90 } };
+}
+const medBE = (r, p, v, c, idx) => quant(idx.map(i => series(r, p, v, c.sid, c.key)[i]), .5);
+/* Frontier for semi-closed -> submerged: dEAV is linear in both investments, so the
+   combinations with dEAV = 0 form a straight line. It runs through the two median break-evens
+   (unit price with submergence at today's price, and the reverse); when those points nearly
+   coincide, the slope is the median over the cycles instead. */
+function frontier(r, p, idx) {
+  const I = r.investment, sid = "semi_closed_to_submerged";
+  const x1 = medBE(r, p, "base", { sid, key: "be_semi" }, idx), y2 = medBE(r, p, "base", { sid, key: "be_sub" }, idx);
+  if (x1 == null || y2 == null) return null;
+  let s;
+  if (Math.abs(I.semi_closed - x1) >= 2) s = (y2 - I.submerged) / (I.semi_closed - x1);
+  else { const bs = series(r, p, "base", sid, "be_semi"), bn = series(r, p, "base", sid, "be_sub");
+    s = quant(idx.map(i => bs[i] != null && bn[i] != null && Math.abs(I.semi_closed - bs[i]) >= 2 ? (bn[i] - I.submerged) / (I.semi_closed - bs[i]) : null), .5); }
+  if (s == null || !(s < 0)) return null;
+  return { x1, y1: I.submerged, s, xi: x1 - I.submerged / s, yi: I.submerged - s * x1 };
+}
+const frDomain = fs => { const ok = fs.filter(Boolean), now = DATA.runs[0].investment;
+  return { xmax: Math.max(now.semi_closed * 1.4, ...ok.map(f => Math.min(f.xi, 600))) * 1.04, ymax: Math.max(now.submerged * 4, ...ok.map(f => Math.min(f.yi, 100))) * 1.06 }; };
+const shareBetter =(r, p, v, sid, idx) => { const d = idx.map(i => series(r, p, v, sid, "d")[i]).filter(x => x != null); return d.length ? d.filter(x => x > 0).length / d.length : null; };
+
+/* ---------- SVG helpers ---------- */
+function svgEl(W, H, label) { const svg = document.createElementNS(SVGNS, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label || "");
+  const add = (tag, a, parent = svg) => { const e = document.createElementNS(SVGNS, tag); Object.entries(a).forEach(([k, x]) => e.setAttribute(k, x)); parent.appendChild(e); return e; };
+  return [svg, add]; }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function placeTip(tip, el, ev) { tip.style.display = "block"; const box = el.getBoundingClientRect(), left = ev.clientX - box.left;
+  let x = left + 14; if (x + tip.offsetWidth > el.clientWidth) x = Math.max(0, left - tip.offsetWidth - 14);
+  tip.style.left = `${x}px`; tip.style.top = `${Math.max(0, ev.clientY - box.top - tip.offsetHeight / 2)}px`; }
+const lineSw = (color, dash) => `<svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash || ""}"/></svg>`;
+const dotSw = (color, ring) => `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="${ring ? 5 : 5.5}" fill="${ring ? "none" : color}" stroke="${color}" stroke-width="${ring ? 2 : 0}"/></svg>`;
+function newTip(el) { el.style.position = "relative"; const tip = document.createElement("div"); tip.className = "tooltip"; el.appendChild(tip); return tip; }
+
+/* Line chart over prices with optional P10-P90 bands, a reference line and a zero line. */
+function lineChart(el, { xs, series: S, ref, zero, yFmt, xFmt, tipFmt, height = 230, labelEnds = false }) {
+  el.innerHTML = "";
+  const W = Math.max(300, el.clientWidth), H = height, m = { l: 46, r: labelEnds ? 104 : 14, t: 10, b: 26 };
+  const vals = S.flatMap(s => [...s.values, ...(s.band || []).flat()]).filter(v => v != null && isFinite(v));
+  if (ref != null) vals.push(ref.y); if (zero) vals.push(0);
+  if (!vals.length) { el.textContent = "Ingen data."; return; }
+  let y0 = Math.min(...vals), y1 = Math.max(...vals); const pad = (y1 - y0) * .08 || 1; y0 -= pad; y1 += pad;
+  const x0 = xs[0], x1 = xs[xs.length - 1];
+  const X = x => m.l + (x - x0) / (x1 - x0 || 1) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  const tip = newTip(el), [svg, add] = svgEl(W, H);
+  const step = niceStep((y1 - y0) / 5);
+  for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) {
+    add("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" });
+    add("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }).textContent = yFmt(v);
+  }
+  xs.forEach((x, i) => { if (xs.length > 6 && i % 2) return; add("text", { x: X(x), y: H - m.b + 15, "text-anchor": "middle" }).textContent = xFmt(x); });
+  add("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--muted)" });
+  if (zero && y0 < 0 && y1 > 0) add("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: "var(--muted)", "stroke-width": 1.2 });
+  if (ref != null) {
+    add("line", { x1: m.l, x2: W - m.r, y1: Y(ref.y), y2: Y(ref.y), stroke: "var(--muted)", "stroke-dasharray": "5 4", "stroke-width": 1.5 });
+    add("text", { x: m.l + 4, y: Y(ref.y) - 5 }).textContent = ref.label;
+  }
+  for (const s of S) if (s.band) {
+    const pts = xs.map((x, i) => s.band[i] && s.band[i][0] != null ? [X(x), Y(s.band[i][0]), Y(s.band[i][1])] : null).filter(Boolean);
+    if (pts.length > 1) add("path", { d: pts.map((p, i) => `${i ? "L" : "M"}${p[0]},${p[2]}`).join("") + pts.slice().reverse().map(p => `L${p[0]},${p[1]}`).join("") + "Z", fill: s.color, "fill-opacity": .1, stroke: "none" });
+  }
+  const ends = [];
+  for (const s of S) {
+    let d = "", pen = false;
+    s.values.forEach((v, i) => { if (v == null || !isFinite(v)) { pen = false; return; } d += `${pen ? "L" : "M"}${X(xs[i]).toFixed(1)},${Y(v).toFixed(1)}`; pen = true; });
+    add("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-dasharray": s.dash || "", "stroke-linejoin": "round", "stroke-linecap": "round" });
+    const li = s.values.map((v, i) => v != null ? i : -1).filter(i => i >= 0).pop();
+    if (labelEnds && li != null) ends.push({ y: Y(s.values[li]), x: X(xs[li]), s });
+  }
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 12) ends[i].y = ends[i - 1].y + 12;
+  for (const e of ends) { const t = add("text", { x: e.x + 6, y: e.y + 4, class: "dl" }); t.textContent = e.s.label; t.style.fill = "var(--ink)"; }
+  const cross = add("line", { y1: m.t, y2: H - m.b, stroke: "var(--muted)", "stroke-dasharray": "3 3", visibility: "hidden" });
+  const ov = add("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" });
+  el.appendChild(svg);
+  ov.addEventListener("pointermove", ev => {
+    const box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) * W / box.width;
+    let i = 0; xs.forEach((x, k) => { if (Math.abs(X(x) - px) < Math.abs(X(xs[i]) - px)) i = k; });
+    cross.setAttribute("x1", X(xs[i])); cross.setAttribute("x2", X(xs[i])); cross.setAttribute("visibility", "visible");
+    tip.innerHTML = `<div class="tdate">${xFmt(xs[i])}</div>` + S.map(s => `<div class="trow">${lineSw(s.color, s.dash)}${s.label}<b>${tipFmt(s.values[i], s, i)}</b></div>`).join("") + (ref ? `<div class="trow">${ref.label}</div>` : "");
+    placeTip(tip, el, ev);
+  });
+  ov.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); });
+}
+
+/* Dot rows: one row per case cycle, a dot per category along x, a vertical reference line. */
+function dotRows(el, { rows, ref, fmt, cats = TYPES, style = TYPE_STYLE, span = ["good", "vbad"] }) {
+  el.innerHTML = "";
+  const TYPES = cats, TYPE_STYLE = style;
+  const W = Math.max(300, el.clientWidth), rowH = 26, m = { l: 128, r: 16, t: 6, b: 24 }, H = m.t + m.b + rowH * rows.length;
+  const vals = rows.flatMap(r => TYPES.map(c => r.v[c])).filter(v => v != null && isFinite(v)).concat([ref, 0]);
+  let x0 = Math.min(...vals), x1 = Math.max(...vals); const pad = (x1 - x0) * .06 || 1; x0 -= pad; x1 += pad;
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  const tip = newTip(el), [svg, add] = svgEl(W, H);
+  const step = niceStep((x1 - x0) / 5);
+  for (let v = Math.ceil(x0 / step) * step; v <= x1; v += step) {
+    add("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "var(--grid)" });
+    add("text", { x: X(v), y: H - m.b + 15, "text-anchor": "middle" }).textContent = fmt(v);
+  }
+  if (x0 < 0) add("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: "var(--muted)" });
+  add("line", { x1: X(ref), x2: X(ref), y1: m.t, y2: H - m.b, stroke: "var(--muted)", "stroke-dasharray": "5 4", "stroke-width": 1.5 });
+  rows.forEach((r, j) => {
+    const y = m.t + j * rowH + rowH / 2;
+    const t = add("text", { x: m.l - 8, y: y + 4, "text-anchor": "end" }); t.textContent = r.label; t.style.fill = "var(--ink)";
+    const pts = span.map(c => r.v[c]).filter(v => v != null).map(X);
+    if (pts.length > 1) add("line", { x1: Math.min(...pts), x2: Math.max(...pts), y1: y, y2: y, stroke: "var(--line)", "stroke-width": 3, "stroke-linecap": "round" });
+    for (const c of TYPES) { const v = r.v[c]; if (v == null) continue;
+      if (c === "obs") add("circle", { cx: X(v), cy: y, r: 7, fill: "none", stroke: "var(--ink)", "stroke-width": 2 });
+      else add("circle", { cx: X(v), cy: y, r: 5.5, fill: TYPE_STYLE[c].color, stroke: "var(--surface)", "stroke-width": 2 }); }
+    const hit = add("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent" });
+    hit.addEventListener("pointermove", ev => { tip.innerHTML = `<div class="tdate">${r.label}</div>` + TYPES.map(c => `<div class="trow">${dotSw(TYPE_STYLE[c].color, c === "obs")}${TYPE_STYLE[c].label}<b>${fmt(r.v[c])} mill.</b></div>`).join(""); placeTip(tip, el, ev); });
+    hit.addEventListener("pointerleave", () => tip.style.display = "none");
+  });
+  el.appendChild(svg);
+}
+
+/* Horizontal diverging bars: change from the base value, one row per variant. */
+function divBars(el, { rows, fmt }) {
+  el.innerHTML = "";
+  const W = Math.max(300, el.clientWidth), rowH = 24, m = { l: 168, r: 52, t: 4, b: 4 }, H = m.t + m.b + rowH * rows.length;
+  const [svg, add] = svgEl(W, H);
+  const lo = Math.min(0, ...rows.map(r => r.v || 0)), hi = Math.max(0, ...rows.map(r => r.v || 0));
+  const span = (hi - lo) || 1, X2 = v => m.l + 48 + (v - lo) / span * (W - m.l - m.r - 48);
+  add("line", { x1: X2(0), x2: X2(0), y1: m.t, y2: H - m.b, stroke: "var(--muted)" });
+  rows.forEach((r, j) => { const y = m.t + j * rowH;
+    const t = add("text", { x: m.l - 8, y: y + rowH / 2 + 4, "text-anchor": "end" }); t.textContent = r.label; t.style.fill = "var(--ink)";
+    if (r.v == null) return;
+    add("rect", { x: Math.min(X2(0), X2(r.v)), y: y + 5, width: Math.max(1, Math.abs(X2(r.v) - X2(0))), height: rowH - 10, rx: 3, fill: r.v >= 0 ? "#2a78d6" : "#eb6834" });
+    const right = r.v >= 0;
+    const lt = add("text", { x: right ? X2(r.v) + 4 : X2(r.v) - 4, y: y + rowH / 2 + 4, "text-anchor": right ? "start" : "end" }); lt.textContent = fmt(r.v); lt.style.fill = "var(--ink)";
+  });
+  el.appendChild(svg);
+}
+
+/* Scatter: break-even against open-net treatment weeks, one dot per borrowed cycle. */
+function scatter(el, { pts, ref, color, fmt }) {
+  el.innerHTML = "";
+  if (!pts.length) { el.textContent = "Ingen data."; return; }
+  const W = Math.max(300, el.clientWidth), H = 220, m = { l: 46, r: 14, t: 10, b: 34 };
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]).concat([ref]);
+  const x1 = Math.max(...xs) + 1, y0r = Math.min(...ys), y1r = Math.max(...ys), pad = (y1r - y0r) * .08 || 1, y0 = y0r - pad, y1 = y1r + pad;
+  const X = t => m.l + t / x1 * (W - m.l - m.r), Y = t => H - m.b - (t - y0) / (y1 - y0) * (H - m.t - m.b);
+  const tip = newTip(el), [svg, add] = svgEl(W, H);
+  const step = niceStep((y1 - y0) / 5);
+  for (let t = Math.ceil(y0 / step) * step; t <= y1; t += step) { add("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: "var(--grid)" });
+    add("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end" }).textContent = fmt(t); }
+  const xstep = niceStep(x1 / 8);
+  for (let t = 0; t <= x1; t += xstep) add("text", { x: X(t), y: H - m.b + 15, "text-anchor": "middle" }).textContent = t;
+  add("text", { x: m.l + (W - m.l - m.r) / 2, y: H - 3, "text-anchor": "middle" }).textContent = "Behandlingsuker i åpen merd";
+  if (y0 < 0 && y1 > 0) add("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: "var(--muted)" });
+  add("line", { x1: m.l, x2: W - m.r, y1: Y(ref), y2: Y(ref), stroke: "var(--muted)", "stroke-dasharray": "5 4", "stroke-width": 1.5 });
+  for (const [x, y, i, name] of pts.slice().sort((a, b) => (b[2] === 0) - (a[2] === 0))) {
+    const c = i === 0 ? add("circle", { cx: X(x), cy: Y(y), r: 7, fill: "none", stroke: "var(--ink)", "stroke-width": 2 })
+      : add("circle", { cx: X(x), cy: Y(y), r: 4.5, fill: color, "fill-opacity": .8, stroke: "var(--surface)", "stroke-width": 1.5 });
+    c.addEventListener("pointermove", ev => { tip.innerHTML = `<div class="tdate">${name}</div><div class="trow">Behandlingsuker åpen merd<b>${x}</b></div><div class="trow">Høyeste investering<b>${fmt(y)} mill.</b></div>`; placeTip(tip, el, ev); });
+    c.addEventListener("pointerleave", () => tip.style.display = "none");
+  }
+  el.appendChild(svg);
+}
+
+/* Frontier chart: one straight line per series; below and left of a line the strategy beats open nets. */
+function frontierChart(el, { lines, now, xmax, ymax, height = 270 }) {
+  el.innerHTML = "";
+  const L = lines.filter(l => l.f);
+  if (!L.length) { el.textContent = "Ingen data."; return; }
+  const W = Math.max(300, el.clientWidth), H = height, m = { l: 46, r: 14, t: 10, b: 36 };
+  const X = v => m.l + v / xmax * (W - m.l - m.r), Y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  const at = (f, x) => f.y1 + f.s * (x - f.x1);
+  const tip = newTip(el), [svg, add] = svgEl(W, H);
+  const id = "fr" + Math.random().toString(36).slice(2);
+  const cp = add("clipPath", { id }); add("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, cp);
+  const ys = niceStep(ymax / 5), xs = niceStep(xmax / 6);
+  for (let v = 0; v <= ymax + 1e-9; v += ys) { add("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" });
+    add("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }).textContent = nb(v, ys < 1 ? 1 : 0); }
+  for (let v = 0; v <= xmax + 1e-9; v += xs) { add("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "var(--grid)" });
+    add("text", { x: X(v), y: H - m.b + 15, "text-anchor": "middle" }).textContent = nb(v, 0); }
+  add("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--muted)" });
+  add("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--muted)" });
+  add("text", { x: m.l + (W - m.l - m.r) / 2, y: H - 3, "text-anchor": "middle" }).textContent = "Semi-lukket enhet, mill. kr";
+  const g = add("g", { "clip-path": `url(#${id})` });
+  for (const l of L) add("line", { x1: X(0), y1: Y(at(l.f, 0)), x2: X(xmax), y2: Y(at(l.f, xmax)), stroke: l.color, "stroke-width": 2, "stroke-dasharray": l.dash || "", "stroke-linecap": "round" }, g);
+  add("circle", { cx: X(now.x), cy: Y(now.y), r: 5.5, fill: "var(--ink)", stroke: "var(--surface)", "stroke-width": 2 });
+  const tl = add("text", { x: X(now.x) + 8, y: Y(now.y) - 7, class: "dl" }); tl.textContent = "I dag"; tl.style.fill = "var(--ink)";
+  const cross = add("line", { y1: m.t, y2: H - m.b, stroke: "var(--muted)", "stroke-dasharray": "3 3", visibility: "hidden" });
+  const ov = add("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" });
+  el.appendChild(svg);
+  ov.addEventListener("pointermove", ev => {
+    const box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) * W / box.width;
+    const x = Math.max(0, Math.min(xmax, (px - m.l) / (W - m.l - m.r) * xmax));
+    cross.setAttribute("x1", X(x)); cross.setAttribute("x2", X(x)); cross.setAttribute("visibility", "visible");
+    tip.innerHTML = `<div class="tdate">Grensen der strategien går i null</div><table class="ttab"><tr><th></th><th>Semi-lukket enhet</th><th>Nedsenking per merd</th><th>Stigning</th></tr>` +
+      L.map(l => { const y = at(l.f, x); return `<tr><td>${lineSw(l.color, l.dash)}${l.label}</td>` +
+        (y > 0 ? `<td>${nb(x, 0)} mill.</td><td>${nb(y, 1)} mill.</td>` : `<td>${nb(l.f.xi, 0)} mill.</td><td>0 (enheten maks)</td>`) + `<td>${nb(l.f.s, 2)}</td></tr>`; }).join("") +
+      `<tr><td>${dotSw("var(--ink)")}I dag</td><td>${nb(now.x, 1)} mill.</td><td>${nb(now.y, 1)} mill.</td><td></td></tr></table>`;
+    placeTip(tip, el, ev);
+  });
+  ov.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); });
+}
+
+/* ---------- page ---------- */
+const panel = (parent, title, unit) => { const d = document.createElement("div"); d.className = "panel";
+  d.innerHTML = `<h3>${title}</h3>${unit ? `<p class="unit">${unit}</p>` : ""}<div class="chart"></div>`; parent.appendChild(d); return d.querySelector(".chart"); };
+const DRAW = [];   // every chart, redrawn on resize
+const refLine = now => ({ y: now, label: `I dag ${nb(now, 1)} mill.` });
+const beFmt = c => v => nb(v, c.d && Math.abs(v) < 10 ? 1 : 0);
+
+function overview() {
+  document.getElementById("leg-sites").innerHTML = DATA.runs.map(r => { const s = runStyle(r); return `<span>${lineSw(s.color, s.dash)}${s.label}</span>`; }).join("") +
+    `<span>${lineSw("var(--muted)", "5 4")}Dagens investering</span>`;
+  const box = document.getElementById("ov-price");
+  for (const c of COLS) {
+    const el = panel(box, c.label, c.unit), now = DATA.runs[0].investment[c.inv];
+    const S = DATA.runs.map(r => ({ ...runStyle(r), values: PRICES.map(p => medBE(r, p, "base", c, groups(r).g.all)) }));
+    DRAW.push(() => lineChart(el, { xs: PRICES, xFmt: x => `${x} kr`, yFmt: beFmt(c), tipFmt: v => v == null ? "–" : `${nb(v, c.d)} mill.`,
+      ref: refLine(now), labelEnds: true, height: 260, series: S }));
+  }
+  document.getElementById("leg-fr").innerHTML = DATA.runs.map(r => { const s = runStyle(r); return `<span>${lineSw(s.color, s.dash)}${s.label}</span>`; }).join("") +
+    `<span>${dotSw("var(--ink)")}Dagens priser</span>`;
+  const fb = document.getElementById("ov-fr"), I0 = DATA.runs[0].investment;
+  const frs = Object.fromEntries(HP.map(p => [p, DATA.runs.map(r => frontier(r, p, groups(r).g.all))]));
+  const dom = frDomain(Object.values(frs).flat());
+  for (const p of HP) {
+    const el = panel(fb, `${p} kr/kg`, FR_UNIT);
+    const lines = DATA.runs.map((r, j) => ({ ...runStyle(r), f: frs[p][j] }));
+    DRAW.push(() => frontierChart(el, { lines, now: { x: I0.semi_closed, y: I0.submerged }, ...dom }));
+  }
+  document.getElementById("ov-slope").innerHTML = `<thead><tr><th>Case-syklus</th>${HP.map(p => `<th>${p} kr/kg</th>`).join("")}</tr></thead><tbody>` +
+    DATA.runs.map((r, j) => `<tr><td>${r.name} ${r.cycle}</td>${HP.map(p => { const f = frs[p][j];
+      return `<td>${f ? `${nb(f.s, 2)}<span class="sub">1 mill. nedsenking = ${nb(-1 / f.s, 1)} mill. enhet</span>` : "–"}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+  document.getElementById("leg-types").innerHTML = TYPES.map(k => `<span>${dotSw(TYPE_STYLE[k].color, k === "obs")}${TYPE_STYLE[k].label}</span>`).join("") +
+    `<span>${lineSw("var(--muted)", "5 4")}Dagens investering</span>`;
+  const tb = document.getElementById("ov-types");
+  for (const c of COLS) {
+    const el = panel(tb, c.label, c.unit), now = DATA.runs[0].investment[c.inv];
+    const rows = DATA.runs.map(r => { const G = groups(r).g; return { label: `${r.name} ${r.cycle}`, v: Object.fromEntries(TYPES.map(k => [k, medBE(r, P0, "base", c, G[k])])) }; });
+    DRAW.push(() => dotRows(el, { ref: now, fmt: v => v == null ? "–" : nb(v, c.d), rows }));
+  }
+  const scen = SCEN.filter(k => DATA.runs.some(r => r.variants[k]));
+  document.getElementById("leg-scen").innerHTML = scen.map(k => `<span>${dotSw(SCEN_STYLE[k].color)}${SCEN_STYLE[k].label}</span>`).join("") +
+    `<span>${lineSw("var(--muted)", "5 4")}Dagens investering</span>`;
+  const sb = document.getElementById("ov-scen");
+  for (const c of COLS) {
+    const el = panel(sb, c.label, c.unit), now = DATA.runs[0].investment[c.inv];
+    const rows = DATA.runs.map(r => ({ label: `${r.name} ${r.cycle}`, v: Object.fromEntries(scen.map(k => [k, medBE(r, P0, k, c, groups(r).g.all)])) }));
+    DRAW.push(() => dotRows(el, { ref: now, fmt: v => v == null ? "–" : nb(v, c.d), rows, cats: scen, style: SCEN_STYLE, span: ["worst", "best"] }));
+  }
+  const color = s => { if (s == null) return ""; const t = (s - .5) * 2, a = Math.abs(t) * .5; return t >= 0 ? `rgba(42,120,214,${a})` : `rgba(235,104,52,${a})`; };
+  document.getElementById("ov-heat").innerHTML = `<thead><tr><th rowspan="2">Case-syklus</th>${ALT.map(s => `<th class="grp gl" colspan="${HP.length}">${s.label}</th>`).join("")}</tr>` +
+    `<tr>${ALT.map(() => HP.map((p, i) => `<th class="hm${i ? "" : " gl"}">${p} kr</th>`).join("")).join("")}</tr></thead><tbody>` +
+    DATA.runs.map(r => `<tr><td>${r.name} ${r.cycle} <span class="sub">PO ${r.production_area}, ${r.scenarios.length - 1} lånte</span></td>` +
+      ALT.map(s => HP.map((p, i) => { const v = shareBetter(r, p, "base", s.id, groups(r).g.all); return `<td class="hm${i ? "" : " gl"}" style="background:${color(v)}">${pct(v)}</td>`; }).join("")).join("") + "</tr>").join("") + "</tbody>";
+}
+
+function siteSection(r, n) {
+  const G = groups(r), sec = document.createElement("section"); sec.className = "card site"; sec.id = `run-${n}`;
+  const rules = M.strategies.map(s => `${s.label}: ${ruleLabel(r.rules[s.id][P0])}`).join(" · ");
+  sec.innerHTML = `<h2>${r.name} · syklus ${r.cycle}</h2>
+    <p class="note">PO ${r.production_area} · utsatt ${r.stocked} · <b>${r.scenarios.length - 1} lånte sykluser</b>. Åpen merd fikk ${nb(G.q.q25, 0)}–${nb(G.q.q75, 0)} behandlingsuker i den midtre halvdelen og ${nb(G.q.q90, 0)} eller flere i de 10 % verste; ${G.tw[0] ?? "–"} i den observerte syklusen. Slakteregler ved ${P0} kr/kg: ${rules}.</p>
+    <h3>Høyeste investering etter laksepris og lusesyklus</h3>
+    <div class="legend-row">${TYPES.map(k => `<span>${lineSw(TYPE_STYLE[k].color, k === "obs" ? "6 4" : "")}${TYPE_STYLE[k].label}</span>`).join("")}<span>${lineSw("var(--muted)", "5 4")}Dagens investering</span></div>
+    <div class="grid be"></div>
+    <h3 style="margin-top:24px">Semi-lukket → nedsenkbar: hvilke kombinasjoner lønner seg?</h3>
+    <p class="note">Linjen er der strategien går i null mot åpen merd; under og til venstre for den lønner den seg. Prikken er dagens priser. <span class="slope"></span></p>
+    <div class="grid fr"></div>
+    <h3 style="margin-top:24px">ΔEAV mot åpen merd etter laksepris</h3>
+    <p class="note">Median over de lånte syklusene (linje) og 10–90 % av syklusene (felt), mill. kr per år, med dagens investeringer. Over null slår strategien åpen merd.</p>
+    <div class="legend-row">${ALT.map(s => `<span>${lineSw(s.color)}${s.label}</span>`).join("")}</div>
+    <div class="chart dv"></div>
+    <h3 style="margin-top:24px">Følsomhet ved ${P0} kr/kg</h3>
+    <p class="note">Endring i høyeste investering (median over alle syklusene) når én forutsetning endres og resten står på grunnverdien, mill. kr. Sortert etter hvor mye forutsetningen betyr. Blå: anlegget kan koste mer; oransje: mindre. Postene fra Fiskeridirektoratet er endret ±20 %, vedlikehold og energi (teknologitall) ±50 %.</p>
+    <div class="grid sens"></div>
+    <h3 style="margin-top:24px">Scenarier etter laksepris</h3>
+    <p class="note">Høyeste investering (median over alle syklusene) i fem scenarier, ved ${r.variant_prices.join(", ")} kr/kg. Hva som er beste og verste tilfelle, står i tabellen under grafene.</p>
+    <div class="legend-row">${SCEN.filter(k => r.variants[k]).map(k => `<span>${lineSw(SCEN_STYLE[k].color)}${SCEN_STYLE[k].label}</span>`).join("")}<span>${lineSw("var(--muted)", "5 4")}Dagens investering</span></div>
+    <div class="grid scen"></div>
+    <div class="table-wrap" style="margin-top:12px"><table class="choice"></table></div>
+    <h3 style="margin-top:24px">Partielt budsjett ved ${P0} kr/kg: typisk og dårlig lusesyklus</h3>
+    <p class="note">Snitt over syklusene, mill. kr per år mot åpen merd. + er bedre enn åpen merd.</p>
+    <div class="table-wrap"><table class="items"></table></div>
+    <h3 style="margin-top:24px">Høyeste investering mot behandlingsuker (${P0} kr/kg)</h3>
+    <p class="note">Ett punkt per lånt syklus; ring er den observerte syklusen; stiplet linje er dagens investering.</p>
+    <div class="grid sc"></div>
+    <details><summary>Biologi og de lånte syklusene</summary><div class="table-wrap"><table class="bio"></table></div><div class="table-wrap" style="margin-top:12px"><table class="lib"></table></div></details>`;
+  document.getElementById("sites").appendChild(sec);
+
+  const be = sec.querySelector(".be");
+  for (const c of COLS) {
+    const el = panel(be, c.label, c.unit);
+    const S = TYPES.map(k => ({ label: TYPE_STYLE[k].label, color: TYPE_STYLE[k].color, dash: k === "obs" ? "6 4" : "", values: PRICES.map(p => medBE(r, p, "base", c, G.g[k])) }));
+    DRAW.push(() => lineChart(el, { xs: PRICES, xFmt: x => `${x} kr`, yFmt: beFmt(c), tipFmt: v => v == null ? "–" : `${nb(v, c.d)} mill.`, ref: refLine(r.investment[c.inv]), series: S }));
+  }
+  const fr = sec.querySelector(".fr"), now = { x: r.investment.semi_closed, y: r.investment.submerged };
+  const byType = TYPES.map(k => ({ label: TYPE_STYLE[k].label, color: TYPE_STYLE[k].color, dash: k === "obs" ? "6 4" : "", f: frontier(r, P0, G.g[k]) }));
+  const byPrice = HP.map((p, j) => ({ label: `${p} kr/kg`, color: PRICE_COLORS[j], f: frontier(r, p, G.g.all) }));
+  const fdom = frDomain([...byType, ...byPrice].map(l => l.f));
+  sec.querySelector(".slope").textContent = "Stigningstall: " + [...byPrice.map(l => `${l.label} ${nb(l.f?.s, 2)}`),
+    ...byType.filter(l => l.f).map(l => `${l.label.toLowerCase()} ${nb(l.f.s, 2)}`)].join(" · ") + ".";
+  const el1 = panel(fr, `Etter lusesyklus (${P0} kr/kg)`, FR_UNIT), el2 = panel(fr, "Etter laksepris (alle syklusene)", FR_UNIT);
+  el1.insertAdjacentHTML("beforebegin", `<div class="legend-row">${byType.map(l => `<span>${lineSw(l.color, l.dash)}${l.label}</span>`).join("")}</div>`);
+  el2.insertAdjacentHTML("beforebegin", `<div class="legend-row">${byPrice.map(l => `<span>${lineSw(l.color)}${l.label}</span>`).join("")}</div>`);
+  DRAW.push(() => frontierChart(el1, { lines: byType, now, ...fdom }));
+  DRAW.push(() => frontierChart(el2, { lines: byPrice, now, ...fdom }));
+  const dv = sec.querySelector(".dv");
+  const DS = ALT.map(s => { const d = p => G.g.all.map(i => series(r, p, "base", s.id, "d")[i]);
+    return { label: s.label, color: s.color, values: PRICES.map(p => quant(d(p), .5)), band: PRICES.map(p => [quant(d(p), .1), quant(d(p), .9)]) }; });
+  DRAW.push(() => lineChart(dv, { xs: PRICES, xFmt: x => `${x} kr`, yFmt: v => nb(v, 0), zero: true, height: 280, labelEnds: true,
+    tipFmt: (v, s, i) => v == null ? "–" : `${sgn(v)} (${sgn(s.band[i][0])} til ${sgn(s.band[i][1])})`, series: DS }));
+  const sens = sec.querySelector(".sens");
+  const singles = Object.entries(r.variants).filter(([, v]) => v.kind === "single");
+  for (const c of COLS) {
+    const el = panel(sens, c.label, null), base = medBE(r, P0, "base", c, G.g.all);
+    const rows = singles.map(([k, v]) => ({ label: v.label, g: v.group, v: base == null ? null : medBE(r, P0, k, c, G.g.all) - base }));
+    const imp = {}; rows.forEach(x => imp[x.g] = Math.max(imp[x.g] || 0, Math.abs(x.v || 0)));
+    rows.sort((a, b) => imp[b.g] - imp[a.g]);
+    DRAW.push(() => divBars(el, { fmt: v => sgn(v, c.d), rows }));
+  }
+  const scenBox = sec.querySelector(".scen"), scen = SCEN.filter(k => r.variants[k]), VP = r.variant_prices;
+  for (const c of COLS) {
+    const el = panel(scenBox, c.label, c.unit);
+    const S = scen.map(k => ({ label: SCEN_STYLE[k].label, color: SCEN_STYLE[k].color, values: VP.map(p => medBE(r, p, k, c, G.g.all)) }));
+    DRAW.push(() => lineChart(el, { xs: VP, xFmt: x => `${x} kr`, yFmt: beFmt(c), tipFmt: v => v == null ? "–" : `${nb(v, c.d)} mill.`, ref: refLine(r.investment[c.inv]), series: S }));
+  }
+  const ch = (r.choices[P0] || {}), lab = k => r.variants[k] ? r.variants[k].label : k;
+  sec.querySelector(".choice").innerHTML = ch.best ? `<thead><tr><th>Ved ${P0} kr/kg</th><th style="text-align:left">Beste tilfelle for strategien</th><th style="text-align:left">Verste tilfelle for strategien</th></tr></thead><tbody>` +
+    ALT.map(s => `<tr><td>${s.label}</td>${["best", "worst"].map(k => `<td style="text-align:left;white-space:normal">${(ch[k][s.id] || []).map(lab).join(" · ") || "Grunnverdier"}</td>`).join("")}</tr>`).join("") + "</tbody>" : "";
+  const cls = [["typ", "Typisk"], ["bad", "Dårlig"]];
+  const val = (sid, k, idx) => mean(idx.map(i => { const it = ((r.items[P0] || {})[sid] || [])[i]; return it ? it[k] : null; }));
+  let h = `<thead><tr><th rowspan="2">Mill. kr per år</th>${ALT.map(s => `<th class="grp gl" colspan="2">${s.label}</th>`).join("")}</tr><tr>${ALT.map(() => cls.map(([, l], i) => `<th class="${i ? "" : "gl"}">${l}</th>`).join("")).join("")}</tr></thead><tbody>`;
+  for (const k of Object.keys(M.item_labels)) {
+    const cells = ALT.flatMap(s => cls.map(([g]) => val(s.id, k, G.g[g])));
+    if (cells.every(x => x == null || Math.abs(x) < 0.005)) continue;
+    h += `<tr><td>${M.item_labels[k]}</td>${cells.map((x, i) => `<td class="${i % 2 ? "" : "gl"} ${x > 0.05 ? "pos" : x < -0.05 ? "neg" : ""}">${sgn(x)}</td>`).join("")}</tr>`;
+  }
+  const tot = ALT.flatMap(s => cls.map(([g]) => mean(G.g[g].map(i => series(r, P0, "base", s.id, "d")[i]))));
+  h += `<tr class="sum"><td>ΔEAV</td>${tot.map((x, i) => `<td class="${i % 2 ? "" : "gl"} ${x > 0 ? "pos" : "neg"}">${sgn(x)}</td>`).join("")}</tr>`;
+  sec.querySelector(".items").innerHTML = h + "</tbody>";
+  const sc = sec.querySelector(".sc");
+  for (const c of [COLS[0], COLS[2]]) {
+    const el = panel(sc, c.label, c.unit), bev = series(r, P0, "base", c.sid, c.key);
+    const pts = G.tw.map((x, i) => [x, bev[i], i, `${r.scenarios[i].name}, utsatt ${r.scenarios[i].stocked}`]).filter(q => q[0] != null && q[1] != null);
+    DRAW.push(() => scatter(el, { pts, ref: r.investment[c.inv], color: ST[c.sid].color, fmt: v => nb(v, c.d) }));
+  }
+  const f = (sid, k, idx) => quant(idx.map(i => (r.bio[sid][i] || {})[k]), .5);
+  const gl = [["all", "Alle"], ["good", "God"], ["typ", "Typisk"], ["bad", "Dårlig"], ["vbad", "Svært dårlig"], ["obs", "Observert"]];
+  sec.querySelector(".bio").innerHTML = `<thead><tr><th>Strategi (median, ${P0} kr/kg)</th>${gl.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>` +
+    M.strategies.map(s => `<tr><td>${s.label}</td>${gl.map(([k]) => `<td>${nb(f(s.id, "production_weeks", G.g[k]))} uker<span class="sub">${nb(f(s.id, "treatment_weeks", G.g[k]))} beh.uker · overlevelse ${nb(f(s.id, "survival", G.g[k]), 1)} %</span></td>`).join("")}</tr>`).join("") + "</tbody>";
+  sec.querySelector(".lib").innerHTML = `<thead><tr><th>Lånt syklus</th><th>Utsett</th><th>Uker</th><th>Behandlingsuker (rapportert)</th><th>Behandlingsuker åpen merd (modell)</th>${ALT.map(s => `<th>ΔEAV ${s.label}</th>`).join("")}</tr></thead><tbody>` +
+    r.scenarios.map((s2, i) => `<tr><td>${s2.name} (${s2.site})</td><td>${s2.stocked}</td><td>${s2.weeks}</td><td>${s2.treatment_weeks}</td><td>${G.tw[i] ?? "–"}</td>${ALT.map(s => { const d = series(r, P0, "base", s.id, "d")[i]; return `<td class="${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${sgn(d)}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+}
+
+function init() {
+  const r0 = DATA.runs[0];
+  document.getElementById("subtitle").textContent = `${DATA.runs.length} case-sykluser · laksepris ${PRICES[0]}–${PRICES[PRICES.length - 1]} kr/kg sløyd · laget ${M.generated}`;
+  document.getElementById("toc").innerHTML = `<a href="#oversikt">Oversikt</a>` + DATA.runs.map((r, n) => `<a href="#run-${n}">${r.name} ${r.cycle}</a>`).join("");
+  document.getElementById("method").innerHTML = `Hver case-lokalitet beholder sin egen temperatur per dybde, vekst, kapasitet og oppsett. <b>Bare lusebehandlingene byttes ut</b>: ekte sykluser med åpen merd fra samme produksjonsområde (lusekoordinering.no, utsett fra ${r0.settings.first_stocking_year}, utsett innenfor ±${r0.settings.stocking_window_weeks} uker, ${r0.settings.cycle_weeks[0]}–${r0.settings.cycle_weeks[1]} uker lange) lånes én om gangen. Hver strategi bruker sin regel på de lånte behandlingene (åpen merd: alle; nedsenkbar: andelen R<sup>0,5</sup>; semi-lukket: ingen; to faser: ingen i fase 1). Strategien sammenlignes med åpen merd i samme lånte syklus i et partielt budsjett (ΔEAV, mill. kr per år). <b>Høyeste investering</b> er der ΔEAV er null: hvor mye en semi-lukket enhet (i dag ${nb(r0.investment.semi_closed, 1)} mill. kr) eller nedsenkingsutstyret (i dag ${nb(r0.investment.submerged, 1)} mill. kr per merd) kan koste før strategien ikke lenger er bedre enn åpen merd. Slakteregelen er valgt på forhånd for hver pris (best i den typiske lånte syklusen) og holdt fast. Lusesyklusene er sortert etter behandlingsuker i åpen merd: god = de 25 % med færrest, typisk = midtre halvdel, dårlig = de 25 % med flest, svært dårlig = de 10 % med flest.`;
+  overview();
+  DATA.runs.forEach(siteSection);
+  const fb = DATA.runs.reduce((n, r) => n + Object.values(r.bio).flat().filter(b => b && b.fallback).length, 0);
+  document.getElementById("notes").innerHTML = [
+    `<b>Data:</b> ${M.source_note}`,
+    "<b>Lånte sykluser:</b> lusesituasjonen henger sammen med temperaturen på lokaliteten den kommer fra. At syklusene er fra samme produksjonsområde og sesong, demper dette. Etter siste uke i en lånt syklus gjentas mønsteret fra 52 uker tidligere. «Antall merder: n» regnes mot case-lokalitetens 6 merder. Skarvberget 4 (utsett i januar) har bare 7 lånte sykluser.",
+    "<b>Bare lus varierer.</b> Grunndødelighet, vekst og kostnader er de samme i alle syklusene. Ekstraordinære hendelser (sykdomsutbrudd, tvunget slakt) er ikke med ennå.",
+    `<b>Slakteregel:</b> valgt på forhånd (best i den typiske lånte syklusen ved hver pris). Gir regelen brudd på MAB eller tetthet i en lånt syklus, slaktes det ved nærmeste lavere slaktevekt som går (${fb} tilfeller ved ${P0} kr/kg over alle case-syklusene og strategiene). Fordi regelen kan skifte mellom prisene, er kurvene ikke alltid jevne.`,
+    "<b>Høyeste investering</b> gjelder én investering om gangen, med alt annet uendret; vedlikehold følger investeringen. Semi-lukket → nedsenkbar har to investeringer. Grafene med én linje viser enheten med nedsenking til dagens pris. Grenselinjen viser alle kombinasjoner der strategien går i null. Den er rett fordi ΔEAV er lineær i begge investeringene. Linjen går gjennom de to median-grensene. Helningen varierer under 10 % mellom de lånte syklusene.",
+    "<b>Følsomhet og scenarier</b> endrer bare økonomien; biologien og de lånte lusesyklusene er de samme, slik at spredningen mellom syklusene fortsatt bare kommer fra lus. Beste og verste tilfelle er valgt for hver strategi, case-syklus og laksepris: for hver forutsetning den siden (lav, grunnverdi eller høy) som gir høyest eller lavest median ΔEAV mot åpen merd. Det er ytterpunkter der alt slår samme vei, ikke sannsynlige utfall.",
+    "<b>Laksepris</b> i kr per kg sløyd. Ingen lisenskostnad (MTB), fast FCR 1,25 og grunndødelighet 4,8 per 1 000 per måned (Oliveira mfl. 2021), som i «Kombo Uten Lisens-fcr fast»."
+  ].map(x => `<li>${x}</li>`).join("");
+  const draw = () => DRAW.forEach(fn => fn());
+  draw();
+  let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 200); });
+}
+init();
+</script>
+</body>
+</html>

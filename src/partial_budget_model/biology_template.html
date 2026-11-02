@@ -1,0 +1,278 @@
+<!doctype html><html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biologi per strategi</title><style>
+:root { --bg:#f4f5f2; --surface:#fff; --ink:#161614; --muted:#5e5d58; --line:#dddcd6; --grid:#ebeae5; --soft:#f0efea; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121311; --surface:#1b1c1a; --ink:#ecebe6; --muted:#a3a29b; --line:#34352f; --grid:#2a2b27; --soft:#252622; } }
+:root[data-theme="dark"] { --bg:#121311; --surface:#1b1c1a; --ink:#ecebe6; --muted:#a3a29b; --line:#34352f; --grid:#2a2b27; --soft:#252622; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+main { max-width:1100px; margin:0 auto; padding:16px; } h1 { margin:8px 0 2px; }
+a { color:inherit; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:16px 0; }
+.card h2 { margin:0 0 6px; font-size:18px; } .note { color:var(--muted); font-size:13.5px; margin:0 0 12px; }
+.controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; }
+.controls label { font-size:13px; color:var(--muted); display:flex; gap:8px; align-items:center; }
+select { font:inherit; font-size:14px; padding:5px 8px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink); }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; flex-wrap:wrap; }
+.seg button { font:inherit; font-size:13.5px; border:0; background:transparent; color:var(--ink); padding:6px 11px; cursor:pointer; }
+.seg button + button { border-left:1px solid var(--line); }
+.seg button[aria-pressed="true"] { background:var(--ink); color:var(--surface); }
+.source { font-size:13px; color:var(--muted); margin-top:8px; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; margin:4px 0 8px; }
+.legend .chip { display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; background:none; border:0; font:inherit; color:inherit; padding:2px 0; }
+.legend .chip[aria-pressed="false"] { opacity:.35; }
+.sw { width:14px; height:3px; border-radius:2px; display:inline-block; } .sq { width:10px; height:10px; border-radius:2px; display:inline-block; }
+.chart { width:100%; } svg { display:block; overflow:visible; }
+svg text { fill:var(--muted); font-size:11px; font-family:system-ui, sans-serif; }
+svg .lab { fill:var(--ink); font-size:12px; }
+.sub-h { font-size:13px; font-weight:600; margin:14px 0 2px; }
+table { border-collapse:collapse; width:100%; font-size:13.5px; }
+th, td { border-top:1px solid var(--line); padding:7px 9px; text-align:right; vertical-align:top; white-space:nowrap; }
+th:first-child, td:first-child { text-align:left; } th { font-weight:600; font-size:12.5px; color:var(--muted); }
+.sub { display:block; color:var(--muted); font-size:12px; } .wrap { overflow-x:auto; }
+.neg { color:#1f8a5b; } .pos { color:#c4461a; }
+#tip { position:fixed; pointer-events:none; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.4; box-shadow:0 4px 14px rgba(0,0,0,.12); display:none; z-index:10; max-width:280px; }
+#tip b { font-weight:600; }
+</style></head><body><main>
+<h1>Biologi per strategi</h1>
+<p class="note" id="meta"></p>
+<section class="card">
+  <h2>Hva skjer når?</h2>
+  <p class="note">Én case-syklus i én lusesituasjon. Alle strategiene starter med samme smolt på samme dag. <b>Overføring</b> (◆) gjelder bare to-fase-strategiene: fisken flyttes fra semi-lukket enhet til åpen eller nedsenkbar merd når snittvekten passerer overføringsvekten. <b>Slakt</b> (●) skjer i første uke snittvekten etter faste når slaktevekten. Feltet under viser <b>behandlingsukene</b> som hver strategi faktisk gjennomfører, farget etter type. Lusesituasjonen er hentet fra en ekte syklus; den er enten case-lokalitetens egen, eller en lånt syklus med lite, typisk eller mye lus.</p>
+  <div class="controls">
+    <label>Case-syklus <select id="case"></select></label>
+    <div class="seg" id="sit" role="group" aria-label="Lusesituasjon"></div>
+  </div>
+  <div class="source" id="source"></div>
+  <div class="legend" id="slegend"></div>
+  <div class="sub-h">Snittvekt (kg)</div>
+  <div class="chart" id="weight"></div>
+  <div class="sub-h">Behandlinger</div>
+  <div class="legend" id="tlegend"></div>
+  <div class="chart" id="lanes"></div>
+  <div class="sub-h">Temperatur i produksjonsdypet (°C)</div>
+  <div class="chart" id="temp"></div>
+</section>
+<section class="card">
+  <h2>Nøkkeltall</h2>
+  <p class="note">Uke regnes fra utsett (uke 0). ΔLCOP er kostnad per kg sløyd minus åpen merd i samme lusesituasjon (fra budsjettmodellen); negativ betyr at strategien er billigere. Når regelen gir brudd på MTB eller tetthet, slaktes det ved nærmeste lavere vekt som går. Det står da under slaktevekten.</p>
+  <div class="wrap" id="table"></div>
+</section>
+<section class="card">
+  <h2>Oversikt: alle case-syklusene</h2>
+  <p class="note">Samme lusesituasjon som valgt over, for hver case-syklus. Lys del av stolpen: semi-lukket fase før overføring. Prikkene er behandlingsuker. Tallet til høyre er slakteuke og slaktevekt.</p>
+  <div class="legend" id="glegend"></div>
+  <div class="chart" id="gantt"></div>
+</section>
+<p class="note"><a href="partial_budget_model.html">← Partiell budsjetteringsmodell</a></p>
+</main><div id="tip"></div>
+<script>
+const D = __DATA__;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const colorOf = s => s.color === "ink" ? css("--ink") : s.color;
+const nb = (x, d = 1) => x == null ? "–" : x.toLocaleString("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d });
+const MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"];
+const addWeeks = (iso, w) => { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + 7 * w); return d; };
+const mlabel = d => `${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+const dlabelD = d => `${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+const dlabel = iso => dlabelD(new Date(iso + "T00:00:00"));
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function svg(host, h) { host.innerHTML = ""; const w = host.clientWidth; return [el("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}` }, host), w]; }
+
+const state = { c: 0, s: 0, hidden: new Set() };
+try { const v = JSON.parse(localStorage.getItem("bio-state")); if (v) { state.c = v.c || 0; state.s = v.s || 0; } } catch (e) {}
+const save = () => { try { localStorage.setItem("bio-state", JSON.stringify({ c: state.c, s: state.s })); } catch (e) {} };
+
+const tip = document.getElementById("tip");
+function showTip(ev, html) { tip.innerHTML = html; tip.style.display = "block"; const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14; if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px"; }
+const hideTip = () => tip.style.display = "none";
+
+document.getElementById("meta").textContent = `${D.cases.length} case-sykluser · regel: slakt ved ${nb(D.rule.harvest_kg)} kg, overføring ved ${D.rule.transfer_g} g, ${D.fasting_dd} døgngrader faste før slakt · laget ${D.created}`;
+const caseSel = document.getElementById("case");
+D.cases.forEach((c, i) => caseSel.add(new Option(`${c.label} (PO ${c.po}, utsatt ${dlabel(c.stocked)})`, i)));
+caseSel.onchange = () => { state.c = +caseSel.value; save(); render(); };
+
+function legendStrategies(host) {
+  host.innerHTML = "";
+  for (const s of D.strategies) {
+    const b = document.createElement("button"); b.className = "chip"; b.setAttribute("aria-pressed", !state.hidden.has(s.id));
+    b.innerHTML = `<span class="sw" style="background:${colorOf(s)}"></span>${s.name}`;
+    b.onclick = () => { state.hidden.has(s.id) ? state.hidden.delete(s.id) : state.hidden.add(s.id); render(); };
+    host.appendChild(b);
+  }
+}
+function legendTypes(host, used) {
+  host.innerHTML = Object.entries(D.types).filter(([k]) => used.has(k)).map(([, t]) => `<span class="chip" style="cursor:default"><span class="sq" style="background:${t.color}"></span>${t.label}</span>`).join("")
+    || `<span class="note" style="margin:0">Ingen behandlinger</span>`;
+}
+
+const M = () => ({ l: innerWidth < 600 ? 92 : 168, r: 14 });
+function xAxis(g, x, h, maxW, stocked, w) {
+  const step = (w < 600) ? 20 : 10;
+  for (let k = 0; k <= maxW; k += step) {
+    el("line", { x1: x(k), x2: x(k), y1: 0, y2: h, stroke: css("--grid") }, g);
+    const t = el("text", { x: x(k), y: h + 14, "text-anchor": "middle" }, g); t.textContent = `uke ${k}`;
+    const t2 = el("text", { x: x(k), y: h + 27, "text-anchor": "middle" }, g); t2.textContent = mlabel(addWeeks(stocked, k));
+  }
+}
+
+function render() {
+  const c = D.cases[state.c]; if (state.s >= c.situations.length) state.s = 0;
+  caseSel.value = state.c;
+  const sit = c.situations[state.s];
+  const seg = document.getElementById("sit"); seg.innerHTML = "";
+  c.situations.forEach((s, i) => { const b = document.createElement("button"); b.textContent = s.label; b.setAttribute("aria-pressed", i === state.s);
+    b.onclick = () => { state.s = i; save(); render(); }; seg.appendChild(b); });
+  document.getElementById("source").innerHTML = state.s === 0
+    ? `Behandlingene er case-lokalitetens egne rapporter: <b>${nb(sit.burden)}</b> behandlingsuker per år (${sit.treatment_weeks} uker på ${sit.weeks}).`
+    : `Lånte behandlinger fra <b>${sit.source}</b>, utsatt ${dlabel(sit.source_stocked)}: <b>${nb(sit.burden)}</b> behandlingsuker per år (${sit.treatment_weeks} uker på ${sit.weeks}). Valgt blant ${c.borrowed} lånte sykluser.`;
+  legendStrategies(document.getElementById("slegend"));
+  const shown = D.strategies.filter(s => !state.hidden.has(s.id) && sit.strategies[s.id]);
+  const all = D.strategies.filter(s => sit.strategies[s.id]);
+  const maxW = Math.max(...all.map(s => sit.strategies[s.id].weight.length - 1));
+  drawWeight(sit, shown, maxW, c.stocked);
+  drawLanes(sit, D.strategies, maxW, c.stocked);
+  drawTemp(sit, shown, maxW, c.stocked);
+  drawTable(sit);
+  drawGantt();
+}
+
+function drawWeight(sit, shown, maxW, stocked) {
+  const host = document.getElementById("weight"), H = 300, m = M(), top = 10, bottom = 34;
+  const [s, w] = svg(host, H); const h = H - top - bottom;
+  const maxY = Math.max(6, ...shown.map(t => Math.max(...sit.strategies[t.id].weight))) * 1.04;
+  const x = k => m.l + (w - m.l - m.r) * k / maxW, y = v => top + h * (1 - v / maxY);
+  const g = el("g", {}, s);
+  xAxis(g, x, top + h, maxW, stocked, w);
+  for (let v = 0; v <= maxY; v += 1) { el("line", { x1: m.l, x2: w - m.r, y1: y(v), y2: y(v), stroke: css("--grid") }, g);
+    const t = el("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, g); t.textContent = v; }
+  for (const [v, txt] of [[D.rule.transfer_g / 1000, `overføring ${nb(D.rule.transfer_g / 1000)} kg`], [D.rule.harvest_kg, `slakt ${nb(D.rule.harvest_kg)} kg`]]) {
+    el("line", { x1: m.l, x2: w - m.r, y1: y(v), y2: y(v), stroke: css("--muted"), "stroke-dasharray": "4 4", "stroke-width": 1 }, g);
+    const t = el("text", { x: m.l + 4, y: y(v) - 4 }, g); t.textContent = txt;
+  }
+  for (const st of shown) {
+    const d = sit.strategies[st.id], col = colorOf(st);
+    el("polyline", { points: d.weight.map((v, k) => `${x(k)},${y(v)}`).join(" "), fill: "none", stroke: col, "stroke-width": 2, "stroke-linejoin": "round" }, g);
+    if (d.transfer) { const cx = x(d.transfer.week), cy = y(d.transfer.weight);
+      el("path", { d: `M${cx},${cy - 6}L${cx + 6},${cy}L${cx},${cy + 6}L${cx - 6},${cy}Z`, fill: css("--surface"), stroke: col, "stroke-width": 2 }, g); }
+    el("circle", { cx: x(d.harvest.week), cy: y(d.harvest.weight), r: 5, fill: col, stroke: css("--surface"), "stroke-width": 1.5 }, g);
+  }
+  const cross = el("line", { y1: top, y2: top + h, stroke: css("--muted"), "stroke-width": 1, visibility: "hidden" }, g);
+  const hit = el("rect", { x: m.l, y: top, width: w - m.l - m.r, height: h, fill: "transparent" }, s);
+  hit.onmousemove = ev => {
+    const k = Math.max(0, Math.min(maxW, Math.round((ev.offsetX - m.l) / (w - m.l - m.r) * maxW)));
+    cross.setAttribute("x1", x(k)); cross.setAttribute("x2", x(k)); cross.setAttribute("visibility", "visible");
+    const rows = shown.map(st => { const d = sit.strategies[st.id];
+      const v = k < d.weight.length ? `${nb(d.weight[k], 2)} kg` : "slaktet";
+      const ev2 = d.transfer && d.transfer.week === k ? " ◆ overføring" : d.harvest.week === k ? " ● slakt" : "";
+      return `<span class="sw" style="background:${colorOf(st)};display:inline-block;vertical-align:middle"></span> ${st.name}: <b>${v}</b>${ev2}`; });
+    showTip(ev, `<b>Uke ${k}</b> · ${dlabelD(addWeeks(stocked, k))}<br>${rows.join("<br>")}`);
+  };
+  hit.onmouseleave = () => { cross.setAttribute("visibility", "hidden"); hideTip(); };
+}
+
+function treatTip(st, t) {
+  const types = t.types.map(k => (D.types[k] || D.types.unresolved).label).join(", ");
+  const stage = t.stage === "nursery" ? "semi-lukket fase" : t.stage === "growout" ? "etter overføring" : "";
+  return `<b>${st.name}</b> · uke ${t.week}<br>${dlabel(t.date)}${stage ? " · " + stage : ""}<br>Type: ${types}<br>Andel av fisken behandlet: ${nb(100 * (t.coverage || 0), 0)} %<br>Døde av behandlingen: ${nb(t.deaths, 0)} fisk<br>Fastedager: ${nb(t.fasting, 1)}`;
+}
+
+function drawLanes(sit, strategies, maxW, stocked) {
+  const host = document.getElementById("lanes"), m = M(), row = 30, top = 4, bottom = 34;
+  const list = strategies.filter(s => sit.strategies[s.id]);
+  const H = top + row * list.length + bottom; const [s, w] = svg(host, H); const h = row * list.length;
+  const x = k => m.l + (w - m.l - m.r) * k / maxW, bw = Math.max(2, (w - m.l - m.r) / maxW - 1);
+  const g = el("g", {}, s);
+  xAxis(g, x, top + h, maxW, stocked, w);
+  const used = new Set();
+  list.forEach((st, i) => {
+    const d = sit.strategies[st.id], y0 = top + i * row, col = colorOf(st), dim = state.hidden.has(st.id) ? .3 : 1;
+    const lg = el("g", { opacity: dim }, g);
+    const t = el("text", { x: m.l - 8, y: y0 + row / 2 + 4, "text-anchor": "end", class: "lab" }, lg); t.textContent = st.name;
+    el("rect", { x: x(0), y: y0 + row / 2 - 1, width: x(d.harvest.week) - x(0), height: 2, fill: col, opacity: .5 }, lg);
+    if (d.nursery_weeks) { el("rect", { x: x(0), y: y0 + 4, width: x(d.nursery_weeks) - x(0), height: row - 8, fill: css("--soft"), rx: 3 }, lg);
+      if (x(d.nursery_weeks) - x(0) > 70) { const tt = el("text", { x: x(0) + 4, y: y0 + 13 }, lg); tt.textContent = "semi-lukket fase"; tt.setAttribute("font-size", "10"); } }
+    for (const tr of d.treatments) {
+      const parts = tr.types.length ? tr.types : ["unresolved"], ph = (row - 10) / parts.length;
+      parts.forEach((k, j) => { used.add(k); el("rect", { x: x(tr.week), y: y0 + 5 + j * ph, width: bw, height: ph, fill: (D.types[k] || D.types.unresolved).color, rx: 1 }, lg); });
+      const hit = el("rect", { x: x(tr.week) - 2, y: y0 + 2, width: bw + 4, height: row - 4, fill: "transparent" }, lg);
+      hit.onmousemove = ev => showTip(ev, treatTip(st, tr)); hit.onmouseleave = hideTip;
+    }
+    if (d.transfer) { const cx = x(d.transfer.week), cy = y0 + row / 2;
+      el("path", { d: `M${cx},${cy - 6}L${cx + 6},${cy}L${cx},${cy + 6}L${cx - 6},${cy}Z`, fill: css("--surface"), stroke: col, "stroke-width": 2 }, lg); }
+    el("circle", { cx: x(d.harvest.week), cy: y0 + row / 2, r: 5, fill: col, stroke: css("--surface"), "stroke-width": 1.5 }, lg);
+  });
+  legendTypes(document.getElementById("tlegend"), used);
+}
+
+function drawTemp(sit, shown, maxW, stocked) {
+  const host = document.getElementById("temp"), H = 160, m = M(), top = 8, bottom = 34;
+  const [s, w] = svg(host, H); const h = H - top - bottom;
+  const vals = shown.flatMap(t => sit.strategies[t.id].temperature); if (!vals.length) return;
+  const lo = Math.floor(Math.min(...vals)), hi = Math.ceil(Math.max(...vals));
+  const x = k => m.l + (w - m.l - m.r) * k / maxW, y = v => top + h * (1 - (v - lo) / Math.max(1, hi - lo));
+  const g = el("g", {}, s);
+  xAxis(g, x, top + h, maxW, stocked, w);
+  const step = hi - lo > 8 ? 4 : 2;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { el("line", { x1: m.l, x2: w - m.r, y1: y(v), y2: y(v), stroke: css("--grid") }, g);
+    const t = el("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, g); t.textContent = v; }
+  for (const st of shown) { const d = sit.strategies[st.id];
+    el("polyline", { points: d.temperature.map((v, k) => `${x(k + .5)},${y(v)}`).join(" "), fill: "none", stroke: colorOf(st), "stroke-width": 1.5, opacity: .9 }, g); }
+}
+
+function drawTable(sit) {
+  const rows = D.strategies.map(st => {
+    const d = sit.strategies[st.id];
+    if (!d) return `<tr><td>${st.name}</td><td colspan="7">ikke slaktet uten brudd</td></tr>`;
+    const nT = d.treatments.length, nN = d.treatments.filter(t => t.stage === "nursery").length;
+    const fb = d.harvest_kg_rule < D.rule.harvest_kg ? `<span class="sub">regel ${nb(d.harvest_kg_rule, 2)} kg (brudd ved ${nb(D.rule.harvest_kg)})</span>` : "";
+    const delta = d.d_lcop == null ? (d.lcop != null ? `referanse<span class="sub">LCOP ${nb(d.lcop, 2)} kr/kg</span>` : "–")
+      : `<span class="${d.d_lcop < 0 ? "neg" : "pos"}">${d.d_lcop > 0 ? "+" : ""}${nb(d.d_lcop, 2)}</span>`;
+    return `<tr><td><span class="sw" style="background:${colorOf(st)};display:inline-block;vertical-align:middle;margin-right:6px"></span>${st.name}</td>
+      <td>${d.transfer ? `uke ${d.transfer.week}<span class="sub">${dlabel(d.transfer.date)} · ${nb(d.transfer.weight, 2)} kg</span>` : "–"}</td>
+      <td>uke ${d.harvest.week}<span class="sub">${dlabel(d.harvest.date)}</span></td>
+      <td>${nb(d.harvest.weight, 2)} kg${fb}</td>
+      <td>${nT}${d.nursery_weeks ? `<span class="sub">${nN} i semi-lukket fase</span>` : ""}</td>
+      <td>${nb(d.treatment_deaths, 2)} %</td><td>${nb(d.survival, 1)} %</td><td>${delta}</td></tr>`;
+  }).join("");
+  document.getElementById("table").innerHTML = `<table><thead><tr><th>Strategi</th><th>Overføring</th><th>Slakt</th><th>Slaktevekt</th><th>Behandlingsuker</th><th>Døde av behandling</th><th>Overlevelse</th><th>ΔLCOP (kr/kg)</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function drawGantt() {
+  const host = document.getElementById("gantt"), m = M(), bar = 11, gap = 5, head = 22, pad = 14, bottom = 22;
+  const list = D.strategies.filter(s => !state.hidden.has(s.id));
+  const block = head + list.length * (bar + gap) + pad;
+  const H = D.cases.length * block + bottom; const [s, w] = svg(host, H);
+  const maxW = Math.max(...D.cases.flatMap(c => { const sit = c.situations[Math.min(state.s, c.situations.length - 1)];
+    return Object.values(sit.strategies).filter(Boolean).map(d => d.harvest.week); })) + 1;
+  const right = innerWidth < 600 ? 70 : 110;
+  const x = k => m.l + (w - m.l - right) * k / maxW;
+  const g = el("g", {}, s);
+  for (let k = 0; k <= maxW; k += 10) { el("line", { x1: x(k), x2: x(k), y1: 0, y2: H - bottom, stroke: css("--grid") }, g);
+    const t = el("text", { x: x(k), y: H - 6, "text-anchor": "middle" }, g); t.textContent = `uke ${k}`; }
+  D.cases.forEach((c, ci) => {
+    const sit = c.situations[Math.min(state.s, c.situations.length - 1)], y0 = ci * block;
+    const t = el("text", { x: 0, y: y0 + 14, class: "lab" }, g); t.textContent = c.label; t.setAttribute("font-weight", "600");
+    const t2 = el("text", { x: m.l, y: y0 + 14 }, g); t2.textContent = state.s === 0 ? `egen syklus, ${nb(sit.burden)} beh.uker/år` : `${sit.source}, ${nb(sit.burden)} beh.uker/år`;
+    list.forEach((st, i) => {
+      const d = sit.strategies[st.id], yy = y0 + head + i * (bar + gap), col = colorOf(st);
+      const lt = el("text", { x: m.l - 8, y: yy + bar - 1, "text-anchor": "end" }, g); lt.textContent = st.name; lt.setAttribute("font-size", "10");
+      if (!d) return;
+      const nw = d.nursery_weeks || 0;
+      if (nw) el("rect", { x: x(0), y: yy, width: x(nw) - x(0), height: bar, fill: col, opacity: .35, rx: 2 }, g);
+      el("rect", { x: x(nw), y: yy, width: x(d.harvest.week) - x(nw), height: bar, fill: col, rx: 2 }, g);
+      for (const tr of d.treatments) el("circle", { cx: x(tr.week + .5), cy: yy + bar / 2, r: 1.8, fill: css("--surface") }, g);
+      const lab = el("text", { x: x(d.harvest.week) + 6, y: yy + bar - 1 }, g); lab.textContent = `uke ${d.harvest.week} · ${nb(d.harvest.weight, 1)} kg`; lab.setAttribute("font-size", "10");
+      const hit = el("rect", { x: x(0), y: yy - 1, width: x(d.harvest.week) - x(0), height: bar + 2, fill: "transparent" }, g);
+      hit.onmousemove = ev => showTip(ev, `<b>${c.label} · ${st.name}</b><br>${d.transfer ? `Overføring uke ${d.transfer.week} (${nb(d.transfer.weight, 2)} kg)<br>` : ""}Slakt uke ${d.harvest.week}, ${dlabel(d.harvest.date)} (${nb(d.harvest.weight, 2)} kg)<br>${d.treatments.length} behandlingsuker`);
+      hit.onmouseleave = hideTip;
+    });
+  });
+  document.getElementById("glegend").innerHTML = list.map(st => `<span class="chip" style="cursor:default"><span class="sw" style="background:${colorOf(st)}"></span>${st.name}</span>`).join("");
+}
+
+render();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+</script></body></html>

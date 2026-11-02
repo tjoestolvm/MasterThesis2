@@ -1,0 +1,92 @@
+{
+  "_comment": "Partiell budsjetteringsmodell (Aksel, rebuilt 2026-10-27 along the thesis design). Each case site keeps its own temperature by depth, growth and capacity; only the lice treatments are borrowed from real open-net cycles in the same production area and season (lusekoordinering.no, 2015W01-2026W44). Every strategy is compared with open net pens under the same borrowed cycle by its levelised cost of production (LCOP, NOK per kg gutted), with one fixed harvest rule. The break-even lice burden (treatment weeks per year with fish) is where dLCOP crosses zero across the borrowed cycles, and is translated into site conditions with the empirical model of Chapter 5.",
+  "source": "data/lusekoordinering_alle/tidsserier_2015W01-2026W44_20261027_0916.csv",
+  "source_note": "Downloaded from lusekoordinering.no on 2026-10-27 09:16 (all sea sites, 2015W01-2026W44). Treatments are the farmers' weekly reports to Mattilsynet, also published by BarentsWatch. Before 2024 the type of non-medicinal treatment was not reported; lusekoordinering lists those weeks as 'mekanisk behandling'.",
+  "site_filter": {
+    "population": "data/lokalitetsfilter/population_frame.csv",
+    "nonconventional": "data/lokalitetsfilter/nonconventional_sites.csv",
+    "_comment": "Sea sites with a commercial food-fish permit for salmon, no special-purpose permit, and not a closed, semi-closed or submerged site (stage 1 lists)."
+  },
+  "cycle_weeks": [40, 110],
+  "first_stocking_year": 2018,
+  "stocking_window_weeks": 8,
+  "baseline": "conventional_matched",
+
+  "model": {
+    "_comment": "Biology as described in the thesis text (Chapter 6): fasting before harvest of 50 degree-days, at most seven days (Sjømat Norge 2020, Section 6.5); background mortality 4.48 per 1,000 per month in months without non-medicinal treatments (Oliveira et al. 2021, Table 1), 7.7 % over the 78-week reference period. Semi-closed keeps its own 2 % (config/scenarios).",
+    "harvest_fasting_degree_days": 50,
+    "baseline_monthly_mortality": 0.00448
+  },
+  "rule": {
+    "_comment": "One fixed rule for every strategy (user decision 2026-10-27: harvest at 5.5 kg). The whole cohort is harvested in the first week whose fasting-adjusted mean weight reaches the harvest weight; staged strategies transfer at 1,000 g. If the rule breaches MAB or density under a borrowed cycle, the cohort is harvested at the highest lower weight that works (config/optimisation.json harvest_weights_kg).",
+    "harvest_weight_kg": 5.5,
+    "transfer_weight_g": 1000
+  },
+  "mtb_price_nok_per_tonne": 270000,
+  "_mtb_price": "Licensed capacity at its opportunity cost: the 2026 fixed price of NOK 270,000 per tonne MTB x the real discount rate per tonne-year of standing biomass (Naerings- og fiskeridepartementet 2026b). Capacity cut in a red area costs nothing in a semi-closed unit (config/economics/sites.json). 'Uten lisens' is a sensitivity.",
+  "eav_prices_nok_per_kg_gutted": [75, 100],
+
+  "burden_model": {
+    "_comment": "Chapter 5 of the thesis: Poisson PML of treatment weeks per week with fish on site characteristics (Table 5.4, rate ratios); a typical site (median of every characteristic) is predicted to have 6.9 treatment weeks per year with fish all year (Section 5.4). Medians from Table 5.3.",
+    "burden_at_median": 6.9,
+    "characteristics": {
+      "temperature": {"label": "Temperatur (°C, 3 m, uke 1–40)", "median": 9.598, "rate_ratio": 1.165, "rate_ratio_ci": [1.096, 1.238], "p10": 7.5, "p90": 11.3},
+      "salinity": {"label": "Saltholdighet (3 m, uke 1–40)", "median": 32.525, "rate_ratio": 1.055, "rate_ratio_ci": [1.021, 1.090], "p10": 28.6, "p90": 33.8}
+    }
+  },
+
+  "assumptions": {
+    "_comment": "Variants of the assumed protection of the alternatives, which need new simulations (only the strategies they change are simulated again). Overrides are StrategyConfig fields per scenario id; staged strategies inherit the change of their stages.",
+    "base": {"label": "Grunnantakelser", "overrides": {}},
+    "beta_025": {"label": "Nedsenkbar: β = 0,25 (mindre lusevern)", "overrides": {"submerged": {"lice_exposure_power": 0.25}}},
+    "beta_1": {"label": "Nedsenkbar: β = 1 (proporsjonalt lusevern)", "overrides": {"submerged": {"lice_exposure_power": 1.0}}},
+    "sc_keep_25": {"label": "Semi-lukket beholder 25 % av lusebehandlingene", "overrides": {"semi_closed": {"retained_lice_share": 0.25}}},
+    "sc_mortality_open": {"label": "Semi-lukket med samme grunndødelighet som åpen merd", "overrides": {"semi_closed": {"baseline_cycle_mortality": null}}}
+  },
+
+  "groups": {
+    "rate": "Rente",
+    "treatments": "Behandlingskostnad",
+    "feed": "Fôrpris",
+    "maintenance_energy": "Vedlikehold og energi",
+    "labour": "Lønn",
+    "smolts": "Smoltpris",
+    "harvest": "Slakt og frakt",
+    "other_operating": "Annen drift og forsikring"
+  },
+  "variants": {
+    "_comment": "Economic variants on the base simulations: one input at a time (Fiskeridirektoratet items +-20 %, technology operation +-50 %), the licence perspective, cost-level scenarios, and the best and worst case for each strategy (each grouped input on the side with the lowest / highest median dLCOP, base value included).",
+    "base": {"label": "Grunnverdier", "kind": "base"},
+    "rate_4": {"label": "Rente 4 %", "group": "rate", "rate": 0.04},
+    "rate_10": {"label": "Rente 10 %", "group": "rate", "rate": 0.10},
+    "treatment_50": {"label": "Behandlingskostnad 50 000 kr", "group": "treatments", "multipliers": {"treatments": 0.5}},
+    "treatment_150": {"label": "Behandlingskostnad 150 000 kr", "group": "treatments", "multipliers": {"treatments": 1.5}},
+    "feed_80": {"label": "Fôrpris −20 %", "group": "feed", "multipliers": {"feed": 0.8}},
+    "feed_120": {"label": "Fôrpris +20 %", "group": "feed", "multipliers": {"feed": 1.2}},
+    "maintenance_50": {"label": "Vedlikehold og energi −50 %", "group": "maintenance_energy", "multipliers": {"maintenance_energy": 0.5}},
+    "maintenance_150": {"label": "Vedlikehold og energi +50 %", "group": "maintenance_energy", "multipliers": {"maintenance_energy": 1.5}},
+    "labour_80": {"label": "Lønn −20 %", "group": "labour", "multipliers": {"labour": 0.8}},
+    "labour_120": {"label": "Lønn +20 %", "group": "labour", "multipliers": {"labour": 1.2}},
+    "smolts_80": {"label": "Smoltpris −20 %", "group": "smolts", "multipliers": {"smolts": 0.8}},
+    "smolts_120": {"label": "Smoltpris +20 %", "group": "smolts", "multipliers": {"smolts": 1.2}},
+    "harvest_80": {"label": "Slakt og frakt −20 %", "group": "harvest", "multipliers": {"harvest": 0.8}},
+    "harvest_120": {"label": "Slakt og frakt +20 %", "group": "harvest", "multipliers": {"harvest": 1.2}},
+    "other_80": {"label": "Annen drift og forsikring −20 %", "group": "other_operating", "multipliers": {"other_operating": 0.8}},
+    "other_120": {"label": "Annen drift og forsikring +20 %", "group": "other_operating", "multipliers": {"other_operating": 1.2}},
+    "no_licence": {"label": "Uten lisenskostnad", "kind": "perspective", "mtb_price": 0},
+    "costs_low": {"label": "Lavt kostnadsnivå (alle driftskostnader −20 %)", "kind": "scenario",
+                  "multipliers": {"feed": 0.8, "smolts": 0.8, "treatments": 0.8, "harvest": 0.8, "other_operating": 0.8, "labour": 0.8, "maintenance_energy": 0.8}},
+    "costs_high": {"label": "Høyt kostnadsnivå (alle driftskostnader +20 %)", "kind": "scenario",
+                   "multipliers": {"feed": 1.2, "smolts": 1.2, "treatments": 1.2, "harvest": 1.2, "other_operating": 1.2, "labour": 1.2, "maintenance_energy": 1.2}},
+    "best": {"label": "Beste tilfelle for strategien", "kind": "combined", "combine": "best"},
+    "worst": {"label": "Verste tilfelle for strategien", "kind": "combined", "combine": "worst"}
+  },
+  "break_even_items": {
+    "semi_closed": "semi_closed.cage",
+    "submerged": "submerged.submergence_extra"
+  },
+  "bootstrap_draws": 2000,
+  "figure_case": ["naveide", 5],
+  "runs": [["naveide", 5], ["naveide", 4], ["kaholmen", 4], ["kaholmen", 5],
+           ["rundreimstranda", 5], ["rundreimstranda", 6], ["skarvberget", 3], ["skarvberget", 4]]
+}

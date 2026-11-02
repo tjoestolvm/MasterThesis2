@@ -36,6 +36,10 @@ class ModelConfig:
     # Fasting shared across technologies; slots/upper window apply only to legacy cage harvesting.
     harvest_cages_per_week: int = 1
     harvest_fasting_days: float = 3.0
+    # When set, fasting before harvest is this many degree-days at the week's temperature,
+    # at most seven days, and replaces harvest_fasting_days (Partiell budsjetteringsmodell:
+    # 50, the minimum most slaughterhouses require, Sjømat Norge 2020, Section 6.5).
+    harvest_fasting_degree_days: float | None = None
     # None means unverified/unconstrained transport, not infinite real capacity.
     harvest_max_batch_biomass_kg: float | None = None
 

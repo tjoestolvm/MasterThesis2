@@ -1,7 +1,0 @@
-# Large or re-creatable data stay out of git (see README.md, "Data").
-data/interim/
-data/raw/envreportreg_reports.json
-.env
-
-# The repo-wide Python template ignores build/; this one is source code.
-!src/build/

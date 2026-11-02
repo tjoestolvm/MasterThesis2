@@ -1,5 +1,0 @@
-# Data and outputs are stored byte for byte: their SHA-256 hashes are recorded in
-# data/raw/MANIFEST.csv, *.meta.json and output/tables/rq1/estimation_manifest.json,
-# and must hold after a fresh clone on any platform, whatever core.autocrlf is.
-data/** -text
-output/** -text

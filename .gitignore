@@ -219,3 +219,8 @@ __marimo__/
 
 # Microsoft Office temporary lock files
 ~$*
+
+# Partiell budsjetteringsmodell: over GitHubs grense på 100 MB; last ned fra lusekoordinering.no (se README)
+data/lusekoordinering_alle/
+# Simuleringscache (gjenskapes av run_partial_budget_model.py)
+outputs/partial_budget_model/**/outcomes.pkl

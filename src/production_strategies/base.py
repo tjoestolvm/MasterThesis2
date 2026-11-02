@@ -28,6 +28,9 @@ class StrategyConfig:
     lice_exposure_power: float | None = None
     lice_reference_depth_min_m: int = 1
     lice_reference_depth_max_m: int = 15
+    # Fixed share of eligible lice episodes kept, instead of R**power (submerged) or none
+    # (semi-closed); a sensitivity on the assumed protection (Partiell budsjetteringsmodell).
+    retained_lice_share: float | None = None
 
     def model_config(self, shared):
         """Derive explicit scenario parameters; keep shared defaults immutable."""
@@ -60,6 +63,9 @@ class StrategyConfig:
                 raise ValueError(f"{name} must be positive and finite")
         if self.cages is not None and (isinstance(self.cages, bool) or not isinstance(self.cages, int) or self.cages < 1):
             raise ValueError("cages must be a positive integer")
+        share = self.retained_lice_share
+        if share is not None and (not math.isfinite(share) or not 0 <= share <= 1):
+            raise ValueError("retained_lice_share must be in [0, 1]")
         mortality = self.baseline_cycle_mortality
         if mortality is not None and (not math.isfinite(mortality) or not 0 <= mortality < 1):
             raise ValueError("baseline_cycle_mortality must be finite and in [0, 1)")

@@ -77,7 +77,9 @@ def prepare(active, profile, strategy, cfg, *, remove_all_eligible=False, remove
     audit = []
     eligible_index = 0
     ratio = share = weeks_used = None
-    if strategy.lice_exposure_power is not None and not remove_all_eligible:
+    if strategy.retained_lice_share is not None and not remove_all_eligible:
+        share = strategy.retained_lice_share
+    elif strategy.lice_exposure_power is not None and not remove_all_eligible:
         # Average exposure over the observed active period: the weeks the treatment
         # records come from. Extension weeks past fallowing carry no treatments.
         observed = (data.loc[~data["beyond_observed_fallow"].astype(bool), "date"]
