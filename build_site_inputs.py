@@ -145,8 +145,9 @@ def treatment_averages(cfg=ModelConfig()):
     q, c = coverage[known_scope], category[known_scope]
     national = average(q.groupby(c).sum())
     national["coverage"] = float(q.mean())
-    national["freshwater_share"] = float(
-        (c.eq("freshwater").sum() + c.eq("nonmedicinal_average").sum() * nonmedicinal["freshwater_share"]) / len(c))
+    # Freshwater part of the average, weighted as its effects (incl. the freshwater part of unknown methods)
+    national["freshwater_share"] = (national["weights"].get("freshwater", 0.0)
+                                    + national["weights"].get("nonmedicinal_average", 0.0) * nonmedicinal["freshwater_share"])
     return dict(source="BarentsWatch treatment records 2024-25 (stage1/data/raw), exact duplicates dropped; "
                        "cage shares out of NYTEK production-unit positions", records=int(len(t)),
                 partial_site_coverage=partial_coverage, nonmedicinal_average=nonmedicinal,

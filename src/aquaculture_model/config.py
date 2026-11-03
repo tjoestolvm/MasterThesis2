@@ -115,7 +115,7 @@ class ModelConfig:
     delta_tgc_national_average: float = -0.76889
     mortality_daily_national_average: float = 0.00049814
     national_average_coverage: float = 0.46715
-    national_average_freshwater_share: float = 0.12988
+    national_average_freshwater_share: float = 0.11828
 
 
 # Substring of the reported method -> (method, fasting attribute, TGC-change attribute).

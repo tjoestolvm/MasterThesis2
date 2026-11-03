@@ -67,7 +67,7 @@ def weekly_depth_temperature(profile: pd.DataFrame, dates, low: int, high: int) 
 
     A day counts only when every depth in the band has a value. Up to MAX_MISSING_DAYS
     days of a week may be missing (PreventLice lacks 12 and 16 Nov 2024 at some sites);
-    a week with more missing days is rejected. The engine retains its weekly 14 C cap.
+    a week with more missing days is rejected.
     This is an assumed exposure distribution, not observed fish occupancy.
     """
     selected = profile.loc[profile.depth.between(low, high)]
