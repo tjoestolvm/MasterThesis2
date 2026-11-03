@@ -1,4 +1,10 @@
-beta,median_gap,p10_gap,p90_gap,share_cheaper,median_kept_share
-0.25,0.236,-0.771,0.928,0.363,0.599
-0.5,-0.01,-1.507,0.802,0.505,0.359
-1.0,-0.248,-2.433,0.709,0.582,0.129
+scenario_id,beta,median_gap,p10_gap,p90_gap,share_cheaper
+sc_1kg_submerged,0.25,1.92,-0.018,3.509,0.102
+sc_1kg_submerged,0.5,1.7,-0.604,3.371,0.172
+sc_1kg_submerged,1.0,1.354,-1.557,3.181,0.244
+sc_2kg_submerged,0.25,2.285,0.388,4.303,0.057
+sc_2kg_submerged,0.5,2.105,-0.254,4.095,0.13
+sc_2kg_submerged,1.0,1.878,-0.937,4.078,0.177
+submerged,0.25,0.572,-1.202,1.772,0.297
+submerged,0.5,0.212,-1.945,1.555,0.421
+submerged,1.0,-0.131,-2.874,1.422,0.53
