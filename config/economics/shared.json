@@ -82,18 +82,30 @@
       "unit": "NOK per kg live weight treated (2024)",
       "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: medicinal 0.37 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
       "status": "literature"
+    },
+    "nonmedicinal_average": {
+      "value": 0.509,
+      "unit": "NOK per kg live weight treated (2024)",
+      "source": "User-approved 2026-11-02 (D1, D13). Non-medicinal treatment of unknown method: the prices above weighted by the shares of the known non-medicinal methods in the 2024-25 treatment records (mechanical 43.9%, thermal 40.9%, freshwater 15.2%; data/sites/treatment_averages.json, built by build_site_inputs.py)",
+      "status": "data"
+    },
+    "national_average": {
+      "value": 0.488,
+      "unit": "NOK per kg live weight treated (2024)",
+      "source": "User-approved 2026-11-03 (D14). Average reported treatment for the break-even schedules: the prices above weighted by the coverage-weighted shares of all 2024-25 treatment records (data/sites/treatment_averages.json); in-feed treatments at the medicinal price",
+      "status": "data"
     }
   },
-  "transfer_cost_nok_per_kg_live": {
+  "well_boat_cost_nok_per_kg_moved": {
     "value": 0.95,
     "unit": "NOK per kg live weight moved (2024)",
-    "source": "User-approved 2026-10-26. Iversen, Hermansen, Nystøyl & Hess (2017), Kostnadsutvikling i lakseoppdrett, Nofima rapport 24/2017, pp. 30-31, Table 8: well-boat hire 0.75 NOK/kg (15,000 NOK/h at 20 t/h, 2017 prices), x 133.6/105.5 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). One transfer of 200,000 fish of about 1 kg ≈ 190,000 NOK",
+    "source": "User-approved 2026-10-26. Iversen, Hermansen, Nystøyl & Hess (2017), Kostnadsutvikling i lakseoppdrett, Nofima rapport 24/2017, pp. 30-31, Table 8: well-boat hire 0.75 NOK/kg (15,000 NOK/h at 20 t/h, 2017 prices), x 133.6/105.5 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). User decision 2026-11-02: charged on the live biomass moved by well-boat, all fish at the transfer from the nursery and half the fish at the split from 2 to 4 cages at 3 kg",
     "status": "literature"
   },
   "nursery_fallow_weeks": {
-    "value": 2,
+    "value": 4,
     "unit": "weeks",
-    "source": "User-approved 2026-10-26. Lerøy Vest AS, green-licence reports to Fiskeridirektoratet 2018 and 2020, p. 2: 'Det er krav om minimum 2 ukers brakklegging mellom hvert utsett' (semi-closed post-smolt unit). The nursery's other idle time is assumed to serve other cohorts",
+    "source": "User-approved 2026-11-02. One month: Mattilsynet, Retningslinje for saksbehandling av søknader om kortere brakklegging (07.04.2020), p. 3: a shorter fallow 'må … likevel være minst 1 måned etter gjennomført rengjøring og desinfeksjon'. Lower limit in practice: Lerøy Vest AS, Tubmerd green-licence reports 2018 and 2020, p. 2: 'krav om minimum 2 ukers brakklegging', realised 1-2.5 months. Since 1 Jan 2026 akvakulturdriftsforskriften § 40 lets Mattilsynet decide shorter fallowing. The nursery's other idle time is assumed to serve other cohorts",
     "status": "data"
   },
   "labour_round_tonnes_per_fte": {
@@ -108,10 +120,10 @@
     "source": "NS 9417:2023, as used in Fiskeridirektoratet's profitability survey",
     "status": "literature"
   },
-  "site_cost_share_per_unit": {
-    "value": 0.3333,
-    "unit": "share of site-level costs (feed barge, workboat, site maintenance) per production unit",
-    "source": "User-approved 2026-10-26. One unit of 200,000 fish holds about 1,000 t at harvest; the sites behind the feed-barge and workboat costs hold about 2,665-3,674 t at peak (Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), ch. 3), i.e. about three units (range 0.27-0.41 by biomass or volume)",
+  "site_cost_share_per_cohort": {
+    "value": 0.6667,
+    "unit": "share of site-level costs (feed barge, workboat, site maintenance, extra staff) per cohort of 400,000 fish",
+    "source": "User-approved 2026-11-02. A cohort of 400,000 fish holds about 2,000 t at harvest; the sites behind the feed-barge and workboat costs hold about 2,665-3,674 t at peak (Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), ch. 3), i.e. about three units of 200,000 fish, so two thirds per cohort (range 0.54-0.82 by biomass or volume)",
     "status": "assumption"
   },
   "labour_cost_nok_per_fte": {

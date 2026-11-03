@@ -14,7 +14,7 @@ def load_cases(path):
         raise ValueError("Sensitivity case IDs must be unique")
     for case in cases:
         case.setdefault("parameters", {})
-        case.setdefault("cages", {})
+        case.setdefault("units", {})
     return cases
 
 
@@ -33,22 +33,16 @@ def run_cases(rows, plant, params, cases, production_area):
     """Base plus each case: LCOP and EAV per scenario, in long format.
 
     Fallow and the red-area capacity cut of the cycle's production area are read from the
-    case's parameters, so a case may override them.
+    case's parameters, so a case may override them. A case's 'units' replace the number of
+    units of a technology wherever it is used (full cycle or nursery).
     """
     results = []
-    for case in [{"id": "base", "label": "Base case", "parameters": {}, "cages": {}}, *cases]:
+    for case in [{"id": "base", "label": "Base case", "parameters": {}, "units": {}}, *cases]:
         p = apply_case(params, case)
         fallow = value(p, "fallow_weeks")
         red_cut_share = value(p, f"red_area_capacity_cut_share.po{production_area}")
         for scenario_id, g in rows.groupby("scenario_id", sort=False):
-            installed = plant[scenario_id]
-            if scenario_id in case["cages"]:
-                if len(installed) != 1:
-                    raise ValueError("Cage overrides apply to full-cycle scenarios only")
-                technology, cages = installed[0]
-                new = case["cages"][scenario_id]
-                installed = [(technology, new)]
-                g = g.assign(treated_cages=g.treated_cages * new / cages)
+            installed = [(t, case["units"].get(t, n)) for t, n in plant[scenario_id]]
             results.append(dict(case_id=case["id"], case=case["label"], scenario_id=scenario_id,
                                 **evaluate(ledger(g, installed, p, fallow, red_cut_share), p)))
     return pd.DataFrame(results)

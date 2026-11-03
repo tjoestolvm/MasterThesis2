@@ -178,23 +178,23 @@
     "per_cage": {
       "cage": {
         "investment_nok": {
-          "value": 57540000,
+          "value": 58213508,
           "unit": "NOK per unit (2024)",
-          "source": "User-approved 2026-10-26. Realised Aquatraz cost: '50 mill for AQT ... Avskrives over 15 år ... ingen restverdi' (Aunsmo & Aunsmo, FHF lusekonferanse 7 Apr 2022, slide 7; final report 2022: '49 mill. ∆investering i teknologi'), 2021 NOK x 133.6/116.1 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). Unit of 52,000 m³ farming volume (generation 3). Mooring probably not included (built for existing frame moorings)",
+          "source": "User-approved 2026-11-02. Seafarming Systems, Aquatraz C2 budget price NOK 1,000 per m3 (2025) x 60,000 m3 farming volume = 60 MNOK, x 133.6/137.7 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2024 133.6, 2025 137.7). A supplier budget price, below the realised generation-3 cost (50 MNOK in 2021 for 52,000 m3, about 1,100 NOK per m3 in 2024 NOK; Aunsmo & Aunsmo, FHF lusekonferanse 7 Apr 2022, slide 7), which is a sensitivity case. Assumed to include mooring and the inner net",
           "status": "literature"
         },
         "economic_life_years": {
           "value": 15,
           "unit": "years",
-          "source": "Aquatraz project final report 2022 (Sandstad et al.), NPV assumptions pp. 67-68; design life 20 years",
+          "source": "Aquatraz project final report 2022 (Sandstad et al.), NPV assumptions pp. 67-68 ('Avskrives over 15 år ... ingen restverdi'); design life 20 years",
           "status": "literature"
         }
       },
       "mooring": {
         "investment_nok": {
-          "value": 2850585,
+          "value": 0,
           "unit": "NOK per unit (2024)",
-          "source": "User-approved 2026-10-28 after source audit. Aquatraz is moored in standard frame moorings ('designet for å kunne benyttes i standard rammefortøyninger', Aquatraz final report 2022, p. 13), and the 50 MNOK investment does not include them. Set equal to the conventional ring-and-mooring component (the floating ring is not needed, so this is an upper bound for the mooring)",
+          "source": "User decision 2026-11-02: assumed included in the C2 budget price (the supplier does not say so). The realised-cost sensitivity case adds 2,850,585 NOK, as the conventional ring and mooring, since the realised Aquatraz cost excluded the frame mooring (final report 2022, p. 13)",
           "status": "assumption"
         },
         "economic_life_years": {
@@ -206,9 +206,9 @@
       },
       "net": {
         "investment_nok": {
-          "value": 621946,
+          "value": 0,
           "unit": "NOK per unit (2024)",
-          "source": "User-approved 2026-10-28 after source audit. The Aquatraz unit has an inner net that 'har betydelig kortere levetid enn merden' (Aquatraz final report 2022, risk G1, p. 31). Set equal to the conventional net",
+          "source": "User decision 2026-11-02: assumed included in the C2 budget price. The realised-cost sensitivity case adds 621,946 NOK, as the conventional net (the inner net 'har betydelig kortere levetid enn merden', Aquatraz final report 2022, risk G1, p. 31)",
           "status": "assumption"
         },
         "economic_life_years": {
@@ -227,14 +227,14 @@
     },
     "energy_kwh_per_cage_year": {
       "value": 459900,
-      "unit": "kWh per cage-year",
-      "source": "User-approved 2026-10-05. Midpoint of 45-60 kW pump power (Seafarming Systems Aquatraz C2 specification, 60,000 m3 pumped unit with 30-40 m intake) x 8,760 h; rated power all year is an upper bound. The 52,000 m3 generation-3 unit behind the investment figure uses 4 x 5.5 kW thrusters (Aquatraz final report 2022, p. 39)",
+      "unit": "kWh per unit-year",
+      "source": "User-approved 2026-10-05, fixed regardless of fish number 2026-11-02. Midpoint of 45-60 kW pump power (Seafarming Systems Aquatraz C2 specification, 60,000 m3 pumped unit with 30-40 m intake) x 8,760 h; the thrusters run at fixed or manually set power (Aquatraz final report 2022, pp. 32, 72). Added oxygen at high biomass is not costed",
       "status": "assumption"
     },
     "extra_fte_per_site": {
       "value": 1,
       "unit": "FTE",
-      "source": "User-approved 2026-10-05. Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), ch. 4, Tabell 5, p. 83: 'Ekstra bemanning 1 årsverk' per site for closed sea units ('grunna meir avansert teknologi'); charged 1/3 per unit. Low end: Nofima 2013 assumes +50% labour",
+      "source": "User-approved 2026-10-05. Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), ch. 4, Tabell 5, p. 83: 'Ekstra bemanning 1 årsverk' per site for closed sea units ('grunna meir avansert teknologi'); charged per cohort with the site share. Low end: Nofima 2013 assumes +50% labour",
       "status": "literature"
     },
     "meets_closed_unit_conditions": {

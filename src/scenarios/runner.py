@@ -35,18 +35,29 @@ def extension_weeks(site, profile, cycle, max_weeks):
     return extension
 
 
-def compare(site, profile, cfg, strategies, *, cycle_id=None, max_extension_weeks=0):
+def prepare(active, profile, strategy, cfg):
+    """Strategy inputs for one cycle: (data, treatment-week audit, lice exposure)."""
+    if strategy.technology == "staged":
+        return staged.prepare(active, profile, strategy, cfg)
+    if strategy.technology == "semi_closed":
+        return semi_closed.prepare(active, profile, strategy, strategy.model_config(cfg))
+    if strategy.technology == "submerged":
+        return submerged.prepare(active, profile, strategy, cfg)
+    return conventional.prepare(active, profile, strategy), pd.DataFrame(), {}
+
+
+def compare(site, profile, cfg, strategies, *, cycle_id=None, max_extension_weeks=0, schedule=None):
     """Compare strategies over complete cycles.
 
     Runs may continue up to `max_extension_weeks` beyond the observed fallowing
-    boundary so that every strategy can reach harvest.
+    boundary so that every strategy can reach harvest. `schedule`, if given, replaces
+    the cycle's treatment records (a function of the active weeks; break-even sweeps).
+    Returns (summary, weekly results, treatment-week audit, exclusions).
     """
     ids = [s.scenario_id for s in strategies]
     if len(ids) != len(set(ids)):
         raise ValueError("Scenario IDs must be unique")
     summaries, weekly, audits, exclusions = [], [], [], []
-    cage_rows = []
-    transfer_rows = []
     cycles = detect_cycles(site)
     if cycle_id is not None:
         cycles = cycles.loc[cycles.cycle_id.eq(cycle_id) & cycles.complete_cycle]
@@ -62,43 +73,29 @@ def compare(site, profile, cfg, strategies, *, cycle_id=None, max_extension_week
         # Strategy preparation needs the observed period (e.g. lice exposure is
         # averaged over the weeks the treatment records come from).
         active["beyond_observed_fallow"] = active.date.gt(cycle.cycle_last_active_week)
+        if schedule is not None:
+            active = schedule(active)
         prepared = []
         for strategy in strategies:
             try:
-                if strategy.technology == "staged":
-                    data, audit = staged.prepare(active, profile, strategy, cfg)
-                elif strategy.technology == "semi_closed":
-                    data, audit = semi_closed.prepare(active, profile, strategy, strategy.model_config(cfg))
-                elif strategy.technology == "submerged":
-                    data, audit = submerged.prepare(active, profile, strategy, cfg)
-                else:
-                    data = conventional.prepare(active, profile, strategy)
-                    audit = pd.DataFrame()
-                prepared.append((strategy, data, audit))
+                prepared.append((strategy, *prepare(active, profile, strategy, cfg)))
             except ValueError as exc:
                 exclusions.append(dict(cycle_id=cycle.cycle_id, scenario_id=strategy.scenario_id, reason=str(exc)))
         # All strategies must have full exposure coverage for a matched comparison.
         if len(prepared) != len(strategies):
             continue
-        for strategy, data, audit in prepared:
+        for strategy, data, audit, exposure in prepared:
             scenario_cfg = strategy.model_config(cfg)
             if strategy.technology == "staged":
                 result, summary = staged.run(data, strategy, cfg)
-                if not audit.empty:
-                    is_nursery = audit.date.isin(result.loc[result.stage.eq("nursery"), "date"])
-                    audit.loc[~is_nursery, "retained"] = True
-                    audit.loc[~is_nursery, "eligibility_reason"] = "open_stage_historical_episode_retained"
-                    audit["stage"] = is_nursery.map({True:"nursery", False:"growout"})
+                audit = staged.stage_audit(audit, result)
             else:
                 result, summary = run_cage_harvest(data, scenario_cfg)
-            for row in result.attrs.pop("transfer_events", []):
-                transfer_rows.append(dict(row, cycle_id=cycle.cycle_id, scenario_id=strategy.scenario_id, locality_id=cfg.locality_id))
-            for row in result.attrs.pop("cage_results", []):
-                cage_rows.append(dict(row, cycle_id=cycle.cycle_id, scenario_id=strategy.scenario_id, locality_id=cfg.locality_id))
-            summary["observed_fallow_start"] = cycle.observed_fallow_start
-            audit = audit.loc[audit.date.le(result.date.iloc[-1])].copy() if not audit.empty else audit
+            if not audit.empty:
+                audit = audit.loc[audit.date.le(result.date.iloc[-1])]
             result["cycle_id"] = cycle.cycle_id
             result["beyond_observed_fallow"] = result.date.gt(cycle.cycle_last_active_week)
+            summary["observed_fallow_start"] = cycle.observed_fallow_start
             summary["cycle_id"] = cycle.cycle_id
             summary["weeks_beyond_observed_fallow"] = int(result.beyond_observed_fallow.sum())
             for frame in (result, summary):
@@ -106,33 +103,20 @@ def compare(site, profile, cfg, strategies, *, cycle_id=None, max_extension_week
                 frame.insert(1, "locality_id", cfg.locality_id)
             summary["depth_min_m"] = strategy.depth_min_m
             summary["depth_max_m"] = strategy.depth_max_m
-            for name in ("initial_fish", "initial_weight_g", "cages", "cage_volume_m3", "max_density_kg_m3", "site_mab_kg", "max_fish_per_cage", "baseline_cycle_mortality", "mortality_reference_weeks"):
+            for name in ("initial_fish", "initial_weight_g", "cages", "stocked_cages", "cage_volume_m3",
+                         "max_density_kg_m3", "max_fish_per_cage", "baseline_cycle_mortality"):
                 summary[name] = getattr(scenario_cfg, name)
-            if strategy.technology == "staged":
-                stage_configs = strategy.stage_configs(cfg)
-                summary["configuration_scope"] = "stage_specific; see manifest"
-                for field in ("cages", "cage_volume_m3", "max_density_kg_m3", "max_fish_per_cage", "baseline_cycle_mortality"):
-                    summary[field] = float("nan")
-                    for stage, stage_cfg in stage_configs.items():
-                        summary[stage+"_"+field] = getattr(stage_cfg, field)
-            summary["eligible_episodes"] = int(audit.eligible.sum()) if not audit.empty else 0
-            summary["retained_eligible_episodes"] = int((audit.eligible & audit.retained).sum()) if not audit.empty else 0
-            summary["removed_episodes"] = int((~audit.retained).sum()) if not audit.empty else 0
-            summary["removed_records"] = int(audit.loc[~audit.retained, "source_event_count"].sum()) if not audit.empty else 0
+            summary["treatment_weeks_removed"] = int((~audit.retained).sum()) if not audit.empty else 0
+            summary["treatment_records_removed"] = (int(audit.loc[~audit.retained, "source_event_count"].sum())
+                                                    if not audit.empty else 0)
             for field in ("lice_exposure_ratio", "retained_lice_share"):
-                summary[field] = (audit[field].dropna().iloc[0] if field in audit and audit[field].notna().any()
-                                  else float("nan"))
+                summary[field] = exposure.get(field, float("nan"))
             summary["mean_exposure_temperature_c"] = result.temperature_c.mean()
             if not audit.empty:
-                audit.insert(0, "scenario_id", strategy.scenario_id)
-                audit.insert(1, "cycle_id", cycle.cycle_id)
-                audits.append(audit)
+                audits.append(audit.assign(scenario_id=strategy.scenario_id, cycle_id=cycle.cycle_id))
             summaries.append(summary)
             weekly.append(result)
     if not summaries:
         raise ValueError("No complete cycles with temperature coverage for every strategy")
-    combined = pd.concat(weekly, ignore_index=True)
-    combined.attrs["cage_results"] = cage_rows
-    combined.attrs["transfer_events"] = transfer_rows
-    return (pd.concat(summaries, ignore_index=True), combined,
+    return (pd.concat(summaries, ignore_index=True), pd.concat(weekly, ignore_index=True),
             pd.concat(audits, ignore_index=True) if audits else pd.DataFrame(), pd.DataFrame(exclusions))

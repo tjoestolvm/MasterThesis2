@@ -1,0 +1,30 @@
+[
+  {
+    "scenario_id": "sc_1kg_open",
+    "nursery_scenario_id": "semi_closed",
+    "growout_scenario_id": "conventional",
+    "transfer_weight_g": 1000,
+    "transfer_fasting_days": 3
+  },
+  {
+    "scenario_id": "sc_2kg_open",
+    "nursery_scenario_id": "semi_closed",
+    "growout_scenario_id": "conventional",
+    "transfer_weight_g": 2000,
+    "transfer_fasting_days": 3
+  },
+  {
+    "scenario_id": "sc_1kg_submerged",
+    "nursery_scenario_id": "semi_closed",
+    "growout_scenario_id": "submerged",
+    "transfer_weight_g": 1000,
+    "transfer_fasting_days": 3
+  },
+  {
+    "scenario_id": "sc_2kg_submerged",
+    "nursery_scenario_id": "semi_closed",
+    "growout_scenario_id": "submerged",
+    "transfer_weight_g": 2000,
+    "transfer_fasting_days": 3
+  }
+]

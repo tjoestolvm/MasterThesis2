@@ -1,6 +1,6 @@
 [
   {
-    "scenario_id": "conventional_matched",
+    "scenario_id": "conventional",
     "technology": "conventional",
     "depth_min_m": 1,
     "depth_max_m": 15
@@ -17,9 +17,11 @@
     "technology": "semi_closed",
     "depth_min_m": 35,
     "depth_max_m": 35,
+    "cages": 1,
+    "stocked_cages": 1,
+    "cage_volume_m3": 60000,
     "max_density_kg_m3": 45,
-    "cage_volume_m3": 52000,
-    "baseline_cycle_mortality": 0.02,
-    "cages": 1
+    "max_fish_per_cage": 400000,
+    "baseline_cycle_mortality": 0.02
   }
 ]

@@ -242,7 +242,7 @@ ggsave(file.path(out, "residual_map.pdf"), p, width = 5.2, height = 6.4, device 
 # ---------------------------------------------------------------------------
 # 5. Link to the cost model: where is the break-even burden exceeded?
 # ---------------------------------------------------------------------------
-# The cost model (run_breakeven.py, ../outputs/breakeven) gives, per simulated cycle (2024-25 stockings
+# The cost model (run_breakeven.py, ../outputs/breakeven) gives, per simulated cycle (stockings from 2021
 # at conventional sites) and strategy, the break-even burden: treatment weeks per year at which the
 # strategy costs the same as a conventional cage. A treatment week there is a week with any reported
 # treatment, as here. For each cycle, the regression gives the expected burden at that site

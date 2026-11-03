@@ -1,4 +1,3 @@
-from dataclasses import replace
 from pathlib import Path
 import json
 import pandas as pd
@@ -25,7 +24,7 @@ def fixture_data():
         temperature_celsius=10,intervention_count=[1,2,0,1],
         intervention_methods=["mekanisk","termisk | mekanisk","","mekanisk"],
         intervention_notes=["hele lokaliteten","hele lokaliteten | hele lokaliteten","","hele lokaliteten"],
-        intervention_products="",intervention_action_types="ikke-medikamentell"))
+        intervention_products="",intervention_action_types="ikke-medikamentell",beyond_observed_fallow=False))
     profile=pd.DataFrame([(d,z,10.,1. if z==1 else .25) for d in pd.date_range("2020-01-06",periods=28) for z in [1,2]],
                          columns=["date","depth","meanTemp","meanCopDensity"])
     return active,profile
@@ -47,8 +46,8 @@ def test_depth_exposure_allows_at_most_two_missing_days_per_week():
 def test_lice_share_schedule_preserves_whole_episodes_and_source():
     active,profile=fixture_data()
     original=active.copy(deep=True)
-    a,aa=prepare(active,profile,strategy(),ModelConfig())
-    assert aa.retained_lice_share.iloc[0]==pytest.approx(.5)
+    a,aa,exposure=prepare(active,profile,strategy(),ModelConfig())
+    assert exposure["retained_lice_share"]==pytest.approx(.5)
     assert aa.retained.tolist()==[True,False,True]
     assert a.intervention_count.tolist()==[1,0,0,1]
     pd.testing.assert_frame_equal(active,original)
@@ -60,7 +59,7 @@ def test_removed_episode_removes_all_three_biological_effects():
     active,profile=fixture_data()
     active.loc[1:,"intervention_count"]=0
     active.loc[1:,["intervention_methods","intervention_notes"]]=""
-    data,audit=prepare(active,profile,strategy(2),ModelConfig())
+    data,audit,_=prepare(active,profile,strategy(2),ModelConfig())
     assert not audit.retained.iloc[0]
     treated=run_simulation(active,ModelConfig())
     clean=run_simulation(data,ModelConfig())
@@ -72,19 +71,34 @@ def test_removed_episode_removes_all_three_biological_effects():
     assert clean.weight_end_g.iloc[-1]>treated.weight_end_g.iloc[-1]
 
 
-@pytest.mark.parametrize("method,note",[("mekanisk","AGD"),("ferskvann","Omfang: hele lokaliteten | AGD")])
-def test_uncertain_or_non_lice_episodes_are_retained(method,note):
+def test_freshwater_weeks_are_never_removed():
     active,profile=fixture_data()
-    active.loc[0,"intervention_methods"]=method
-    active.loc[0,"intervention_notes"]=note
-    data,audit=prepare(active,profile,strategy(2),ModelConfig())
-    assert not audit.eligible.iloc[0] and audit.retained.iloc[0]
-    assert data.intervention_count.iloc[0]==1
+    active["intervention_methods"]=["ferskvann","termisk | ferskvann","","ferskvann"]
+    data,audit,_=prepare(active,profile,strategy(2),ModelConfig())
+    assert audit.week_class.eq("freshwater").all() and audit.kept_share.eq(1).all() and audit.retained.all()
+    assert data.intervention_count.tolist()==active.intervention_count.tolist()
+
+
+def test_average_method_weeks_keep_their_freshwater_part():
+    # s_eff = s + (1 - s) f, with each week class spread on its own.
+    cfg=ModelConfig()
+    active,profile=fixture_data()
+    active["intervention_count"]=1
+    active["intervention_methods"]=["ikke-medikamentell","mekanisk","ikke-medikamentell","ikke-medikamentell"]
+    active["intervention_notes"]="hele lokaliteten"
+    _,audit,_=prepare(active,profile,strategy(2),cfg)
+    s=.25**2
+    s_eff=s+(1-s)*cfg.nonmedicinal_average_freshwater_share
+    average=audit.loc[audit.week_class.eq("nonmedicinal_average")]
+    assert average.kept_share.tolist()==[pytest.approx(s_eff)]*3
+    assert average.retained.tolist()==[keep_lice_episode(n,s_eff) for n in (1,2,3)]==[False,False,True]
+    known=audit.loc[audit.week_class.eq("known")]
+    assert known.kept_share.tolist()==[pytest.approx(s)] and not known.retained.iloc[0]
 
 
 @pytest.fixture(scope="module")
 def historical():
-    cfg=replace(ModelConfig(),**json.loads((ROOT/"config/scenarios/setup.json").read_text()))
+    cfg=ModelConfig()
     site=load_site_data(ROOT/"tests/fixtures/naveide/naveide_timeseries.csv",11611)
     profile=pd.read_csv(ROOT/"tests/fixtures/naveide/site_11611_raw.csv",parse_dates=["date"])
     strategies=[StrategyConfig(**x) for x in json.loads((ROOT/"config/scenarios/strategies.json").read_text())]
@@ -95,15 +109,17 @@ def test_historical_matched_periods_reference_and_mass_balance(historical):
     site,(summary,weekly,audit,exclusions)=historical
     assert set(summary.cycle_id)=={4,5}
     assert len(summary)==6
-    assert set(summary.scenario_id)=={"conventional_matched","submerged","semi_closed"}
+    assert set(summary.scenario_id)=={"conventional","submerged","semi_closed"}
     assert set(exclusions.cycle_id)=={2,3}
     np.testing.assert_allclose(weekly.fish_start,weekly.fish_end+weekly.baseline_deaths+weekly.treatment_deaths+weekly.harvested_fish)
-    for _,g in audit.loc[audit.scenario_id.eq("submerged") & audit.eligible].groupby("cycle_id"):
-        share=g.retained_lice_share.iloc[0]
-        assert 0<share<1
-        assert g.retained.tolist()==[keep_lice_episode(n,share) for n in g.eligible_episode_number]
+    for _,g in audit.loc[audit.scenario_id.eq("submerged")].groupby(["cycle_id","week_class"]):
+        share=g.kept_share.iloc[0]
+        assert 0<share<=1
+        assert g.retained.tolist()==[keep_lice_episode(n,share) for n in range(1,len(g)+1)]
+    assert audit.loc[audit.scenario_id.eq("submerged") & audit.week_class.eq("freshwater"),"retained"].all()
     for cycle in [4,5]:
         rows=summary[summary.cycle_id.eq(cycle)].set_index("scenario_id")
-        assert rows.loc["submerged","cumulative_treatment_deaths"]<rows.loc["conventional_matched","cumulative_treatment_deaths"]
+        assert 0<rows.loc["submerged","retained_lice_share"]<1
+        assert rows.loc["submerged","cumulative_treatment_deaths"]<rows.loc["conventional","cumulative_treatment_deaths"]
         assert rows.loc["semi_closed","cumulative_treatment_deaths"]==0
-        assert rows.loc["submerged","observed_fallow_start"]==rows.loc["conventional_matched","observed_fallow_start"]
+        assert rows.loc["submerged","observed_fallow_start"]==rows.loc["conventional","observed_fallow_start"]

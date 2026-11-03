@@ -1,11 +1,14 @@
-"""Deterministic counterfactual treatment schedules; no lice population model.
+"""Treatment schedules for protected cages, from the site's own records; no lice population model.
 
-Submerged retention follows the site-specific lice-exposure rule: keep a share
-R**beta of eligible lice episodes, where R is the pressure-weighted copepodid
-density in the fish depth band relative to the reference band (PreventLice
-meanCopDensity; Myksvoll et al. 2018 lice model).
+Submerged cage: keep a share s = R**beta of the lice treatment weeks, where R is the
+pressure-weighted copepodid density in the fish depth band relative to the reference band
+(PreventLice meanCopDensity; Myksvoll et al. 2018 lice model). Freshwater treatments are
+always kept, as they also treat amoebic gill disease, which depth is not shown to prevent.
+Where the method is an average (unknown non-medicinal method, synthetic break-even weeks), the
+freshwater part f of the average is kept as well: kept share s + (1 - s) f.
 """
 import math
+from collections import Counter
 import numpy as np
 import pandas as pd
 from aquaculture_model.treatments import treatment_events
@@ -13,22 +16,11 @@ from .conventional import prepare as prepare_temperature
 
 INTERVENTION_FIELDS = ["intervention_methods", "intervention_notes",
                        "intervention_products", "intervention_action_types"]
+# Average methods and the config field holding their freshwater share.
+AVERAGE_METHODS = {"nonmedicinal_average": "nonmedicinal_average_freshwater_share",
+                   "national_average": "national_average_freshwater_share"}
 
 
-def episode_eligibility(row, cfg):
-    events = treatment_events(row, cfg)
-    if not events:
-        return False, "no_event"
-    text = " ".join(str(row.get(k, "")) for k in INTERVENTION_FIELDS).lower()
-    if any(word in text for word in ("agd", "amoeb", "gjelle", "disease")):
-        return False, "possible_non_lice_indication"
-    # Every method counts: the records are reported measures against salmon lice (thermal,
-    # mechanical, freshwater, bath, in-feed and other). Freshwater may also target gill disease;
-    # the reports do not say so, unless a note does (above).
-    return True, "lice_indication_assumed_from_export"
-
-
-# Depth range used to fit the weekly log-linear decline of copepodid density.
 def lice_exposure_ratio(profile, dates, band, reference):
     """Pressure-weighted copepodid density in `band` relative to `reference`, from the data only.
 
@@ -47,8 +39,7 @@ def lice_exposure_ratio(profile, dates, band, reference):
         layers = [mean.loc[(mean.index >= lo) & (mean.index <= hi)] for lo, hi in (band, reference)]
         if any(layer.empty for layer in layers) or layers[1].sum() <= 0:
             continue
-        means = [layer.mean() for layer in layers]
-        sums += means
+        sums += [layer.mean() for layer in layers]
         used += 1
     if used == 0:
         raise ValueError("No weeks with usable copepodid profiles for the lice-exposure rule")
@@ -56,49 +47,50 @@ def lice_exposure_ratio(profile, dates, band, reference):
 
 
 def keep_lice_episode(number, share):
-    """Spread retained episodes evenly: total kept = round(eligible x share)."""
+    """Spread retained episodes evenly: total kept = round(episodes x share)."""
     return math.floor(number * share + 0.5) > math.floor((number - 1) * share + 0.5)
 
 
-def prepare(active, profile, strategy, cfg, *, remove_all_eligible=False):
+def week_class(events, cfg):
+    """(class, freshwater share) of a treatment week: 'freshwater' weeks are never removed."""
+    methods = {e["method"] for e in events}
+    if "freshwater" in methods:
+        return "freshwater", 1.0
+    for method, field in AVERAGE_METHODS.items():
+        if method in methods:
+            return method, getattr(cfg, field)
+    return "known", 0.0
+
+
+def remove_treatments(data, index):
+    """Remove a whole treatment week, so fasting, growth loss and deaths all disappear."""
+    data.loc[index, "intervention_count"] = 0
+    for field in INTERVENTION_FIELDS:
+        data.loc[index, field] = ""
+
+
+def prepare(active, profile, strategy, cfg):
+    """Temperatures at the cage depth and the kept treatment weeks; returns (data, audit, exposure)."""
     data = prepare_temperature(active, profile, strategy)
-    audit = []
-    eligible_index = 0
-    ratio = share = weeks_used = None
-    if strategy.lice_exposure_power is not None and not remove_all_eligible:
-        # Average exposure over the observed active period: the weeks the treatment
-        # records come from. Extension weeks past fallowing carry no treatments.
-        observed = (data.loc[~data["beyond_observed_fallow"].astype(bool), "date"]
-                    if "beyond_observed_fallow" in data else data.date)
-        ratio, weeks_used = lice_exposure_ratio(
-            profile, observed, (strategy.depth_min_m, strategy.depth_max_m),
-            (strategy.lice_reference_depth_min_m, strategy.lice_reference_depth_max_m))
-        share = ratio ** strategy.lice_exposure_power
+    # Average exposure over the observed active period: the weeks the treatment records come
+    # from. Extension weeks past fallowing carry no treatments.
+    observed = data.loc[~data["beyond_observed_fallow"].astype(bool), "date"]
+    ratio, weeks_used = lice_exposure_ratio(
+        profile, observed, (strategy.depth_min_m, strategy.depth_max_m),
+        (strategy.lice_reference_depth_min_m, strategy.lice_reference_depth_max_m))
+    share = ratio ** strategy.lice_exposure_power
+    numbers, audit = Counter(), []
     for index, row in data.iterrows():
         events = treatment_events(row, cfg)
         if not events:
             continue
-        eligible, reason = episode_eligibility(row, cfg)
-        keep = True
-        number = None
-        if eligible:
-            number = eligible_index + 1
-            if remove_all_eligible:
-                keep = False
-            elif share is not None:
-                keep = keep_lice_episode(number, share)
-            eligible_index += 1
-        audit.append(dict(date=row.date, eligible_episode_number=number,
-            eligible=eligible, eligibility_reason=reason, retained=keep,
-            source_event_count=len(events), source_methods=row.get("intervention_methods", ""),
-            source_notes=row.get("intervention_notes", ""),
-            source_products=row.get("intervention_products", ""),
-            **({} if share is None else dict(lice_exposure_ratio=ratio, retained_lice_share=share,
-                                              lice_profile_weeks=weeks_used))))
+        kind, freshwater = week_class(events, cfg)
+        kept_share = share + (1 - share) * freshwater
+        numbers[kind] += 1  # each class is spread evenly on its own
+        keep = keep_lice_episode(numbers[kind], kept_share)
+        audit.append(dict(date=row.date, week_class=kind, kept_share=kept_share, retained=keep,
+                          source_event_count=len(events), source_methods=row.get("intervention_methods", "")))
         if not keep:
-            # Remove the complete episode, so fasting, TGC carry-over and deaths
-            # are all recalculated by the same biological engine.
-            data.loc[index, "intervention_count"] = 0
-            for field in INTERVENTION_FIELDS:
-                data.loc[index, field] = ""
-    return data, pd.DataFrame(audit)
+            remove_treatments(data, index)
+    exposure = dict(lice_exposure_ratio=ratio, retained_lice_share=share, lice_profile_weeks=weeks_used)
+    return data, pd.DataFrame(audit), exposure

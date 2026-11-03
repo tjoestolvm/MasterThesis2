@@ -1,9 +1,9 @@
 """Run every selected production cycle: biology, economics and sensitivity cases.
 
 Reads data/sites/cycles.csv and data/sites/site_weeks.csv (build_site_inputs.py) and the PreventLice
-site files (fetch_preventlice.py). Each cycle is run with the four strategies in
-config/scenarios/strategies.json and semi_closed_to_open.json, the shared setup in
-config/scenarios/setup.json, and the site's own number of production-unit positions.
+site files (fetch_preventlice.py). Each cycle is run with the seven strategies in
+config/scenarios/strategies.json and staged.json, the shared setup in ModelConfig, and the
+site's own number of production-unit positions (the denominator of reported treatment coverage).
 
 Writes:
   outputs/all_cycles/summary.csv       one row per cycle and strategy: biology, LCOP and its items
@@ -27,7 +27,7 @@ from aquaculture_model import ModelConfig
 from aquaculture_model.io import load_site_data
 from aquaculture_model.validation import detect_cycles
 from production_strategies.base import StrategyConfig
-from production_strategies.staged import load_staged_strategy
+from production_strategies.staged import load_staged_strategies
 from scenarios.runner import compare
 from scenarios.economic_input import economic_input
 from scenarios.cycle_report import comparison_table
@@ -55,10 +55,9 @@ def load_cycles():
 
 def model_inputs(row):
     """Configuration, strategies, site weeks, PreventLice profile and cycle number for one cycle."""
-    setup = json.loads((SCENARIOS / "setup.json").read_text(encoding="utf-8"))
-    cfg = replace(ModelConfig(), locality_id=int(row.locality_id), **{**setup, "site_cages": int(row.site_cages)})
+    cfg = replace(ModelConfig(), locality_id=int(row.locality_id), site_cages=int(row.site_cages))
     strategies = [StrategyConfig(**r) for r in json.loads((SCENARIOS / "strategies.json").read_text(encoding="utf-8"))]
-    strategies.append(load_staged_strategy(SCENARIOS / "semi_closed_to_open.json", strategies))
+    strategies += load_staged_strategies(SCENARIOS / "staged.json", strategies)
     site = load_site_data(SITE_WEEKS, int(row.locality_id))
     profile = pd.read_csv(PREVENTLICE / f"site_{int(row.locality_id)}_raw.csv", parse_dates=["date"])
     cycles = detect_cycles(site)
@@ -67,6 +66,7 @@ def model_inputs(row):
 
 
 def plant(strategy, cfg):
+    """[(technology, units)] the cohort occupies: positions of open or submerged cages, semi-closed units."""
     if strategy.technology == "staged":
         c = strategy.stage_configs(cfg)
         return [(strategy.nursery.technology, c["nursery"].cages), (strategy.growout.technology, c["growout"].cages)]
@@ -81,7 +81,7 @@ def run_cycle(row):
                                     max_extension_weeks=MAX_EXTENSION_WEEKS)
     table = comparison_table(weekly, summary).set_index("scenario_id")
     lice = pd.to_numeric(site.set_index("date")["adult_female_lice"], errors="coerce")
-    rows = economic_input(weekly, summary, strategies, cfg, site_lice=lice)
+    rows = economic_input(weekly, summary, strategies, site_lice=lice)
     params = load_parameters(*PARAMETER_FILES)
     po = int(row.production_area_code)
     fallow, red = "fallow_weeks", f"red_area_capacity_cut_share.po{po}"
@@ -95,7 +95,7 @@ def run_cycle(row):
     ident = dict(key=row.key, locality_id=int(row.locality_id), locality_name=row.locality_name,
                  production_area_code=po, site_cages=int(row.site_cages), stocked=row.stocked.date(),
                  observed_fallow_start=row.observed_fallow_start.date(),
-                 mean_temperature_c=float(weekly.loc[weekly.scenario_id.eq("conventional_matched"), "temperature_c"].mean()))
+                 mean_temperature_c=float(weekly.loc[weekly.scenario_id.eq("conventional"), "temperature_c"].mean()))
     out = pd.DataFrame(results).assign(**ident)
     sens = run_cases(rows, plants, params, load_cases(SENSITIVITY), po).assign(key=row.key)
     detail = OUT / "cycles" / row.key
@@ -139,7 +139,7 @@ def main(workers, limit=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run all selected cycles.")
-    parser.add_argument("--workers", type=int, default=16)
+    parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--limit", type=int, help="run only the first N cycles (testing)")
     args = parser.parse_args()
     main(args.workers, args.limit)

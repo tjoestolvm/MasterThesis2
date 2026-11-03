@@ -7,7 +7,8 @@ from .config import ModelConfig
 def validate_treatment_mortality(cfg: ModelConfig) -> None:
     if not math.isfinite(cfg.treatment_mortality_days) or cfg.treatment_mortality_days <= 0:
         raise ValueError("Treatment mortality duration must be finite and positive")
-    for method in ("thermal", "mechanical", "hydrogen_peroxide", "freshwater", "medicinal"):
+    for method in ("thermal", "mechanical", "hydrogen_peroxide", "freshwater", "medicinal", "feed",
+                   "nonmedicinal_average", "national_average"):
         rate = getattr(cfg, f"mortality_daily_{method}")
         if not math.isfinite(rate) or rate < 0:
             raise ValueError(f"Invalid excess daily mortality rate for {method}")

@@ -1,5 +1,5 @@
 {
-  "_comment": "One-at-a-time sensitivity cases, agreed with the user 2026-10-05. 'parameters' overrides parameter values ({site} is replaced by the site key); 'cages' overrides the installed cage count of a full-cycle scenario in the economics only (biology is unchanged, treated cages scale proportionally).",
+  "_comment": "One-at-a-time sensitivity cases, agreed with the user 2026-11-03. 'parameters' overrides parameter values; 'units' sets the number of units of a technology in every plant that uses it, in the economics only (biology is unchanged). The submerged removal exponent (0.25 and 1) changes the biology and is run by run_removal_sensitivity.py.",
   "cases": [
     {
       "id": "discount_4",
@@ -16,24 +16,33 @@
       }
     },
     {
+      "id": "semi_closed_realised_cost",
+      "label": "Semi-closed unit at the realised Aquatraz cost per m3: 50 MNOK (2021) / 52,000 m3 x 133.6/116.1 x 60,000 m3 = 66.4 MNOK, plus mooring and net",
+      "parameters": {
+        "semi_closed.per_cage.cage.investment_nok": 66388392,
+        "semi_closed.per_cage.mooring.investment_nok": 2850585,
+        "semi_closed.per_cage.net.investment_nok": 621946
+      }
+    },
+    {
+      "id": "semi_closed_200k",
+      "label": "200,000 fish per semi-closed unit (akvakulturdriftsforskriften § 47a without dispensation): two units per cohort",
+      "units": {
+        "semi_closed": 2
+      }
+    },
+    {
+      "id": "semi_closed_maintenance_2",
+      "label": "Semi-closed maintenance 2% of investment per year",
+      "parameters": {
+        "semi_closed.maintenance_share_of_investment_per_year": 0.02
+      }
+    },
+    {
       "id": "submerged_high",
       "label": "Submerged extra investment 3.3 MNOK/cage",
       "parameters": {
         "submerged.per_cage.submergence_extra.investment_nok": 3292512
-      }
-    },
-    {
-      "id": "semi_closed_capex_low",
-      "label": "Semi-closed unit 52 MNOK (manufacturer budget about 1,000 NOK/m3, Seafarming Systems Aquatraz C2)",
-      "parameters": {
-        "semi_closed.per_cage.cage.investment_nok": 52000000
-      }
-    },
-    {
-      "id": "semi_closed_capex_high",
-      "label": "Semi-closed unit 66.7 MNOK (Akvafuture final report 2020, Table 5-1: 6.38 MNOK per 6,000 m3, 2019 NOK x 133.6/110.8)",
-      "parameters": {
-        "semi_closed.per_cage.cage.investment_nok": 66700000
       }
     },
     {

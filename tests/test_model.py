@@ -25,15 +25,15 @@ def weekly(states, temperature=10):
 
 def test_runtime_fish_per_cage_boundary():
     cfg = ModelConfig()
-    assert constraint_status(1_600_000, 150, cfg)["fish_count_ok"]
-    assert not constraint_status(1_600_001, 150, cfg)["fish_count_ok"]
+    assert constraint_status(800_000, 150, cfg)["fish_count_ok"]
+    assert not constraint_status(800_001, 150, cfg)["fish_count_ok"]
 
 
 @pytest.mark.parametrize("note, expected", [
     ("Omfang: hele lokaliteten", 1),
     ("deler av lokaliteten; Antall merder: 2", .25),
     ("Antall merder: 20", 1), ("Antall merder: 0", 0),
-    ("deler av lokaliteten", .5), ("unknown", 0),
+    ("deler av lokaliteten", .30437), ("unknown", 0),
 ])
 def test_coverage(note, expected):
     assert _coverage_from_note(note, ModelConfig()) == expected
@@ -82,9 +82,9 @@ def test_baseline_mortality_calibration():
 
 
 @pytest.mark.parametrize("changes,match", [
-    ({"initial_fish": 1_600_001}, "fish per cage"),
+    ({"initial_fish": 400_001}, "fish per cage"),  # stocked in two cages
     ({"cage_volume_m3": 100}, "density"),
-    ({"site_mab_kg": 100_000}, "MAB"),
+    ({"site_mab_kg": 50_000}, "MAB"),
 ])
 def test_initial_constraints(changes, match):
     with pytest.raises(ValueError, match=match):
@@ -92,16 +92,16 @@ def test_initial_constraints(changes, match):
 
 
 def test_initial_constraint_equality_allowed():
-    validate_initial_conditions(replace(ModelConfig(), initial_fish=1_600_000))
+    validate_initial_conditions(replace(ModelConfig(), initial_fish=400_000))
     cfg = ModelConfig()
     biomass = cfg.initial_fish * cfg.initial_weight_g / 1000
     validate_initial_conditions(replace(cfg, site_mab_kg=biomass))
-    validate_initial_conditions(replace(cfg, max_density_kg_m3=biomass / cfg.cages / cfg.cage_volume_m3))
+    validate_initial_conditions(replace(cfg, max_density_kg_m3=biomass / cfg.stocked_cages / cfg.cage_volume_m3))
 
 
 @pytest.mark.parametrize("changes,flag", [
-    ({"site_mab_kg": 105_000}, "mab_ok"),
-    ({"max_density_kg_m3": .22}, "density_ok"),
+    ({"site_mab_kg": 61_000}, "mab_ok"),  # 60 t stocked
+    ({"max_density_kg_m3": .25, "stocked_cages": 4}, "density_ok"),
 ])
 def test_runtime_constraints_and_continuation(changes, flag):
     cfg = replace(ModelConfig(), **changes)
@@ -187,3 +187,47 @@ def test_loader_duplicate_and_interpolation_flags(tmp_path):
     assert data.temperature_celsius.tolist() == [8, 10, 12]
     assert data.temperature_observed.tolist() == [True, False, True]
     assert data.is_fallow_clean.tolist() == [True, False, True]
+
+
+def test_average_treatments_match_treatment_averages_json():
+    import json
+    averages = json.loads((ROOT / "data/sites/treatment_averages.json").read_text(encoding="utf-8"))
+    cfg = ModelConfig()
+    assert cfg.partial_site_coverage == pytest.approx(averages["partial_site_coverage"], rel=1e-4)
+    for name in ("nonmedicinal_average", "national_average"):
+        a = averages[name]
+        assert getattr(cfg, f"fasting_days_{name}") == pytest.approx(a["fasting_days"], rel=1e-4)
+        assert getattr(cfg, f"delta_tgc_{name}") == pytest.approx(a["delta_tgc"], rel=1e-4)
+        assert getattr(cfg, f"mortality_daily_{name}") == pytest.approx(a["mortality_daily"], rel=1e-4)
+        assert getattr(cfg, f"{name}_freshwater_share") == pytest.approx(a["freshwater_share"], rel=1e-4)
+    assert cfg.national_average_coverage == pytest.approx(averages["national_average"]["coverage"], rel=1e-4)
+
+
+@pytest.mark.parametrize("method,expected", [
+    ("ikke-medikamentell", "nonmedicinal_average"), ("annen behandling", "nonmedicinal_average"),
+    ("badebehandling", "bath"), ("medikamentell", "other"), ("fôrbehandling", "feed"),
+])
+def test_method_rules(method, expected):
+    events = treatment_events(pd.Series({"intervention_count": 1, "intervention_methods": method,
+                                         "intervention_notes": "hele lokaliteten"}), ModelConfig())
+    assert events[0]["method"] == expected
+
+
+def test_padded_empty_method_has_no_effect():
+    cfg = ModelConfig()
+    row = {"intervention_methods": "termisk", "intervention_notes": "hele lokaliteten"}
+    one = treatment_events(pd.Series({**row, "intervention_count": 1}), cfg)
+    padded = treatment_events(pd.Series({**row, "intervention_count": 2}), cfg)
+    assert len(padded) == 2 and padded[1]["fasting_days"] == padded[1]["delta_tgc"] == 0
+    effects = [aggregate_treatment_effect(e, cfg) for e in (one, padded)]
+    for key in ("coverage", "fasting_days", "post_delta_tgc"):
+        assert effects[0][key] == effects[1][key]
+
+
+def test_national_average_treatment():
+    cfg = ModelConfig()
+    event, = treatment_events(pd.Series({"intervention_count": 1, "intervention_methods": "national_average",
+                                         "intervention_notes": "national_average"}), cfg)
+    assert event["method"] == event["mortality_category"] == "national_average"
+    assert event["coverage"] == cfg.national_average_coverage
+    assert event["fasting_days"] == cfg.fasting_days_national_average

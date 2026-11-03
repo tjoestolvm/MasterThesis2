@@ -39,10 +39,11 @@ def test_coverage_and_paired_max_without_cross_combining_severity():
     ('badebehandling', 'Azamethiphos | Deltamethrin', 1, ['medicinal']),
     ('badebehandling', 'Azamethiphos | Hydrogenperoksid', 1, ['unresolved']),
     ('badebehandling | badebehandling', 'Hydrogenperoksid | Deltamethrin', 2, ['unresolved','unresolved']),
-    ('fôrbehandling | badebehandling', 'Emamectin benzoat | Deltamethrin', 2, ['unresolved','unresolved']),
+    ('fôrbehandling | badebehandling', 'Emamectin benzoat | Deltamethrin', 2, ['feed','unresolved']),
     ('badebehandling', 'Annet virkestoff', 1, ['unresolved']),
     ('badebehandling', '', 1, ['unresolved']),
-    ('annen behandling', '', 1, ['unresolved']),
+    ('annen behandling', '', 1, ['nonmedicinal_average']),
+    ('', '', 1, ['unresolved']),
 ])
 def test_product_mapping_does_not_assume_positional_alignment(methods, products, count, categories):
     e = events(methods, products, count=count)
@@ -76,8 +77,8 @@ def test_end_week_deaths_feed_and_no_carryover_mortality():
 
 
 def test_pre_mortality_diagnostic_does_not_change_stopping_policy():
-    cfg = replace(ModelConfig(), initial_fish=100, initial_weight_g=1000, site_mab_kg=106.5,
-                  max_density_kg_m3=106.5/(8*60806), fasting_days_thermal=0)
+    cfg = replace(ModelConfig(), initial_fish=100, initial_weight_g=1000, site_mab_kg=106.5, stocked_cages=4,
+                  max_density_kg_m3=106.5/(4*60806), fasting_days_thermal=0)
     data = pd.DataFrame(dict(date=[pd.Timestamp('2020-01-06')], temperature_celsius=[10],
         intervention_count=[1], intervention_methods=['termisk'], intervention_notes=['hele lokaliteten']))
     row = run_simulation(data,cfg).iloc[0]
@@ -89,7 +90,8 @@ def test_historical_growth_unchanged_and_death_balance():
     root = Path(__file__).resolve().parents[1]
     data = load_site_data(root/'tests/fixtures/naveide/naveide_timeseries.csv',11611)
     no_mortality = replace(ModelConfig(), **{f'mortality_daily_{m}': 0 for m in
-                           ('thermal', 'mechanical', 'hydrogen_peroxide', 'freshwater', 'medicinal')})
+                           ('thermal', 'mechanical', 'hydrogen_peroxide', 'freshwater', 'medicinal',
+                            'nonmedicinal_average')})
     unresolved = 0
     for c in detect_cycles(data).query('complete_cycle').itertuples():
         active = data.loc[data.date.between(c.cycle_start, c.cycle_last_active_week)]
@@ -97,6 +99,6 @@ def test_historical_growth_unchanged_and_death_balance():
         control = run_simulation(active, no_mortality, stop_at_harvest=False, stop_at_constraint=False)
         np.testing.assert_array_equal(result.weight_end_g, control.weight_end_g)
         assert result.fish_end.iloc[-1] < control.fish_end.iloc[-1]
-        assert result.fish_end.iloc[-1] + result.baseline_deaths.sum() + result.treatment_deaths.sum() == pytest.approx(690000)
+        assert result.fish_end.iloc[-1] + result.baseline_deaths.sum() + result.treatment_deaths.sum() == pytest.approx(ModelConfig().initial_fish)
         unresolved += result.treatment_mortality_unresolved_event_count.sum()
     assert unresolved > 0

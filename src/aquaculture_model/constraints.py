@@ -17,7 +17,10 @@ def constraint_status(fish: float, weight_g: float, cfg: ModelConfig) -> dict:
     }
 
 def validate_initial_conditions(cfg: ModelConfig) -> None:
-    fish_per_cage = cfg.initial_fish / cfg.cages
+    """Check the stocked cages: fish per cage, density and site MAB."""
+    if not 1 <= cfg.stocked_cages <= cfg.cages:
+        raise ValueError("Stocked cages must be between one and the number of cages.")
+    fish_per_cage = cfg.initial_fish / cfg.stocked_cages
     if fish_per_cage > cfg.max_fish_per_cage:
         raise ValueError(
             f"Initial fish per cage ({fish_per_cage:,.0f}) exceeds "
@@ -25,7 +28,7 @@ def validate_initial_conditions(cfg: ModelConfig) -> None:
         )
 
     initial_biomass_kg = cfg.initial_fish * cfg.initial_weight_g / 1000.0
-    initial_density = initial_biomass_kg / cfg.cages / cfg.cage_volume_m3
+    initial_density = initial_biomass_kg / cfg.stocked_cages / cfg.cage_volume_m3
     if initial_density > cfg.max_density_kg_m3:
         raise ValueError("Initial cage density exceeds configured density limit.")
     if initial_biomass_kg > cfg.site_mab_kg:

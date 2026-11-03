@@ -16,10 +16,13 @@ from .metrics import annuity_factor, weekly_from_annual, discount, equivalent_an
 from .parameters import value
 
 CATEGORIES = ["feed", "smolts", "treatments", "harvest", "other_operating", "labour",
-              "infrastructure_capital", "infrastructure_operation", "licence", "transfer", "lice_prevention"]
-# Treatment cost per kg treated by method (Walde et al. 2023); unidentified methods as medicinal.
+              "infrastructure_capital", "infrastructure_operation", "licence", "well_boat", "lice_prevention"]
+# Treatment cost per kg treated by method (Walde et al. 2023) or average method; in-feed and
+# baths of unidentified product at the medicinal price.
 TREATMENT_PRICE = {"thermal": "thermal", "mechanical": "mechanical", "freshwater": "freshwater",
-                   "hydrogen_peroxide": "hydrogen_peroxide", "medicinal": "medicinal", "unresolved": "medicinal"}
+                   "hydrogen_peroxide": "hydrogen_peroxide", "medicinal": "medicinal", "feed": "medicinal",
+                   "unresolved": "medicinal", "nonmedicinal_average": "nonmedicinal_average",
+                   "national_average": "national_average"}
 # A technology also carries the per-cage components of its base technology.
 BASE = {"submerged": "conventional"}
 
@@ -41,12 +44,12 @@ def cage_components(params, technology):
 
 
 def annual_plant_costs(plant, params):
-    """Annual capital charge, maintenance and energy (full-year operation) for one unit's plant.
+    """Annual capital charge, maintenance and energy (full-year operation) for one cohort's plant.
 
-    Site components (feed barge, workboat) serve several units; one unit carries its share.
+    Site components (feed barge, workboat) serve several cohorts; one cohort carries its share.
     """
     r = value(params, "discount_rate_real_annual")
-    share = value(params, "site_cost_share_per_unit")
+    share = value(params, "site_cost_share_per_cohort")
     site_items = components(params, "site.")
     capital = share * sum(i * annuity_factor(r, n) for i, n in site_items.values())
     maintenance = share * (sum(i for i, _ in site_items.values())
@@ -63,11 +66,11 @@ def annual_plant_costs(plant, params):
 
 
 def annual_labour(plant, params):
-    """Technology-specific extra staffing for one unit: its share of the site's extra staff.
+    """Technology-specific extra staffing for one cohort: its share of the site's extra staff.
 
     Base staffing follows output instead (labour_round_tonnes_per_fte, see ledger).
     """
-    fte = value(params, "site_cost_share_per_unit") * sum(
+    fte = value(params, "site_cost_share_per_cohort") * sum(
         value(params, f"{t}.extra_fte_per_site") for t in {t for t, _ in plant})
     return fte * value(params, "labour_cost_nok_per_fte")
 
@@ -75,8 +78,8 @@ def annual_labour(plant, params):
 def stage_sites(rows, plant, production, cycle, nursery_fallow=0):
     """[(plant, occupied weeks, production weeks)] per site used by one cohort.
 
-    A staged cohort uses two units: the nursery from stocking through its own fallow
-    between batches (nursery_fallow weeks), and the grow-out cage from transfer through
+    A staged cohort uses two plants: the nursery from stocking through its own fallow
+    between batches (nursery_fallow weeks), and the grow-out cages from transfer through
     harvest and the site's fallow. Each is charged only while this cohort occupies it, so
     the nursery's idle time serves other cohorts. A single-stage cohort uses one unit for
     the whole cycle.
@@ -120,18 +123,17 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
     book.loc[weeks, "harvest"] = gutted * value(params, "harvest_cost_nok_per_kg_gutted")
     book.loc[weeks, "other_operating"] = gutted * (value(params, "other_operating_cost_nok_per_kg_gutted")
                                                    + value(params, "insurance_nok_per_kg_gutted"))
+    # Well-boat moves: the transfer from the nursery and the split into more cages.
+    book.loc[weeks, "well_boat"] = rows.moved_biomass_kg.to_numpy() * value(params, "well_boat_cost_nok_per_kg_moved")
     sites = stage_sites(rows, plant, production, cycle, value(params, "nursery_fallow_weeks"))
-    if len(sites) == 2:  # transfer by well-boat at the end of the last nursery week
-        nursery_weeks = len(sites[0][2])
-        moved_kg = float(rows.biomass_start_kg.iloc[nursery_weeks])
-        book.loc[nursery_weeks, "transfer"] = moved_kg * value(params, "transfer_cost_nok_per_kg_live")
     # Preventive lice measures (cleaner fish, lice skirts) per kg gutted, on the share of the cohort's
     # growth that takes place in units using them (open nets); closed units do not need them.
     uses = [max(value(params, f"{t}.uses_preventive_lice_measures") for t, _ in site_plant)
             for site_plant, _, _ in sites]
     if len(sites) == 2:
+        transferred = float(rows.loc[rows.stage.eq("nursery"), "moved_biomass_kg"].sum())
         harvested = float(rows.harvested_live_biomass_kg.sum())
-        gains = [moved_kg - float(rows.biomass_start_kg.iloc[0]), harvested - moved_kg]
+        gains = [transferred - float(rows.biomass_start_kg.iloc[0]), harvested - transferred]
         open_share = sum(u * g for u, g in zip(uses, gains)) / sum(gains)
     else:
         open_share = uses[0]

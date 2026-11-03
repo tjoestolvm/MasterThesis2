@@ -6,8 +6,8 @@ from .config import ModelConfig
 def recovery_loss_share(post_delta_tgc, cfg: ModelConfig) -> float:
     """Share of the week's growth lost by treated fish in the week after a treatment.
 
-    Walde et al. (2022) report the loss as a TGC reduction; relative to the reference
-    TGC (2.5) it is a share of growth: 0.415 / 2.5 = 17% for thermal treatment.
+    Walde et al. (2023, Table 2) report the loss as a TGC change; relative to their baseline
+    TGC (2.8) it is a share of growth: 0.956 / 2.8 = 34% for thermal treatment.
     """
     return min(1.0, max(0.0, -post_delta_tgc / cfg.tgc_base))
 
@@ -26,8 +26,8 @@ def weekly_growth_g(weight_g, temperature_c, cfg: ModelConfig,
     fasting_retention = max(0.0, 1.0 - fasting_days / 7.0)
     growth_retention = (1.0 - coverage) + coverage * fasting_retention
     if additional_fasting_days > 0:
-        # Extra operation fasting affects the whole cohort. Unknown daily
-        # treatment dates imply maximal overlap on the treated fraction.
+        # Fasting for an operation (splitting, transfer, harvest) affects the whole cohort.
+        # Unknown daily treatment dates imply maximal overlap on the treated fraction.
         h = additional_fasting_days
         growth_retention = ((1.0 - coverage) * max(0.0, 1.0 - h / 7.0)
                             + coverage * max(0.0, 1.0 - max(fasting_days, h) / 7.0))

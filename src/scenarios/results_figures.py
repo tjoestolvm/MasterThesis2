@@ -1,56 +1,94 @@
-"""Thesis figures across all complete cycles (Chapter 6 results); plotting only, no model logic."""
+"""Thesis figures across all complete cycles (Chapter 6 results); plotting only, no model logic.
+
+Strategies are compared with conventional production. The six alternatives are shown in three
+groups (figures.GROUPS); staged strategies with 2 kg transfer are drawn dashed or with open markers.
+"""
 import numpy as np
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-from .figures import STYLE, STRATEGIES, WIDTH, INK, MUTED, GRID
-
-ALTERNATIVES = ["submerged", "semi_closed", "semi_closed_to_open"]
+from .figures import STYLE, STRATEGIES, GROUPS, ALTERNATIVES, WIDTH, INK, MUTED, DASHED, line
 
 
-def _strip(ax, values, label_positions):
+def gaps(summary, value="lcop_nok_per_kg_gutted"):
+    """Per cycle (key): each alternative's value minus conventional."""
+    wide = summary.pivot_table(index="key", columns="scenario_id", values=value)
+    return wide[ALTERNATIVES].sub(wide["conventional"], axis=0)
+
+
+def _rows():
+    """y position of each alternative, with a gap between groups."""
+    y, rows = 0.0, {}
+    for ids in GROUPS.values():
+        for sid in ids:
+            rows[sid] = y
+            y += 1
+        y += .5
+    return rows
+
+
+def _dots(ax, x, y, sid, **kw):
+    """Cycle dots in the strategy's colour; open markers for dashed (2 kg) strategies."""
+    _, colour, dash = STRATEGIES[sid]
+    face = "none" if dash == DASHED else colour
+    ax.plot(x, y, "o", color=colour, mfc=face, ms=3.2, alpha=.75, mew=.8, **kw)
+
+
+def strip(ax, values, labels=True):
     """One dot per cycle per alternative, with the median as a black bar."""
-    for i, sid in enumerate(ALTERNATIVES):
+    rows = _rows()
+    for sid, y0 in rows.items():
         x = values[sid].dropna().to_numpy()
-        y = i + (np.arange(len(x)) % 7 - 3) * 0.05
-        ax.plot(x, y, "o", color=STRATEGIES[sid][1], ms=3.2, alpha=.75, mec="none")
-        ax.plot([np.median(x)] * 2, [i - .3, i + .3], color=INK, lw=1.4)
+        _dots(ax, x, y0 + (np.arange(len(x)) % 7 - 3) * 0.05, sid)
+        ax.plot([np.median(x)] * 2, [y0 - .3, y0 + .3], color=INK, lw=1.4)
     ax.axvline(0, color=MUTED, lw=.8, ls=":")
-    ax.set_yticks(range(len(ALTERNATIVES)))
-    if label_positions:
-        ax.set_yticklabels([STRATEGIES[s][0] for s in ALTERNATIVES])
-    ax.set_ylim(len(ALTERNATIVES) - .5, -.5)
+    ax.set_yticks(list(rows.values()))
+    ax.set_yticklabels([STRATEGIES[s][0] for s in rows] if labels else [])
+    ax.set_ylim(max(rows.values()) + .5, -.5)
+    ax.grid(axis="y", visible=False)
 
 
-def example_cycle(weekly, path, title=None):
-    """Temperature, mean weight and treatment weeks per strategy over one cycle."""
+def example_cycle(weekly, path):
+    """One cycle: temperature by depth, mean weight per group against conventional, treatment weeks."""
     with plt.rc_context(STYLE):
-        fig, axes = plt.subplots(3, 1, figsize=(WIDTH, 5.4), sharex=True,
-                                 gridspec_kw=dict(height_ratios=[1, 1, .7]))
-        rows = list(STRATEGIES)
-        for sid, (label, color, style) in STRATEGIES.items():
+        fig = plt.figure(figsize=(WIDTH, 6.2))
+        grid = fig.add_gridspec(3, 3, height_ratios=[1, 1.1, 1])
+        top = fig.add_subplot(grid[0, :])
+        weight = [fig.add_subplot(grid[1, i]) for i in range(3)]
+        bottom = fig.add_subplot(grid[2, :], sharex=top)
+        def series(sid):
             g = weekly[weekly.scenario_id.eq(sid)].sort_values("date")
-            d = pd.to_datetime(g.date)
-            axes[0].plot(d, g.temperature_c, color=color, ls=style, lw=1.3, label=label)
-            axes[1].plot(d, g.weight_end_g / 1000, color=color, ls=style, lw=1.3)
-            treated = g[g.treatment_count.gt(0)]
-            y = len(rows) - 1 - rows.index(sid)
-            axes[2].plot(pd.to_datetime(treated.date), [y] * len(treated), "|", color=color, ms=9, mew=1.6)
-        axes[0].set_ylabel("Temperature (°C)")
-        axes[1].set_ylabel("Mean weight (kg)")
-        axes[1].axhline(5, color=MUTED, lw=.8, ls=":")
-        axes[2].set_yticks(range(len(rows)), [STRATEGIES[s][0] for s in reversed(rows)])
-        axes[2].set_ylim(-.6, len(rows) - .4)
-        axes[2].grid(axis="y", visible=False)
-        axes[2].set_title("Weeks with treatment", loc="left", fontsize=8.5, color=INK)
-        axes[2].xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))
-        axes[2].xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
-        axes[0].legend(loc="upper center", bbox_to_anchor=(.5, 1.28), ncol=4)
-        if title:
-            fig.suptitle(title, y=1.04, fontsize=9)
-        fig.align_ylabels(axes)
+            return pd.to_datetime(g.date), g
+        for sid, name in (("conventional", "1–15 m"), ("submerged", "15–30 m"), ("semi_closed", "35 m intake")):
+            d, g = series(sid)
+            top.plot(d, g.temperature_c, **line(sid, label=name, lw=1.3, color=STRATEGIES[sid][1]))
+        top.set_ylabel("Temperature (°C)")
+        top.legend(loc="upper left", ncol=3)
+        for ax, (title, ids) in zip(weight, GROUPS.items()):
+            for sid in ["conventional", *ids]:
+                d, g = series(sid)
+                ax.plot(d, g.weight_end_g / 1000, **line(sid, lw=1.3))
+            ax.axhline(5, color=MUTED, lw=.8, ls=":")
+            ax.set_title(title, fontsize=8)
+            ax.legend(loc="upper left", fontsize=6.5)
+            ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7]))
+            ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %y"))
+        weight[0].set_ylabel("Mean weight (kg)")
+        rows = list(STRATEGIES)
+        for sid in rows:
+            d, g = series(sid)
+            treated = d[g.treatment_count.gt(0).to_numpy()]
+            bottom.plot(treated, [len(rows) - 1 - rows.index(sid)] * len(treated), "|",
+                        color=STRATEGIES[sid][1], ms=8, mew=1.5)
+        bottom.set_yticks(range(len(rows)), [STRATEGIES[s][0] for s in reversed(rows)])
+        bottom.set_ylim(-.6, len(rows) - .4)
+        bottom.grid(axis="y", visible=False)
+        bottom.set_title("Weeks with treatment", loc="left", fontsize=8.5, color=INK)
+        bottom.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))
+        bottom.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
+        plt.setp(top.get_xticklabels(), visible=False)
         fig.tight_layout()
         _save(fig, path)
 
@@ -58,63 +96,89 @@ def example_cycle(weekly, path, title=None):
 def biological_differences(summary, path):
     """Treatment weeks, days to harvest and mortality relative to conventional, one dot per cycle."""
     s = summary.assign(mortality=summary.background_deaths_percent + summary.treatment_deaths_percent)
-    panels = [("retained_treatment_weeks", "Treatment weeks"), ("days_to_final_harvest", "Days to harvest"),
+    panels = [("treatment_weeks", "Treatment weeks"), ("days_to_harvest", "Days to harvest"),
               ("mortality", "Mortality (%-points)")]
     with plt.rc_context(STYLE):
-        fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.4), sharey=True)
+        fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 3.0), sharey=True)
         for i, (ax, (column, label)) in enumerate(zip(axes, panels)):
-            wide = s.pivot_table(index="key", columns="scenario_id", values=column)
-            _strip(ax, wide[ALTERNATIVES].sub(wide["conventional_matched"], axis=0), i == 0)
+            strip(ax, gaps(s, column), labels=i == 0)
             ax.set_xlabel(label + "\nminus conventional")
         fig.tight_layout()
         _save(fig, path)
 
 
-def gap_against_burden(summary, path):
-    """Cost gap to conventional against the cycle's treatment burden under conventional production."""
-    lcop = summary.pivot_table(index="key", columns="scenario_id", values="lcop_nok_per_kg_gutted")
-    conv = summary[summary.scenario_id.eq("conventional_matched")].set_index("key")
-    burden = conv.retained_treatment_weeks / conv.days_to_final_harvest * 365
+def gap_by_cycle(summary, path):
+    """Cost gap to conventional, one dot per cycle."""
     with plt.rc_context(STYLE):
-        fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.5))
-        for ax, sid in zip(axes, ALTERNATIVES):
-            gap = lcop[sid] - lcop["conventional_matched"]
-            ax.plot(burden.loc[gap.index], gap, "o", color=STRATEGIES[sid][1], ms=3.2, alpha=.75, mec="none")
-            slope, intercept = np.polyfit(burden.loc[gap.index], gap, 1)
-            x = np.array([0, burden.max()])
-            ax.plot(x, intercept + slope * x, color=INK, lw=1)
+        fig, ax = plt.subplots(figsize=(WIDTH, 3.0))
+        strip(ax, gaps(summary))
+        ax.set_xlabel("Cost minus conventional (NOK per kg gutted)")
+        fig.tight_layout()
+        _save(fig, path)
+
+
+def treatment_burden(summary):
+    """Weeks with treatment per year of the conventional cycle, per cycle (key)."""
+    conv = summary[summary.scenario_id.eq("conventional")].set_index("key")
+    return conv.treatment_weeks / conv.days_to_harvest * 365
+
+
+def gap_against_burden(summary, path):
+    """Cost gap to conventional against the cycle's treatment burden, one panel per group."""
+    gap, burden = gaps(summary), treatment_burden(summary)
+    x = np.array([0, burden.max()])
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.7), sharey=True)
+        for ax, (title, ids) in zip(axes, GROUPS.items()):
+            for sid in ids:
+                _dots(ax, burden.loc[gap.index], gap[sid], sid, label=STRATEGIES[sid][0])
+                slope, intercept = np.polyfit(burden.loc[gap.index], gap[sid], 1)
+                ax.plot(x, intercept + slope * x, **line(sid, label=None, lw=1.2))
             ax.axhline(0, color=MUTED, lw=.8, ls=":")
-            ax.set_title(STRATEGIES[sid][0])
+            ax.set_title(title, fontsize=8)
             ax.set_xlabel("Treatment weeks per year\n(conventional)")
+            ax.legend(loc="upper right", fontsize=6.5)
         axes[0].set_ylabel("Cost minus conventional\n(NOK per kg gutted)")
         fig.tight_layout()
         _save(fig, path)
 
 
 def breakeven_against_sites(breakeven, national, path):
-    """Distribution of treatment burden at Norwegian sites with the submerged break-even burdens."""
-    sub = breakeven[breakeven.scenario_id.eq("submerged")].breakeven_weeks_per_year.dropna()
+    """Treatment burden at Norwegian sites, with each alternative's break-even burden across cycles.
+
+    A cycle without break-even within 30 weeks counts as above 30; a strategy whose median is
+    above 30 is marked as such.
+    """
+    rows = _rows()
     with plt.rc_context(STYLE):
-        fig, ax = plt.subplots(figsize=(WIDTH, 2.6))
-        ax.hist(national.clip(upper=30), bins=np.arange(0, 31, 1), color="#c9c7c0", edgecolor="white", lw=.5)
-        ax.axvspan(sub.quantile(.1), sub.quantile(.9), color=STRATEGIES["submerged"][1], alpha=.15, lw=0)
-        ax.axvline(sub.median(), color=STRATEGIES["submerged"][1], lw=1.6)
-        top = ax.get_ylim()[1]
-        ax.text(sub.median() + .3, top * .92, "Submerged break-even\n(median, 10th–90th percentile)",
-                color=STRATEGIES["submerged"][1], va="top", fontsize=7.5)
-        ax.text(29.7, top * .92, "Semi-closed and semi-closed → open:\nno break-even within 30 weeks",
-                color=MUTED, ha="right", va="top", fontsize=7.5)
-        ax.set_xlim(0, 30)
-        ax.set_xlabel("Treatment weeks per year (conventional site-years 2024–2025)")
-        ax.set_ylabel("Site-years")
+        fig, (top, bottom) = plt.subplots(2, 1, figsize=(WIDTH, 4.4), sharex=True,
+                                          gridspec_kw=dict(height_ratios=[1, 1.1]))
+        top.hist(national.clip(upper=30), bins=np.arange(0, 31, 1), color="#c9c7c0", edgecolor="white", lw=.5)
+        top.set_ylabel("Site-years")
+        top.set_title("Conventional site-years 2024–2025", loc="left", fontsize=8.5, color=INK)
+        for sid, y in rows.items():
+            b = breakeven.loc[breakeven.scenario_id.eq(sid), "breakeven_weeks_per_year"].fillna(np.inf)
+            lo, mid, hi = (b.quantile(q) for q in (.1, .5, .9))
+            colour = STRATEGIES[sid][1]
+            bottom.plot([min(lo, 30), min(hi, 30)], [y, y], color=colour, lw=4, alpha=.35, solid_capstyle="butt")
+            if np.isfinite(mid):
+                _dots(bottom, [mid], [y], sid)
+            else:
+                bottom.text(29.7, y, "median above 30", color=MUTED, ha="right", va="center", fontsize=7)
+        bottom.set_yticks(list(rows.values()), [STRATEGIES[s][0] for s in rows])
+        bottom.set_ylim(max(rows.values()) + .5, -.5)
+        bottom.grid(axis="y", visible=False)
+        bottom.set_title("Break-even burden across cycles (median, 10th–90th percentile)", loc="left",
+                         fontsize=8.5, color=INK)
+        bottom.set_xlim(0, 30)
+        bottom.set_xlabel("Treatment weeks per year")
         fig.tight_layout()
         _save(fig, path)
 
 
 def map_of_cycles(summary, positions, path):
     """Cycles by position, coloured by the submerged cost gap to conventional."""
-    lcop = summary.pivot_table(index="key", columns="scenario_id", values="lcop_nok_per_kg_gutted")
-    gap = (lcop["submerged"] - lcop["conventional_matched"]).rename("gap")
+    gap = gaps(summary)["submerged"].rename("gap")
     site = summary.drop_duplicates("key").set_index("key").locality_id
     d = pd.DataFrame({"gap": gap, "site": site}).join(positions, on="site").dropna()
     limit = float(np.ceil(d.gap.abs().max()))

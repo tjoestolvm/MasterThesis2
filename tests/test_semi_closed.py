@@ -18,8 +18,8 @@ def semi(**kwargs):
 def test_remove_all_eligible_effects_without_mutating_inputs():
     active,profile=fixture_data()
     before=active.copy(deep=True)
-    clean,audit=prepare(active,profile,semi(),ModelConfig())
-    assert audit.eligible.all() and not audit.retained.any()
+    clean,audit,exposure=prepare(active,profile,semi(),ModelConfig())
+    assert len(audit)==3 and not audit.retained.any() and exposure=={}
     assert clean.intervention_count.sum()==0
     r=run_simulation(clean,ModelConfig())
     assert r.treatment_deaths.sum()==0 and r.fasting_days.sum()==0
@@ -28,29 +28,26 @@ def test_remove_all_eligible_effects_without_mutating_inputs():
     pd.testing.assert_frame_equal(active,before)
 
 
-@pytest.mark.parametrize('method,note',[('termisk','AGD'),('ferskvannsbehandling','Omfang: hele lokaliteten | AGD')])
-def test_non_lice_treatment_retained(method,note):
+@pytest.mark.parametrize('method,note',[
+    ('ferskvannsbehandling','Omfang: deler av lokaliteten; Antall merder: 2'),
+    ('fôrbehandling','Omfang: deler av lokaliteten; Antall merder: 2'),
+    ('annen behandling','Omfang: deler av lokaliteten; Antall merder: 2'),
+    ('ikke-medikamentell','Omfang: deler av lokaliteten; Antall merder: 2'),
+    ('termisk','AGD'),('ferskvannsbehandling','Omfang: hele lokaliteten | AGD')])
+def test_every_treatment_week_removed(method,note):
+    # No treatments of any kind in a semi-closed unit, freshwater (AGD) and in-feed included.
     active,profile=fixture_data()
     active.loc[0,'intervention_methods']=method
     active.loc[0,'intervention_notes']=note
-    data,audit=prepare(active,profile,semi(),ModelConfig())
-    assert audit.retained.iloc[0] and data.intervention_count.iloc[0]==1
-
-
-@pytest.mark.parametrize('method',['ferskvannsbehandling','fôrbehandling','annen behandling','ikke-medikamentell'])
-def test_every_reported_lice_treatment_removed(method):
-    # The reports are measures against salmon lice, whatever the method.
-    active,profile=fixture_data()
-    active.loc[0,'intervention_methods']=method
-    active.loc[0,'intervention_notes']='Omfang: deler av lokaliteten; Antall merder: 2'
-    data,audit=prepare(active,profile,semi(),ModelConfig())
-    assert audit.eligible.iloc[0] and not audit.retained.iloc[0] and data.intervention_count.iloc[0]==0
+    data,audit,_=prepare(active,profile,semi(),ModelConfig())
+    assert not audit.retained.iloc[0] and data.intervention_count.iloc[0]==0
+    assert data.intervention_methods.iloc[0]==''
 
 
 def test_intake_is_single_depth_and_missing_day_rejected():
     active,profile=fixture_data()
     profile.loc[profile.depth.eq(2),'meanTemp']=12
-    data,_=prepare(active,profile,semi(depth_min_m=2),ModelConfig())
+    data,_,_=prepare(active,profile,semi(depth_min_m=2),ModelConfig())
     assert (data.temperature_celsius==12).all()
     with pytest.raises(ValueError,match='Incomplete'):
         prepare(active,profile[~profile.date.isin(profile.date.unique()[-3:])],semi(depth_min_m=2),ModelConfig())
@@ -63,9 +60,9 @@ def test_only_declared_capacity_changes_and_mab_still_applies():
     assert base.max_density_kg_m3==25
     # Hold MAB high only to isolate per-cage density in this constraint test.
     cfg=replace(cfg,site_mab_kg=1e9)
-    status=constraint_status(8*60000*45/5,5000,cfg)
+    status=constraint_status(cfg.cages*60000*45/5,5000,cfg)
     assert status['density_ok']
-    assert not constraint_status(8*60000*45/5+1,5000,cfg)['density_ok']
+    assert not constraint_status(cfg.cages*60000*45/5+1,5000,cfg)['density_ok']
     assert not constraint_status(700000,5000,semi().model_config(base))['mab_ok']
 
 

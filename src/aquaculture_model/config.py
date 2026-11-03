@@ -6,20 +6,33 @@ from dataclasses import dataclass
 class ModelConfig:
     constraint_tolerance: float = 1e-9
 
-    # Site / production setup
+    # Production setup: one cohort of 400,000 smolts in 2 cage positions of 200,000 fish
+    # (akvakulturdriftsforskriften § 47a), split into 4 positions at 3 kg. Strategies override
+    # the unit (semi-closed: one unit of 400,000 fish, no split).
     locality_id: int = 11611
-    cages: int = 8
-    # Cages at the site, the denominator for reported 'k cages' treatment coverage; independent of the
-    # number of units modelled (one unit of 200,000 fish per strategy, akvakulturdriftsforskriften § 47a).
+    cages: int = 4
+    stocked_cages: int = 2
+    # Positions at the site (NYTEK), the denominator for reported 'k cages' treatment coverage;
+    # independent of the number of positions the cohort uses. Each run sets the site's own count.
     site_cages: int = 8
     cage_volume_m3: float = 60_806.0
     max_fish_per_cage: int = 200_000
     max_density_kg_m3: float = 25.0
     site_mab_kg: float = 3_120_000.0
 
+    # Splitting: the first week the mean weight is at least split_weight_g, moved to a crowding
+    # treatment (thermal, mechanical, freshwater) within the next split_window_weeks weeks.
+    # All fish fast split_fasting_days (median fasting before sorting and treatment,
+    # Brønnbåtveilederen section 3.6); no added mortality (no source gives a number).
+    split_weight_g: float = 3_000.0
+    split_window_weeks: int = 2
+    split_fasting_days: float = 4.0
+
     # Stocking / harvest
     initial_weight_g: float = 150.0
-    initial_fish: int = 690_000
+    initial_fish: int = 400_000
+    # 5.0 kg live = 4.69 kg round weight; mean harvest weight 4.60-4.94 kg round in 2021-2025
+    # (Fiskeridirektoratet biomass statistics, harvested kg / harvested fish, own calculation).
     harvest_weight_g: float = 5_000.0
 
     # Fasting before the whole-cohort harvest, shared across technologies.
@@ -51,24 +64,27 @@ class ModelConfig:
     # transfer and towards harvest (Bang Jensen et al. 2020; Oliveira et al. 2021).
 
     # Days without feed before a treatment: Walde et al. (2023, Table 2), 5 days for every
-    # method (mean 5.6 in their data).
+    # method (mean 5.6 in their data). In-feed treatments: none.
     fasting_days_thermal: float = 5.0
     fasting_days_mechanical: float = 5.0
     fasting_days_freshwater: float = 5.0
     fasting_days_bath: float = 5.0
+    fasting_days_feed: float = 0.0
 
     # Change in TGC in the seven days after treatment, measured against the growth rate before
     # fasting: Walde et al. (2023, Table 2). Baths take the value of their product; a bath whose
-    # product cannot be identified takes the smaller (medicinal) value.
+    # product cannot be identified takes the smaller (medicinal) value. In-feed: none.
     delta_tgc_thermal: float = -0.95581
     delta_tgc_mechanical: float = -0.92332
     delta_tgc_freshwater: float = -0.88385
     delta_tgc_hydrogen_peroxide: float = -0.56656
     delta_tgc_medicinal: float = -0.36908
     delta_tgc_bath: float = -0.36908
+    delta_tgc_feed: float = 0.0
 
-    # Unknown "parts of site" treatment coverage.
-    partial_site_coverage: float = 0.50
+    # Treated share when only "parts of the site" were treated and no cage count is given
+    # (before 2024): mean share of positions treated in such records in 2024-25.
+    partial_site_coverage: float = 0.30437
 
     # When several treatment records occur in one week and cage overlap is
     # unknown, use the largest covered fraction and the strongest penalty.
@@ -83,11 +99,34 @@ class ModelConfig:
     mortality_daily_hydrogen_peroxide: float = 0.000727
     mortality_daily_freshwater: float = 0.0000905
     mortality_daily_medicinal: float = 0.0000105
+    mortality_daily_feed: float = 0.0
+
+    # Average treatments from the 2024-25 records (build_site_inputs.treatment_averages, written to
+    # data/sites/treatment_averages.json; a test keeps these equal). Effects are record-weighted
+    # means of the method effects above.
+    # Non-medicinal treatment of unknown method ('ikke-medikamentell' before 2024, 'annen
+    # behandling'): mechanical 44%, thermal 41%, freshwater 15% of known non-medicinal records.
+    fasting_days_nonmedicinal_average: float = 5.0
+    delta_tgc_nonmedicinal_average: float = -0.93061
+    mortality_daily_nonmedicinal_average: float = 0.00061042
+    nonmedicinal_average_freshwater_share: float = 0.15213
+    # Average reported treatment of any kind, weighted by coverage, for the break-even schedules.
+    fasting_days_national_average: float = 4.28294
+    delta_tgc_national_average: float = -0.76889
+    mortality_daily_national_average: float = 0.00049814
+    national_average_coverage: float = 0.46715
+    national_average_freshwater_share: float = 0.12988
 
 
+# Substring of the reported method -> (method, fasting attribute, TGC-change attribute).
+# Checked in order: 'ikke-medikamentell' must come before any rule it contains.
 METHOD_RULES = {
+    "ikke-medikamentell": ("nonmedicinal_average", "fasting_days_nonmedicinal_average", "delta_tgc_nonmedicinal_average"),
+    "annen behandling": ("nonmedicinal_average", "fasting_days_nonmedicinal_average", "delta_tgc_nonmedicinal_average"),
     "termisk": ("thermal", "fasting_days_thermal", "delta_tgc_thermal"),
     "mekanisk": ("mechanical", "fasting_days_mechanical", "delta_tgc_mechanical"),
     "ferskvann": ("freshwater", "fasting_days_freshwater", "delta_tgc_freshwater"),
     "badebehandling": ("bath", "fasting_days_bath", "delta_tgc_bath"),
+    "fôrbehandling": ("feed", "fasting_days_feed", "delta_tgc_feed"),
+    "national_average": ("national_average", "fasting_days_national_average", "delta_tgc_national_average"),
 }

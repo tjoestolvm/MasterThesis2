@@ -9,15 +9,16 @@ COLUMNS = [
     "scenario_id", "technology", "stage", "week_index", "date", "state_date", "beyond_observed_fallow",
     "smolts_stocked", "fish_start", "weight_start_g", "weight_end_g", "biomass_start_kg",
     "feed_kg", "baseline_deaths", "treatment_deaths", "mortality_biomass_kg",
-    "treatment_count", "treatment_methods", "treatment_categories", "treatment_coverage", "treated_cages", "treated_biomass_kg",
-    "harvested_fish", "harvested_live_biomass_kg",
+    "treatment_count", "treatment_methods", "treatment_categories", "treatment_coverage", "treated_biomass_kg",
+    "moved_biomass_kg", "harvested_fish", "harvested_live_biomass_kg",
     "medicinal_treatment", "nonmedicinal_treatment", "adult_female_lice_proxy",
 ]
 # Treatment categories from the biology's mortality classification (§ 12 of the
 # production-area regulation distinguishes medicinal from physical treatments).
-# Unresolved methods count as medicinal: the conservative reading.
-MEDICINAL = {"medicinal", "hydrogen_peroxide", "unresolved"}
-NONMEDICINAL = {"mechanical", "thermal", "freshwater"}
+# Unresolved methods count as medicinal: the conservative reading. The synthetic
+# national average (break-even schedules) is a mix and counts as neither.
+MEDICINAL = {"medicinal", "hydrogen_peroxide", "feed", "unresolved"}
+NONMEDICINAL = {"mechanical", "thermal", "freshwater", "nonmedicinal_average"}
 
 
 def _flag(categories, kinds):
@@ -30,25 +31,18 @@ def _lice_factor(technology, share):
     return {"conventional": 1.0, "submerged": share, "semi_closed": 0.0}[technology]
 
 
-def _stage_cages(strategy, cfg):
-    if strategy.technology == "staged":
-        return {stage: c.cages for stage, c in strategy.stage_configs(cfg).items()}
-    return {"full_cycle": strategy.model_config(cfg).cages}
-
-
-def economic_input(weekly, summary, strategies, cfg, site_lice=None):
+def economic_input(weekly, summary, strategies, site_lice=None):
     """Extract the quantities that costs and revenues scale with.
 
-    Treated cages and treated biomass = weekly site coverage (the max-overlap
-    rule used by the biology) x the active stage's cage count or start-of-week
-    biomass. A week with treatments counts as one treatment of those cages.
-    Smolts are stocked once, in each scenario's first week. Stage is
+    Treated biomass = weekly site coverage (the max-overlap rule used by the
+    biology) x start-of-week biomass. Moved biomass is the live weight moved by
+    well-boat (transfer, split). Smolts are stocked once, in each scenario's
+    first week. Stage is
     'full_cycle' for single-stage strategies. `site_lice` (observed adult female
     lice per fish, indexed by week date) gives the lice proxy for observed weeks;
     extension weeks have none.
     """
     technology = {s.scenario_id: s.technology for s in strategies}
-    cages = {s.scenario_id: _stage_cages(s, cfg) for s in strategies}
     initial = summary.set_index("scenario_id")["initial_fish"]
     shares = summary.set_index("scenario_id").get("retained_lice_share")
     by_id = {s.scenario_id: s for s in strategies}
@@ -70,8 +64,8 @@ def economic_input(weekly, summary, strategies, cfg, site_lice=None):
             "mortality_biomass_kg": g.mortality_biomass_kg,
             "treatment_count": g.treatment_count, "treatment_methods": g.treatment_methods.fillna(""),
             "treatment_coverage": g.treatment_coverage,
-            "treated_cages": g.treatment_coverage * stage.map(cages[scenario_id]),
             "treated_biomass_kg": g.treatment_coverage * g.biomass_start_kg,
+            "moved_biomass_kg": g.moved_biomass_kg,
             "harvested_fish": g.harvested_fish, "harvested_live_biomass_kg": g.harvested_biomass_kg,
         })
         out.loc[0, "smolts_stocked"] = float(initial[scenario_id])

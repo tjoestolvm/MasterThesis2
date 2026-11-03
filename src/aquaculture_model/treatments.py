@@ -6,6 +6,10 @@ import numpy as np
 import pandas as pd
 from .config import ModelConfig, METHOD_RULES
 
+# Method and note of a synthetic average treatment (break-even schedules): the effects and
+# coverage of the average reported treatment in 2024-25.
+NATIONAL_AVERAGE = "national_average"
+
 def _split_pipe(value: object) -> list[str]:
     if value is None or (isinstance(value, float) and np.isnan(value)):
         return []
@@ -21,12 +25,14 @@ def _method_rule(method_text: str, cfg: ModelConfig) -> dict:
                 "fasting_days": float(getattr(cfg, fast_attr)),
                 "delta_tgc": float(getattr(cfg, delta_attr)),
             }
-    # Unknown method: keep record, but impose no biological effect in v0.1.
+    # Missing or unrecognised method: keep the record, impose no biological effect.
     return {"method": "other", "fasting_days": 0.0, "delta_tgc": 0.0}
 
 
 def _coverage_from_note(note: str, cfg: ModelConfig) -> float:
     low = note.lower()
+    if low.strip() == NATIONAL_AVERAGE:
+        return cfg.national_average_coverage
     if "hele lokaliteten" in low:
         return 1.0
 
@@ -52,7 +58,8 @@ def treatment_events(row: pd.Series, cfg: ModelConfig) -> list[dict]:
     if n == 0:
         return []
 
-    # Extend shorter fields rather than discarding reported interventions.
+    # Extend shorter fields rather than discarding reported interventions; a padded
+    # record has no method and so no biological effect.
     methods = methods + [""] * (n - len(methods))
     notes = notes + [""] * (n - len(notes))
 
@@ -108,9 +115,8 @@ def aggregate_treatment_effect(events: Iterable[dict], cfg: ModelConfig) -> dict
     """
     Collapse possibly overlapping events to a site-level weekly effect.
 
-    v0.1 uses the 'max' policy because records do not always reveal whether
-    two treatments in the same week concern the same cages. This avoids
-    double-counting. An upper-bound/disjoint policy can be added later.
+    The 'max' policy is used because records do not always reveal whether two
+    treatments in the same week concern the same cages. This avoids double-counting.
     """
     events = list(events)
     if not events:
@@ -122,7 +128,7 @@ def aggregate_treatment_effect(events: Iterable[dict], cfg: ModelConfig) -> dict
         }
 
     if cfg.overlap_policy != "max":
-        raise NotImplementedError("Only overlap_policy='max' is implemented in v0.1")
+        raise NotImplementedError("Only overlap_policy='max' is implemented")
 
     coverage = max(e["coverage"] for e in events)
     fasting_days = max(e["fasting_days"] for e in events)

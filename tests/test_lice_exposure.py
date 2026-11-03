@@ -82,7 +82,7 @@ def test_ratio_uses_observed_period_not_extension_weeks():
     profile = pd.concat([profile, late])
     profile["meanTemp"] = 8.0
     dates = pd.date_range("2023-01-02", periods=3, freq="7D")
-    # One eligible mechanical treatment so the audit records the ratio actually used.
+    # One mechanical treatment week, as in a real cycle.
     active = pd.DataFrame(dict(date=dates, temperature_celsius=8.0, intervention_count=[1, 0, 0],
                                intervention_methods=["mekanisk behandling", "", ""],
                                intervention_notes=["Omfang: hele lokaliteten", "", ""],
@@ -90,9 +90,9 @@ def test_ratio_uses_observed_period_not_extension_weeks():
                                beyond_observed_fallow=[False, False, True]))
     strategy = StrategyConfig("s", "submerged", 15, 19, lice_exposure_power=0.5)
     from aquaculture_model import ModelConfig
-    _, audit = prepare(active, profile, strategy, ModelConfig())
+    _, _, exposure = prepare(active, profile, strategy, ModelConfig())
     expected, _ = lice_exposure_ratio(profile, dates[:2], (15, 19), (1, 15))
     inflated, _ = lice_exposure_ratio(profile, dates, (15, 19), (1, 15))
     assert expected < inflated  # including the extension week would change R
-    assert audit.lice_exposure_ratio.iloc[0] == pytest.approx(expected)
-    assert audit.lice_profile_weeks.iloc[0] == 2
+    assert exposure["lice_exposure_ratio"] == pytest.approx(expected)
+    assert exposure["lice_profile_weeks"] == 2
