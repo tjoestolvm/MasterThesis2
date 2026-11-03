@@ -13,7 +13,7 @@ from collections import Counter
 import numpy as np
 import pandas as pd
 from aquaculture_model.treatments import treatment_events, keep_records
-from .conventional import with_temperature
+from .base import with_temperature
 
 # Average methods and the config field holding their freshwater share.
 AVERAGE_METHODS = {"nonmedicinal_average": "nonmedicinal_average_freshwater_share",
@@ -44,13 +44,13 @@ def lice_exposure_ratio(profile, dates, band, reference):
     return float(fish[used].sum() / ref[used].sum()), int(used.sum())
 
 
-def keep_lice_episode(number, share):
+def keep_week(number, share):
     """Spread kept weeks evenly: of the first n weeks, round(n x share) are kept."""
     return math.floor(number * share + 0.5) > math.floor((number - 1) * share + 0.5)
 
 
 def prepare(active, profile, strategy, cfg):
-    """Temperatures at the cage depth and the kept treatment weeks: (data, audit, lice exposure)."""
+    """Temperatures at the cage depth and the kept treatment records: (data, lice exposure)."""
     data = with_temperature(active, profile, strategy)
     # Exposure over the observed active period: the weeks the treatment records come from.
     observed = data.loc[~data["beyond_observed_fallow"].astype(bool), "date"]
@@ -58,7 +58,7 @@ def prepare(active, profile, strategy, cfg):
         profile, observed, (strategy.depth_min_m, strategy.depth_max_m),
         (strategy.lice_reference_depth_min_m, strategy.lice_reference_depth_max_m))
     share = ratio ** strategy.lice_exposure_power
-    numbers, audit = Counter(), []
+    numbers = Counter()
     for index, row in data.iterrows():
         events = treatment_events(row, cfg)
         methods = [e["method"] for e in events]
@@ -67,16 +67,14 @@ def prepare(active, profile, strategy, cfg):
         # Weeks are spread evenly within each class: weeks with an average method, other weeks.
         kind = next((m for m in methods if m in AVERAGE_METHODS), "known")
         numbers[kind] += 1
-        outcome = "kept" if keep_lice_episode(numbers[kind], share) else "removed"
+        outcome = "kept" if keep_week(numbers[kind], share) else "removed"
         if outcome == "removed" and kind in AVERAGE_METHODS:
             numbers[kind + " as freshwater"] += 1
-            if keep_lice_episode(numbers[kind + " as freshwater"], getattr(cfg, AVERAGE_METHODS[kind])):
+            if keep_week(numbers[kind + " as freshwater"], getattr(cfg, AVERAGE_METHODS[kind])):
                 outcome = "kept as freshwater"
         if outcome != "kept":
             # Drop the week's records except freshwater (and the average itself, if kept as freshwater).
             stays = {"freshwater", kind} if outcome == "kept as freshwater" else {"freshwater"}
             keep_records(data, index, [FRESHWATER if m in stays else None for m in methods])
-        audit.append(dict(date=row.date, week_class=kind, outcome=outcome, retained=outcome == "kept",
-                          source_methods=row.get("intervention_methods", "")))
     exposure = dict(lice_exposure_ratio=ratio, retained_lice_share=share, lice_profile_weeks=weeks_used)
-    return data, pd.DataFrame(audit), exposure
+    return data, exposure

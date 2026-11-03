@@ -19,7 +19,8 @@ class ModelConfig:
     site_mab_kg: float = 3_120_000.0
 
     # Splitting: the first week the mean weight is at least split_weight_g, moved to a crowding
-    # treatment (thermal, mechanical, freshwater) within the next split_window_weeks weeks.
+    # treatment (thermal, mechanical, freshwater, or an average non-medicinal or national treatment)
+    # within the next split_window_weeks weeks.
     # All fish fast split_fasting_days (median fasting before sorting and treatment,
     # Brønnbåtveilederen section 3.6); no added mortality (no source gives a number).
     split_weight_g: float = 3_000.0
@@ -51,11 +52,11 @@ class ModelConfig:
 
     # Background mortality: mean mortality in months without non-medicinal lice treatments,
     # 4.48 dead per 1,000 fish per month (Oliveira et al. 2021, Table 1; months above 2% excluded),
-    # compounded over the 78-week reference period (546 days = 17.9 months): 7.7%.
+    # compounded over the 78-week reference period (546 days = 17.9 months): 7.7%. Constant weekly
+    # risk, as the baseline in Walde et al. (2023); real mortality is higher after sea transfer and
+    # towards harvest (Bang Jensen et al. 2020; Oliveira et al. 2021).
     baseline_cycle_mortality: float = 1 - (1 - 0.00448) ** (78 * 7 / (365.25 / 12))
     mortality_reference_weeks: int = 78
-    # Constant weekly risk, as the baseline in Walde et al. (2023); real mortality is higher after sea
-    # transfer and towards harvest (Bang Jensen et al. 2020; Oliveira et al. 2021).
 
     # Days without feed before a treatment: Walde et al. (2023, Table 2), 5 days for every
     # method (mean 5.6 in their data). In-feed treatments: none.
@@ -82,7 +83,8 @@ class ModelConfig:
 
     # Walde et al. (2023), Table 2, doi:10.1016/j.prevetmed.2023.106062.
     # Listed daily excess rates used as fixed scenario coefficients, not claimed
-    # to be observed means/medians. Seven-day losses are applied once per event.
+    # to be observed means/medians. The seven-day loss is applied once, in the treatment week; with
+    # several records in a week, the largest loss.
     treatment_mortality_days: float = 7.0
     mortality_daily_thermal: float = 0.000766
     mortality_daily_mechanical: float = 0.000646

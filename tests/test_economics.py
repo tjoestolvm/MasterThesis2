@@ -2,6 +2,7 @@
 
 All numbers here are synthetic test values, not proposed parameters.
 """
+from pathlib import Path
 import json
 import math
 import pandas as pd
@@ -9,6 +10,10 @@ import pytest
 from economics.parameters import load_parameters, value, Parameter
 from economics.metrics import annuity_factor, weekly_from_annual, discount, equivalent_annual, weekly_rate
 from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_labour, CATEGORIES
+from economics.sensitivity import load_cases, apply_case, run_cases
+from economics.regulation import unntak_eligibility
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def p(value, status="assumption"):
@@ -161,15 +166,13 @@ def test_unharvested_scenario_has_no_cost_per_kg(tmp_path):
 
 
 def test_project_parameter_files_are_valid():
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1] / "config/economics"
+    root = ROOT / "config/economics"
     params = load_parameters(root / "shared.json", root / "technologies.json", root / "production_areas.json")
     for name, param in params.items():
         assert param.status == "missing" or param.source.strip(), name
 
 
 def test_sensitivity_cases_override_one_thing_at_a_time(tmp_path):
-    from economics.sensitivity import load_cases, apply_case, run_cases
     params = write_params(tmp_path)
     (tmp_path / "s.json").write_text(json.dumps({"cases": [
         {"id": "r", "label": "rate", "parameters": {"discount_rate_real_annual": .1}},
@@ -188,7 +191,8 @@ def test_sensitivity_cases_override_one_thing_at_a_time(tmp_path):
     data = rows(treated_kg=200_000).assign(scenario_id="a")
     out = run_cases(data, {"a": [("conventional", 2)]}, params, cases, 3).set_index("case_id")
     # The red-area cut is a production-area parameter: only the qualifying closed unit uses it.
-    charged = {**write_params(tmp_path, r=.05), **{k: params[k] for k in ("fallow_weeks", "red_area_capacity_cut_share.po3")}}
+    area = {k: params[k] for k in ("fallow_weeks", "red_area_capacity_cut_share.po3")}
+    charged = {**write_params(tmp_path, r=.05), **area}
     closed = run_cases(data, {"a": [("semi_closed", 1)]}, charged, cases, 3).set_index("case_id")
     open_ = run_cases(data, {"a": [("conventional", 2)]}, charged, cases, 3).set_index("case_id")
     assert closed.loc["base", "lcop_licence"] > 0
@@ -236,7 +240,8 @@ def test_staged_cohort_charges_each_site_only_while_occupied(tmp_path):
 
 def test_lice_prevention_charged_on_growth_in_open_nets(tmp_path):
     params = write_params(tmp_path)
-    params["preventive_lice_cost_nok_per_kg_gutted"] = Parameter("preventive_lice_cost_nok_per_kg_gutted", 1, "NOK/kg", "test", "data")
+    name = "preventive_lice_cost_nok_per_kg_gutted"
+    params[name] = Parameter(name, 1, "NOK/kg", "test", "data")
     # 1,000 t live harvested x 0.8 yield = 800 t gutted.
     assert ledger(rows(), [("conventional", 2)], params, 0).lice_prevention.sum() == pytest.approx(800_000)
     assert ledger(rows(), [("submerged", 2)], params, 0).lice_prevention.sum() == pytest.approx(800_000)
@@ -265,7 +270,6 @@ def test_red_area_capacity_is_free_only_in_qualifying_units(tmp_path):
 
 
 def test_unntak_criteria():
-    from economics.regulation import unntak_eligibility
     dates = pd.date_range("2023-03-27", periods=12, freq="7D")  # ISO weeks 13-24
     base = pd.DataFrame(dict(date=dates, medicinal_treatment=0.0, nonmedicinal_treatment=0.0,
                              adult_female_lice_proxy=0.05))
@@ -280,8 +284,19 @@ def test_unntak_criteria():
     assert unntak_eligibility(winter)["unntak_lice_ok"]  # only weeks 13-39 count
 
 
+def test_consecutive_lice_counts_do_not_run_across_years():
+    # Weeks 37-39 of 2023 and week 13 of 2024 above 0.10: not four consecutive counts.
+    dates = pd.to_datetime(["2023-09-11", "2023-09-18", "2023-09-25", "2024-03-25", "2024-04-01"])
+    rows = pd.DataFrame(dict(date=dates, medicinal_treatment=0.0, nonmedicinal_treatment=0.0,
+                             adult_female_lice_proxy=[0.12, 0.12, 0.12, 0.12, 0.05]))
+    assert dates.isocalendar().week.tolist() == [37, 38, 39, 13, 14]
+    assert unntak_eligibility(rows)["unntak_lice_ok"]
+    within_one_year = rows.assign(date=pd.date_range("2024-03-25", periods=5, freq="7D"),
+                                  adult_female_lice_proxy=[0.05, 0.12, 0.12, 0.12, 0.12])
+    assert not unntak_eligibility(within_one_year)["unntak_lice_ok"]
+
+
 def test_units_case_applies_to_every_plant_of_the_technology(tmp_path):
-    from economics.sensitivity import run_cases
     params = write_params(tmp_path)
     params["site_cost_share_per_cohort"] = Parameter("site_cost_share_per_cohort", 0, "share", "test", "assumption")
     params["fallow_weeks"] = Parameter("fallow_weeks", 4, "weeks", "test", "data")
@@ -299,12 +314,10 @@ def test_units_case_applies_to_every_plant_of_the_technology(tmp_path):
 
 
 def test_average_treatment_prices_match_treatment_averages_json():
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1]
-    params = load_parameters(root / "config/economics/shared.json")
-    averages = json.loads((root / "data/sites/treatment_averages.json").read_text(encoding="utf-8"))
+    params = load_parameters(ROOT / "config/economics/shared.json")
+    averages = json.loads((ROOT / "data/sites/treatment_averages.json").read_text(encoding="utf-8"))
     price = lambda method: params[f"treatment_cost_nok_per_kg_treated.{method}"].value
     def weighted(weights):
         return sum(w * price("medicinal" if m == "feed" else m) for m, w in weights.items())
-    assert price("nonmedicinal_average") == pytest.approx(weighted(averages["nonmedicinal_average"]["weights"]), abs=.001)
-    assert price("national_average") == pytest.approx(weighted(averages["national_average"]["weights"]), abs=.001)
+    for name in ("nonmedicinal_average", "national_average"):
+        assert price(name) == pytest.approx(weighted(averages[name]["weights"]), abs=.001)

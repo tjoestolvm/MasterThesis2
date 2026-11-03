@@ -97,7 +97,8 @@ def test_initial_constraint_equality_allowed():
 def test_feed_uses_start_fish_and_fcr():
     cfg = ModelConfig()
     result, _ = run_cohort(weekly([False] * 4), cfg)
-    np.testing.assert_allclose(result.feed_kg, result.fish_start * (result.weight_end_g - result.weight_start_g) / 1000 * cfg.fcr)
+    growth_kg = result.fish_start * (result.weight_end_g - result.weight_start_g) / 1000
+    np.testing.assert_allclose(result.feed_kg, growth_kg * cfg.fcr)
 
 
 def test_cycle_detection_censoring_and_unknowns():

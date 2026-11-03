@@ -97,7 +97,7 @@ def costs(rows, strategy, cfg, params, po):
 def simulate(inputs, params, po, schedule=None):
     """Biology and costs per strategy for one cycle, with the treatment records set by `schedule`."""
     cfg, strategies, site, profile, cycle_id = inputs
-    summary, weekly, _, _ = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
+    summary, weekly = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
                                     max_extension_weeks=MAX_EXTENSION_WEEKS, schedule=schedule)
     rows = economic_input(weekly, summary, strategies)
     status = summary.set_index("scenario_id").policy_status
@@ -111,7 +111,7 @@ def run_cycle(row):
     """Biology, economics and sensitivity cases for one cycle; returns (summary, sensitivity) frames."""
     row = pd.Series(row)
     cfg, strategies, site, profile, cycle_id = model_inputs(row)
-    summary, weekly, _, _ = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
+    summary, weekly = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
                                     max_extension_weeks=MAX_EXTENSION_WEEKS)
     table = comparison_table(weekly, summary).set_index("scenario_id")
     lice = pd.to_numeric(site.set_index("date")["adult_female_lice"], errors="coerce")
@@ -149,8 +149,9 @@ def main(workers, limit=None):
                 summaries.append(out)
                 sensitivities.append(sens)
                 if not out.policy_status.eq("harvested").all():
+                    failed = out.loc[out.policy_status.ne("harvested")]
                     excluded.append(dict(key=row.key, reason="not every strategy reached harvest: " + ", ".join(
-                        out.loc[out.policy_status.ne("harvested"), "scenario_id"])))
+                        f"{f.scenario_id} ({f.policy_status})" for f in failed.itertuples())))
             except Exception as exc:  # recorded, not fatal: the cycle is reported as excluded
                 excluded.append(dict(key=row.key, reason=f"{type(exc).__name__}: {exc}"))
             print(f"{i}/{len(cycles)} {row.key}", flush=True)

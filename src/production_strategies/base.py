@@ -64,3 +64,11 @@ def weekly_depth_temperature(profile, dates, low, high):
         start = dates[np.argmax(missing > MAX_MISSING_DAYS)]
         raise ValueError(f"Incomplete temperature profile for week {start:%Y-%m-%d}, band {low}-{high} m")
     return pd.Series(np.nanmean(weeks, axis=1), index=dates, name="temperature_celsius")
+
+
+def with_temperature(active, profile, strategy):
+    """The weekly records with the temperature of the strategy's depth band."""
+    data = active.copy()
+    data["temperature_celsius"] = weekly_depth_temperature(
+        profile, data.date, strategy.depth_min_m, strategy.depth_max_m).to_numpy()
+    return data

@@ -44,8 +44,8 @@ def strip(ax, values, labels=True):
         _dots(ax, x, y0 + (np.arange(len(x)) % 7 - 3) * 0.05, sid)
         ax.plot([np.median(x)] * 2, [y0 - .3, y0 + .3], color=INK, lw=1.4)
     ax.axvline(0, color=MUTED, lw=.8, ls=":")
-    ax.set_yticks(list(rows.values()))
-    ax.set_yticklabels([STRATEGIES[s][0] for s in rows] if labels else [])
+    ax.set_yticks(list(rows.values()), [STRATEGIES[s][0] for s in rows])
+    ax.tick_params(axis="y", labelleft=labels)
     ax.set_ylim(max(rows.values()) + .5, -.5)
     ax.grid(axis="y", visible=False)
 
@@ -146,8 +146,8 @@ def gap_against_burden(summary, path):
 def breakeven_against_sites(breakeven, national, path):
     """Treatment burden at Norwegian sites, with each alternative's break-even burden across cycles.
 
-    A cycle without break-even within 30 weeks counts as above 30; a strategy whose median is
-    above 30 is marked as such.
+    A cycle without break-even within 30 weeks counts as above 30; censored cycles (conventional
+    or the strategy no longer reaches harvest before a break-even is found) are left out.
     """
     rows = _rows()
     with plt.rc_context(STYLE):
@@ -157,8 +157,9 @@ def breakeven_against_sites(breakeven, national, path):
         top.set_ylabel("Site-years")
         top.set_title("Conventional site-years 2024–2025", loc="left", fontsize=8.5, color=INK)
         for sid, y in rows.items():
-            b = breakeven.loc[breakeven.scenario_id.eq(sid), "breakeven_weeks_per_year"].fillna(np.inf)
-            lo, mid, hi = (b.quantile(q) for q in (.1, .5, .9))
+            g = breakeven.loc[breakeven.scenario_id.eq(sid) & breakeven.censored_from.isna()]
+            b = g.breakeven_weeks_per_year.fillna(np.inf)
+            lo, mid, hi = (b.quantile(q, interpolation="nearest") for q in (.1, .5, .9))
             colour = STRATEGIES[sid][1]
             bottom.plot([min(lo, 30), min(hi, 30)], [y, y], color=colour, lw=4, alpha=.35, solid_capstyle="butt")
             if np.isfinite(mid):

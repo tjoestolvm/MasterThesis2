@@ -4,8 +4,9 @@ import math
 import numpy as np
 import pandas as pd
 import pytest
+from aquaculture_model import ModelConfig
 from production_strategies.base import StrategyConfig
-from production_strategies.submerged import lice_exposure_ratio, keep_lice_episode
+from production_strategies.submerged import lice_exposure_ratio, keep_week, prepare
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,10 +49,10 @@ def test_missing_profiles_fail_explicitly():
         lice_exposure_ratio(exponential_profile(), pd.to_datetime(["2030-01-07"]), (15, 30), (1, 15))
 
 
-@pytest.mark.parametrize("share,eligible", [(0.27, 14), (0.19, 4), (0.5, 9), (0.0, 5), (1.0, 7)])
-def test_kept_episodes_total_round_share_and_are_spread(share, eligible):
-    kept = [n for n in range(1, eligible + 1) if keep_lice_episode(n, share)]
-    assert len(kept) == math.floor(eligible * share + 0.5)
+@pytest.mark.parametrize("share,weeks", [(0.27, 14), (0.19, 4), (0.5, 9), (0.0, 5), (1.0, 7)])
+def test_kept_weeks_total_round_share_and_are_spread(share, weeks):
+    kept = [n for n in range(1, weeks + 1) if keep_week(n, share)]
+    assert len(kept) == math.floor(weeks * share + 0.5)
     if len(kept) > 1:
         gaps = np.diff(kept)
         assert gaps.max() - gaps.min() <= 1
@@ -75,7 +76,6 @@ def test_naveide_cycle_5_exposure_ratio():
 
 
 def test_ratio_uses_observed_period_not_extension_weeks():
-    from production_strategies.submerged import prepare
     profile = exponential_profile(weeks=2)
     late = exponential_profile(weeks=1, start="2023-01-16")
     late["meanCopDensity"] = 1.0  # flat profile: ratio 1 if (wrongly) included
@@ -89,8 +89,7 @@ def test_ratio_uses_observed_period_not_extension_weeks():
                                intervention_products="", intervention_action_types="",
                                beyond_observed_fallow=[False, False, True]))
     strategy = StrategyConfig("s", "submerged", 15, 19, lice_exposure_power=0.5)
-    from aquaculture_model import ModelConfig
-    _, _, exposure = prepare(active, profile, strategy, ModelConfig())
+    _, exposure = prepare(active, profile, strategy, ModelConfig())
     expected, _ = lice_exposure_ratio(profile, dates[:2], (15, 19), (1, 15))
     inflated, _ = lice_exposure_ratio(profile, dates, (15, 19), (1, 15))
     assert expected < inflated  # including the extension week would change R

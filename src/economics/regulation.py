@@ -25,12 +25,13 @@ def lice_criterion(rows):
     lice = summer.adult_female_lice_proxy.to_numpy()
     if (lice < LIMIT).all():
         return True
-    years = pd.to_datetime(summer.date).dt.year.to_numpy()
+    years = dates[dates.dt.isocalendar().week.between(13, 39)].dt.year.to_numpy()
     high_per_year = pd.Series(lice >= HIGH).groupby(years).sum()
-    run, longest = 0, 0
-    for exceeded in lice >= LIMIT:
-        run = run + 1 if exceeded else 0
-        longest = max(longest, run)
+    # Consecutive counts within one year's weeks 13-39.
+    run, longest, previous = 0, 0, None
+    for exceeded, year in zip(lice >= LIMIT, years):
+        run = run + 1 if exceeded and year == previous else int(exceeded)
+        longest, previous = max(longest, run), year
     return bool(high_per_year.max() <= 1 and longest < RUN)
 
 

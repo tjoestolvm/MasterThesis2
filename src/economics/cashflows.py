@@ -17,12 +17,9 @@ from .parameters import value
 
 CATEGORIES = ["feed", "smolts", "treatments", "harvest", "other_operating", "labour",
               "infrastructure_capital", "infrastructure_operation", "licence", "well_boat", "lice_prevention"]
-# Treatment cost per kg treated by method (Walde et al. 2023) or average method; in-feed and
-# baths of unidentified product at the medicinal price.
-TREATMENT_PRICE = {"thermal": "thermal", "mechanical": "mechanical", "freshwater": "freshwater",
-                   "hydrogen_peroxide": "hydrogen_peroxide", "medicinal": "medicinal", "feed": "medicinal",
-                   "unresolved": "medicinal", "nonmedicinal_average": "nonmedicinal_average",
-                   "national_average": "national_average"}
+# Treatment cost per kg treated by category (Walde et al. 2023, and the average methods);
+# in-feed and baths of unidentified product at the medicinal price.
+PRICED_AS = {"feed": "medicinal", "unresolved": "medicinal"}
 # A technology also carries the per-cage components of its base technology.
 BASE = {"submerged": "conventional"}
 
@@ -75,7 +72,7 @@ def annual_labour(plant, params):
     return fte * value(params, "labour_cost_nok_per_fte")
 
 
-def stage_sites(rows, plant, production, cycle, nursery_fallow=0):
+def stage_sites(rows, plant, production, cycle, nursery_fallow):
     """[(plant, occupied weeks, production weeks)] per site used by one cohort.
 
     A staged cohort uses two plants: the nursery from stocking through its own fallow
@@ -111,9 +108,10 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
     weeks = slice(1, production + 1)
     gutted = rows.harvested_live_biomass_kg.to_numpy() * value(params, "live_to_gutted_yield")
     book["feed"][weeks] = rows.feed_kg.to_numpy() * value(params, "feed_price_nok_per_kg")
-    price = {k: value(params, f"treatment_cost_nok_per_kg_treated.{v}") for k, v in TREATMENT_PRICE.items()}
-    week_price = rows.treatment_categories.fillna("").map(
-        lambda text: max([price[c.strip()] for c in text.split("|") if c.strip() in price], default=0.0))
+    def week_price(categories):
+        return max((value(params, f"treatment_cost_nok_per_kg_treated.{PRICED_AS.get(c, c)}")
+                    for c in categories.split(" | ") if c), default=0.0)
+    week_price = rows.treatment_categories.fillna("").map(week_price)
     book["treatments"][weeks] = rows.treated_biomass_kg.to_numpy() * week_price.to_numpy()
     book["gutted_kg"][weeks] = gutted
     book["harvest"][weeks] = gutted * value(params, "harvest_cost_nok_per_kg_gutted")
@@ -153,13 +151,13 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
         book["infrastructure_operation"][site_production] += weekly_from_annual(energy, r)
     # Base staffing follows output: round-weight harvest per year of the (grow-out) unit's
     # occupancy divided by the industry's tonnes per FTE.
-    occupied = sites[-1][1]
+    growout_weeks = sites[-1][1]
     round_t = rows.harvested_live_biomass_kg.sum() / value(params, "live_per_round_weight") / 1000
-    fte = round_t * 52 / len(occupied) / value(params, "labour_round_tonnes_per_fte")
-    book["labour"][occupied] += weekly_from_annual(fte * value(params, "labour_cost_nok_per_fte"), r)
+    fte = round_t * 52 / len(growout_weeks) / value(params, "labour_round_tonnes_per_fte")
+    book["labour"][growout_weeks] += weekly_from_annual(fte * value(params, "labour_cost_nok_per_fte"), r)
     # Output is counted per year of the (grow-out) site's occupancy.
     site_occupied = np.zeros(cycle + 1, dtype=bool)
-    site_occupied[occupied] = True
+    site_occupied[growout_weeks] = True
     phase = ["stocking"] + ["production"] * production + ["fallow"] * int(fallow_weeks)
     return pd.DataFrame(dict(time_weeks=np.arange(cycle + 1), phase=phase, **book, site_occupied=site_occupied))
 

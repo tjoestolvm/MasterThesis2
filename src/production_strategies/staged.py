@@ -26,9 +26,6 @@ class StagedStrategyConfig:
         return dict(nursery=self.nursery.model_config(shared),
                     growout=replace(growout, stocked_cages=growout.cages))
 
-    def model_config(self, shared):
-        return self.stage_configs(shared)["growout"]
-
 
 def load_staged_strategies(path, strategies):
     """Staged strategies from a JSON list; nursery and grow-out refer to scenario IDs in `strategies`."""
@@ -43,23 +40,15 @@ def load_staged_strategies(path, strategies):
 
 
 def prepare(active, profile, strategy, cfg):
-    """Both stages' inputs over the whole period: ((nursery, growout), (audits), grow-out lice exposure).
+    """Both stages' inputs over the whole period: ((nursery, growout), grow-out lice exposure).
 
     The grow-out's lice exposure R is computed over the whole observed cycle, as the transfer
     week is known only after the run.
     """
-    nursery, nursery_audit, _ = semi_closed.prepare(active, profile, strategy.nursery, cfg)
+    nursery, _ = semi_closed.prepare(active, profile, strategy.nursery, cfg)
     growout_module = submerged if strategy.growout.technology == "submerged" else conventional
-    growout, growout_audit, exposure = growout_module.prepare(active, profile, strategy.growout, cfg)
-    return (nursery, growout), (nursery_audit, growout_audit), exposure
-
-
-def stage_audit(audits, result):
-    """Treatment-week audit of the stage that held the fish in each week."""
-    nursery_dates = result.loc[result.stage.eq("nursery"), "date"]
-    parts = [audit.loc[audit.date.isin(nursery_dates) == (stage == "nursery")].assign(stage=stage)
-             for stage, audit in zip(("nursery", "growout"), audits) if not audit.empty]
-    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    growout, exposure = growout_module.prepare(active, profile, strategy.growout, cfg)
+    return (nursery, growout), exposure
 
 
 def run(prepared, strategy, cfg):
@@ -84,9 +73,8 @@ def run(prepared, strategy, cfg):
         last = nursery.index[-1]
         fish, kg = nursery.at[last, "harvested_fish"], nursery.at[last, "harvested_biomass_kg"]
         nursery.loc[last, ["moved_fish", "moved_biomass_kg", "fish_end", "biomass_end_kg", "harvested_fish",
-                           "harvested_biomass_kg", "operation_fasting_days", "occupied_cages", "density_kg_m3"]] = [
-            fish, kg, fish, kg, 0.0, 0.0, strategy.transfer_fasting_days, nursery_cfg.cages,
-            kg / nursery_cfg.cages / nursery_cfg.cage_volume_m3]
+                           "harvested_biomass_kg", "operation_fasting_days", "occupied_cages"]] = [
+            fish, kg, fish, kg, 0.0, 0.0, strategy.transfer_fasting_days, nursery_cfg.cages]
         status = "target_not_reached_within_input"
         tail = growout_data.iloc[len(nursery):]
         if not tail.empty:

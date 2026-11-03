@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from scenarios.figures import STRATEGIES, GROUPS, ALTERNATIVES
 from scenarios import results_figures as rf
 from scenarios.results_figures import gaps
-from run_all import example_cycle
+from run_all import complete_cycles, example_cycle
 
 RUNS = ROOT / "outputs/all_cycles"
 OUT = RUNS / "tables"
@@ -38,8 +38,7 @@ CASES = {"discount_4": r"Discount rate 4\%", "discount_10": r"Discount rate 10\%
 
 def complete():
     data = pd.read_csv(RUNS / "summary.csv", parse_dates=["stocked"])
-    excluded = set(pd.read_csv(RUNS / "excluded.csv").key)
-    return data[~data.key.isin(excluded)]
+    return data[data.key.isin({c["key"] for c in complete_cycles()})]
 
 
 def spread(values):

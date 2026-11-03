@@ -222,7 +222,7 @@ table(['Reported scope', 'Coverage q_e'], [
     ('Part of the site with k cages (“deler av lokaliteten; antall merder k”)', 'min(1, k / C_site)'),
     ('Part of the site without a cage count (all partial records before 2024)', f'{c.partial_site_coverage:.3f}: mean of k / C_site over the 2024–25 partial records with a count'),
     ('Synthetic average treatment (break-even sweep only, Section 10.2)', f'{c.national_average_coverage:.3f}: mean coverage of the 2024–25 records'),
-    ('Scope missing', '0, flagged; zero is not evidence of no treatment'),
+    ('Scope missing', '0 (no exposure is invented; no 2021-25 record lacks a scope)'),
 ], [5400, 4200])
 p('4.2 Method effects', 'Heading2')
 p(f'Fasting days, TGC change and excess mortality per method are those of Walde et al. (2023, Table 2) [2]; the cost per kg treated is the same table’s, indexed to 2024 NOK (Section 9). Excess mortality is a daily rate λ applied over {c.treatment_mortality_days:g} days once, at the end of the treatment week. The listed rates are used as fixed coefficients, not as estimated site means.')
@@ -386,14 +386,14 @@ p(f'In the 200,000-fish case the cohort needs two semi-closed units, so the unit
 p('10.2 Break-even treatment burden', 'Heading2')
 p(f'run_breakeven.py replaces each cycle’s reported treatments by a synthetic schedule and finds the burden at which an alternative costs the same as conventional production. For n = {BURDENS.start}, {BURDENS.start + BURDENS.step}, …, {BURDENS.stop - 1} treatment weeks per year, k_n weeks of the conventional run without treatments (T_w weeks long) receive one national-average treatment each (Section 4.3). The weeks are those with the highest 1–15 m copepodid density. Everything else is site-specific, and the strategies apply their usual rules: submerged keeps a share s of the scheduled weeks and, of the removed ones, a share f as a freshwater treatment (s + (1 − s)f in expectation); semi-closed keeps none; the split moves to a scheduled week within its window. The run with n = 0 has no treatments at all.')
 eq(sub('k','n'),' = round',par(frac(seq('n ',sub('T','w')),'52')),' ;   ',sub('Δ','n'),' = ',sub('LCOP','alt,n'),' − ',sub('LCOP','conv,n'),' ;   ',sup('n','*'),' = ',sub('n','i−1'),' + ',par(sub('n','i'),' − ',sub('n','i−1')),frac(sub('Δ','i−1'),seq(sub('Δ','i−1'),' − ',sub('Δ','i'))))
-p('n* is the first crossing of zero, interpolated linearly between grid points; it is 0 if the alternative is already cheaper without treatments and undefined if it never becomes cheaper on the grid. The burden above which some strategy no longer reaches harvest within the input is reported as a censoring point.')
+p('n* is the first crossing of zero, interpolated linearly between grid points; it is 0 if the alternative is already cheaper without treatments and above 30 if it never becomes cheaper on the grid. The search stops at the first burden where the alternative or conventional no longer reaches harvest within the input; a cycle without a crossing before that burden is censored there and left out of the distribution of n*, rather than counted as above 30.')
 p('10.3 Check of the pre-2024 averages', 'Heading2')
 p('run_averages_check.py tests the fill-in of Section 4.3 (decision D1). For every compared cycle stocked from 2024 it runs all strategies twice: with the records as reported, and with the same records in the pre-2024 format (thermal, mechanical, freshwater and “annen behandling” rewritten as “ikke-medikamentell”, cage counts dropped). If the averages are adequate, costs and cycle lengths should be close. Output: outputs/sensitivity/averages_check.csv and averages_check_summary.csv.')
 
 # ---------------------------------------------------------------- 11 assumptions and limitations
 page('11. Main assumptions and limitations')
 for text in [
-    'Treatment history is exogenous. The model has no lice population, no treatment trigger and no efficacy or resistance; alternative technologies change the history only by removing whole treatment weeks by a fixed rule.',
+    'Treatment history is exogenous. The model has no lice population, no treatment trigger and no efficacy or resistance; alternative technologies change the history only by removing reported treatment records by fixed rules (Section 8).',
     f'Before 2024 the method of non-medicinal treatments and the cage count of partial treatments are filled with 2024–25 averages (coverage {c.partial_site_coverage:.3f}); the same coverage is used for partial records without a count after 2024. Coverage is a share of the site’s positions and is applied to the modelled cohort as if it were representative of the site.',
     'Same-week records are combined by the maximum rule, which may understate repeated handling.',
     'Splitting and transfer add no mortality; only fasting and the well-boat cost. This favours the strategies that move fish.',

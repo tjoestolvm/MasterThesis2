@@ -35,25 +35,25 @@ def extension_weeks(site, profile, cycle, max_weeks):
 
 
 def compare(site, profile, cfg, strategies, *, cycle_id=None, max_extension_weeks=0, schedule=None):
-    """Compare strategies over complete cycles.
+    """Run every strategy over the complete cycles of a site (or only cycle `cycle_id`).
 
-    Runs may continue up to `max_extension_weeks` beyond the observed fallowing
-    boundary so that every strategy can reach harvest. `schedule`, if given, replaces
-    the cycle's treatment records (a function of the active weeks; break-even sweeps).
-    Returns (summary, weekly results, treatment-week audit, exclusions).
+    Runs may continue up to `max_extension_weeks` beyond the observed fallowing so that every
+    strategy can reach harvest. `schedule`, if given, replaces the cycle's treatment records
+    (a function of the active weeks; break-even sweeps). A cycle is skipped unless every
+    strategy can be prepared (complete temperature and lice profiles), so comparisons are
+    matched. Returns (summary, weekly results).
     """
     ids = [s.scenario_id for s in strategies]
     if len(ids) != len(set(ids)):
         raise ValueError("Scenario IDs must be unique")
-    summaries, weekly, audits, exclusions = [], [], [], []
     cycles = detect_cycles(site)
+    cycles = cycles.loc[cycles.complete_cycle]
     if cycle_id is not None:
-        cycles = cycles.loc[cycles.cycle_id.eq(cycle_id) & cycles.complete_cycle]
-        if cycles.empty:
-            raise ValueError(f"Cycle {cycle_id} is not an observed complete cycle")
+        cycles = cycles.loc[cycles.cycle_id.eq(cycle_id)]
+    if cycles.empty:
+        raise ValueError("No observed complete cycle to run")
+    summaries, weekly, problems = [], [], []
     for cycle in cycles.itertuples(index=False):
-        if not cycle.complete_cycle:
-            continue
         active = site.loc[site.date.between(cycle.cycle_start, cycle.cycle_last_active_week)].copy()
         if max_extension_weeks:
             active = pd.concat([active, extension_weeks(site, profile, cycle, max_extension_weeks)],
@@ -63,41 +63,31 @@ def compare(site, profile, cfg, strategies, *, cycle_id=None, max_extension_week
         active["beyond_observed_fallow"] = active.date.gt(cycle.cycle_last_active_week)
         if schedule is not None:
             active = schedule(active)
-        prepared = []
-        for strategy in strategies:
-            try:
-                prepared.append((strategy, *PREPARE[strategy.technology](active, profile, strategy, cfg)))
-            except ValueError as exc:
-                exclusions.append(dict(cycle_id=cycle.cycle_id, scenario_id=strategy.scenario_id, reason=str(exc)))
-        # All strategies must have full exposure coverage for a matched comparison.
-        if len(prepared) != len(strategies):
+        try:
+            prepared = [(s, *PREPARE[s.technology](active, profile, s, cfg)) for s in strategies]
+        except ValueError as exc:
+            problems.append(f"cycle {cycle.cycle_id}: {exc}")
             continue
-        for strategy, data, audit, exposure in prepared:
+        for strategy, data, exposure in prepared:
             if strategy.technology == "staged":
                 result, summary = staged.run(data, strategy, cfg)
-                audit = staged.stage_audit(audit, result)
             else:
                 result, status = run_cohort(data, strategy.model_config(cfg))
                 summary = summarise(result, cfg.initial_fish, status)
-            if not audit.empty:
-                audit = audit.loc[audit.date.le(result.date.iloc[-1])]
             result["cycle_id"] = cycle.cycle_id
             result["beyond_observed_fallow"] = result.date.gt(cycle.cycle_last_active_week)
-            summary["observed_fallow_start"] = cycle.observed_fallow_start
-            summary["cycle_id"] = cycle.cycle_id
-            summary["weeks_beyond_observed_fallow"] = int(result.beyond_observed_fallow.sum())
+            reported = active.loc[active.date.isin(result.date), "intervention_count"].gt(0).sum()
+            summary = summary.assign(
+                cycle_id=cycle.cycle_id, initial_fish=cfg.initial_fish,
+                weeks_beyond_observed_fallow=int(result.beyond_observed_fallow.sum()),
+                treatment_weeks_removed=int(reported - result.treatment_count.gt(0).sum()),
+                lice_exposure_ratio=exposure.get("lice_exposure_ratio", float("nan")),
+                retained_lice_share=exposure.get("retained_lice_share", float("nan")))
             for frame in (result, summary):
                 frame.insert(0, "scenario_id", strategy.scenario_id)
                 frame.insert(1, "locality_id", cfg.locality_id)
-            summary["initial_fish"] = cfg.initial_fish
-            summary["treatment_weeks_removed"] = int((~audit.retained).sum()) if not audit.empty else 0
-            for field in ("lice_exposure_ratio", "retained_lice_share"):
-                summary[field] = exposure.get(field, float("nan"))
-            if not audit.empty:
-                audits.append(audit.assign(scenario_id=strategy.scenario_id, cycle_id=cycle.cycle_id))
             summaries.append(summary)
             weekly.append(result)
     if not summaries:
-        raise ValueError("No complete cycles with temperature coverage for every strategy")
-    return (pd.concat(summaries, ignore_index=True), pd.concat(weekly, ignore_index=True),
-            pd.concat(audits, ignore_index=True) if audits else pd.DataFrame(), pd.DataFrame(exclusions))
+        raise ValueError("; ".join(problems))
+    return pd.concat(summaries, ignore_index=True), pd.concat(weekly, ignore_index=True)

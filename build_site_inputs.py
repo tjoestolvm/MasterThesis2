@@ -93,7 +93,23 @@ def preventlice_depth(site):
     return pd.read_csv(path, usecols=["depth"]).depth.max() if path.exists() else float("nan")
 
 
-def treatment_averages(cfg=ModelConfig()):
+def method_effects(name, cfg):
+    """(fasting days, TGC change, seven-day excess mortality) of one category; baths fast as baths."""
+    fasting = cfg.fasting_days_bath if name in ("hydrogen_peroxide", "medicinal") else getattr(cfg, f"fasting_days_{name}")
+    return (fasting, getattr(cfg, f"delta_tgc_{name}"),
+            -math.expm1(-cfg.treatment_mortality_days * getattr(cfg, f"mortality_daily_{name}")))
+
+
+def average(weights, effects, cfg):
+    """Weighted average of category effects, with the normalised weights."""
+    weights = weights / weights.sum()
+    fasting, delta, p = (float(sum(w * effects[k][i] for k, w in weights.items())) for i in range(3))
+    return dict(fasting_days=fasting, delta_tgc=delta, mortality_7d=p,
+                mortality_daily=-math.log1p(-p) / cfg.treatment_mortality_days,
+                weights={k: round(float(w), 6) for k, w in weights.items()})
+
+
+def treatment_averages(cfg=None):
     """Averages of the 2024-25 treatment records, used where a record lacks detail.
 
     - partial_site_coverage: mean share of the site's NYTEK positions treated when only part of
@@ -106,6 +122,7 @@ def treatment_averages(cfg=ModelConfig()):
     Effects per method are the model's (Walde et al. 2023, Table 2): fasting days, TGC change and
     seven-day excess mortality. Weights by category are kept so economics can price the averages.
     """
+    cfg = cfg or ModelConfig()
     t = pd.concat(pd.read_csv(RAW / f"barentswatch_treatments_{y}.csv", encoding="utf-8-sig")
                   for y in DETAILED_YEARS).drop_duplicates()
     units = t.Lokalitetsnummer.map(production_units())
@@ -120,30 +137,17 @@ def treatment_averages(cfg=ModelConfig()):
     category[bath] = t.loc[bath, "Virkestoff"].map(
         lambda p: "hydrogen_peroxide" if p == "Hydrogenperoksid" else "medicinal")
 
-    def effects(name):
-        """Fasting days, TGC change and seven-day mortality of one category (baths fast as baths)."""
-        if name == "nonmedicinal_average":
-            return nonmedicinal["fasting_days"], nonmedicinal["delta_tgc"], nonmedicinal["mortality_7d"]
-        bath = name in ("hydrogen_peroxide", "medicinal")
-        fasting = cfg.fasting_days_bath if bath else getattr(cfg, f"fasting_days_{name}")
-        return (fasting, getattr(cfg, f"delta_tgc_{name}"),
-                -math.expm1(-cfg.treatment_mortality_days * getattr(cfg, f"mortality_daily_{name}")))
-
-    def average(weights):
-        weights = weights / weights.sum()
-        fasting, delta, p = (float(sum(w * effects(k)[i] for k, w in weights.items())) for i in range(3))
-        return dict(fasting_days=fasting, delta_tgc=delta, mortality_7d=p,
-                    mortality_daily=-math.log1p(-p) / cfg.treatment_mortality_days,
-                    weights={k: round(float(w), 6) for k, w in weights.items()})
-
+    effects = {name: method_effects(name, cfg) for name in
+               ("thermal", "mechanical", "freshwater", "hydrogen_peroxide", "medicinal", "feed")}
     known = category[category.isin(KNOWN_NONMEDICINAL.values())]
-    nonmedicinal = average(known.value_counts().astype(float))
+    nonmedicinal = average(known.value_counts().astype(float), effects, cfg)
     nonmedicinal["freshwater_share"] = nonmedicinal["weights"].get("freshwater", 0.0)
+    effects["nonmedicinal_average"] = (nonmedicinal["fasting_days"], nonmedicinal["delta_tgc"], nonmedicinal["mortality_7d"])
     coverage = pd.Series(1.0, index=t.index).where(t.Omfang.eq("hele lokaliteten"), share)
     coverage[partial & coverage.isna()] = partial_coverage
     known_scope = coverage.notna() & coverage.gt(0) & category.notna()
     q, c = coverage[known_scope], category[known_scope]
-    national = average(q.groupby(c).sum())
+    national = average(q.groupby(c).sum(), effects, cfg)
     national["coverage"] = float(q.mean())
     # Freshwater part of the average, weighted as its effects (incl. the freshwater part of unknown methods)
     national["freshwater_share"] = (national["weights"].get("freshwater", 0.0)

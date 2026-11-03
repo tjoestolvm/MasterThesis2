@@ -87,7 +87,6 @@ def run_cohort(data, cfg):
                          operation_fasting_days=operation, split=t == split_at,
                          moved_fish=moved, moved_biomass_kg=moved * end_weight / 1000,
                          occupied_cages=cages if end_fish > 0 else 0,
-                         density_kg_m3=end_fish / cages * end_weight / 1000 / cfg.cage_volume_m3,
                          **checks, **flags))
         fish, weight = end_fish, end_weight
         if not feasible or harvested:

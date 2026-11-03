@@ -67,40 +67,55 @@ def sweep(row):
     return pd.concat(out, ignore_index=True)
 
 
-def breakeven(burden, gap):
-    """Smallest burden where the gap to conventional reaches zero (linear interpolation)."""
-    if gap.iloc[0] <= 0:
-        return 0.0
-    for i in range(1, len(gap)):
-        if gap.iloc[i] <= 0:
-            x0, x1, y0, y1 = burden.iloc[i - 1], burden.iloc[i], gap.iloc[i - 1], gap.iloc[i]
-            return float(x0 + (x1 - x0) * y0 / (y0 - y1))
-    return float("nan")
+def breakeven(g):
+    """(break-even burden, censored from) for one cycle and strategy, rows sorted by burden.
+
+    The break-even burden is the smallest burden where the cost gap to conventional reaches zero
+    (linear interpolation between burdens; 0 if the strategy is cheaper without treatments).
+    The comparison stops at the first burden where the strategy or conventional does not reach
+    harvest within the input; if no break-even was found before, it is censored from that burden.
+    Neither found nor censored: no break-even within 30 weeks per year.
+    """
+    previous = None
+    for burden, gap, harvested in zip(g.burden, g.gap_nok_per_kg, g.both_harvested):
+        if not harvested:
+            return float("nan"), burden
+        if gap <= 0:
+            if previous is None:
+                return 0.0, float("nan")
+            x0, y0 = previous
+            return float(x0 + (burden - x0) * y0 / (y0 - gap)), float("nan")
+        previous = burden, gap
+    return float("nan"), float("nan")
+
+
+def summarise(data):
+    """Break-even burden per cycle and alternative strategy."""
+    conv = data[data.scenario_id.eq("conventional")].set_index(["key", "burden"])
+    index = data.set_index(["key", "burden"]).index
+    data = data.assign(gap_nok_per_kg=data.lcop_nok_per_kg_gutted - index.map(conv.lcop_nok_per_kg_gutted),
+                       both_harvested=data.policy_status.eq("harvested") & (index.map(conv.policy_status) == "harvested"))
+    table = []
+    for (key, sid), g in data[data.scenario_id.ne("conventional")].groupby(["key", "scenario_id"], sort=False):
+        g = g.sort_values("burden")
+        found, censored = breakeven(g)
+        table.append(dict(key=key, locality_id=g.locality_id.iloc[0], production_area_code=g.production_area_code.iloc[0],
+                          scenario_id=sid, gap_at_0=g.gap_nok_per_kg.iloc[0],
+                          breakeven_weeks_per_year=found, censored_from=censored))
+    return data, pd.DataFrame(table)
 
 
 def main(workers):
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(workers) as pool:
         data = pd.concat(pool.map(sweep, complete_cycles()), ignore_index=True)
-    ref = data[data.scenario_id.eq("conventional")].set_index(["key", "burden"]).lcop_nok_per_kg_gutted
-    data["gap_nok_per_kg"] = data.lcop_nok_per_kg_gutted - data.set_index(["key", "burden"]).index.map(ref)
+    data, table = summarise(data)
     data.to_csv(OUT / "breakeven_runs.csv", index=False)
-    complete = data.groupby(["key", "burden"]).policy_status.apply(lambda s: s.eq("harvested").all())
-    table = []
-    for (key, sid), g in data[data.scenario_id.ne("conventional")].groupby(["key", "scenario_id"], sort=False):
-        g = g.sort_values("burden").reset_index(drop=True)
-        incomplete = complete.loc[key][~complete.loc[key]]
-        table.append(dict(key=key, locality_id=g.locality_id.iloc[0], production_area_code=g.production_area_code.iloc[0],
-                          scenario_id=sid, gap_at_0=g.gap_nok_per_kg.iloc[0],
-                          breakeven_weeks_per_year=breakeven(g.burden, g.gap_nok_per_kg),
-                          censored_above=int(incomplete.index.min()) if len(incomplete) else None))
-    table = pd.DataFrame(table)
     table.to_csv(OUT / "breakeven_summary.csv", index=False)
     breakeven_example(data, example_cycle(), OUT / "breakeven_example")
     for sid, g in table.groupby("scenario_id"):
-        b = g.breakeven_weeks_per_year
-        print(f"{sid:20s} cycles {len(g)}  break-even found {b.notna().sum()}  median {b.median():.1f}  "
-              f"p10 {b.quantile(.1):.1f}  p90 {b.quantile(.9):.1f}")
+        print(f"{sid:20s} cycles {len(g)}  break-even found {g.breakeven_weeks_per_year.notna().sum()}  "
+              f"censored {g.censored_from.notna().sum()}  median {g.breakeven_weeks_per_year.median():.1f}")
 
 
 if __name__ == "__main__":

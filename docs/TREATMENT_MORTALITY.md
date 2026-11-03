@@ -9,7 +9,7 @@ Reported treatments are exogenous inputs from the site's BarentsWatch records. C
 | Whole site | 1 |
 | Part of the site, k cages | min(1, k / C), C = the site's production-unit positions (NYTEK) |
 | Part of the site, no cage count (all such records before 2024) | `partial_site_coverage` = 0.304, mean of k / C in the 2024-25 partial records |
-| Scope missing | 0, flagged |
+| Scope missing | 0 (no 2021-25 record lacks a scope) |
 
 Coverage is applied uniformly to the cohort's occupied units, as if the modelled cohort were representative of the site.
 

@@ -3,7 +3,6 @@
 Time is measured in weeks from stocking. A real annual discount rate r gives the
 weekly rate r_w = (1+r)^(1/52) - 1.
 """
-import math
 
 
 def weekly_rate(r):
@@ -34,7 +33,4 @@ def equivalent_annual(npv_cycle, r, cycle_weeks):
     Equal to the infinite-horizon value of a repeating cycle, expressed per year,
     so strategies with different cycle lengths become comparable.
     """
-    years = cycle_weeks / 52.0
-    if not math.isfinite(npv_cycle):
-        return float("nan")
-    return npv_cycle / years if r == 0 else npv_cycle * r / (1.0 - (1.0 + r) ** -years)
+    return npv_cycle * annuity_factor(r, cycle_weeks / 52.0)
