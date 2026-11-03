@@ -8,21 +8,26 @@ Sources (all national, no manual export):
   PreventLice site files (see fetch_preventlice.py)   modelled temperature and copepodid density by depth
 
 Writes:
-  data/sites/site_weeks.csv   weekly rows per selected site, in the format io.load_site_data reads
-  data/sites/cycles.csv       one row per selected production cycle
+  data/sites/site_weeks.csv             weekly rows per selected site, in the format io.load_site_data reads
+  data/sites/cycles.csv                 one row per selected production cycle
+  data/sites/treatment_averages.json    averages from the 2024-25 treatment records (see treatment_averages)
 
 A cycle is selected when the site is conventional, has a NYTEK certificate with its number of
 production-unit positions, has a PreventLice profile down to 35 m (the semi-closed intake), and the
 cycle is complete in the lice reports (a fallow week before stocking and after the last fish) with
-stocking from 2024. From 2024 the reports give the treatment method and the number of cages treated;
-before 2024 non-medicinal treatments were reported only as 'ikke-medikamentell'.
+stocking from 2021 and at least 30 active weeks. From 2024 the reports give the treatment method and
+the number of cages treated; before 2024 non-medicinal treatments were reported only as
+'ikke-medikamentell' and partial treatments without a cage count. The model fills these gaps with
+the averages of the 2024-25 records.
 """
 from pathlib import Path
 import json
+import math
 import sys
 import pandas as pd
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
+from aquaculture_model import ModelConfig
 from aquaculture_model.io import load_site_data
 from aquaculture_model.validation import detect_cycles
 from fetch_preventlice import ensure
@@ -30,10 +35,13 @@ from fetch_preventlice import ensure
 RAW = ROOT / "stage1/data/raw"
 PREVENTLICE = ROOT / "data/PreventLice"
 OUT = ROOT / "data/sites"
-YEARS = (2023, 2024, 2025)          # 2023 gives the fallow week before stockings early in 2024
-FIRST_STOCKING = pd.Timestamp("2024-01-01")
+YEARS = (2021, 2022, 2023, 2024, 2025)
+DETAILED_YEARS = (2024, 2025)       # method and number of cages reported
+FIRST_STOCKING = pd.Timestamp("2021-01-01")
 MIN_DEPTH_M = 35
 MIN_CYCLE_WEEKS = 30                # shorter active runs are not grow-out cycles (e.g. transfers)
+KNOWN_NONMEDICINAL = {"mekanisk behandling": "mechanical", "termisk behandling": "thermal",
+                      "ferskvannsbehandling": "freshwater"}
 
 
 def iso_monday(year, week):
@@ -85,8 +93,70 @@ def preventlice_depth(site):
     return pd.read_csv(path, usecols=["depth"]).depth.max() if path.exists() else float("nan")
 
 
-def main(cache=None):
-    OUT.mkdir(parents=True, exist_ok=True)
+def treatment_averages(cfg=ModelConfig()):
+    """Averages of the 2024-25 treatment records, used where a record lacks detail.
+
+    - partial_site_coverage: mean share of the site's NYTEK positions treated when only part of
+      the site was treated (fills 'deler av lokaliteten' without a cage count, i.e. before 2024).
+    - nonmedicinal_average: a non-medicinal treatment of unknown method ('ikke-medikamentell'
+      before 2024, 'annen behandling'), the average of the known non-medicinal methods by number
+      of records.
+    - national_average: the average reported treatment of any kind, weighted by coverage, for the
+      break-even schedules; its coverage is the mean coverage of the records.
+    Effects per method are the model's (Walde et al. 2023, Table 2): fasting days, TGC change and
+    seven-day excess mortality. Weights by category are kept so economics can price the averages.
+    """
+    t = pd.concat(pd.read_csv(RAW / f"barentswatch_treatments_{y}.csv", encoding="utf-8-sig")
+                  for y in DETAILED_YEARS).drop_duplicates()
+    units = t.Lokalitetsnummer.map(production_units())
+    share = (t["Antall merder"] / units).clip(upper=1)
+    partial = t.Omfang.eq("deler av lokaliteten")
+    partial_coverage = float(share[partial & share.gt(0)].mean())
+
+    category = t["Type behandling"].map(KNOWN_NONMEDICINAL)
+    category[t["Type behandling"].eq("annen behandling")] = "nonmedicinal_average"
+    category[t["Type behandling"].eq("fôrbehandling")] = "feed"
+    bath = t["Type behandling"].eq("badebehandling")
+    category[bath] = t.loc[bath, "Virkestoff"].map(
+        lambda p: "hydrogen_peroxide" if p == "Hydrogenperoksid" else "medicinal")
+
+    def effects(name):
+        """Fasting days, TGC change and seven-day mortality of one category (baths fast as baths)."""
+        if name == "nonmedicinal_average":
+            return nonmedicinal["fasting_days"], nonmedicinal["delta_tgc"], nonmedicinal["mortality_7d"]
+        bath = name in ("hydrogen_peroxide", "medicinal")
+        fasting = cfg.fasting_days_bath if bath else getattr(cfg, f"fasting_days_{name}")
+        return (fasting, getattr(cfg, f"delta_tgc_{name}"),
+                -math.expm1(-cfg.treatment_mortality_days * getattr(cfg, f"mortality_daily_{name}")))
+
+    def average(weights):
+        weights = weights / weights.sum()
+        fasting, delta, p = (float(sum(w * effects(k)[i] for k, w in weights.items())) for i in range(3))
+        return dict(fasting_days=fasting, delta_tgc=delta, mortality_7d=p,
+                    mortality_daily=-math.log1p(-p) / cfg.treatment_mortality_days,
+                    weights={k: round(float(w), 6) for k, w in weights.items()})
+
+    known = category[category.isin(KNOWN_NONMEDICINAL.values())]
+    nonmedicinal = average(known.value_counts().astype(float))
+    nonmedicinal["freshwater_share"] = nonmedicinal["weights"].get("freshwater", 0.0)
+    coverage = pd.Series(1.0, index=t.index).where(t.Omfang.eq("hele lokaliteten"), share)
+    coverage[partial & coverage.isna()] = partial_coverage
+    known_scope = coverage.notna() & coverage.gt(0) & category.notna()
+    q, c = coverage[known_scope], category[known_scope]
+    national = average(q.groupby(c).sum())
+    national["coverage"] = float(q.mean())
+    national["freshwater_share"] = float(
+        (c.eq("freshwater").sum() + c.eq("nonmedicinal_average").sum() * nonmedicinal["freshwater_share"]) / len(c))
+    return dict(source="BarentsWatch treatment records 2024-25 (stage1/data/raw), exact duplicates dropped; "
+                       "cage shares out of NYTEK production-unit positions", records=int(len(t)),
+                partial_site_coverage=partial_coverage, nonmedicinal_average=nonmedicinal,
+                national_average=national)
+
+
+def main(cache=None, download=False, out=OUT):
+    out.mkdir(parents=True, exist_ok=True)
+    averages = treatment_averages()
+    (out / "treatment_averages.json").write_text(json.dumps(averages, indent=2), encoding="utf-8")
     population = pd.read_csv(ROOT / "stage1/simple/site_year.csv")
     conventional = set(population.loc[population.conventional, "site_nr"])
     units = production_units()
@@ -96,7 +166,7 @@ def main(cache=None):
     columns = ["locality_id", "locality_name", "production_area_code", "year", "week", "week_label",
                "adult_female_lice", "temperature_celsius", "is_fallow", "intervention_count",
                "intervention_action_types", "intervention_methods", "intervention_products", "intervention_notes"]
-    path = OUT / "site_weeks.csv"
+    path = out / "site_weeks.csv"
     weeks[columns].to_csv(path, sep=";", index=False)
 
     cycles, counts = [], dict(conventional_with_nytek=weeks.locality_id.nunique())
@@ -112,13 +182,13 @@ def main(cache=None):
                                active_weeks=int(r.active_weeks_observed)))
     cycles = pd.DataFrame(cycles)
     cycles = cycles[cycles.active_weeks.ge(MIN_CYCLE_WEEKS)]
-    counts["complete_cycles_from_2024"] = len(cycles)
-    ensure(cycles.locality_id, cache=cache)  # PreventLice files for the candidate sites
+    counts["complete_cycles_from_2021"] = len(cycles)
+    ensure(cycles.locality_id, cache=cache, download=download)  # PreventLice files for the candidate sites
     cycles["preventlice_max_depth_m"] = cycles.locality_id.map(preventlice_depth)
     counts["with_preventlice_file"] = int(cycles.preventlice_max_depth_m.notna().sum())
     cycles = cycles[cycles.preventlice_max_depth_m.ge(MIN_DEPTH_M)]
     counts["with_profile_to_35m"] = len(cycles)
-    cycles.sort_values(["production_area_code", "locality_id", "stocked"]).to_csv(OUT / "cycles.csv", index=False)
+    cycles.sort_values(["production_area_code", "locality_id", "stocked"]).to_csv(out / "cycles.csv", index=False)
     print(" -> ".join(f"{k}: {v}" for k, v in counts.items()))
     print(f"Selected cycles: {len(cycles)} at {cycles.locality_id.nunique()} sites")
     print(cycles.groupby("production_area_code").size().to_string())
@@ -128,4 +198,7 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Build site inputs from BarentsWatch, NYTEK and PreventLice.")
     parser.add_argument("--preventlice-cache", help="folder with PreventLice site files fetched earlier")
-    main(parser.parse_args().preventlice_cache)
+    parser.add_argument("--download", action="store_true", help="download PreventLice files missing from the cache")
+    parser.add_argument("--out", type=Path, default=OUT, help="output folder (default data/sites)")
+    args = parser.parse_args()
+    main(args.preventlice_cache, args.download, args.out)
