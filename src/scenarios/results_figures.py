@@ -90,7 +90,7 @@ def example_cycle(weekly, path):
         bottom.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
         plt.setp(top.get_xticklabels(), visible=False)
         fig.tight_layout()
-        _save(fig, path)
+        save(fig, path)
 
 
 def biological_differences(summary, path):
@@ -104,7 +104,7 @@ def biological_differences(summary, path):
             strip(ax, gaps(s, column), labels=i == 0)
             ax.set_xlabel(label + "\nminus conventional")
         fig.tight_layout()
-        _save(fig, path)
+        save(fig, path)
 
 
 def gap_by_cycle(summary, path):
@@ -114,7 +114,7 @@ def gap_by_cycle(summary, path):
         strip(ax, gaps(summary))
         ax.set_xlabel("Cost minus conventional (NOK per kg gutted)")
         fig.tight_layout()
-        _save(fig, path)
+        save(fig, path)
 
 
 def treatment_burden(summary):
@@ -140,7 +140,7 @@ def gap_against_burden(summary, path):
             ax.legend(loc="upper right", fontsize=6.5)
         axes[0].set_ylabel("Cost minus conventional\n(NOK per kg gutted)")
         fig.tight_layout()
-        _save(fig, path)
+        save(fig, path)
 
 
 def breakeven_against_sites(breakeven, national, path):
@@ -173,7 +173,27 @@ def breakeven_against_sites(breakeven, national, path):
         bottom.set_xlim(0, 30)
         bottom.set_xlabel("Treatment weeks per year")
         fig.tight_layout()
-        _save(fig, path)
+        save(fig, path)
+
+
+def breakeven_example(data, key, path):
+    """Cost per kg against synthetic treatment weeks per year for one cycle, one panel per group."""
+    g = data[data.key.eq(key)].sort_values("burden")
+    conv = g[g.scenario_id.eq("conventional")]
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, len(GROUPS), figsize=(WIDTH, 2.6), sharey=True)
+        for ax, (title, ids) in zip(axes, GROUPS.items()):
+            ax.plot(conv.burden, conv.lcop_nok_per_kg_gutted, **line("conventional"))
+            for sid in ids:
+                s = g[g.scenario_id.eq(sid)]
+                ax.plot(s.burden, s.lcop_nok_per_kg_gutted, **line(sid))
+            ax.set_title(title, fontsize=8)
+            ax.set_xlim(0, 30)
+            ax.set_xlabel("Treatment weeks per year")
+            ax.legend(loc="upper left", fontsize=6.5)
+        axes[0].set_ylabel("Production cost (NOK per kg gutted)")
+        fig.tight_layout()
+        save(fig, path)
 
 
 def map_of_cycles(summary, positions, path):
@@ -193,10 +213,10 @@ def map_of_cycles(summary, positions, path):
         bar.set_label("Submerged minus conventional\n(NOK per kg gutted)", fontsize=7.5)
         bar.ax.tick_params(labelsize=7)
         fig.tight_layout()
-        _save(fig, path)
+        save(fig, path)
 
 
-def _save(fig, path):
+def save(fig, path):
     fig.savefig(path.with_suffix(".pdf"))
     fig.savefig(path.with_suffix(".png"), dpi=200)
     plt.close(fig)

@@ -2,7 +2,7 @@
 
 A parameter is a JSON object {"value", "unit", "source", "status"}. Status is one
 of literature, data, assumption, scenario or missing. Only `missing` may have a
-null value or empty source; the runner refuses to calculate while any remain.
+null value or empty source, and value() refuses to return one.
 """
 from dataclasses import dataclass
 import json
@@ -64,10 +64,6 @@ def load_parameters(*paths):
             raise ValueError(f"Duplicate parameters: {sorted(clash)}")
         params.update(flat)
     return params
-
-
-def missing(params):
-    return sorted(name for name, p in params.items() if p.status == "missing")
 
 
 def value(params, name):

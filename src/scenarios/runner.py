@@ -1,9 +1,11 @@
 """Matched-period strategy comparisons using the unmodified biological engine."""
 import pandas as pd
-from aquaculture_model import detect_cycles
-from aquaculture_model.cage_harvest import run_cage_harvest
+from aquaculture_model import detect_cycles, run_cohort, summarise
+from aquaculture_model.treatments import clear_treatments
 from production_strategies import conventional, submerged, semi_closed, staged
-from production_strategies.submerged import INTERVENTION_FIELDS
+
+PREPARE = {"conventional": conventional.prepare, "submerged": submerged.prepare,
+           "semi_closed": semi_closed.prepare, "staged": staged.prepare}
 
 
 def extension_weeks(site, profile, cycle, max_weeks):
@@ -28,22 +30,8 @@ def extension_weeks(site, profile, cycle, max_weeks):
         rows.append(row)
         previous = row.date
     extension = pd.DataFrame(rows, columns=site.columns)
-    extension["intervention_count"] = 0
-    for field in INTERVENTION_FIELDS:
-        if field in extension:
-            extension[field] = ""
+    clear_treatments(extension, extension.index)
     return extension
-
-
-def prepare(active, profile, strategy, cfg):
-    """Strategy inputs for one cycle: (data, treatment-week audit, lice exposure)."""
-    if strategy.technology == "staged":
-        return staged.prepare(active, profile, strategy, cfg)
-    if strategy.technology == "semi_closed":
-        return semi_closed.prepare(active, profile, strategy, strategy.model_config(cfg))
-    if strategy.technology == "submerged":
-        return submerged.prepare(active, profile, strategy, cfg)
-    return conventional.prepare(active, profile, strategy), pd.DataFrame(), {}
 
 
 def compare(site, profile, cfg, strategies, *, cycle_id=None, max_extension_weeks=0, schedule=None):
@@ -78,19 +66,19 @@ def compare(site, profile, cfg, strategies, *, cycle_id=None, max_extension_week
         prepared = []
         for strategy in strategies:
             try:
-                prepared.append((strategy, *prepare(active, profile, strategy, cfg)))
+                prepared.append((strategy, *PREPARE[strategy.technology](active, profile, strategy, cfg)))
             except ValueError as exc:
                 exclusions.append(dict(cycle_id=cycle.cycle_id, scenario_id=strategy.scenario_id, reason=str(exc)))
         # All strategies must have full exposure coverage for a matched comparison.
         if len(prepared) != len(strategies):
             continue
         for strategy, data, audit, exposure in prepared:
-            scenario_cfg = strategy.model_config(cfg)
             if strategy.technology == "staged":
                 result, summary = staged.run(data, strategy, cfg)
                 audit = staged.stage_audit(audit, result)
             else:
-                result, summary = run_cage_harvest(data, scenario_cfg)
+                result, status = run_cohort(data, strategy.model_config(cfg))
+                summary = summarise(result, cfg.initial_fish, status)
             if not audit.empty:
                 audit = audit.loc[audit.date.le(result.date.iloc[-1])]
             result["cycle_id"] = cycle.cycle_id
@@ -101,17 +89,10 @@ def compare(site, profile, cfg, strategies, *, cycle_id=None, max_extension_week
             for frame in (result, summary):
                 frame.insert(0, "scenario_id", strategy.scenario_id)
                 frame.insert(1, "locality_id", cfg.locality_id)
-            summary["depth_min_m"] = strategy.depth_min_m
-            summary["depth_max_m"] = strategy.depth_max_m
-            for name in ("initial_fish", "initial_weight_g", "cages", "stocked_cages", "cage_volume_m3",
-                         "max_density_kg_m3", "max_fish_per_cage", "baseline_cycle_mortality"):
-                summary[name] = getattr(scenario_cfg, name)
+            summary["initial_fish"] = cfg.initial_fish
             summary["treatment_weeks_removed"] = int((~audit.retained).sum()) if not audit.empty else 0
-            summary["treatment_records_removed"] = (int(audit.loc[~audit.retained, "source_event_count"].sum())
-                                                    if not audit.empty else 0)
             for field in ("lice_exposure_ratio", "retained_lice_share"):
                 summary[field] = exposure.get(field, float("nan"))
-            summary["mean_exposure_temperature_c"] = result.temperature_c.mean()
             if not audit.empty:
                 audits.append(audit.assign(scenario_id=strategy.scenario_id, cycle_id=cycle.cycle_id))
             summaries.append(summary)

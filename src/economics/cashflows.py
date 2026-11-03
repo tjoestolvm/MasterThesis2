@@ -90,7 +90,6 @@ def stage_sites(rows, plant, production, cycle, nursery_fallow=0):
         return [(plant, range(1, cycle + 1), range(1, production + 1))]
     if len(plant) != 2:
         raise ValueError("A staged cohort needs one nursery and one grow-out installation")
-    fallow = cycle - production
     return [([plant[0]], range(1, min(nursery + int(nursery_fallow), cycle) + 1), range(1, nursery + 1)),
             ([plant[1]], range(nursery + 1, cycle + 1), range(nursery + 1, production + 1))]
 
@@ -106,25 +105,22 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
     r = value(params, "discount_rate_real_annual")
     rows = rows.sort_values("week_index").reset_index(drop=True)
     production, cycle = len(rows), len(rows) + int(fallow_weeks)
-    book = pd.DataFrame(0.0, index=range(cycle + 1),
-                        columns=[*CATEGORIES, "gutted_kg", "standing_biomass_t", "protected_mtb_t"])
-    book.insert(0, "time_weeks", range(cycle + 1))  # 0 = stocking, t = end of week t
-    book.insert(1, "phase", ["stocking"] + ["production"] * production + ["fallow"] * int(fallow_weeks))
-    book["site_occupied"] = False
-    book.loc[0, "smolts"] = rows.smolts_stocked.sum() * value(params, "smolt_price_nok_per_fish")
-    weeks = range(1, production + 1)
+    # One array per item over times 0 (stocking) .. cycle (end of the fallow); week t ends at time t.
+    book = {c: np.zeros(cycle + 1) for c in [*CATEGORIES, "gutted_kg", "standing_biomass_t", "protected_mtb_t"]}
+    book["smolts"][0] = rows.smolts_stocked.sum() * value(params, "smolt_price_nok_per_fish")
+    weeks = slice(1, production + 1)
     gutted = rows.harvested_live_biomass_kg.to_numpy() * value(params, "live_to_gutted_yield")
-    book.loc[weeks, "feed"] = rows.feed_kg.to_numpy() * value(params, "feed_price_nok_per_kg")
+    book["feed"][weeks] = rows.feed_kg.to_numpy() * value(params, "feed_price_nok_per_kg")
     price = {k: value(params, f"treatment_cost_nok_per_kg_treated.{v}") for k, v in TREATMENT_PRICE.items()}
     week_price = rows.treatment_categories.fillna("").map(
         lambda text: max([price[c.strip()] for c in text.split("|") if c.strip() in price], default=0.0))
-    book.loc[weeks, "treatments"] = rows.treated_biomass_kg.to_numpy() * week_price.to_numpy()
-    book.loc[weeks, "gutted_kg"] = gutted
-    book.loc[weeks, "harvest"] = gutted * value(params, "harvest_cost_nok_per_kg_gutted")
-    book.loc[weeks, "other_operating"] = gutted * (value(params, "other_operating_cost_nok_per_kg_gutted")
+    book["treatments"][weeks] = rows.treated_biomass_kg.to_numpy() * week_price.to_numpy()
+    book["gutted_kg"][weeks] = gutted
+    book["harvest"][weeks] = gutted * value(params, "harvest_cost_nok_per_kg_gutted")
+    book["other_operating"][weeks] = gutted * (value(params, "other_operating_cost_nok_per_kg_gutted")
                                                    + value(params, "insurance_nok_per_kg_gutted"))
     # Well-boat moves: the transfer from the nursery and the split into more cages.
-    book.loc[weeks, "well_boat"] = rows.moved_biomass_kg.to_numpy() * value(params, "well_boat_cost_nok_per_kg_moved")
+    book["well_boat"][weeks] = rows.moved_biomass_kg.to_numpy() * value(params, "well_boat_cost_nok_per_kg_moved")
     sites = stage_sites(rows, plant, production, cycle, value(params, "nursery_fallow_weeks"))
     # Preventive lice measures (cleaner fish, lice skirts) per kg gutted, on the share of the cohort's
     # growth that takes place in units using them (open nets); closed units do not need them.
@@ -137,33 +133,35 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
         open_share = sum(u * g for u, g in zip(uses, gains)) / sum(gains)
     else:
         open_share = uses[0]
-    book.loc[weeks, "lice_prevention"] = gutted * value(params, "preventive_lice_cost_nok_per_kg_gutted") * open_share
+    book["lice_prevention"][weeks] = gutted * value(params, "preventive_lice_cost_nok_per_kg_gutted") * open_share
     # A perpetual licence costs its forgone return: price x r per tonne-year held.
     standing_t = rows.biomass_start_kg.to_numpy() / 1000
-    qualifying = pd.Series(0.0, index=weeks)
+    protected = np.zeros(production)
     for site_plant, _, site_production in sites:
         if any(value(params, f"{t}.meets_closed_unit_conditions") for t, _ in site_plant):
-            qualifying.loc[site_production] = standing_t[[w - 1 for w in site_production]]
-    protected = (qualifying * red_cut_share / (1 - red_cut_share)).to_numpy()
-    book.loc[weeks, "standing_biomass_t"] = standing_t
-    book.loc[weeks, "protected_mtb_t"] = protected
-    book.loc[weeks, "licence"] = (standing_t - protected) * weekly_from_annual(
+            in_unit = [w - 1 for w in site_production]
+            protected[in_unit] = standing_t[in_unit] * red_cut_share / (1 - red_cut_share)
+    book["standing_biomass_t"][weeks] = standing_t
+    book["protected_mtb_t"][weeks] = protected
+    book["licence"][weeks] = (standing_t - protected) * weekly_from_annual(
         value(params, "mtb_price_nok_per_tonne") * r, r)
     for site_plant, occupied, site_production in sites:
         capital, maintenance, energy = annual_plant_costs(site_plant, params)
-        book.loc[occupied, "labour"] += weekly_from_annual(annual_labour(site_plant, params), r)
-        book.loc[occupied, "infrastructure_capital"] += weekly_from_annual(capital, r)
-        book.loc[occupied, "infrastructure_operation"] += weekly_from_annual(maintenance, r)
-        book.loc[site_production, "infrastructure_operation"] += weekly_from_annual(energy, r)
+        book["labour"][occupied] += weekly_from_annual(annual_labour(site_plant, params), r)
+        book["infrastructure_capital"][occupied] += weekly_from_annual(capital, r)
+        book["infrastructure_operation"][occupied] += weekly_from_annual(maintenance, r)
+        book["infrastructure_operation"][site_production] += weekly_from_annual(energy, r)
     # Base staffing follows output: round-weight harvest per year of the (grow-out) unit's
     # occupancy divided by the industry's tonnes per FTE.
     occupied = sites[-1][1]
     round_t = rows.harvested_live_biomass_kg.sum() / value(params, "live_per_round_weight") / 1000
     fte = round_t * 52 / len(occupied) / value(params, "labour_round_tonnes_per_fte")
-    book.loc[occupied, "labour"] += weekly_from_annual(fte * value(params, "labour_cost_nok_per_fte"), r)
+    book["labour"][occupied] += weekly_from_annual(fte * value(params, "labour_cost_nok_per_fte"), r)
     # Output is counted per year of the (grow-out) site's occupancy.
-    book.loc[occupied, "site_occupied"] = True
-    return book
+    site_occupied = np.zeros(cycle + 1, dtype=bool)
+    site_occupied[occupied] = True
+    phase = ["stocking"] + ["production"] * production + ["fallow"] * int(fallow_weeks)
+    return pd.DataFrame(dict(time_weeks=np.arange(cycle + 1), phase=phase, **book, site_occupied=site_occupied))
 
 
 def evaluate(book, params):

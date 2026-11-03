@@ -14,7 +14,7 @@ One cohort of 400,000 smolts (150 g) is grown at a real site over a real product
 | `sc_1kg_open`, `sc_2kg_open` | SC 1 kg → Open, SC 2 kg → Open | Semi-closed nursery, then open net |
 | `sc_1kg_submerged`, `sc_2kg_submerged` | SC 1 kg → Sub, SC 2 kg → Sub | Semi-closed nursery, then submerged cage |
 
-All strategies share one biological engine (Skretting 2012 growth table, Walde et al. 2023 treatment effects, constant background mortality, whole-cohort harvest at 5.0 kg). The submerged cage keeps a share `s = R^0.5` of the treatment weeks, with R the copepodid density at 15-19 m relative to 1-15 m; freshwater weeks are always kept. The semi-closed unit keeps no treatments. A separate economic layer prices each run: levelised production cost per kg gutted (LCOP) and equivalent annual value (EAV) at 75, 100 and 125 NOK/kg.
+All strategies share one biological engine (Skretting 2012 growth table, Walde et al. 2023 treatment effects, constant background mortality, whole-cohort harvest at 5.0 kg). The submerged cage keeps a share `s = R^0.5` of the treatment weeks, with R the copepodid density at 15-19 m relative to 1-15 m; freshwater records are never removed, and of the removed weeks with an average (unknown non-medicinal) method a share f stays as a freshwater treatment. The semi-closed unit keeps no treatments. A separate economic layer prices each run: levelised production cost per kg gutted (LCOP) and equivalent annual value (EAV) at 75, 100 and 125 NOK/kg.
 
 The full specification, with every equation and parameter, is [docs/Naveide_mathematical_model.docx](docs/Naveide_mathematical_model.docx) (generated; rebuild with `python docs/build_supervisor_model.py`).
 
@@ -40,7 +40,7 @@ python -m pytest -q
 | `run_averages_check.py [--workers N]` | as `run_breakeven.py` | `outputs/sensitivity/averages_check.csv` and `averages_check_summary.csv` (cycles stocked from 2024: detailed records against the same records in the pre-2024 format) |
 | `run_cross_site_summary.py` | `outputs/all_cycles/`, `outputs/breakeven/`, `outputs/sensitivity/` | LaTeX tables and figures in `outputs/all_cycles/tables/` |
 
-Run `build_site_inputs.py` first, then `run_all.py`; the break-even and removal-sensitivity runs skip the cycles listed in `excluded.csv`. The three model runs use a process pool. Each worker holds a site's PreventLice file and weekly results in memory, so `--workers` defaults to 6; lower it on a machine with little memory. `--limit N` in `run_all.py` runs the first N cycles for testing.
+Run `build_site_inputs.py` first, then `run_all.py`; the break-even, removal-sensitivity and averages-check runs skip the cycles listed in `excluded.csv` and reuse `run_all.simulate` and `run_all.costs`. The model runs use a process pool. Each worker holds a site's PreventLice file and weekly results in memory, so `--workers` defaults to 6; lower it on a machine with little memory. `--limit N` in `run_all.py` runs the first N cycles for testing.
 
 Other scripts: `fetch_preventlice.py` (PreventLice site files and `data/PreventLice/MANIFEST.csv`), `fetch_mattilsynet_driftsplaner.py` (planned fallow, basis for the 10-week fallow), `run_background_figures.py` (Chapter 2 cost figure from the profitability survey).
 
@@ -53,8 +53,8 @@ Other scripts: `fetch_preventlice.py` (PreventLice site files and `data/PreventL
 
 ## Structure
 
-`src/aquaculture_model/` holds the shared biology (growth, treatments, mortality, splitting, capacity, harvest, cycle detection); `src/production_strategies/` the depth exposure, treatment removal and staged transfer of each technology; `src/scenarios/` the cycle loop, comparison table, biology → economics file and figures; `src/economics/` the ledger, metrics, sensitivity cases and the unntaksvekst check. Raw inputs are preserved under `data/` and `stage1/data/raw/`.
+`src/aquaculture_model/` holds the shared biology: `cohort.py` is the single engine (growth, deaths, splitting, capacity, harvest), with `growth.py`, `treatments.py`, `mortality.py`, `cycles.py` and `io.py`; `src/production_strategies/` the depth exposure, treatment removal and staged transfer of each technology; `src/scenarios/` the cycle loop, comparison table, biology → economics file and figures; `src/economics/` the ledger, metrics, sensitivity cases and the unntaksvekst check. Raw inputs are preserved under `data/` and `stage1/data/raw/`.
 
 ## Limitations
 
-No observed cohort weights, stocking numbers or biomass series are available; the first week with fish is the stocking proxy and observed fallowing is a plausibility check, not validation. Treatment histories are exogenous: there is no lice population model, and alternative strategies only remove whole treatment weeks by fixed rules. Splitting and transfer add no mortality; oxygen is not modelled or costed. Results are conditional comparisons, not forecasts of site profitability.
+No observed cohort weights, stocking numbers or biomass series are available; the first week with fish is the stocking proxy and observed fallowing is a plausibility check, not validation. Treatment histories are exogenous: there is no lice population model, and alternative strategies only remove reported treatments by fixed rules. Splitting and transfer add no mortality; oxygen is not modelled or costed. Results are conditional comparisons, not forecasts of site profitability.

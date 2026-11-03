@@ -1,6 +1,6 @@
 """Strategy settings alter inputs, never the shared biological equations."""
 from dataclasses import dataclass, replace
-import math
+import numpy as np
 import pandas as pd
 
 # Settings a strategy may override in the shared ModelConfig.
@@ -35,51 +35,32 @@ class StrategyConfig:
 
     def __post_init__(self):
         if self.technology not in {"conventional", "submerged", "semi_closed"}:
-            raise ValueError("Unknown technology")
-        if (not isinstance(self.depth_min_m, int) or not isinstance(self.depth_max_m, int)
-                or not 1 <= self.depth_min_m <= self.depth_max_m):
-            raise ValueError("Depth band must use positive integer metres")
+            raise ValueError(f"Unknown technology {self.technology}")
         if (self.technology == "submerged") != (self.lice_exposure_power is not None):
             raise ValueError("lice_exposure_power is required for, and only for, submerged strategies")
-        if self.lice_exposure_power is not None:
-            if not math.isfinite(self.lice_exposure_power) or self.lice_exposure_power <= 0:
-                raise ValueError("lice_exposure_power must be positive and finite")
-            if not 1 <= self.lice_reference_depth_min_m <= self.lice_reference_depth_max_m:
-                raise ValueError("Lice reference band must use positive, ordered depths")
-        for name in ("max_density_kg_m3", "cage_volume_m3"):
-            value = getattr(self, name)
-            if value is not None and (not math.isfinite(value) or value <= 0):
-                raise ValueError(f"{name} must be positive and finite")
-        for name in ("cages", "stocked_cages", "max_fish_per_cage"):
-            value = getattr(self, name)
-            if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value < 1):
-                raise ValueError(f"{name} must be a positive integer")
-        mortality = self.baseline_cycle_mortality
-        if mortality is not None and (not math.isfinite(mortality) or not 0 <= mortality < 1):
-            raise ValueError("baseline_cycle_mortality must be finite and in [0, 1)")
 
 
 MAX_MISSING_DAYS = 2  # days per week a PreventLice profile may lack
 
 
-def weekly_depth_temperature(profile: pd.DataFrame, dates, low: int, high: int) -> pd.Series:
-    """Uniform depth mean then mean over the week's complete days. Never extrapolate.
+def weekly_depth_temperature(profile, dates, low, high):
+    """Mean temperature over the depths low..high m and the days of each week. Never extrapolate.
 
     A day counts only when every depth in the band has a value. Up to MAX_MISSING_DAYS
     days of a week may be missing (PreventLice lacks 12 and 16 Nov 2024 at some sites);
-    a week with more missing days is rejected.
-    This is an assumed exposure distribution, not observed fish occupancy.
+    a week with more missing days is rejected. This is an assumed exposure distribution,
+    not observed fish occupancy.
     """
-    selected = profile.loc[profile.depth.between(low, high)]
-    if selected.duplicated(["date", "depth"]).any():
+    dates = pd.DatetimeIndex(dates)
+    days = pd.date_range(dates.min(), dates.max() + pd.Timedelta(days=6), freq="D")
+    band = profile.loc[profile.depth.between(low, high) & profile.date.between(days[0], days[-1])]
+    if band.duplicated(["date", "depth"]).any():
         raise ValueError("Duplicate PreventLice date/depth")
-    grid = selected.pivot(index="date", columns="depth", values="meanTemp")
-    result = []
-    for start in dates:
-        days = pd.date_range(start, periods=7, freq="D")
-        values = grid.reindex(index=days, columns=range(low, high+1))
-        complete = values.apply(lambda day: all(math.isfinite(v) for v in day), axis=1)
-        if (~complete).sum() > MAX_MISSING_DAYS:
-            raise ValueError(f"Incomplete temperature profile for week {start:%Y-%m-%d}, band {low}-{high} m")
-        result.append(float(values.loc[complete].mean(axis=1).mean()))
-    return pd.Series(result, index=pd.DatetimeIndex(dates), name="temperature_celsius")
+    grid = band.pivot(index="date", columns="depth", values="meanTemp").reindex(index=days, columns=range(low, high + 1))
+    daily = grid.mean(axis=1).where(grid.notna().all(axis=1)).to_numpy()
+    weeks = daily[days.get_indexer(dates)[:, None] + np.arange(7)]  # one row of seven days per week
+    missing = np.isnan(weeks).sum(axis=1)
+    if (missing > MAX_MISSING_DAYS).any():
+        start = dates[np.argmax(missing > MAX_MISSING_DAYS)]
+        raise ValueError(f"Incomplete temperature profile for week {start:%Y-%m-%d}, band {low}-{high} m")
+    return pd.Series(np.nanmean(weeks, axis=1), index=dates, name="temperature_celsius")

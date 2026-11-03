@@ -1,11 +1,9 @@
-from __future__ import annotations
-
+"""Shared biological parameters; strategies override the production unit (production_strategies.base)."""
 from dataclasses import dataclass
+
 
 @dataclass(frozen=True)
 class ModelConfig:
-    constraint_tolerance: float = 1e-9
-
     # Production setup: one cohort of 400,000 smolts in 2 cage positions of 200,000 fish
     # (akvakulturdriftsforskriften § 47a), split into 4 positions at 3 kg. Strategies override
     # the unit (semi-closed: one unit of 400,000 fish, no split).
@@ -41,14 +39,11 @@ class ModelConfig:
     # (Sjømat Norge 2020, Tiltaksveileder, section 6.5); days = 50 / weekly temperature, at most 7.
     harvest_fasting_degree_days: float | None = 50.0
 
-    # Growth
-    growth_engine: str = "skretting_table"  # sole supported engine, Skretting 2012
+    # Growth: Skretting (2012) table; outside the table the nearest edge is used
     growth_table_path: str = "data/growth/skretting_2012_sgr.csv"
-    growth_table_boundary_policy: str = "clamp"  # "clamp" is an explicit scenario assumption
     # Baseline TGC against which Walde et al. (2023, Table 2) measure the growth change after
     # treatment; the share of a week's growth lost is -delta / tgc_base (thermal 0.956 / 2.8 = 34%).
     tgc_base: float = 2.8
-    temperature_cap_c: float = 14.0
 
     # Feed: provisional shared feed-per-biomass-gain assumption.
     # Source-table FFbio columns are preserved for provenance, not applied.
@@ -57,7 +52,6 @@ class ModelConfig:
     # Background mortality: mean mortality in months without non-medicinal lice treatments,
     # 4.48 dead per 1,000 fish per month (Oliveira et al. 2021, Table 1; months above 2% excluded),
     # compounded over the 78-week reference period (546 days = 17.9 months): 7.7%.
-    baseline_monthly_mortality: float = 0.00448
     baseline_cycle_mortality: float = 1 - (1 - 0.00448) ** (78 * 7 / (365.25 / 12))
     mortality_reference_weeks: int = 78
     # Constant weekly risk, as the baseline in Walde et al. (2023); real mortality is higher after sea
@@ -86,10 +80,6 @@ class ModelConfig:
     # (before 2024): mean share of positions treated in such records in 2024-25.
     partial_site_coverage: float = 0.30437
 
-    # When several treatment records occur in one week and cage overlap is
-    # unknown, use the largest covered fraction and the strongest penalty.
-    overlap_policy: str = "max"
-
     # Walde et al. (2023), Table 2, doi:10.1016/j.prevetmed.2023.106062.
     # Listed daily excess rates used as fixed scenario coefficients, not claimed
     # to be observed means/medians. Seven-day losses are applied once per event.
@@ -117,16 +107,3 @@ class ModelConfig:
     national_average_coverage: float = 0.46715
     national_average_freshwater_share: float = 0.11828
 
-
-# Substring of the reported method -> (method, fasting attribute, TGC-change attribute).
-# Checked in order: 'ikke-medikamentell' must come before any rule it contains.
-METHOD_RULES = {
-    "ikke-medikamentell": ("nonmedicinal_average", "fasting_days_nonmedicinal_average", "delta_tgc_nonmedicinal_average"),
-    "annen behandling": ("nonmedicinal_average", "fasting_days_nonmedicinal_average", "delta_tgc_nonmedicinal_average"),
-    "termisk": ("thermal", "fasting_days_thermal", "delta_tgc_thermal"),
-    "mekanisk": ("mechanical", "fasting_days_mechanical", "delta_tgc_mechanical"),
-    "ferskvann": ("freshwater", "fasting_days_freshwater", "delta_tgc_freshwater"),
-    "badebehandling": ("bath", "fasting_days_bath", "delta_tgc_bath"),
-    "fôrbehandling": ("feed", "fasting_days_feed", "delta_tgc_feed"),
-    "national_average": ("national_average", "fasting_days_national_average", "delta_tgc_national_average"),
-}

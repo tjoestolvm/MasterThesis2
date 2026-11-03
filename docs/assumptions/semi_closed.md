@@ -14,7 +14,7 @@ Code: `src/production_strategies/semi_closed.py`; settings in `config/scenarios/
 
 ## Notes and limitations
 
-- Freshwater asymmetry: the submerged cage keeps freshwater weeks because freshwater also treats AGD; the semi-closed unit is assumed to avoid them behind its closed wall and deep intake. This is not documented for AGD and must be stated in the thesis.
+- Freshwater asymmetry: the submerged cage keeps every freshwater record because freshwater also treats AGD; the semi-closed unit is assumed to avoid them behind its closed wall and deep intake. This is not documented for AGD and must be stated in the thesis.
 - Deep-intake closed systems have shown 98-99.7% lower lice infestation (Nilsen et al. 2017); the Aquatraz trials used no cleaner fish (final report 2022, p. 75), so no preventive lice cost is charged.
 - 400,000 fish per unit rests on a dispensation; the legal limit without one is 200,000 fish per unit. The sensitivity case `semi_closed_200k` prices two units per cohort (economics only; the biology is unchanged because neither limit binds).
 - Investment: C2 budget price NOK 1,000 per m3 (2025) x 60,000 m3 = 58.2 MNOK in 2024 NOK, 15-year life, assumed to include mooring and the inner net (the supplier does not say so). Sensitivity: realised Aquatraz cost per m3, 66.4 MNOK plus mooring and net. Maintenance 5% of investment per year (sensitivity 2%). Pumping 459,900 kWh per unit-year, fixed regardless of fish number. One extra FTE per site, two thirds per cohort.

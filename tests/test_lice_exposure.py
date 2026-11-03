@@ -61,8 +61,8 @@ def test_configuration_rules():
     StrategyConfig("s", "submerged", 15, 30, lice_exposure_power=0.5)
     with pytest.raises(ValueError, match="submerged"):
         StrategyConfig("c", "conventional", lice_exposure_power=0.5)
-    with pytest.raises(ValueError, match="positive"):
-        StrategyConfig("s", "submerged", 15, 30, lice_exposure_power=0)
+    with pytest.raises(ValueError, match="submerged"):
+        StrategyConfig("s", "submerged", 15, 30)
 
 
 def test_naveide_cycle_5_exposure_ratio():

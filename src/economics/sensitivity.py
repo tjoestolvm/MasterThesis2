@@ -15,6 +15,9 @@ def load_cases(path):
     for case in cases:
         case.setdefault("parameters", {})
         case.setdefault("units", {})
+        unknown = set(case["units"]) - {"conventional", "submerged", "semi_closed"}
+        if unknown:
+            raise KeyError(f"Sensitivity case {case['id']}: unknown technology {sorted(unknown)}")
     return cases
 
 

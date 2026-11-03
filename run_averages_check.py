@@ -19,9 +19,8 @@ import sys
 import pandas as pd
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from run_breakeven import simulate
 from economics.parameters import load_parameters
-from run_all import PARAMETER_FILES, load_cycles, model_inputs
+from run_all import PARAMETER_FILES, complete_cycles, model_inputs, simulate
 
 OUT = ROOT / "outputs/sensitivity"
 NONMEDICINAL = ("termisk behandling", "mekanisk behandling", "ferskvannsbehandling", "annen behandling")
@@ -44,16 +43,14 @@ def check(row):
     inputs, params, po = model_inputs(row), load_parameters(*PARAMETER_FILES), int(row.production_area_code)
     out = []
     for name, schedule in (("reported", None), ("pre_2024_format", old_format)):
-        result, _ = simulate(inputs, schedule, params, po)
+        result, _ = simulate(inputs, params, po, schedule)
         out.append(result.assign(key=row.key, records=name))
     return pd.concat(out, ignore_index=True)
 
 
 def main(workers):
     OUT.mkdir(parents=True, exist_ok=True)
-    excluded = set(pd.read_csv(ROOT / "outputs/all_cycles/excluded.csv").key)
-    cycles = [r._asdict() for r in load_cycles().itertuples(index=False)
-              if r.key not in excluded and r.stocked >= pd.Timestamp("2024-01-01")]
+    cycles = [c for c in complete_cycles() if c["stocked"] >= pd.Timestamp("2024-01-01")]
     with ProcessPoolExecutor(workers) as pool:
         data = pd.concat(pool.map(check, cycles), ignore_index=True)
     data.to_csv(OUT / "averages_check.csv", index=False)

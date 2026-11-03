@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from aquaculture_model import ModelConfig
 from aquaculture_model.io import load_site_data
-from aquaculture_model.validation import detect_cycles
+from aquaculture_model.cycles import detect_cycles
 from fetch_preventlice import ensure
 
 RAW = ROOT / "stage1/data/raw"

@@ -180,7 +180,7 @@ Keep calibration and validation conceptually separate.
 
 ## Current architecture
 
-- src/aquaculture_model/: shared biological engine, constraints, splitting, harvest, data and cycle detection
+- src/aquaculture_model/: shared biological engine (cohort.py: growth, deaths, splitting, capacity, harvest; growth.py, treatments.py, mortality.py, cycles.py, io.py)
 - src/production_strategies/: technology configuration, depth exposure, treatment removal and staged transfer
 - src/scenarios/: cycle loop, comparison table, biology → economics file, figures
 - config/scenarios/strategies.json, staged.json: the seven strategies
@@ -188,7 +188,7 @@ Keep calibration and validation conceptually separate.
 - docs/Naveide_mathematical_model.docx: current mathematical specification
 - src/scenarios/economic_input.py: the only biology → economics interface file
 - src/economics/, config/economics/: economic evaluation (separate layer; every parameter needs unit, source and status)
-- run_all.py → outputs/all_cycles/; run_breakeven.py → outputs/breakeven/; run_removal_sensitivity.py → outputs/sensitivity/
+- run_all.py → outputs/all_cycles/; run_breakeven.py → outputs/breakeven/; run_removal_sensitivity.py and run_averages_check.py → outputs/sensitivity/
 
 ## Mathematical specification (mandatory)
 

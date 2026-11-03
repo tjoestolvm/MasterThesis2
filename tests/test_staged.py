@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 from aquaculture_model import ModelConfig
 from aquaculture_model.mortality import baseline_weekly_mortality
-from aquaculture_model.growth import weekly_growth_g
+from aquaculture_model.growth import potential_gain, growth_retention
 from production_strategies.base import StrategyConfig
 from production_strategies.staged import StagedStrategyConfig, prepare, run, stage_audit
 
@@ -40,31 +40,30 @@ def test_complete_staged_run_conserves_fish_and_biomass():
     assert s.policy_status.iloc[0]=='harvested'
     assert r.harvested_fish.gt(0).sum()==1 and nursery.harvested_fish.sum()==0
     # Transfer: the whole cohort is moved in the last nursery week, with transfer fasting.
+    moved=nursery.moved_fish.iloc[-1]
     assert r.index[r.moved_fish.gt(0)].tolist()==[nursery.index[-1]]
-    assert nursery.moved_fish.iloc[-1]==pytest.approx(s.transfer_fish.iloc[0])
-    assert nursery.moved_biomass_kg.iloc[-1]==pytest.approx(s.transfer_fish.iloc[0]*s.transfer_weight_kg.iloc[0])
+    assert moved==pytest.approx(nursery.fish_end.iloc[-1])
+    assert nursery.moved_biomass_kg.iloc[-1]==pytest.approx(moved*s.transfer_weight_kg.iloc[0])
     assert r.operation_fasting_days.tolist()==[0]*(len(nursery)-1)+[3]+[0]*len(growout)
     assert s.transfer_weight_kg.iloc[0]>=1
     # The fish go straight into every grow-out cage; no split.
     assert growout.occupied_cages.iloc[:-1].eq(ModelConfig().cages).all() and not r.split.any()
-    assert growout.fish_start.iloc[0]==pytest.approx(nursery.moved_fish.iloc[-1])
-    assert list(r.week_index)==list(range(len(r)))
-    np.testing.assert_allclose(r.fish_start,r.fish_end+r.baseline_deaths+r.treatment_deaths+r.harvested_fish+r.moved_fish)
-    np.testing.assert_allclose(r.biomass_accounting_residual_kg,0,atol=1e-8)
+    assert growout.fish_start.iloc[0]==pytest.approx(moved)
+    assert growout.weight_start_g.iloc[0]==pytest.approx(nursery.weight_end_g.iloc[-1])
+    np.testing.assert_allclose(r.fish_start,r.fish_end+r.baseline_deaths+r.treatment_deaths+r.harvested_fish)
+    np.testing.assert_allclose(r.biomass_start_kg+r.biomass_growth_kg,
+        r.biomass_end_kg+r.mortality_biomass_kg+r.harvested_biomass_kg,atol=1e-8)
     assert abs(s.accounting_residual_fish.iloc[0])<1e-8
-
-
-def test_open_stage_continues_age_and_uses_open_mortality():
-    cfg=config()
-    r,s=run((data(),data()),strategy(),cfg)
-    open_first=r.loc[r.stage.eq('growout')].iloc[0]
-    assert open_first.week_index>0
-    assert open_first.baseline_mortality_rate==pytest.approx(baseline_weekly_mortality(int(open_first.week_index),cfg))
-    assert r.loc[r.stage.eq('nursery'),'baseline_mortality_rate'].iloc[0]<open_first.baseline_mortality_rate
-    nursery_last=r.loc[r.stage.eq('nursery')].iloc[-1]
-    assert open_first.fish_start==pytest.approx(nursery_last.moved_fish)
-    assert open_first.weight_start_g==pytest.approx(nursery_last.weight_end_g)
     assert s.cumulative_feed_kg.iloc[0]==pytest.approx(r.feed_kg.sum())
+
+
+def test_open_stage_uses_open_mortality():
+    cfg=config()
+    r,_=run((data(),data()),strategy(),cfg)
+    nursery=r.loc[r.stage.eq('nursery')];growout=r.loc[r.stage.eq('growout')]
+    assert growout.baseline_mortality_rate.eq(baseline_weekly_mortality(cfg)).all()
+    assert nursery.baseline_mortality_rate.eq(baseline_weekly_mortality(NURSERY.model_config(cfg))).all()
+    assert nursery.baseline_mortality_rate.iloc[0]<growout.baseline_mortality_rate.iloc[0]
 
 
 def test_treatment_schedule_switches_on_calendar_date_and_temperature_switches():
@@ -77,8 +76,7 @@ def test_treatment_schedule_switches_on_calendar_date_and_temperature_switches()
     assert (a.temperature_c==12).all() and (b.temperature_c==8).all()
     assert a.treatment_deaths.sum()==0 and b.treatment_deaths.sum()>0
     assert b.date.iloc[0]==a.state_date.iloc[-1]
-    assert b.post_effect_from_previous_week_coverage.iloc[0]==0
-    assert b.post_effect_from_previous_week_coverage.iloc[1]==1
+    assert b.post_coverage.iloc[0]==0 and b.post_coverage.iloc[1]==1
     # Only the nursery removes treatments; the audit keeps the weeks the nursery held the fish.
     audit=stage_audit(audits,r)
     assert audit.stage.eq('nursery').all() and len(audit)==len(a) and not audit.retained.any()
@@ -101,48 +99,38 @@ def test_submerged_growout_removes_growout_treatments():
     r,s=run(prepared,st,config())
     assert s.policy_status.iloc[0]=='harvested'
     growout=r.loc[r.stage.eq('growout')]
-    audit=stage_audit(audits,r)
-    held=audit.loc[audit.stage.eq('growout')]
+    held=stage_audit(audits,r).query("stage=='growout'")
     assert len(held)>=10 and held.retained.sum()<=1
     assert growout.treatment_count.gt(0).sum()==held.retained.sum()
 
 
-def test_retained_treatment_penalty_crosses_transfer_and_fasting_overlaps():
+def test_transfer_fasting_overlaps_treatment_fasting():
+    cfg=config()
     a=data();a['intervention_count']=1;a['intervention_methods']='ferskvann';a['intervention_notes']='hele lokaliteten'
-    r,_=run((a,data()),strategy(),config())
+    r,_=run((a,data()),strategy(),cfg)
     last=r.loc[r.stage.eq('nursery')].iloc[-1]
-    first=r.loc[r.stage.eq('growout')].iloc[0]
-    assert first.post_effect_from_previous_week_coverage==1
-    assert first.post_effect_from_previous_week_delta_tgc==config().delta_tgc_freshwater
-    _,gain=weekly_growth_g(last.weight_start_g,last.temperature_c,config(),
-        last.post_effect_from_previous_week_coverage,last.post_effect_from_previous_week_delta_tgc,1,
-        config().fasting_days_freshwater)
-    assert last.actual_gain_g==pytest.approx(gain)  # 3 extra days overlap the treatment fasting days
+    retention=growth_retention(cfg,1,cfg.delta_tgc_freshwater,1,cfg.fasting_days_freshwater,3)
+    assert retention==growth_retention(cfg,1,cfg.delta_tgc_freshwater,1,cfg.fasting_days_freshwater,0)
+    assert last.weight_end_g-last.weight_start_g==pytest.approx(potential_gain(last.weight_start_g,10,cfg)[0]*retention)
 
 
 def test_short_input_does_not_force_transfer():
     r,s=run((data(1),data(1)),strategy(),config(initial_weight_g=150))
-    assert pd.isna(s.transfer_date.iloc[0]) and s.transfer_fish.iloc[0]==0
+    assert pd.isna(s.transfer_date.iloc[0]) and r.moved_fish.sum()==0
     assert s.policy_status.iloc[0]=='target_not_reached_within_input'
-    assert r.occupied_cages.iloc[-1]==1 and r.moved_fish.sum()==0
+    assert r.occupied_cages.iloc[-1]==1
     assert r.operation_fasting_days.sum()==0
 
 
-def test_transfer_at_input_end_records_transfer_without_inventing_growth():
+def test_transfer_at_input_end_keeps_the_moved_fish_without_inventing_growth():
     r,_=run((data(),data()),strategy(),config())
     n=int(r.stage.eq('nursery').sum())
     short,s=run((data(n),data(n)),strategy(),config())
-    assert s.transfer_fish.iloc[0]>0 and s.growout_weeks.iloc[0]==0
+    assert short.moved_fish.iloc[-1]>0 and s.growout_weeks.iloc[0]==0
     assert s.policy_status.iloc[0]=='target_not_reached_within_input'
-    assert short.harvested_fish.sum()==0
-
-
-def test_transfer_at_input_end_keeps_the_moved_fish_in_the_summary():
-    r,_=run((data(),data()),strategy(),config())
-    n=int(r.stage.eq('nursery').sum())
-    _,s=run((data(n),data(n)),strategy(),config())
-    assert s.harvested_fish.iloc[0]==0 and pd.isna(s.harvest_date.iloc[0])
-    assert s.remaining_fish.iloc[0]>0 and abs(s.accounting_residual_fish.iloc[0])<1e-8
+    assert short.harvested_fish.sum()==0 and s.harvested_fish.iloc[0]==0 and pd.isna(s.harvest_date.iloc[0])
+    assert s.remaining_fish.iloc[0]==pytest.approx(short.moved_fish.iloc[-1])
+    assert abs(s.accounting_residual_fish.iloc[0])<1e-8
 
 
 def test_receiving_capacity_failure_is_not_hidden():
@@ -155,10 +143,14 @@ def test_nursery_capacity_failure_stops_without_transfer():
     r,s=run((data(),data()),st,config())
     assert s.policy_status.iloc[0]=='capacity_infeasible'
     assert pd.isna(s.transfer_date.iloc[0]) and r.moved_fish.sum()==0
-    assert not r.pre_mortality_density_ok.iloc[0]
+    assert len(r)==1 and not r.density_ok.iloc[0]
 
 
-@pytest.mark.parametrize('changes',[{'transfer_fasting_days':8},{'transfer_weight_g':float('nan')},
-                                   {'nursery':OPEN},{'growout':NURSERY}])
+@pytest.mark.parametrize('changes',[{'nursery':OPEN},{'growout':NURSERY}])
 def test_invalid_stage_settings_rejected(changes):
     with pytest.raises(ValueError):strategy(**changes)
+
+
+def test_transfer_weight_between_stocking_and_harvest():
+    with pytest.raises(ValueError,match='Transfer target'):
+        run((data(),data()),strategy(transfer_weight_g=6000),config())

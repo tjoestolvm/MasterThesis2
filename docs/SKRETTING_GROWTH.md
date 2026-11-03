@@ -12,7 +12,7 @@ Interpolate the daily percentage growth rate r linearly in weight, then in tempe
 
 `U[0] = W; U[d+1] = U[d] * (1 + r(U[d], T)/100)`; potential weekly gain `G0 = U[7] - W`.
 
-The entries are read as ordinary daily percentage increments, not log-SGR rates; manufacturer confirmation would strengthen this. Outside the grid the nearest edge rate is held (`growth_table_boundary_policy = "clamp"`) and the week is flagged in the output (`growth_weight_outside_table`, `growth_temperature_outside_table`); `"error"` rejects such lookups. This is an assumption, not evidence of a flat response. The 5 kg harvest week can exceed the last 5.25 kg row. There is no temperature cap on growth.
+The entries are read as ordinary daily percentage increments, not log-SGR rates; manufacturer confirmation would strengthen this. Outside the grid the nearest edge rate is always held and the week is flagged in the output (`growth_weight_outside_table`, `growth_temperature_outside_table`). This is an assumption, not evidence of a flat response. The 5 kg harvest week can exceed the last 5.25 kg row. There is no temperature cap on growth.
 
 Growth after treatment: the treated share q of the previous week loses the share `-delta/2.8` of this week's growth, where delta is the TGC change in the seven days after treatment and 2.8 the baseline TGC of Walde et al. (2023, Table 2):
 
@@ -22,7 +22,7 @@ Fasting: treatment fasting d applies to the treated share q, operation fasting h
 
 `R = (1-q) * max(0, 1-h/7) + q * max(0, 1-max(d,h)/7)`; actual gain `G0 * rho * R`.
 
-Code: `src/aquaculture_model/table_growth.py`, `growth.py`; full specification in `docs/Naveide_mathematical_model.docx`, Section 3.
+Code: `src/aquaculture_model/growth.py` (`potential_gain`, `growth_retention`); full specification in `docs/Naveide_mathematical_model.docx`, Section 3.
 
 ## Feed decision
 

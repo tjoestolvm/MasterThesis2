@@ -1,20 +1,14 @@
-"""Full-cycle semi-closed production: no lice treatments of any kind, no other biological bonus."""
+"""Semi-closed unit: no lice treatments of any kind, temperature at the intake depth."""
 import pandas as pd
-from aquaculture_model.treatments import treatment_events
-from .conventional import prepare as prepare_temperature
-from .submerged import remove_treatments
+from aquaculture_model.treatments import treatment_events, clear_treatments
+from .conventional import with_temperature
 
 
 def prepare(active, profile, strategy, cfg):
-    """Temperatures at the intake depth with every treatment week removed; returns (data, audit, exposure)."""
-    if strategy.technology != "semi_closed":
-        raise ValueError("Expected a semi_closed strategy")
-    data = prepare_temperature(active, profile, strategy)
-    audit = []
-    for index, row in data.iterrows():
-        events = treatment_events(row, cfg)
-        if events:
-            audit.append(dict(date=row.date, week_class="all", kept_share=0.0, retained=False,
-                              source_event_count=len(events), source_methods=row.get("intervention_methods", "")))
-            remove_treatments(data, index)
-    return data, pd.DataFrame(audit), {}
+    """Inputs with every treatment week removed: (data, treatment-week audit, lice exposure)."""
+    data = with_temperature(active, profile, strategy)
+    treated = [index for index, row in data.iterrows() if treatment_events(row, cfg)]
+    audit = pd.DataFrame(dict(date=data.date[treated], week_class="all", outcome="removed", retained=False,
+                              source_methods=data.intervention_methods[treated])).reset_index(drop=True)
+    clear_treatments(data, treated)
+    return data, audit, {}

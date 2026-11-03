@@ -1,6 +1,6 @@
 # Treatments: coverage, effects and mortality
 
-Reported treatments are exogenous inputs from the site's BarentsWatch records. Code: `src/aquaculture_model/treatments.py`, `mortality.py`, `config.py`; full specification in `docs/Naveide_mathematical_model.docx`, Section 4.
+Reported treatments are exogenous inputs from the site's BarentsWatch records. Code: `src/aquaculture_model/treatments.py` (`METHODS`: reported text -> method; the effects are the ModelConfig fields named after the method), `mortality.py`, `config.py`; full specification in `docs/Naveide_mathematical_model.docx`, Section 4.
 
 ## Coverage
 
@@ -34,4 +34,4 @@ A bath takes the effects of its product only when the week has one bath, no in-f
 
 Records in the same week may concern the same cages, so the week takes the maximum coverage, the longest fasting and the most negative delta TGC; treatment mortality is `max_e(q_e * p_e)`, pairing each record's own coverage and loss. This avoids double counting but may understate repeated handling.
 
-Order within the week: growth, background deaths `N * b`, then treatment deaths on the survivors `(N - N*b) * p`. Deaths are not size-selective; feed uses start-of-week fish. The growth loss applies in the following week. A strategy that removes a treatment week removes its fasting, growth loss, mortality and cost together.
+Order within the week: growth, background deaths `N * b`, then treatment deaths on the survivors `(N - N*b) * p`. Deaths are not size-selective; feed uses start-of-week fish. The growth loss applies in the following week. `weekly_treatments` builds one row per week with the week's effect, the previous week's effect and both mortality probabilities. A strategy edits the records before the engine runs (`clear_treatments` removes whole weeks, `keep_records` keeps some records of a week); a removed record loses its fasting, growth loss, mortality and cost together.

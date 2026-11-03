@@ -1,6 +1,6 @@
 # Cohort, splitting and harvest
 
-Shared by all strategies; code in `src/aquaculture_model/cage_harvest.py`, parameters in `ModelConfig`. Equations: Sections 6 and 7 of the [Word specification](../Naveide_mathematical_model.docx).
+Shared by all strategies; code in `src/aquaculture_model/cohort.py` (the cohort is its fish count, mean weight and cages in use), parameters in `ModelConfig`. Equations: Sections 6 and 7 of the [Word specification](../Naveide_mathematical_model.docx).
 
 ## Cohort and splitting (decision D2, 2026-11-02)
 
@@ -13,7 +13,7 @@ Shared by all strategies; code in `src/aquaculture_model/cage_harvest.py`, param
 
 ## Capacity
 
-Each week the pre-mortality peak biomass (start fish at the larger of start and end weight) is checked per unit against the density limit (25 kg/m3 open and submerged, 45 kg/m3 semi-closed) and the fish limit (200,000 per position, 400,000 per semi-closed unit), and in total against 3,120 t (Naveide's MAB, used for every site). A breach stops the run without harvest (`capacity_infeasible`).
+Each week the pre-mortality peak biomass (start fish at the end-of-week weight) is checked per cage in use against the density limit (25 kg/m3 open and submerged, 45 kg/m3 semi-closed) and the fish limit (200,000 per position, 400,000 per semi-closed unit), and in total against 3,120 t (Naveide's MAB, used for every site). A breach stops the run without harvest (`capacity_infeasible`).
 
 ## Harvest
 

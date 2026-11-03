@@ -6,7 +6,7 @@ import json
 import math
 import pandas as pd
 import pytest
-from economics.parameters import load_parameters, missing, Parameter
+from economics.parameters import load_parameters, value, Parameter
 from economics.metrics import annuity_factor, weekly_from_annual, discount, equivalent_annual, weekly_rate
 from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_labour, CATEGORIES
 
@@ -60,7 +60,9 @@ def test_parameter_rules(tmp_path):
     (tmp_path / "a.json").write_text(json.dumps({"x": {"value": None, "unit": "u", "source": "", "status": "missing"},
                                                  "_comment": "ignored", "g": {"y": p(1)}}))
     params = load_parameters(tmp_path / "a.json")
-    assert missing(params) == ["x"] and "g.y" in params
+    assert params["x"].status == "missing" and "g.y" in params
+    with pytest.raises(ValueError, match="missing"):
+        value(params, "x")
     for bad in [{"x": {**p(1), "source": ""}}, {"x": p(-1)}, {"x": p(1, "guess")}, {"x": {"value": 1}}]:
         (tmp_path / "b.json").write_text(json.dumps(bad))
         with pytest.raises(ValueError):
@@ -178,6 +180,9 @@ def test_sensitivity_cases_override_one_thing_at_a_time(tmp_path):
     params["red_area_capacity_cut_share.po3"] = Parameter("red_area_capacity_cut_share.po3", 0, "share", "test", "data")
     cases = load_cases(tmp_path / "s.json")
     assert cases[1]["parameters"] == {"fallow_weeks": 2}
+    (tmp_path / "bad.json").write_text(json.dumps({"cases": [{"id": "x", "label": "", "units": {"open": 2}}]}))
+    with pytest.raises(KeyError, match="unknown technology"):
+        load_cases(tmp_path / "bad.json")
     changed = apply_case(params, cases[0])
     assert changed["discount_rate_real_annual"].value == .1 and params["discount_rate_real_annual"].value == 0
     data = rows(treated_kg=200_000).assign(scenario_id="a")

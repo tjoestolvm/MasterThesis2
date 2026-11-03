@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from scenarios.figures import STRATEGIES, GROUPS, ALTERNATIVES
 from scenarios import results_figures as rf
 from scenarios.results_figures import gaps
+from run_all import example_cycle
 
 RUNS = ROOT / "outputs/all_cycles"
 OUT = RUNS / "tables"
@@ -147,8 +148,7 @@ if __name__ == "__main__":
     rf.biological_differences(data, OUT / "biology_differences")
     rf.gap_against_burden(data, OUT / "gap_against_burden")
     # Example cycle: the cycle with the median conventional cost (also the break-even example)
-    conv = data[data.scenario_id.eq("conventional")].set_index("key").lcop_nok_per_kg_gutted.sort_values()
-    example = conv.index[len(conv) // 2]
+    example = example_cycle()
     rf.example_cycle(pd.read_csv(RUNS / "cycles" / example / "weekly_results.csv"), OUT / "example_cycle")
     site_year = pd.read_csv(ROOT / "stage1/simple/site_year.csv")
     breakeven = ROOT / "outputs/breakeven/breakeven_summary.csv"

@@ -37,8 +37,7 @@ def economic_input(weekly, summary, strategies, site_lice=None):
     Treated biomass = weekly site coverage (the max-overlap rule used by the
     biology) x start-of-week biomass. Moved biomass is the live weight moved by
     well-boat (transfer, split). Smolts are stocked once, in each scenario's
-    first week. Stage is
-    'full_cycle' for single-stage strategies. `site_lice` (observed adult female
+    first week. Stage is 'full_cycle' for single-stage strategies. `site_lice` (observed adult female
     lice per fish, indexed by week date) gives the lice proxy for observed weeks;
     extension weeks have none.
     """
@@ -63,16 +62,15 @@ def economic_input(weekly, summary, strategies, site_lice=None):
             "baseline_deaths": g.baseline_deaths, "treatment_deaths": g.treatment_deaths,
             "mortality_biomass_kg": g.mortality_biomass_kg,
             "treatment_count": g.treatment_count, "treatment_methods": g.treatment_methods.fillna(""),
+            "treatment_categories": g.treatment_categories.fillna(""),
             "treatment_coverage": g.treatment_coverage,
             "treated_biomass_kg": g.treatment_coverage * g.biomass_start_kg,
             "moved_biomass_kg": g.moved_biomass_kg,
             "harvested_fish": g.harvested_fish, "harvested_live_biomass_kg": g.harvested_biomass_kg,
         })
         out.loc[0, "smolts_stocked"] = float(initial[scenario_id])
-        categories = g.get("treatment_mortality_categories", pd.Series("", index=g.index))
-        out["treatment_categories"] = categories.fillna("").to_numpy()
-        out["medicinal_treatment"] = _flag(categories, MEDICINAL)
-        out["nonmedicinal_treatment"] = _flag(categories, NONMEDICINAL)
+        out["medicinal_treatment"] = _flag(out.treatment_categories, MEDICINAL)
+        out["nonmedicinal_treatment"] = _flag(out.treatment_categories, NONMEDICINAL)
         strategy = by_id[scenario_id]
         share = shares.get(scenario_id) if shares is not None else None
         share = 1.0 if share is None or pd.isna(share) else float(share)

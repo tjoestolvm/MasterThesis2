@@ -14,9 +14,10 @@ Code: `src/production_strategies/submerged.py`; settings in `config/scenarios/st
 
 - Relative lice exposure R = sum over the observed weeks of the mean copepodid density at 15-30 m divided by the same sum at 1-15 m (PreventLice `meanCopDensity`, national lice model on NorKyst-800, Myksvoll et al. 2018). The lice model reaches about 19 m, so the 15-30 m band uses 15-19 m. Data only: nothing is extrapolated. Weeks without data in both bands are skipped; extension weeks are excluded.
 - Kept share s = R^0.5, spread evenly in time; the kept number is round(n s).
-- Freshwater treatments are never removed: freshwater is also the main treatment for amoebic gill disease (AGD), which depth is not shown to prevent, and the reports do not give the purpose. A week with any freshwater record is always kept.
-- Where the method is an average (non-medicinal of unknown method before 2024 and "annen behandling"; the synthetic break-even treatment), the freshwater part f of the average is kept as well: kept share s + (1 - s) f, with f = 15.2% (non-medicinal average) or 13.0% (synthetic average).
-- The three classes (freshwater, average, other) are numbered and spread separately. All other treatment weeks, in-feed and bath included, are kept with share s. A removed week loses its fasting, growth loss, mortality and cost together.
+- Freshwater records are never removed: freshwater is also the main treatment for amoebic gill disease (AGD), which depth is not shown to prevent, and the reports do not give the purpose. A week with only freshwater records is kept as reported; in a removed week the freshwater records stay and the other records go.
+- Treatment weeks fall in two classes, each spread evenly on its own: average-method weeks (a record of unknown non-medicinal method, "ikke-medikamentell" before 2024 or "annen behandling"; or the synthetic break-even treatment) and other weeks. Both are kept with share s.
+- Of the removed average-method weeks, a share f (again spread evenly) keeps its average record relabelled as freshwater, so it takes the freshwater effects and price: f = 15.2% (non-medicinal average) or 11.8% (synthetic average, coverage-weighted). Expected share of average-method weeks keeping a treatment: s + (1 - s) f.
+- In-feed and bath records are thinned with share s like any other non-freshwater record. A removed record loses its fasting, growth loss, mortality and cost together.
 - Sensitivity: exponent 0.25 and 1 (`run_removal_sensitivity.py`).
 
 ## Limitations

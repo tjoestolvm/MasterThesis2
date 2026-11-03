@@ -1,143 +1,133 @@
-from __future__ import annotations
+"""Treatment records: method, coverage and effects of each week's treatments.
 
+Effects per method are in ModelConfig (Walde et al. 2023, Table 2, and the 2024-25 averages).
+Several records in one week may concern the same cages, so a week's effect is the largest
+coverage, the longest fasting and the strongest growth loss of its records (no double counting).
+"""
 import re
-from typing import Iterable
 import numpy as np
 import pandas as pd
-from .config import ModelConfig, METHOD_RULES
+from .mortality import baseline_weekly_mortality, treatment_mortality_probability
 
+INTERVENTION_FIELDS = ["intervention_methods", "intervention_notes",
+                       "intervention_products", "intervention_action_types"]
 # Method and note of a synthetic average treatment (break-even schedules): the effects and
 # coverage of the average reported treatment in 2024-25.
 NATIONAL_AVERAGE = "national_average"
-
-def _split_pipe(value: object) -> list[str]:
-    if value is None or (isinstance(value, float) and np.isnan(value)):
-        return []
-    return [x.strip() for x in str(value).split("|") if x.strip()]
-
-
-def _method_rule(method_text: str, cfg: ModelConfig) -> dict:
-    low = method_text.lower()
-    for key, (name, fast_attr, delta_attr) in METHOD_RULES.items():
-        if key in low:
-            return {
-                "method": name,
-                "fasting_days": float(getattr(cfg, fast_attr)),
-                "delta_tgc": float(getattr(cfg, delta_attr)),
-            }
-    # Missing or unrecognised method: keep the record, impose no biological effect.
-    return {"method": "other", "fasting_days": 0.0, "delta_tgc": 0.0}
+# Text in the reported method -> method; effects are the ModelConfig fields named after the method.
+METHODS = {
+    "ikke-medikamentell": "nonmedicinal_average",  # before 2024: non-medicinal, method not reported
+    "annen behandling": "nonmedicinal_average",
+    "termisk": "thermal",
+    "mekanisk": "mechanical",
+    "ferskvann": "freshwater",
+    "badebehandling": "bath",
+    "fôrbehandling": "feed",
+    NATIONAL_AVERAGE: NATIONAL_AVERAGE,
+}
+HYDROGEN_PEROXIDE = {"hydrogenperoksid", "hydrogen peroxide", "hydrogenperoxide", "h2o2"}
+MEDICINAL_BATH = {"azamethiphos", "azametiphos", "cypermethrin", "deltamethrin",
+                  "imidakloprid", "imidacloprid", "imidaclorid"}
 
 
-def _coverage_from_note(note: str, cfg: ModelConfig) -> float:
+def _split(value):
+    return [] if pd.isna(value) else [x.strip() for x in str(value).split("|") if x.strip()]
+
+
+def _method(text):
+    low = text.lower()
+    return next((method for key, method in METHODS.items() if key in low), "other")
+
+
+def _coverage(note, cfg):
+    """Share of the site treated: whole site, k cages of the site's positions, or part of the site."""
     low = note.lower()
     if low.strip() == NATIONAL_AVERAGE:
         return cfg.national_average_coverage
     if "hele lokaliteten" in low:
         return 1.0
-
     match = re.search(r"antall\s+merder\s*:\s*(\d+)", low)
     if match:
-        n_cages = int(match.group(1))
-        return float(np.clip(n_cages / cfg.site_cages, 0.0, 1.0))
-
+        return min(1.0, int(match.group(1)) / cfg.site_cages)
     if "deler av lokaliteten" in low:
         return cfg.partial_site_coverage
-
-    # Unknown scope: do not invent exposure.
-    return 0.0
+    return 0.0  # unknown scope: no exposure is invented
 
 
-def treatment_events(row: pd.Series, cfg: ModelConfig) -> list[dict]:
-    """Parse method/scope information into treatment events for one week."""
-    methods = _split_pipe(row.get("intervention_methods"))
-    notes = _split_pipe(row.get("intervention_notes"))
-    count = int(row.get("intervention_count", 0) or 0)
+def _bath_product(product):
+    low = product.strip().lower()
+    return "hydrogen_peroxide" if low in HYDROGEN_PEROXIDE else "medicinal" if low in MEDICINAL_BATH else None
 
-    n = max(count, len(methods), len(notes))
-    if n == 0:
-        return []
 
-    # Extend shorter fields rather than discarding reported interventions; a padded
-    # record has no method and so no biological effect.
-    methods = methods + [""] * (n - len(methods))
-    notes = notes + [""] * (n - len(notes))
+def treatment_events(row, cfg):
+    """The week's treatment records as events: method, mortality category, coverage and effects.
 
-    events = []
-    for method_text, note in zip(methods[:n], notes[:n]):
-        rule = _method_rule(method_text, cfg)
-        events.append(
-            {
-                **rule,
-                "raw_method": method_text,
-                "raw_note": note,
-                "coverage": _coverage_from_note(note, cfg),
-            }
-        )
-    # Products are a weekly list, not reliably position-aligned with methods.
-    # Assign to a bath only when there is exactly one bath and no feed treatment
-    # competing for the products; otherwise expose the ambiguity.
-    products = _split_pipe(row.get("intervention_products"))
-    bath_count = sum(e["method"] == "bath" for e in events)
-    has_feed = any("fôr" in m.lower() or "forbehandling" in m.lower() for m in methods)
-    for event in events:
-        category = event["method"]
-        reason = ""
-        if category == "bath":
-            category = "unresolved"
-            reason = "ambiguous_or_missing_bath_product"
-            if bath_count == 1 and not has_feed and products:
-                kinds = {_bath_product_category(p) for p in products}
-                if len(kinds) == 1 and None not in kinds:
-                    category = kinds.pop()
-                    reason = ""
-        elif category == "other":
-            category = "unresolved"
-            reason = "unsupported_or_missing_method"
-        event.update(mortality_category=category, mortality_unresolved_reason=reason,
-                     raw_products=" | ".join(products))
-        if event["method"] == "bath" and category in ("hydrogen_peroxide", "medicinal"):
-            event["delta_tgc"] = float(getattr(cfg, f"delta_tgc_{category}"))  # growth loss of the bath product
+    A record without a recognised method has no effect (category 'unresolved'). A bath takes the
+    category of its product when the week has one bath, no in-feed treatment and one kind of
+    product; otherwise it is 'unresolved' with the medicinal growth loss and no mortality.
+    """
+    methods, notes = _split(row.get("intervention_methods")), _split(row.get("intervention_notes"))
+    n = max(int(row.get("intervention_count", 0) or 0), len(methods), len(notes))
+    methods += [""] * (n - len(methods))
+    notes += [""] * (n - len(notes))
+    events = [dict(method=_method(m), coverage=_coverage(note, cfg)) for m, note in zip(methods, notes)]
+    kinds = {_bath_product(p) for p in _split(row.get("intervention_products"))}
+    one_bath = sum(e["method"] == "bath" for e in events) == 1 and not any(e["method"] == "feed" for e in events)
+    bath_category = kinds.pop() if one_bath and len(kinds) == 1 and None not in kinds else "unresolved"
+    for e in events:
+        method = e["method"]
+        if method == "other":
+            e.update(category="unresolved", fasting_days=0.0, delta_tgc=0.0)
+            continue
+        e.update(category=bath_category if method == "bath" else method,
+                 fasting_days=getattr(cfg, f"fasting_days_{method}"), delta_tgc=getattr(cfg, f"delta_tgc_{method}"))
+        if method == "bath" and bath_category != "unresolved":
+            e["delta_tgc"] = getattr(cfg, f"delta_tgc_{bath_category}")
     return events
 
 
-def _bath_product_category(product: str) -> str | None:
-    low = product.strip().lower()
-    if low in {"hydrogenperoksid", "hydrogen peroxide", "hydrogenperoxide", "h2o2"}:
-        return "hydrogen_peroxide"
-    if low in {"azamethiphos", "azametiphos", "cypermethrin", "deltamethrin",
-               "imidakloprid", "imidacloprid", "imidaclorid"}:
-        return "medicinal"
-    return None
+def clear_treatments(data, index):
+    """Remove whole treatment weeks (rows `index`), so all their effects disappear."""
+    data.loc[index, "intervention_count"] = 0
+    for field in INTERVENTION_FIELDS:
+        if field in data:
+            data.loc[index, field] = ""
 
 
-def aggregate_treatment_effect(events: Iterable[dict], cfg: ModelConfig) -> dict:
+def keep_records(data, index, methods):
+    """Keep some of the records of week `index`: methods[i] is the new method text of record i, None to drop it.
+
+    The week's products are kept only if a bath remains.
     """
-    Collapse possibly overlapping events to a site-level weekly effect.
+    row = data.loc[index]
+    kept = [i for i, m in enumerate(methods) if m is not None]
+    for field in ("intervention_notes", "intervention_action_types"):
+        values = _split(row.get(field))
+        data.loc[index, field] = " | ".join(values[i] for i in kept if i < len(values))
+    data.loc[index, "intervention_methods"] = " | ".join(methods[i] for i in kept)
+    if not any(_method(methods[i]) == "bath" for i in kept):
+        data.loc[index, "intervention_products"] = ""
+    data.loc[index, "intervention_count"] = len(kept)
 
-    The 'max' policy is used because records do not always reveal whether two
-    treatments in the same week concern the same cages. This avoids double-counting.
-    """
-    events = list(events)
-    if not events:
-        return {
-            "coverage": 0.0,
-            "fasting_days": 0.0,
-            "post_delta_tgc": 0.0,
-            "methods": "",
-        }
 
-    if cfg.overlap_policy != "max":
-        raise NotImplementedError("Only overlap_policy='max' is implemented")
-
-    coverage = max(e["coverage"] for e in events)
-    fasting_days = max(e["fasting_days"] for e in events)
-    # Most negative value = strongest post-treatment growth penalty.
-    post_delta_tgc = min(e["delta_tgc"] for e in events)
-    methods = " | ".join(e["method"] for e in events)
-    return {
-        "coverage": coverage,
-        "fasting_days": fasting_days,
-        "post_delta_tgc": post_delta_tgc,
-        "methods": methods,
-    }
+def weekly_treatments(data, cfg):
+    """One row per week: temperature, treatment effect, the previous week's effect, mortality rates."""
+    rows, post_coverage, post_delta = [], 0.0, 0.0
+    for _, obs in data.iterrows():
+        if pd.isna(obs["temperature_celsius"]):
+            raise ValueError(f"Missing temperature at {obs['date']:%Y-%m-%d}")
+        events = treatment_events(obs, cfg)
+        coverage = max((e["coverage"] for e in events), default=0.0)
+        delta = min((e["delta_tgc"] for e in events), default=0.0)
+        rows.append(dict(date=obs["date"], state_date=obs["date"] + pd.Timedelta(days=7),
+                         temperature_c=float(obs["temperature_celsius"]), treatment_count=len(events),
+                         treatment_methods=" | ".join(e["method"] for e in events),
+                         treatment_categories=" | ".join(e["category"] for e in events),
+                         treatment_coverage=coverage,
+                         fasting_days=max((e["fasting_days"] for e in events), default=0.0),
+                         post_coverage=post_coverage, post_delta_tgc=post_delta,
+                         treatment_mortality_rate=treatment_mortality_probability(events, cfg)))
+        post_coverage, post_delta = coverage, delta  # this week's treatment slows next week's growth
+    weeks = pd.DataFrame(rows)
+    weeks["baseline_mortality_rate"] = baseline_weekly_mortality(cfg)
+    return weeks

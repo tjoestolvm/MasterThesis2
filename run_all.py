@@ -16,7 +16,6 @@ Writes:
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
 import argparse
 import json
 import sys
@@ -25,7 +24,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from aquaculture_model import ModelConfig
 from aquaculture_model.io import load_site_data
-from aquaculture_model.validation import detect_cycles
+from aquaculture_model.cycles import detect_cycles
 from production_strategies.base import StrategyConfig
 from production_strategies.staged import load_staged_strategies
 from scenarios.runner import compare
@@ -53,6 +52,21 @@ def load_cycles():
     return cycles
 
 
+def complete_cycles():
+    """Cycles where every strategy reached harvest in run_all (not in excluded.csv), as dicts."""
+    excluded = set(pd.read_csv(OUT / "excluded.csv").key)
+    return [r._asdict() for r in load_cycles().itertuples(index=False) if r.key not in excluded]
+
+
+def example_cycle():
+    """The complete cycle with the median conventional cost: the example in the results figures."""
+    summary = pd.read_csv(OUT / "summary.csv")
+    complete = {c["key"] for c in complete_cycles()}
+    conv = summary[summary.scenario_id.eq("conventional") & summary.key.isin(complete)]
+    conv = conv.set_index("key").lcop_nok_per_kg_gutted.sort_values()
+    return conv.index[len(conv) // 2]
+
+
 def model_inputs(row):
     """Configuration, strategies, site weeks, PreventLice profile and cycle number for one cycle."""
     cfg = replace(ModelConfig(), locality_id=int(row.locality_id), site_cages=int(row.site_cages))
@@ -73,9 +87,29 @@ def plant(strategy, cfg):
     return [(strategy.technology, strategy.model_config(cfg).cages)]
 
 
+def costs(rows, strategy, cfg, params, po):
+    """LCOP, its items and EAV for one strategy's economic input rows (production area po)."""
+    book = ledger(rows.loc[rows.scenario_id.eq(strategy.scenario_id)], plant(strategy, cfg), params,
+                  value(params, "fallow_weeks"), value(params, f"red_area_capacity_cut_share.po{po}"))
+    return evaluate(book, params)
+
+
+def simulate(inputs, params, po, schedule=None):
+    """Biology and costs per strategy for one cycle, with the treatment records set by `schedule`."""
+    cfg, strategies, site, profile, cycle_id = inputs
+    summary, weekly, _, _ = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
+                                    max_extension_weeks=MAX_EXTENSION_WEEKS, schedule=schedule)
+    rows = economic_input(weekly, summary, strategies)
+    status = summary.set_index("scenario_id").policy_status
+    result = pd.DataFrame([dict(scenario_id=s.scenario_id, policy_status=status[s.scenario_id],
+                                treatment_weeks=int(weekly.loc[weekly.scenario_id.eq(s.scenario_id)].treatment_count.gt(0).sum()),
+                                **costs(rows, s, cfg, params, po)) for s in strategies])
+    return result, weekly
+
+
 def run_cycle(row):
     """Biology, economics and sensitivity cases for one cycle; returns (summary, sensitivity) frames."""
-    row = SimpleNamespace(**row) if isinstance(row, dict) else row
+    row = pd.Series(row)
     cfg, strategies, site, profile, cycle_id = model_inputs(row)
     summary, weekly, _, _ = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
                                     max_extension_weeks=MAX_EXTENSION_WEEKS)
@@ -84,17 +118,12 @@ def run_cycle(row):
     rows = economic_input(weekly, summary, strategies, site_lice=lice)
     params = load_parameters(*PARAMETER_FILES)
     po = int(row.production_area_code)
-    fallow, red = "fallow_weeks", f"red_area_capacity_cut_share.po{po}"
     plants = {s.scenario_id: plant(s, cfg) for s in strategies}
-    results = []
-    for s in strategies:
-        g = rows.loc[rows.scenario_id.eq(s.scenario_id)]
-        book = ledger(g, plants[s.scenario_id], params, value(params, fallow), value(params, red))
-        results.append(dict(scenario_id=s.scenario_id, **table.loc[s.scenario_id].to_dict(),
-                            **evaluate(book, params), **unntak_eligibility(g)))
+    results = [dict(scenario_id=s.scenario_id, **table.loc[s.scenario_id].to_dict(), **costs(rows, s, cfg, params, po),
+                    **unntak_eligibility(rows.loc[rows.scenario_id.eq(s.scenario_id)])) for s in strategies]
     ident = dict(key=row.key, locality_id=int(row.locality_id), locality_name=row.locality_name,
-                 production_area_code=po, site_cages=int(row.site_cages), stocked=row.stocked.date(),
-                 observed_fallow_start=row.observed_fallow_start.date(),
+                 production_area_code=po, site_cages=int(row.site_cages), stocked=pd.Timestamp(row.stocked).date(),
+                 observed_fallow_start=pd.Timestamp(row.observed_fallow_start).date(),
                  mean_temperature_c=float(weekly.loc[weekly.scenario_id.eq("conventional"), "temperature_c"].mean()))
     out = pd.DataFrame(results).assign(**ident)
     sens = run_cases(rows, plants, params, load_cases(SENSITIVITY), po).assign(key=row.key)
