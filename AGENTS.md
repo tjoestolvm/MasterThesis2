@@ -13,15 +13,19 @@ available site data to compare the biological and economic performance of:
 - semi-closed systems
 - closed systems
 
-The first case site is Naveide (site 11611). Kåholmen (12348) is the first
-out-of-sample test site; comparison sites are declared in config/sites.json.
+The model runs every complete production cycle stocked from 2021 at conventional
+sites with NYTEK positions and a PreventLice profile to 35 m (669 cycles at 376
+sites; selected by build_site_inputs.py into data/sites/cycles.csv). Naveide
+(11611) was the first case site; its registered MAB is still the site biomass
+limit for every site.
 
-The current priority is a focused biological comparison of conventional,
-submerged, semi-closed and semi-closed-to-open strategies, followed by an
-economic comparison (levelised production cost per kg gutted and equivalent
-annual value under price scenarios; decided 2026-10-05). Economics is a separate
-layer that reads the biology output file and never changes biology. Historical fallowing checks are plausibility checks, not
-independent validation.
+The current priority is a biological and economic comparison of seven strategies:
+conventional (baseline), submerged, semi-closed, and a semi-closed nursery followed
+by open-net or submerged grow-out with transfer at 1 or 2 kg (decision list
+2026-11-02/03, ../model_decisions_plan.md). Economics (levelised production cost per
+kg gutted and equivalent annual value under price scenarios; decided 2026-10-05) is
+a separate layer that reads the biology output file and never changes biology.
+Historical fallowing checks are plausibility checks, not independent validation.
 
 ---
 
@@ -63,25 +67,33 @@ independent validation.
 
 ---
 
-## Current Naveide baseline assumptions
+## Current shared setup (all sites and strategies)
 
-- Site: Naveide 11611
-- Production system: conventional open-net cage
-- Number of cages: 8
-- Cage volume: approximately 60,806 m3
-- Initial smolt weight: 150 g
-- Initial fish count: approximately 690,000
-- Maximum fish per cage: 200,000
-- Maximum density: 25 kg/m3
-- Site MAB: 3,120,000 kg
-- Weekly time step
-- Growth model: Skretting 2012 table (user-selected 5 October 2026)
-- TGC 2.5 / 14 C retained ONLY as treatment-recovery reference
-- Current comparison overrides: 600,000 fish / six growout cages
-- Operational harvest: whole cohort at fasting-adjusted weekly mean >= 5 kg; three fasting days, no upper weight cutoff or cage slots
-- Boundary holding is explicit and audited; see docs/SKRETTING_GROWTH.md
+Set in src/aquaculture_model/config.py (ModelConfig) and config/scenarios/.
+
+- Weekly time step; one cohort of 400,000 smolts at 150 g in every strategy
+- Conventional and submerged: stocked in 2 cage positions of 200,000 fish,
+  split into 4 positions at 3 kg (moved to a crowding treatment within 2 weeks;
+  4 days fasting for all fish; no added mortality); 60,806 m3 and 25 kg/m3 per
+  position; all 4 positions paid for the whole cycle
+- Semi-closed (full cycle and nursery): one Aquatraz C2 unit, 60,000 m3,
+  400,000 fish, 45 kg/m3, temperature at the 35 m intake
+- Temperature: PreventLice by depth band (conventional 1-15 m, submerged
+  15-30 m, semi-closed 35 m)
+- Site biomass limit: 3,120,000 kg (Naveide) for every site
+- Growth model: Skretting 2012 table (user-selected 5 October 2026); boundary
+  holding is explicit and audited, see docs/SKRETTING_GROWTH.md
+- Post-treatment growth loss: -delta TGC / 2.8 of the next week's growth
+  (Walde et al. 2023, Table 2); TGC is used for nothing else
 - Shared FCR: 1.25, provisional; source-table FCR columns remain inactive
-- Harvest target: 5.0 kg mean fish weight
+- Background mortality: constant weekly rate, 7.7% over 78 weeks for open and
+  submerged cages (Oliveira et al. 2021), 2% for the semi-closed unit
+- Harvest: whole cohort in the first week whose fasting-adjusted mean reaches
+  5.0 kg; fasting 50 degree-days, at most 7 days; no upper weight cutoff or cage slots
+- Staged: transfer at 1 or 2 kg, 3 days fasting, straight into 4 grow-out
+  positions, no added mortality; nursery fallow 4 weeks (economics only)
+- Runs may continue up to 52 weeks past observed fallowing; extension weeks
+  carry no treatments
 - Disease effects are currently excluded
 
 These are current modelling assumptions and may later be revised.
@@ -95,7 +107,7 @@ Historical treatments are exogenous inputs during historical replay.
 
 Treatment effects should account for treatment coverage.
 
-If k out of C active cages are treated:
+If k cages are treated at a site with C production-unit positions (NYTEK):
 
 coverage = k / C
 
@@ -103,20 +115,26 @@ If the source says "whole site":
 
 coverage = 1
 
-If the source says "parts of site":
+If the source says "parts of site" without a cage count (all such records
+before 2024):
 
-coverage must remain an explicit uncertain/configurable parameter.
+coverage = partial_site_coverage (0.304, the 2024-25 mean); it must remain an
+explicit, configurable parameter.
 
 Multiple treatment methods reported in the same week must not automatically
-be assumed to apply to different cages. Avoid double counting exposure.
+be assumed to apply to different cages. Avoid double counting exposure
+(weekly maximum of coverage, fasting and growth loss).
 
-Current treatment model includes:
+Current treatment model includes, per method (Walde et al. 2023, Table 2):
 
 - fasting/feed withdrawal around treatment
-- temporary post-treatment growth penalty
-- treatment-specific delta TGC
+- temporary post-treatment growth penalty (treatment-specific delta TGC)
+- treatment mortality
 
-Method-specific treatment mortality is implemented; see docs/TREATMENT_MORTALITY.md.
+Non-medicinal treatments of unknown method ("ikke-medikamentell" before 2024,
+"annen behandling") take the average of the known 2024-25 non-medicinal methods
+(data/sites/treatment_averages.json). In-feed treatments have no biological effect.
+See docs/TREATMENT_MORTALITY.md.
 
 ---
 
@@ -162,15 +180,15 @@ Keep calibration and validation conceptually separate.
 
 ## Current architecture
 
-- src/aquaculture_model/: shared biological engine, constraints, harvest, data and validation
-- src/production_strategies/: technology configuration, exposure and staged transfer
-- src/scenarios/: common simulation and comparison reports
-- config/scenarios/: explicit comparison assumptions
+- src/aquaculture_model/: shared biological engine, constraints, splitting, harvest, data and cycle detection
+- src/production_strategies/: technology configuration, depth exposure, treatment removal and staged transfer
+- src/scenarios/: cycle loop, comparison table, biology → economics file, figures
+- config/scenarios/strategies.json, staged.json: the seven strategies
+- build_site_inputs.py: builds data/sites/ (site_weeks.csv, cycles.csv, treatment_averages.json) from BarentsWatch, NYTEK and PreventLice
 - docs/Naveide_mathematical_model.docx: current mathematical specification
-- config/sites.json: comparison sites (data files, setup, provenance)
 - src/scenarios/economic_input.py: the only biology → economics interface file
 - src/economics/, config/economics/: economic evaluation (separate layer; every parameter needs unit, source and status)
-- outputs/comparisons/<site>/cycle_<N>/: current focused results
+- run_all.py → outputs/all_cycles/; run_breakeven.py → outputs/breakeven/; run_removal_sensitivity.py → outputs/sensitivity/
 
 ## Mathematical specification (mandatory)
 

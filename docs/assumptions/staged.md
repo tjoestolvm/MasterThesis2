@@ -1,114 +1,27 @@
-> Current growth: Skretting 2012 table; see [specification](../SKRETTING_GROWTH.md). Numerical results and dated run accounts below describe earlier runs and are superseded by [current cycle 5](../../outputs/comparisons/naveide/cycle_5/REPORT.md). Technology and harvest assumptions otherwise remain unchanged.
+# Semi-closed nursery, then open net or submerged cage
 
-﻿# Semi-closed nursery to open grow-out (specification revision 0.11)
+Code: `src/production_strategies/staged.py`; settings in `config/scenarios/staged.json`. Specification: Section 8.3 of the [Word specification](../Naveide_mathematical_model.docx).
 
-The operational runner now adds `semi_closed_to_open`, composed from the existing
-`semi_closed` and `conventional_matched` technology specifications. It is configured
-in `config/scenarios/semi_closed_to_open.json`. The three full-cycle strategies
-remain available and numerically unchanged. This first staged implementation is
-operational only; the separate unharvested diagnostic runner still compares the
-three full-cycle strategies.
+## Strategies (decision D3, 2026-11-02)
 
-## Infrastructure and cohort
+Four staged strategies in a 2 x 2 design, with equal standing:
 
-- One semi-closed nursery unit, 60,000 m3, 45 kg/m3 density ceiling.
-- 600,000 fish initially at 150 g, following the shared comparison setup.
-- Explicit nursery fish-count ceiling: 600,000. This is an **unverified scenario
-  exception** to the shared 200,000/cage limit, not manufacturer capacity or legal
-  approval. Changing stocking above this value requires a new declared capacity.
-- Six receiving open cages, each 60,806 m3, 25 kg/m3 and 200,000 fish/cage limits.
-- Nursery and receiving cages are assumed available at the same locality: one
-  nursery unit **in addition to** six receiving cages. Fish occupy one stage at a
-  time. Site MAB remains 3,120 t and applies across the complete cohort.
-- No parallel cohorts, nursery refilling, receiving-cage occupancy conflicts or
-  repeated fallowing/production cycles. Infrastructure utilisation and costs are
-  not inferred from this single-cohort comparison.
+| ID | Label | Grow-out | Transfer weight |
+|---|---|---|---|
+| `sc_1kg_open` | SC 1 kg → Open | Open net (conventional) | 1 kg |
+| `sc_2kg_open` | SC 2 kg → Open | Open net (conventional) | 2 kg |
+| `sc_1kg_submerged` | SC 1 kg → Sub | Submerged cage | 1 kg |
+| `sc_2kg_submerged` | SC 2 kg → Sub | Submerged cage | 2 kg |
 
-At 1 kg, 600,000 fish would use only 10 kg/m3 of the nursery before mortality.
-This benchmark deliberately does not fill the nursery to its density ceiling.
-Temperature mixing, adequate oxygen and the 60 m site requirement retain the
-existing qualifications. Installation feasibility is unverified.
+## Rules
 
-## Transfer timing and fasting
+- Nursery: the semi-closed unit of `semi_closed.md` with the whole cohort of 400,000 fish (35 m temperature, 2% background mortality, no treatments).
+- Transfer: at the end of the first week whose predicted mean weight, with 3 days of transfer fasting for all fish, reaches the transfer weight. Same decision rule as the harvest; no repeated fasting while waiting.
+- All surviving fish are moved by well-boat straight into the 4 grow-out positions (no separate split), zero added mortality (as for splitting; no source gives a number). Well-boat cost 0.95 NOK per kg live moved.
+- From the next week the grow-out uses its own strategy's depth band, background mortality, units, capacity limits and treatment rule, and harvests at 5.0 kg. The grow-out schedule is that strategy's schedule for the whole cycle cut at the transfer; for a submerged grow-out, R is computed over all observed weeks of the cycle and the kept weeks are numbered from stocking.
+- The last nursery week's post-treatment growth loss would carry into the first grow-out week; it is zero because the nursery keeps no treatments.
+- Transfer is not harvest and earns no revenue.
 
-Target mean transfer weight is 1,000 g. At each nursery week start, forecast the
-end-week weight with three days of transfer fasting. If that forecast reaches
-1,000 g, apply the fasting and schedule transfer at that week end. Otherwise grow
-normally and reconsider next week. This avoids repeated fasting while waiting to
-reach the target. The first qualifying boundary can overshoot 1 kg; there is no
-daily interpolation. Historical weekly inputs give the same perfect-information
-planning limitation as the harvest policy.
+## Economics
 
-Three fasting days and **zero additional transfer mortality** were selected by
-the user as provisional assumptions. Background and any retained treatment losses
-still occur that week. On the treatment-covered fraction, transfer/treatment
-fasting days overlap maximally, as in the existing harvest-fasting convention.
-No transfer shrinkage, compensatory growth or delousing-type mortality is added.
-
-For post-treatment-adjusted gain G, treatment coverage q and fasting days d,
-transfer fasting h gives growth retention
-R = (1-q) max(0,1-h/7) + q max(0,1-max(d,h)/7).
-The same growth helper is used by biology, cage harvest and transfer preparation.
-
-## Continuous biology and stage switch
-
-Nursery: 35 m intake temperature; 2% background mortality reference over 78 weeks;
-remove all eligible lice episodes. Keep unresolved or non-lice records under the
-existing indication rules. Reported treatment-cage counts use the active stage's
-configured cage count, capped at full coverage; unknown partial scope stays 0.5.
-Actual historical cage identities are unavailable.
-
-Grow-out, beginning the week AFTER transfer: original calendar-dated conventional
-records, 1-15 m exposure, and the conventional background-mortality curve (10% over
-78 weeks) evaluated at the continuing cohort age. Mortality is NOT reset to week
-zero, and neither stage incurs its entire reference mortality as a lump sum.
-A retained nursery treatment's next-week TGC penalty carries across the boundary.
-Fish count, weight, age, accumulated feed and accumulated deaths are preserved.
-
-The weekly update order is nursery growth including any transfer fasting, feed,
-background mortality, treatment mortality, nursery capacity checks, receiving
-capacity checks, then transfer. Receiving capacity uses all surviving fish, with
-no assumed transfer losses to create capacity. On failure, fish remain in the
-nursery and the scenario stops explicitly; no sale or redistribution is invented.
-
-For successful transfer, N_receiver,j = N_surviving / C_receiver, with identical
-mean weight in each receiving cage. Total biomass is unchanged. Transfer is not
-harvest, does not release site MAB, and receives no harvest revenue. All later
-collections use the existing shared cage-by-cage harvest policy.
-
-## Accounting and outputs
-
-One site weekly row spans each seven-day interval. `stage` identifies the biology
-used during that week; `stage_end` identifies the closing allocation. The transfer
-week therefore has stage=nursery and stage_end=growout. Stage-specific density,
-volume and baseline-mortality settings are exported alongside the actual rates.
-Closing density/occupied-cage count describes the receiving cages after transfer;
-pre-mortality flags still describe the nursery interval.
-
-`details/transfer_events.csv` records successful or blocked transfers, fish and
-biomass, weight, fasting and receiving checks. `details/cage_results.csv` uses
-(stage, cage_id) to identify cages. Nursery rows record transfer-out; zero-duration
-receiving rows with row_kind=transfer_in record transfer-in before the next week's
-biology. They incur no extra growth, feed or deaths. Sum transfers across the
-site to obtain zero net fish and biomass movement.
-
-Cage fish balance:
-N_start + N_transfer_in = N_end + D_baseline + D_treatment + H + N_transfer_out.
-
-Cage biomass balance:
-B_start + growth + B_transfer_in = B_end + B_dead + B_harvest + B_transfer_out.
-
-The transfer audit carries the same initial cohort across stages. Whole-strategy
-summaries recompute cumulative quantities over BOTH stages; transfer is never
-counted as harvesting. Ending inputs before transfer or harvest yields an
-incomplete run with fish retained, not extrapolated production.
-
-## First run
-
-Cycle 4: transfer 2021-03-15 at approximately 1.008 kg, about 595,780 fish; no final
-harvest within available inputs. Cycle 5: transfer 2023-03-20 at approximately
-1.020 kg, about 595,780 fish; final harvest 2024-02-26, total live harvest
-2,806.55 t, mean harvest weight 5.195 kg. Both nursery phases last 28 weeks in
-these particular inputs; identical nursery survival follows the shared age-based
-mortality curve. This is a conditional cohort comparison, not a facility-profit
-or nursery-utilisation comparison.
+The cohort uses two sites. The nursery site (unit, its share of site components and extra staff) is charged from stocking through a nursery fallow of 4 weeks (D4: Mattilsynet 2020 guideline, at least one month after cleaning and disinfection; documented lower limit 2 weeks, Lerøy Tubmerd reports). Its remaining time is assumed to serve other cohorts. The grow-out site is charged from transfer through harvest and the 10-week fallow, and the cohort repeats when the grow-out site is free, so output per year and EAV are per year of grow-out occupancy. Preventive lice cost applies to the share of biomass gain made after transfer.

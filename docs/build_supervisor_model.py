@@ -1,17 +1,26 @@
-"""Build the reviewed model specification with editable Office Math equations.
+"""Build the model specification (docs/Naveide_mathematical_model.docx) with editable Office Math.
 
-Run from any directory with Python 3; only the standard library is required.
-The prose/equations are a reviewed snapshot, not automatically inferred code.
+Run from any directory with Python 3; only the standard library is required:
+    python docs/build_supervisor_model.py
+Numbers are read at build time from ModelConfig, config/scenarios/*.json, config/economics/*.json,
+data/sites/ (cycles.csv, treatment_averages.json), the growth table and module-level constants of
+the run scripts, so they follow the code. Prose and equations are written by hand and must be
+updated in the same change as the code they describe (AGENTS.md).
 """
+from datetime import date
 from pathlib import Path
 from xml.etree import ElementTree as E
 from zipfile import ZipFile, ZIP_DEFLATED
+import ast
+import csv
 import json
+import math
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
-from aquaculture_model.config import ModelConfig
+from aquaculture_model.config import ModelConfig  # standard library only
+from economics.parameters import load_parameters  # standard library only
 
 W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 M = 'http://schemas.openxmlformats.org/officeDocument/2006/math'
@@ -88,262 +97,359 @@ def table(headers, rows, widths=None):
         t.append(tr)
     body.append(t)
 
+
+# ---------------------------------------------------------------- values read from the code and data
+def read_json(rel):
+    return json.loads((ROOT / rel).read_text(encoding='utf-8-sig'))
+
+
+def const(rel, name):
+    """A module-level constant of a source file, read without importing the module."""
+    tree = ast.parse((ROOT / rel).read_text(encoding='utf-8-sig'))
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in n.targets):
+            v = n.value
+            if isinstance(v, ast.Call) and getattr(v.func, 'id', '') == 'range':
+                return range(*[ast.literal_eval(a) for a in v.args])
+            return ast.literal_eval(v)
+    raise KeyError(f'{name} not found in {rel}')
+
+
+def pct(x, digits=1): return f'{100 * x:.{digits}f}%'
+def num(x): return f'{x:,.0f}'
+
+
 c = ModelConfig()
-setup = json.loads((ROOT/'config/scenarios/naveide_setup.json').read_text(encoding='utf-8-sig'))
-strategies = json.loads((ROOT/'config/scenarios/naveide.json').read_text(encoding='utf-8-sig'))
-beta = next(x['lice_exposure_power'] for x in strategies if x['technology'] == 'submerged')
-sites = json.loads((ROOT/'config/sites.json').read_text(encoding='utf-8-sig'))
-site_setups = {k: json.loads((ROOT/v['setup']).read_text(encoding='utf-8-sig')) for k, v in sites.items()}
-site_mab = lambda k: site_setups[k].get('site_mab_kg', c.site_mab_kg)
-staged = json.loads((ROOT/'config/scenarios/semi_closed_to_open.json').read_text(encoding='utf-8-sig'))
-from economics.parameters import load_parameters
-econ_params = load_parameters(*[ROOT/f'config/economics/{n}.json' for n in ('shared', 'technologies', 'sites')])
-sensitivity_cases = json.loads((ROOT/'config/economics/sensitivity.json').read_text(encoding='utf-8'))['cases']
+strategies = {s['scenario_id']: s for s in read_json('config/scenarios/strategies.json')}
+staged = read_json('config/scenarios/staged.json')
+conv, subm, semi = strategies['conventional'], strategies['submerged'], strategies['semi_closed']
+beta = subm['lice_exposure_power']
+averages = read_json('data/sites/treatment_averages.json')
+nm, na = averages['nonmedicinal_average'], averages['national_average']
+econ_files = [ROOT / f'config/economics/{n}.json' for n in ('shared', 'technologies', 'production_areas')]
+params = load_parameters(*econ_files)
+val = lambda name: params[name].value
+sensitivity = read_json('config/economics/sensitivity.json')['cases']
+with open(ROOT / 'data/sites/cycles.csv', encoding='utf-8-sig', newline='') as f:
+    cycles = list(csv.DictReader(f))
+n_cycles, n_sites = len(cycles), len({r['locality_id'] for r in cycles})
+by_po = {}
+for r in cycles:
+    by_po[int(r['production_area_code'])] = by_po.get(int(r['production_area_code']), 0) + 1
+stocked = sorted(r['stocked'] for r in cycles)
+with open(ROOT / c.growth_table_path, encoding='utf-8-sig', newline='') as f:
+    grid = list(csv.reader(f))
+grid_weights = [float(r[0]) for r in grid[1:]]
+grid_temps = [h for h in grid[0] if h.startswith('sgr_')]
+MAX_EXTENSION = const('run_all.py', 'MAX_EXTENSION_WEEKS')
+MAX_MISSING_DAYS = const('src/production_strategies/base.py', 'MAX_MISSING_DAYS')
+CROWDING = sorted(const('src/aquaculture_model/cage_harvest.py', 'CROWDING'))
+BURDENS = const('run_breakeven.py', 'BURDENS')
+BETAS = const('run_removal_sensitivity.py', 'BETAS')
+FIRST_STOCKING = '1 January 2021'
+MIN_CYCLE_WEEKS = const('build_site_inputs.py', 'MIN_CYCLE_WEEKS')
+MIN_DEPTH = const('build_site_inputs.py', 'MIN_DEPTH_M')
+weekly_background = lambda mu: 1 - (1 - mu) ** (1 / c.mortality_reference_weeks)
+seven_day = lambda rate: -math.expm1(-c.treatment_mortality_days * rate)
+loss_share = lambda delta: min(1.0, max(0.0, -delta / c.tgc_base))
+semi_fish = semi['max_fish_per_cage']
+half = c.cages - c.stocked_cages
+red = {k.rsplit('.', 1)[1].upper(): v.value for k, v in params.items() if k.startswith('red_area_capacity_cut_share.')}
+red_areas = ', '.join(k for k, v in red.items() if v > 0)
+transfer_weights = sorted({s['transfer_weight_g'] for s in staged})
+transfer_fasting = sorted({s['transfer_fasting_days'] for s in staged})
 
+# ---------------------------------------------------------------- front matter
 page('Salmon production model')
-p('Mathematical specification • Supervisor discussion copy', 'Subtitle')
-p(' · '.join(f"{v['name']} (locality {v['locality_id']})" for v in sites.values()) + ' | Current implementation snapshot | 6 October 2026')
-p('Purpose. Compare conventional, submerged, semi-closed and semi-closed-to-open production under shared biological equations and a shared whole-cohort harvest policy, and price the resulting production in a separate economic layer (levelised production cost per kg gutted and equivalent annual value under price scenarios). This document consolidates the current implementation. Earlier specifications are archived and superseded.')
-p('Scope. A deterministic, weekly, expected-value model. Technology changes temperature exposure, retained interventions, background mortality, declared physical limits and installed infrastructure. It uses the same Skretting 2012 growth table and FCR in every technology. Optimisation, disease, oxygen-dependent growth and overlapping cohorts are not implemented; repeated production cycles enter only the economic annualisation.')
+p('Mathematical specification', 'Subtitle')
+p(f'NHH master thesis, Aksel Hestvik and Tjøstolv Midtskog. Generated from the code by docs/build_supervisor_model.py on {date.today():%d %B %Y}.')
+p('Purpose. The model compares seven ways of producing one cohort of Atlantic salmon at Norwegian sea sites: conventional open-net cages (the baseline), submerged cages, a semi-closed unit for the whole cycle, and a semi-closed nursery followed by open-net or submerged grow-out with transfer at 1 or 2 kg. All strategies use the same biological engine. They differ only in the depth their temperature is taken from, which of the site’s reported treatments they keep, their background mortality and their physical units. A separate economic layer prices the physical output of each run as a levelised production cost per kg gutted and an equivalent annual value.')
+p('Scope. Deterministic, weekly and in expected values. One run is one historical production cycle at one site: temperature and lice-larvae density come from the PreventLice model data at that site, treatment history from the site’s own BarentsWatch reports. There is no lice population model, no disease model, no oxygen-dependent growth and no optimisation of timing. Repeated cycles enter only the economic annualisation. The document describes the model; it reports no results.')
 p('Time and notation', 'Heading2')
-p('Week t begins on the source date and ends seven days later. Index j identifies a cage within the active stage; t = 0 is stocking. Weights in the equations are grams unless stated otherwise. Superscript + denotes the end-week biological state before collection. Fish counts are continuous expected values.')
+p('Week t runs from the source week’s Monday to the next Monday; t = 0 is the first week the site reported fish (the stocking proxy). Weights are in grams unless stated otherwise. A superscript + marks the end-of-week state after growth and deaths, before harvest, split or transfer. Fish numbers are continuous expected values; all fish in a unit share one mean weight.')
 table(['Symbol', 'Meaning / unit'], [
-('Nⱼ,ₜ ; Wⱼ,ₜ', 'Fish count and mean individual weight at week start; fish and g'),
-('Tₜ ; γ', 'Weekly temperature (°C); reference TGC used to express published TGC reductions as a share of growth'),
-('qₜ ; dₜ ; δₜ', 'Treatment coverage, fasting days and negative next-week TGC change'),
-('hⱼ,ₜ', 'Additional fasting days for harvest or transfer'),
-('bₜ ; pₜ', 'Background and conditional treatment mortality probabilities per week'),
-('Hⱼ,ₜ ; Qⱼ,ₜ ; Fⱼ,ₜ', 'Harvested fish, harvested live biomass (kg), feed (kg)'),
-('Vⱼ ; ρmax ; M', 'Cage volume (m³), density ceiling (kg/m³), site MAB (kg)'),
-('L ; μ ; a', 'Mortality reference horizon (weeks), reference loss, calibrated scale'),
-])
-p('Interpretation. Activity/fallowing dates are available, but observed fish weights, stocking and mortality are not. Results are conditional scenario comparisons and historical plausibility checks, not validated predictions of site production or profitability. Section 8 prices the biological scenarios; Sections 1–7 do not depend on it.')
+    ('N_{j,t} ; W_{j,t}', 'Fish and mean weight (g) in unit j at the start of week t'),
+    ('T_t', 'Weekly temperature of the strategy’s depth band (°C)'),
+    ('q_t ; d_t ; δ_t', 'Treated share of the cohort, fasting days and TGC change of the week’s treatments'),
+    ('h_t', 'Fasting days for an operation: split, transfer or harvest'),
+    ('b ; p_t', 'Background and treatment mortality probability per week'),
+    ('H_t ; Q_t ; F_t', 'Harvested fish, harvested live biomass (kg), feed (kg)'),
+    ('C_0 ; C ; C_site', 'Units stocked; units the cohort occupies after the split; the site’s NYTEK positions'),
+    ('V ; ρ_max ; N_max ; M', 'Unit volume (m³), density limit (kg/m³), fish per unit limit, site biomass limit (kg)'),
+    ('R ; s ; β ; f', 'Relative lice exposure; kept share of treatment weeks; exponent; freshwater share of an average treatment'),
+], [2600, 7000])
 
-page('1. Temperature and individual growth')
-p('PreventLice exposure is the uniform average over every integer depth in the selected band and every day of the source week. All seven days and all selected depths must be available; the comparison does not fill missing profiles. These are environmental model inputs, not observations of fish occupancy. In the PreventLice dataset [22], temperature, salinity and currents come from the NorFjords160 ocean model; copepodid (infective lice larvae) density comes from the national salmon-lice model coupled to NorKyst-800 [23] and is available down to 19 m.')
-eq(sub('T','t'), ' = ', frac('1', seq('7', sub('n','z'))), sumop('∑','d = 1','7',sumop('∑','z ∈ Z','',sub('T','t,d,z'))))
-p('Potential growth uses the Skretting (2012) table publicly reproduced by Havbrukslare (NMBU). The complete grid contains 34 weights from 30 to 5,250 g and 20 temperatures from 1 to 20 degrees C. Rates are interpreted as daily percentage weight increments. Bilinear interpolation and daily compounding are explicit numerical assumptions, not manufacturer software replication.')
+# ---------------------------------------------------------------- 1 data
+page('1. Data and cycle selection')
+p('build_site_inputs.py builds the inputs from national sources without manual export: BarentsWatch weekly lice reports and treatment records 2021–2025 [1], NYTEK installation certificates (production-unit positions per site) [1], the population of conventional salmon grow-out sites used in Chapter 5 (stage1/simple/site_year.csv) and PreventLice site files with modelled temperature and copepodid density by depth and day [4, 5]. It writes data/sites/site_weeks.csv (one row per site and week), data/sites/cycles.csv (one row per selected cycle) and data/sites/treatment_averages.json (Section 4.3).')
+p('A cycle is a run of consecutive weeks reported with fish, with a week reported without fish (“trolig uten fisk”) immediately before and after it. An unknown state or a calendar gap ends a run. The first week with fish is the stocking proxy; observed stocking dates, numbers and weights are not available.')
+p(f'A cycle is selected when (i) the site is a conventional grow-out site in the Chapter 5 population, (ii) its latest NYTEK certificate gives the number of production-unit positions, (iii) its PreventLice profile reaches at least {MIN_DEPTH} m (the semi-closed intake), (iv) the cycle is complete and stocked from {FIRST_STOCKING}, and (v) it has at least {MIN_CYCLE_WEEKS} active weeks (shorter runs are not grow-out cycles). The current inputs hold {n_cycles} cycles at {n_sites} sites, stocked {stocked[0]} to {stocked[-1]}; by production area: ' + ', '.join(f'PO{k} {v}' for k, v in sorted(by_po.items())) + '.')
+p('A cycle is compared only when every strategy can be prepared: each depth band needs a complete temperature series (Section 2) and the submerged rule needs usable copepodid profiles (Section 8.1). run_all.py lists cycles that fail, and cycles where any strategy does not reach harvest, in outputs/all_cycles/excluded.csv; the break-even sweep and the removal-exponent sensitivity use only the cycles not listed there.')
+p('Treatment records. Each BarentsWatch treatment record is one event in its ISO week; exact duplicate records are dropped. From 2024 the records give the method (thermal, mechanical, freshwater, bath, in-feed or “annen behandling”) and, for treatments of part of the site, the number of cages. Before 2024 non-medicinal treatments are reported only as “ikke-medikamentell” and partial treatments without a cage count; medicinal treatments keep their reported type (bath or in-feed) and active substance. Each site keeps its own history; the gaps before 2024 are filled with averages of the 2024–25 records (Sections 4.1 and 4.3), not with other sites’ records.')
+
+# ---------------------------------------------------------------- 2 temperature
+page('2. Temperature by depth band')
+p(f'Each strategy takes its weekly temperature from a fixed depth band of the site’s PreventLice profile (meanTemp, NorFjords160 ocean model) [4]. For each day the temperature is the uniform mean over the integer depths z in the band Z; the weekly value is the mean over the complete days D_t of the week. A day is complete when every depth in the band has a value. Up to {MAX_MISSING_DAYS} missing days per week are accepted (PreventLice lacks single days at some sites); a week with more missing days excludes the cycle. Nothing is filled or extrapolated.')
+eq(sub('T','t'),' = ',frac('1',seq('|',sub('D','t'),'|')),sumop('∑',seq('d ∈ ',sub('D','t')),'',seq(frac('1','|Z|'),sumop('∑','z ∈ Z','',sub('T','d,z')))))
+table(['Strategy unit', 'Depth band', 'Basis'], [
+    ('Conventional open net', f'{conv["depth_min_m"]}–{conv["depth_max_m"]} m', 'Assumption: a standard net pen to 15 m'),
+    ('Submerged cage', f'{subm["depth_min_m"]}–{subm["depth_max_m"]} m', 'Assumption; cages submerged to 15 m as in Warren-Myers et al. (2022) [20]'),
+    ('Semi-closed unit', f'{semi["depth_min_m"]} m', 'Pumped intake, 30–40 m in the Aquatraz C2 specification [10]'),
+], [2600, 1800, 5200])
+p('The band temperature is the fish’s exposure by assumption: fish distribution within the band, depth preference and within-week variation are not modelled. The temperature in the lice reports is not used for growth. There is no temperature cap on growth; the growth table itself holds rates constant outside 1–20 °C (Section 3).')
+
+# ---------------------------------------------------------------- 3 growth
+page('3. Growth and feed')
+p(f'Potential growth follows the Skretting (2012) table of daily growth in percent, as reproduced by Havbrukslare (NMBU) [6]: {len(grid_weights)} weights from {grid_weights[0]:,.0f} to {grid_weights[-1]:,.0f} g and {len(grid_temps)} temperatures from 1 to 20 °C (data/growth/skretting_2012_sgr.csv; provenance in data/growth/skretting_2012_source.json and docs/sources/). Between grid points the rate is interpolated linearly in weight and then in temperature. Outside the grid the nearest edge value is used and the week is flagged (boundary policy “{c.growth_table_boundary_policy}”); this is an assumption, not evidence of a flat response. A week is seven daily steps at the weekly temperature:')
 eq('r(W,T) = ',sumop('∑','a = 0','1',sumop('∑','b = 0','1',seq(sub('α','a'),sub('β','b'),sub('r','i+a,k+b')))))
-p('For bracketing weights Wi, Wi+1 and temperatures Tk, Tk+1: alpha1=(W-Wi)/(Wi+1-Wi), alpha0=1-alpha1; beta1=(T-Tk)/(Tk+1-Tk), beta0=1-beta1. Coordinates are clipped to the supported grid before interpolation. Boundary holding is flagged, including potential-growth daily lookups, and is not evidence of a flat response outside the grid. Strict error mode is available. The harvest target is 5 kg; weekly potential-growth lookups or overshoot can still exceed the last 5.25 kg table row and are audited.')
-eq(sub('U','0'),' = W ;   ',sub('U','d+1'),' = ',sub('U','d'),par('1 + ',frac(seq('r',par(sub('U','d'),', ',sub('T','t'))),'100')),' ;   d = 0, ..., 6')
-eq(sup('G','0'),' = ',sub('U','7'),' − W')
-p('Each weekly interval uses seven daily updates at its weekly mean temperature. No 14-degree cap is applied to table growth. FCR columns in the source are retained only for provenance; configured FCR remains 1.25. The published last-row FCR value (0.12) is preserved literally; its interpretation is unresolved and no correction is assumed.')
-p('In the week after a treatment, the treated share of the cohort loses a fixed share of its growth. Walde et al. (2022) report this loss as a reduction δ in the thermal growth coefficient; relative to a typical coefficient γ = 2.5 it is the share s = −δ/γ (17% thermal, 16% mechanical, 15% freshwater and bath). Computing the loss through a full TGC growth curve gives the same share within 0.6 percentage points at all weights and temperatures, so the share is applied directly.')
-eq('ρ = 1 − ',sub('q','t−1'),' ',sub('s','t−1'),' ;   ',sub('s','t−1'),' = min',par('1, ',frac(seq('−',sub('δ','t−1')),'γ')))
-p('rho = 1 when no fish were treated in the previous week. At stocking, previous-week treatment exposure is zero.')
-eq(sub('R','j,t'),' = ',par('1 − ',sub('q','t')),'max',par('0, 1 − ',frac(sub('h','j,t'),'7')),' + ',sub('q','t'),'max',par('0, 1 − ',frac(seq('max',par(sub('d','t'),', ',sub('h','j,t'))),'7')))
-eq(sup(sub('W','j,t'),'+'),' = ',sub('W','j,t'),' + ',sup('G','0'),'ρ',sub('R','j,t'))
-p('Additional fasting h is zero except for scheduled harvest or transfer. Treatment and operation fasting overlap maximally on the treated fraction because exact daily timing is unknown. Fasting scales weekly gain; daily fasting timing, weight loss and compensatory growth are not modelled. Growth, mortality, feed and management retain their established order.')
-p('Evidence status. This is a public reproduction attributed to Skretting (2012), not an independently obtained original manufacturer specification. Daily percentage versus log-SGR interpretation, boundary holding, treatment-recovery mapping and possible overlap between tabulated realised growth and explicit treatment losses remain assumptions. No site-specific fitting is performed. Source and transcription: data/growth/skretting_2012_source.json and docs/SKRETTING_GROWTH.md.')
+eq(sub('U','0'),' = W ;   ',sub('U','d+1'),' = ',sub('U','d'),par('1 + ',frac(seq('r',par(sub('U','d'),', ',sub('T','t'))),'100')),' ;   d = 0, …, 6 ;   ',sup('G','0'),' = ',sub('U','7'),' − W')
+p(f'Growth after treatment. In the week after a treatment the treated share of the cohort loses a fixed share σ of its growth. Walde et al. (2023, Table 2) [2] report the effect as a change δ in the thermal growth coefficient over the seven days after treatment, against a baseline TGC of γ = {c.tgc_base:g}; the share of a week’s growth lost is −δ/γ (Section 4.2).')
+eq(sub('ρ','t'),' = 1 − ',sub('q','t−1'),sub('σ','t−1'),' ;   ',sub('σ','t−1'),' = min',par('1, max',par('0, ',frac(seq('−',sub('δ','t−1')),'γ'))))
+p('Fasting. Treatment fasting d_t applies to the treated share q_t; operation fasting h_t (split, transfer or harvest) to every fish. The exact days are unknown, so the two overlap as much as possible on the treated share. A day without feed removes one seventh of the week’s growth; weight loss and compensatory growth are not modelled.')
+eq(sub('R','t'),' = ',par('1 − ',sub('q','t')),'max',par('0, 1 − ',frac(sub('h','t'),'7')),' + ',sub('q','t'),'max',par('0, 1 − ',frac(seq('max',par(sub('d','t'),', ',sub('h','t'))),'7')))
+eq(sup(sub('W','t'),'+'),' = ',sub('W','t'),' + ',sup('G','0'),sub('ρ','t'),sub('R','t'))
+p(f'Feed is a shared feed-conversion ratio times biomass gain on the fish alive at the start of the week, FCR = {c.fcr:g} for every strategy (provisional assumption; the FCR columns of the source table are not used).')
+eq(sub('F','j,t'),' = max',par('0, ',frac(seq('FCR · ',sub('N','j,t'),par(sup(sub('W','j,t'),'+'),' − ',sub('W','j,t'))),'1000')))
 
-page('2. Treatments and technology response')
-p('For retained event e, coverage q_e is one for the whole site, reported treated cages divided by the active configuration’s cage count (capped at one), 0.5 for unspecified parts of the site, and zero for unknown scope. Unknown scope is flagged; zero is not evidence of no exposure.')
-eq(sub('q','t'), ' = ',sub('max','e ∈ Eₜ'),sub('q','e'), ' ;   ',sub('d','t'), ' = ',sub('max','e ∈ Eₜ'),sub('d','e'), ' ;   ',sub('δ','t'), ' = ',sub('min','e ∈ Eₜ'),sub('δ','e'))
-p('E_t contains retained events in week t. With no events all three quantities are zero. Coverage, fasting and recovery severity are aggregated separately because same-week cage overlap is unknown. Coverage is applied uniformly to occupied cages; actual historical treated-cage identities are not reconstructed.')
-table(['Method', 'Fasting (days)', 'Next-week ΔTGC', 'Next-week growth loss'],[
-('Thermal',c.fasting_days_thermal,c.delta_tgc_thermal,f'{-c.delta_tgc_thermal/c.tgc_base:.0%}'),('Mechanical',c.fasting_days_mechanical,c.delta_tgc_mechanical,f'{-c.delta_tgc_mechanical/c.tgc_base:.0%}'),
-('Freshwater',c.fasting_days_freshwater,c.delta_tgc_freshwater,f'{-c.delta_tgc_freshwater/c.tgc_base:.0%}'),('Bath',c.fasting_days_bath,c.delta_tgc_bath,f'{-c.delta_tgc_bath/c.tgc_base:.0%}')])
-p('Weekly intervention filtering', 'Heading2')
-table(['Strategy', 'Treatment schedule'],[
-('Conventional','Retain all reported interventions.'),
-('Submerged',f'Keep a site-specific share s = R^β of eligible lice-treatment episodes (β = {beta:g}), spread evenly through the cycle; R is the relative lice exposure at the submerged depth (below).'),
-('Semi-closed','Remove all eligible lice-treatment episodes.'),
-('Semi-closed → open','Use nursery filtering until transfer; thereafter retain original calendar-dated conventional interventions.')],[2300,7300])
-p('An episode is a weekly grouping, not necessarily one event. Eligible indication rules identify assumed delousing; uncertain, mixed or possible non-lice treatments are retained. Removing an episode removes its fasting, next-week recovery penalty and mortality together.')
-p('Site-specific lice exposure (submerged)', 'Heading2')
-p('Let C_{t,z} be the seven-day mean copepodid density at depth z in source week t. Below the deepest observed depth (19 m), density is extended with that week’s log-linear fit over 5–19 m. Band means are uniform over integer depths, using the same bands as temperature exposure (submerged 15–30 m, reference 1–15 m):')
-eq(sub('C','t,z'),' = exp',par(sub('a','t'),' + ',sub('b','t'),'z'),' ;   z > 19 m')
-eq('R = ',frac(sumop('∑','t','',sub('C̄','t,15–30')),sumop('∑','t','',sub('C̄','t,1–15'))),' ;   s = ',sup('R','β'))
-eq('keep episode k  ⇔  ⌊ks + ½⌋ > ⌊(k − 1)s + ½⌋')
-p('R is a ratio of sums over the observed active weeks of the cycle (the period the treatment records come from; extension weeks past fallowing are excluded), so weeks with high infection pressure dominate. Weeks without at least five positive observations at 5–19 m are excluded from both sums. The kept episodes total round(E·s) for E eligible episodes and are evenly spaced; numbering restarts each cycle.')
-p('Justification. Copepodids concentrate near the surface: models place 60–75% in the upper 5 m [28], and in the data density falls by about 18–20% per metre. Lice on fish in cages protected to 0–16 m fell by a similar ~19% per metre [24], supporting the modelled profile. National lice models assume infection proportional to copepodid density [25, 26], which motivates R as the relative infestation. Treatments respond less than proportionally because part of the lice originate within the farm [26] and treatments follow thresholds; a halving of lice gave 25% fewer delousings in a commercial cycle, an elasticity of about 0.4 [27]. β = 0.5 lies between this estimate and proportionality. For the analysed cycles s is 0.15–0.27, i.e. 73–85% of eligible lice treatments removed, consistent with full-scale submerged farming (one delousing against three in surface cages) and field reductions of roughly 50–95% [29].')
-p('Limitations. The lice model has a surface salinity bias that can overstate near-surface lice in inner fjords [23]; brackish layers can push lice deeper and reduce the benefit; lice may adapt to deeper farming; fish are assumed to remain in the 15–30 m band. Semi-closed removal of all eligible lice treatments is supported by deep-intake closed systems (98–99.7% lice reduction) [30].')
-p('No infection dynamics, treatment-trigger threshold, resistance or efficacy decay is simulated. Treatment schedules are scenario inputs. Zero eligible delousing in semi-closed production does not guarantee zero other interventions.')
+# ---------------------------------------------------------------- 4 treatments
+page('4. Treatments')
+p('4.1 Events and coverage', 'Heading2')
+p('Each record e in week t gives a method m_e and a coverage q_e, the share of the cohort treated. Coverage is the share of the site’s production-unit positions treated, C_site from NYTEK, independent of how many units the modelled cohort occupies, and it is applied uniformly to the cohort’s occupied units. This assumes that the modelled cohort is representative of the site.')
+table(['Reported scope', 'Coverage q_e'], [
+    ('Whole site (“hele lokaliteten”)', '1'),
+    ('Part of the site with k cages (“deler av lokaliteten; antall merder k”)', 'min(1, k / C_site)'),
+    ('Part of the site without a cage count (all partial records before 2024)', f'{c.partial_site_coverage:.3f}: mean of k / C_site over the 2024–25 partial records with a count'),
+    ('Synthetic average treatment (break-even sweep only, Section 10.2)', f'{c.national_average_coverage:.3f}: mean coverage of the 2024–25 records'),
+    ('Scope missing', '0, flagged; zero is not evidence of no treatment'),
+], [5400, 4200])
+p('4.2 Method effects', 'Heading2')
+p(f'Fasting days, TGC change and excess mortality per method are those of Walde et al. (2023, Table 2) [2]; the cost per kg treated is the same table’s, indexed to 2024 NOK (Section 9). Excess mortality is a daily rate λ applied over {c.treatment_mortality_days:g} days once, at the end of the treatment week. The listed rates are used as fixed coefficients, not as estimated site means.')
+methods = [
+    ('Thermal', c.fasting_days_thermal, c.delta_tgc_thermal, c.mortality_daily_thermal, 'thermal'),
+    ('Mechanical', c.fasting_days_mechanical, c.delta_tgc_mechanical, c.mortality_daily_mechanical, 'mechanical'),
+    ('Freshwater', c.fasting_days_freshwater, c.delta_tgc_freshwater, c.mortality_daily_freshwater, 'freshwater'),
+    ('Bath, hydrogen peroxide', c.fasting_days_bath, c.delta_tgc_hydrogen_peroxide, c.mortality_daily_hydrogen_peroxide, 'hydrogen_peroxide'),
+    ('Bath, other medicinal substance', c.fasting_days_bath, c.delta_tgc_medicinal, c.mortality_daily_medicinal, 'medicinal'),
+    ('Bath, product not identified', c.fasting_days_bath, c.delta_tgc_bath, 0.0, 'medicinal'),
+    ('In-feed', c.fasting_days_feed, c.delta_tgc_feed, c.mortality_daily_feed, 'medicinal'),
+    ('Non-medicinal, method unknown', c.fasting_days_nonmedicinal_average, c.delta_tgc_nonmedicinal_average, c.mortality_daily_nonmedicinal_average, 'nonmedicinal_average'),
+    ('Synthetic average (break-even)', c.fasting_days_national_average, c.delta_tgc_national_average, c.mortality_daily_national_average, 'national_average'),
+]
+table(['Method', 'Fasting (days)', 'TGC change δ', 'Growth lost next week', '7-day excess mortality', 'Cost (NOK/kg treated)'],
+      [(m, f'{d:.2f}', f'{dt:.3f}', pct(loss_share(dt)), pct(seven_day(lam), 3), f'{val("treatment_cost_nok_per_kg_treated." + price):.3f}')
+       for m, d, dt, lam, price in methods], [2700, 1100, 1300, 1500, 1500, 1500])
+p('Mapping. Thermal, mechanical and freshwater follow the reported method. A bath takes the effects of its active substance when the week has exactly one bath, no in-feed treatment and products of one kind; otherwise the product is not identified: the bath keeps 5 fasting days and the medicinal growth loss, gets no treatment mortality (flagged as unresolved) and is priced as medicinal. In-feed treatments have no fasting, growth loss or mortality and are priced as medicinal. “ikke-medikamentell” (before 2024) and “annen behandling” (any year) take the non-medicinal average of Section 4.3. A record with a missing or unrecognised method is kept but has no biological effect; this does not occur in the current inputs.')
+p('4.3 Average treatments from the 2024–25 records', 'Heading2')
+w = nm['weights']
+p(f'build_site_inputs.treatment_averages derives two averages from the {averages["records"]:,} treatment records of 2024–25 and writes them to data/sites/treatment_averages.json; ModelConfig holds the same values and a test keeps them equal. Each effect is a weighted mean of the method effects in Section 4.2; mortality is averaged as a seven-day probability and converted back to a daily rate.')
+p(f'Non-medicinal average: the known non-medicinal methods weighted by number of records, mechanical {pct(w["mechanical"])}, thermal {pct(w["thermal"])}, freshwater {pct(w["freshwater"])}. “Annen behandling” has no effect of its own in Walde et al. and is therefore not part of the mix. Its freshwater share f = {pct(c.nonmedicinal_average_freshwater_share)} is used by the submerged rule (Section 8.1).')
+p(f'National average (break-even sweep only): all 2024–25 records with known scope and method, weighted by coverage: ' + ', '.join(f'{k.replace("_", " ")} {pct(v)}' for k, v in sorted(na['weights'].items(), key=lambda kv: -kv[1])) + f'. Its coverage is the mean coverage of those records ({c.national_average_coverage:.3f}) and its freshwater share, counting the freshwater part of non-medicinal-average records, is f = {pct(c.national_average_freshwater_share)}. The weights also set its price (Section 9).')
+p('4.4 Weekly aggregation', 'Heading2')
+p('Several records in one week may concern the same or different cages; the reports do not say which. To avoid counting the same fish twice the week takes the largest coverage, the longest fasting and the strongest growth loss, each over the week’s records E_t. Treatment mortality pairs each record’s own coverage with its own loss before taking the maximum. The rule cannot add up exposure of different cages treated in the same week and may therefore understate repeated handling.')
+eq(sub('q','t'),' = ',sub('max',seq('e ∈ ',sub('E','t'))),sub('q','e'),' ;   ',sub('d','t'),' = ',sub('max',seq('e ∈ ',sub('E','t'))),sub('d','e'),' ;   ',sub('δ','t'),' = ',sub('min',seq('e ∈ ',sub('E','t'))),sub('δ','e'),' ;   ',sub('p','t'),' = ',sub('max',seq('e ∈ ',sub('E','t'))),par(sub('q','e'),sub('p','e')),' ;   ',sub('p','e'),' = 1 − exp',par('−7',sub('λ','e')))
+p('With no records all four are zero. A strategy changes the treatment history only by removing whole treatment weeks before the engine runs (Section 8); a removed week loses its fasting, its next-week growth loss, its mortality and its cost together.')
 
-page('3. Background and treatment mortality')
-p('The smooth-U background profile is an explicit placeholder shape, not an estimated site-specific mortality curve. For cohort age k = 0, …, L−1, with L = 78 weeks:')
-eq(sub('u','k'), ' = 0.65 + 1.35 exp',par('−',frac('k','5')), ' + ',frac('0.85',seq('1 + exp',par('−',frac(seq('k − 60'),'7')))))
-eq(sumop('∏','k = 0','L−1',par('1 − a',sub('u','k'))), ' = 1 − μ ;   ',sub('b','t'), ' = a',sub('u','min(t,L−1)'))
-p('The scale a is found by 80 bisection iterations. Conventional/submerged use μ = 0.10; semi-closed uses μ = 0.02. The last reference-week rate is held constant beyond week 78. A constant-profile option exists, but is not selected in the current comparison.')
-eq(sub('b','constant'), ' = 1 − ',sup(par('1 − μ'),frac('1','L')))
-p('Treatment mortality is an additional conditional probability applied once in the reported week, after background deaths. For a mapped method with excess daily rate λ_e:')
-eq(sub('p','e'), ' = 1 − exp',par('−7',sub('λ','e')), ' ;   ',sub('p','t'), ' = ',sub('max','e ∈ Eₜ'),par(sub('q','e'),sub('p','e')))
-table(['Mapped method', 'Daily rate λ', 'Seven-day loss'],[(name, f'{rate:.7f}', f'{100 * (1-__import__("math").exp(-7*rate)):.4f}%') for name,rate in [
-('Thermal',c.mortality_daily_thermal),('Mechanical',c.mortality_daily_mechanical),('Hydrogen peroxide',c.mortality_daily_hydrogen_peroxide),('Freshwater',c.mortality_daily_freshwater),('Identified medicinal bath',c.mortality_daily_medicinal)]])
-p('Rates are fixed scenario coefficients drawn from Walde et al. [4], not asserted to be estimated site means. The maximum pairs each event’s own coverage with its own loss; it does not multiply separate maxima. Unresolved methods/products receive no assigned treatment loss and are flagged. This can omit real losses; overlapping/repeated handling is not fully identified.')
-p('The semi-closed 2% reference is an extrapolation from a manufacturer-reported 2.08% outcome for fish stocked at 1.65 kg, not evidence of 2% mortality over 78 weeks from 150 g [6]. Actual losses depend on duration, retained treatments and harvest timing. No term forces total mortality to equal the reference percentage.')
+# ---------------------------------------------------------------- 5 mortality
+page('5. Mortality')
+mu_open = c.baseline_cycle_mortality
+mu_semi = semi['baseline_cycle_mortality']
+p(f'Background mortality is a constant weekly probability b. For open nets and submerged cages it is the mean mortality in months without non-medicinal lice treatments in Oliveira et al. (2021, Table 1; months above 2% excluded) [3], m = {1000 * c.baseline_monthly_mortality:.2f} dead per 1,000 fish per month, compounded over the reference period of L = {c.mortality_reference_weeks} weeks: μ = {pct(mu_open, 2)}. For the semi-closed unit μ = {pct(mu_semi, 0)} over the same period, an assumption informed by the Aquatraz trials [11]. The weekly rate is the same in every week, also beyond L; real mortality is higher after sea transfer and towards harvest.')
+eq('μ = 1 − ',sup(par('1 − m'),seq('7L / 30.44')),' ;   b = 1 − ',sup(par('1 − μ'),'1/L'))
+table(['Unit', 'Reference loss μ (78 weeks)', 'Weekly probability b'], [
+    ('Conventional and submerged', pct(mu_open, 2), f'{weekly_background(mu_open):.6f}'),
+    ('Semi-closed (full cycle and nursery)', pct(mu_semi, 2), f'{weekly_background(mu_semi):.6f}'),
+], [3600, 3000, 3000])
+p('Order within the week: growth with fasting, then background deaths, then treatment deaths on the survivors. Deaths are not size-selective, so the mean weight is unchanged by them; dead biomass is valued at the end-of-week weight.')
+eq(sup(sub('D','j,t'),'b'),' = ',sub('N','j,t'),'b ;   ',sup(sub('D','j,t'),'p'),' = ',par(sub('N','j,t'),' − ',sup(sub('D','j,t'),'b')),sub('p','t'),' ;   ',sup(sub('N','j,t'),'+'),' = ',sub('N','j,t'),' − ',sup(sub('D','j,t'),'b'),' − ',sup(sub('D','j,t'),'p'))
+p('No mortality is added for the split or the transfer (Sections 6 and 8.3), since no source gives a number; the Aquatraz final report notes “noe forhøyet dødelighet” after moving fish [11]. This favours the strategies that move fish.')
 
-page('4. Fish, feed, biomass and capacity')
-eq(sup(sub('D','j,t'),'b'), ' = ',sub('N','j,t'),sub('b','t'), ' ;   ',sup(sub('D','j,t'),'p'), ' = ',par(sub('N','j,t'),' − ',sup(sub('D','j,t'),'b')),sub('p','t'))
-eq(sup(sub('N','j,t'),'+'), ' = ',sub('N','j,t'),' − ',sup(sub('D','j,t'),'b'),' − ',sup(sub('D','j,t'),'p'), ' ;   ',sub('N','j,t+1'),' = ',sup(sub('N','j,t'),'+'),' − ',sub('H','j,t'))
-eq(sub('F','j,t'), ' = max',par('0, ',frac(seq('FCR · ',sub('N','j,t'),par(sup(sub('W','j,t'),'+'),' − ',sub('W','j,t'))),'1000')))
-eq(sub('Q','j,t'),' = ',frac(seq(sub('H','j,t'),sup(sub('W','j,t'),'+')),'1000'), ' ;   ',sub('B','t+1'),' = ',sumop('∑','j','',frac(seq(sub('N','j,t+1'),sup(sub('W','j,t'),'+')),'1000')))
-p('FCR = 1.25 is a provisional shared modelling assumption, retained by user decision pending verification of the source FFbio values and definitions. Neither the pointwise nor cumulative table FCR is active. Changing this coefficient affects feed totals, not growth or harvest decisions in the current model. Feed and growth use starting fish numbers; deaths occur after growth and are non-selective by size. A survivor keeps the calculated end-week mean weight. Harvest biomass is live weight, not processed sale weight. Empty cages receive no further biological updates.')
-p('Operational capacity checks precede collection and do not credit this week’s deaths. Define the conservative weekly capacity proxy:')
-eq(sub('P','j,t'),' = ',frac(seq(sub('N','j,t'),'max',par(sub('W','j,t'),', ',sup(sub('W','j,t'),'+'))),'1000'))
-eq(sumop('∑','j','',sub('P','j,t')),' ≤ M ;   ',frac(sub('P','j,t'),sub('V','j')),' ≤ ',sub('ρ','max'),' ;   ',sub('N','j,t'),' ≤ ',sub('N','max'))
-p('M is the registered site MAB: ' + '; '.join(f"{v['name']} {site_mab(k):,.0f} kg" for k, v in sites.items()) + '. Density is checked cage by cage; empty cage volume does not dilute occupied-cage density. These weekly proxies do not prove continuous compliance. Historical unharvested diagnostics also report end-state checks and can continue beyond a violation; such trajectories are not feasible operating plans.')
-p('Accounting checks', 'Heading2')
-eq(sub('N','initial'),' = ',sub('N','remaining'),' + ',sub('D','background'),' + ',sub('D','treatment'),' + ',sub('H','cumulative'))
-eq(sub('B','start'),' + ',sub('B','growth'),' = ',sub('B','end'),' + ',sub('B','dead'),' + ',sub('Q','harvest'))
-p('Biomass growth is starting fish multiplied by individual gain/1000; dead biomass uses end-week weight. Transfers cancel at site level and are recorded as equal incoming/outgoing terms in cage accounts.')
+# ---------------------------------------------------------------- 6 cohort and capacity
+page('6. Cohort, units and capacity')
+p(f'Every strategy stocks one cohort of {c.initial_fish:,} smolts at {c.initial_weight_g:g} g. Open nets and submerged cages are stocked in {c.stocked_cages} cage positions of {c.max_fish_per_cage:,} fish (the per-unit limit of akvakulturdriftsforskriften § 47a [12]) and split into {c.cages} positions at {c.split_weight_g / 1000:g} kg; all {c.cages} positions are paid for the whole cycle. The semi-closed unit is one Aquatraz C2 unit of {semi["cage_volume_m3"]:,} m³ holding the whole cohort: {semi_fish:,} fish and {semi["max_density_kg_m3"]:g} kg/m³ as in the dispensation for Aquatraz G1–G4 [9]; it is never split.')
+table(['Setting', 'Conventional / submerged', 'Semi-closed unit (full cycle and nursery)'], [
+    ('Fish stocked', f'{c.initial_fish:,} at {c.initial_weight_g:g} g', f'{c.initial_fish:,} at {c.initial_weight_g:g} g'),
+    ('Units stocked → after split', f'{c.stocked_cages} → {c.cages} positions', f'{semi["stocked_cages"]} unit, no split'),
+    ('Volume per unit', f'{c.cage_volume_m3:,.0f} m³', f'{semi["cage_volume_m3"]:,} m³'),
+    ('Density limit', f'{c.max_density_kg_m3:g} kg/m³', f'{semi["max_density_kg_m3"]:g} kg/m³'),
+    ('Fish per unit limit', f'{c.max_fish_per_cage:,}', f'{semi_fish:,}'),
+    ('Background mortality (78 weeks)', pct(mu_open, 1), pct(mu_semi, 0)),
+], [2800, 3200, 3600])
+p('Split', 'Heading2')
+p(f'Let t* be the first week whose start-of-week mean weight is at least {c.split_weight_g:,.0f} g. The split takes place at the end of the first week from t* to t* + {c.split_window_weeks} that holds a crowding treatment ({", ".join(CROWDING)}), so that one handling serves both; otherwise at the end of week t*. The weeks are checked in the strategy’s own treatment schedule, after any removal. All fish fast {c.split_fasting_days:g} days in the split week (Brønnbåtveilederen, section 3.6, median fasting before sorting and treatment [7]); combined with a treatment the longer fasting applies (Section 3). The cohort is spread evenly over all units, and the fish placed in the new units are moved by well-boat:')
+eq(sub('N','j,t+1'),' = ',frac(sup(sub('N','t'),'+'),'C'),' ;   ',sup(sub('N','t'),'mv'),' = ',sup(sub('N','t'),'+'),frac(seq('C − ',sub('C','0')),'C'),' ;   ',sup(sub('B','t'),'mv'),' = ',frac(seq(sup(sub('N','t'),'mv'),sup(sub('W','t'),'+')),'1000'))
+p(f'With C₀ = {c.stocked_cages} and C = {c.cages} half the fish are moved. The split adds no mortality, is not a lice treatment, is never removed by a strategy and does not count towards the treatment burden. Its cost is the well-boat rate on the moved biomass (Section 9).')
+p('Capacity checks', 'Heading2')
+p('Each week, before deaths are credited, the peak biomass of each unit (start fish at the larger of start and end weight) is checked against the unit’s density limit, the fish per unit limit and the site biomass limit M:')
+eq(sub('P','j,t'),' = ',frac(seq(sub('N','j,t'),'max',par(sub('W','j,t'),', ',sup(sub('W','j,t'),'+'))),'1000'),' ;   ',sumop('∑','j','',sub('P','j,t')),' ≤ M ;   ',frac(sub('P','j,t'),'V'),' ≤ ',sub('ρ','max'),' ;   ',sub('N','j,t'),' ≤ ',sub('N','max'))
+p(f'M = {c.site_mab_kg / 1000:,.0f} t for every site (the registered MTB of Naveide, 11611); the site’s own MTB is not used. A breach stops the run with the fish in the sea and no harvest (status capacity_infeasible). Stocking is checked against the same limits. These weekly checks do not prove continuous compliance.')
+p('Accounting identities; their residuals are written to the weekly output of every run:')
+eq(sub('N','0'),' = ',sub('N','end'),' + ∑',sup('D','b'),' + ∑',sup('D','p'),' + ∑H ;   ',sub('B','start'),' + ',sub('B','growth'),' = ',sub('B','end'),' + ',sub('B','dead'),' + ',sub('Q','harvest'))
 
-page('5. Shared whole-cohort harvest policy')
-p('All technologies use an idealised whole-cohort collection at a 5,000 g mean-weight target. This replaces the former cage-by-cage 4.5-5.5 kg policy in the primary comparison. There is no upper-weight cutoff, weekly cage quota, vessel-capacity limit or optimisation. Legacy policies remain available in code for historical tests but are not used in the current comparison.')
-table(['Rule','Current specification'],[
-('Trigger','At week start, predict end-week mean weight with three days of harvest fasting. Collect if this reaches or exceeds 5,000 g.'),
-('If target is not reached','Apply ordinary growth and treatment fasting only, then reassess next week. Do not impose repeated preparatory harvest fasts.'),
-('Collection','All surviving fish in all occupied growout cages, at week end after growth and mortality.'),
-('Fasting overlap','Use the existing maximum-overlap rule for treatment and harvest fasting.'),
-('Actual harvest weight','Retain the calculated weekly end weight, including overshoot above 5 kg; never reset biomass to the target.'),
-('Capacity','Pre-mortality peak MAB, occupied-cage density and fish-count checks take precedence over harvest.')],[2400,7200])
-p('Let W-hat be the candidate weekly end weight calculated with h=3 in the growth equations. Candidate mean weight is weighted by start-week cage fish counts. Mortality probabilities are common across cages and non-selective. No future-week inputs are used by the collection decision.')
-eq(sub('I','t'),' = 1',par(frac(sumop('∑','j','',seq(sub('N','j,t'),sub('W-hat','j,t'))),sumop('∑','j','',sub('N','j,t'))),' ≥ 5000'))
-eq(sub('h','j,t'),' = 3',sub('I','t'),' ;   ',sub('H','j,t'),' = ',sup(sub('N','j,t'),'+'),sub('I','t'),'   (capacity feasible)')
-p('Here 1(condition) is an indicator. If the candidate misses the target, recompute the week with h=0. If capacity fails in the selected trajectory, record the breach, stop with survivors remaining, and harvest zero fish. Any selected fasting remains in that failed week. End-of-input without collection is incomplete production. No early harvest is invented to rescue an infeasible setup.')
-p('First and final harvest dates coincide; one whole-cohort operation clears all cages. Cage-level harvest audit rows describe allocations within that single operation, not separate vessel trips. Transfers remain internal movements and are not harvests.')
+# ---------------------------------------------------------------- 7 harvest and horizon
+page('7. Harvest and run horizon')
+p(f'All strategies harvest the whole cohort in one operation in the first week whose predicted end-of-week mean weight, after harvest fasting for all fish, reaches W_harv = {c.harvest_weight_g / 1000:.1f} kg live. 5.0 kg live is 4.69 kg round weight, inside the national mean harvest weight of 4.60–4.94 kg round in 2021–2025 (Fiskeridirektoratet biomass statistics, harvested kg over harvested fish; own calculation) [8]. Harvest fasting is {c.harvest_fasting_degree_days:g} degree-days, the minimum most slaughterhouses ask for (Sjømat Norge 2020, Tiltaksveileder, section 6.5) [7], at most seven days:')
+eq(sup(sub('h','t'),'harv'),' = min',par('7, ',frac(f'{c.harvest_fasting_degree_days:g}',sub('T','t'))))
+p('At the start of each week the engine computes the candidate end-of-week weights Ŵ with harvest fasting. If the fish-weighted mean reaches the target, the week runs with that fasting and every surviving fish is harvested at the end of the week, provided the capacity checks pass. Otherwise the week runs with treatment (and split) fasting only and the decision is repeated next week, so no fish fast repeatedly while waiting. The decision uses only the current week’s temperature and treatments.')
+eq(sub('I','t'),' = 1',par(frac(sumop('∑','j','',seq(sub('N','j,t'),sub('Ŵ','j,t'))),sumop('∑','j','',sub('N','j,t'))),' ≥ ',sub('W','harv')),' ;   ',sub('H','j,t'),' = ',sup(sub('N','j,t'),'+'),sub('I','t'),' ;   ',sub('Q','t'),' = ',sumop('∑','j','',frac(seq(sub('H','j,t'),sup(sub('W','j,t'),'+')),'1000')))
+p('The harvested weight is the week’s end weight and may exceed 5.0 kg; biomass is never reset to the target. There is no upper weight limit, harvest quota or vessel schedule. Harvested biomass is live weight; economics converts it to gutted weight.')
 p('Run horizon', 'Heading2')
-p('Operational comparisons start at the observed active-period start and may continue up to 52 weeks beyond the observed fallowing boundary, so that every strategy can reach the harvest target. Extension weeks must be consecutive source weeks with complete environmental-profile coverage; the extension stops at the first calendar gap or the end of the profile. The site was fallow or held another cohort in those weeks, so no intervention records are carried into the extension: extension weeks are treatment-free by construction, which favours strategies that need them. Their number is reported for every strategy. Diagnostic historical replay still stops at observed fallowing.')
-p('Three fasting days is a provisional shared assumption. Weekly forecasting uses the supplied current-week temperature and treatment information. This is a controlled biological comparison, not a realistic transport schedule or proof of adequate gut clearance in every environment [5].')
+p(f'A run starts at the observed stocking week and may continue up to {MAX_EXTENSION} weeks past the last observed week with fish, so that every strategy can reach harvest. Extension weeks must be consecutive and fully covered by the PreventLice profile; the extension stops at the first gap. The site was fallow or held another cohort in those weeks, so they carry no treatments and no lice counts; a strategy that needs more of them gains treatment-free weeks. The number of extension weeks is reported per strategy. A run that has not harvested by the end of the input stops with status target_not_reached_within_input.')
 
-page('6. Semi-closed nursery → open grow-out')
-p('One semi-closed nursery unit serves six open receiving cages at the same assumed locality. It is additional infrastructure, not one of the six receiving cages. There is one cohort, with no nursery refilling or simultaneous batches.')
-p('At each nursery week start, forecast end-week growth with three days of transfer fasting. Transfer on the first weekly boundary where this forecast reaches 1,000 g, provided nursery and receiving capacity checks pass. Otherwise grow normally and reconsider the next week. This avoids repeated fasting while waiting for 1 kg.')
-eq(sup(sub('W','nursery,t'),'+'),par('h = 3'),' ≥ 1,000 g')
-p('Apply nursery growth, feed, background losses and any retained treatment losses before transfer. Additional transfer mortality is zero by explicit scenario assumption; background/treatment mortality still occurs. Do not transfer if the source or receiving constraints fail; record retained fish and an explicit failure status.')
-eq(sub('N','receiver,j'),' = ',frac(sup(sub('N','nursery'),'+'),sub('C','receiver')),' ;   ',sub('W','receiver,j'),' = ',sup(sub('W','nursery'),'+'))
-eq(sub('B','after transfer'),' = ',sub('B','before transfer'),' ;   ',sub('D','extra transfer'),' = 0')
-p('The following week uses conventional 1–15 m exposure, the original calendar treatment schedule and the conventional background curve evaluated at continuing cohort age. Age is not reset and no full reference loss is applied as a lump sum. Retained nursery treatment recovery effects carry across the boundary. Accumulated feed, deaths and fish are conserved.')
-table(['Nursery', 'Receiving grow-out'],[
-('1 unit × 60,000 m³','6 cages × 60,806 m³'),('45 kg/m³ density limit','25 kg/m³ density limit'),
-('600,000 fish/unit exception','200,000 fish/cage limit'),('35 m intake proxy','1–15 m depth average'),('2% background reference / 78 weeks','10% background reference / 78 weeks')])
-p('The 600,000-fish nursery ceiling is an unverified scenario exception, not a manufacturer specification or legal approval. At 1 kg, even 600,000 surviving fish use only 10 kg/m³ in the nursery; this setup deliberately does not fill it to the density limit. Infrastructure utilisation and optimal stocking remain open questions.')
-p('Transfer is not harvest and does not release site biomass capacity or earn revenue. It is represented by zero-duration movement records between cages, without an additional week of growth, feed or mortality.')
+# ---------------------------------------------------------------- 8 strategies
+page('8. Strategies')
+label = {'conventional': 'Conventional', 'submerged': 'Sub', 'semi_closed': 'SC'}
+for s in staged:
+    tail = 'Open' if strategies[s['growout_scenario_id']]['technology'] == 'conventional' else 'Sub'
+    label[s['scenario_id']] = f'SC {s["transfer_weight_g"] / 1000:g} kg → {tail}'
+rows = [('conventional', 'Baseline', 'Open net, whole cycle'), ('submerged', 'One system', 'Submerged cage, whole cycle'),
+        ('semi_closed', 'One system', 'Semi-closed unit, whole cycle')]
+for s in staged:
+    tail = 'open net' if strategies[s['growout_scenario_id']]['technology'] == 'conventional' else 'submerged cage'
+    group = 'SC nursery, then open' if tail == 'open net' else 'SC nursery, then submerged'
+    rows.append((s['scenario_id'], group, f'Semi-closed nursery to {s["transfer_weight_g"] / 1000:g} kg, then {tail}'))
+p('Seven strategies in three groups are compared with the conventional baseline (config/scenarios/strategies.json and staged.json). The staged strategies form a 2 × 2 design: grow-out in open nets or submerged cages, transfer at 1 or 2 kg.')
+table(['Scenario ID', 'Label', 'Group', 'Description'], [(sid, label[sid], g, d) for sid, g, d in rows], [2200, 1800, 2400, 3200])
+p('8.1 Submerged cage', 'Heading2')
+p(f'The submerged cage takes its temperature at {subm["depth_min_m"]}–{subm["depth_max_m"]} m and keeps a share of the site’s reported treatment weeks. The share follows the relative lice exposure R: the copepodid density in the fish band relative to the conventional band {subm.get("lice_reference_depth_min_m", 1)}–{subm.get("lice_reference_depth_max_m", 15)} m, from PreventLice meanCopDensity (national salmon-lice model on NorKyst-800 [5]). For each observed week of the cycle the seven daily profiles are averaged by depth and each band mean ψ is taken over the depths the lice model covers. The model reaches about 19 m, so the 15–30 m band uses 15–19 m, its upper and most exposed part; nothing is extrapolated. Weeks without data in both bands, or with zero density in the reference band, are skipped. Extension weeks are excluded, as the treatment records come from the observed weeks.')
+eq('R = ',frac(sumop('∑','t','',sub('ψ','t,band')),sumop('∑','t','',sub('ψ','t,ref'))),' ;   s = ',sup('R','β'),' ;   β = '+f'{beta:g}')
+p('R is a ratio of sums, so weeks with high infection pressure dominate. Treatment weeks are sorted into three classes, each with its own kept share; within a class the kept weeks are spread evenly in time, numbered from the start of the cycle:')
+eq(sub('s','c'),' = 1 (freshwater week) ;   ',sub('s','c'),' = s + ',par('1 − s'),'f (average-method week) ;   ',sub('s','c'),' = s (other weeks)')
+eq('keep the n-th week of class c  ⇔  ⌊n',sub('s','c'),' + ½⌋ > ⌊',par('n − 1'),sub('s','c'),' + ½⌋')
+p(f'A week with any freshwater record is always kept: freshwater is also the main treatment for amoebic gill disease, which depth is not shown to prevent, and the reports do not give the purpose. A week whose records include an average method (non-medicinal of unknown method, or the synthetic break-even treatment) keeps the freshwater part f of the average as well (f = {pct(c.nonmedicinal_average_freshwater_share)} or {pct(c.national_average_freshwater_share)}, Section 4.3). All other treatment weeks, in-feed and bath weeks included, are kept with share s. A removed week is removed whole. The kept number per class is round(n_c s_c).')
+p(f'Basis for β = {beta:g}. Copepodids concentrate near the surface: models place 60–75% of them in the upper 5 m [21], and lice on fish in cages protected to 0–16 m fell by about 19% per metre [16]. National lice models take infection as proportional to copepodid density [5, 17, 18], which motivates R as relative infestation. Treatments respond less than proportionally, because part of the lice originate within the farm [18] and treatments follow thresholds; halving lice gave 25% fewer delousings in a commercial cycle, an elasticity of about 0.4 [19]. β = {beta:g} lies between this estimate and proportionality; {" and ".join(f"{b:g}" for b in BETAS if b != beta)} are sensitivity cases (Section 10). Field reductions in treatments for submerged farming are reported at roughly 50–95% [20].')
+p('Limitations. The lice model has a surface salinity bias that can overstate near-surface lice in inner fjords [5]; brackish layers can push lice deeper; lice may adapt to deeper farming; fish are assumed to stay in the band. The submerged cage gets no growth or mortality effect of depth other than through temperature, and functioning air access and adequate oxygen are assumed.')
+p('8.2 Semi-closed unit', 'Heading2')
+p(f'The semi-closed unit takes its temperature at the {semi["depth_min_m"]} m intake and has background mortality {pct(mu_semi, 0)} over 78 weeks. Every reported treatment week is removed, freshwater and in-feed included: the unit is assumed to need no treatments behind its closed wall and deep intake. Deep-intake closed systems have shown 98–99.7% lower lice infestation [22]; the Aquatraz trials used no cleaner fish [11]. The model thus treats freshwater asymmetrically: the submerged cage keeps freshwater weeks (AGD), the semi-closed unit is assumed to avoid them, which is not documented for AGD. Adequate oxygen and water exchange and an intake temperature representative of the fish are assumed and not modelled; added oxygen at high biomass is not costed.')
+p('8.3 Semi-closed nursery, then open net or submerged cage', 'Heading2')
+p(f'The nursery is the semi-closed unit of Section 8.2 with the whole cohort. Transfer follows the harvest rule of Section 7 with the transfer weight W_tr ({", ".join(f"{x:,.0f}" for x in transfer_weights)} g) as target and {", ".join(f"{x:g}" for x in transfer_fasting)} days of transfer fasting for all fish (transport); the fish are moved at the end of the first week whose fasting-adjusted mean reaches W_tr. The transfer adds no mortality. All surviving fish are moved by well-boat straight into the {c.cages} grow-out positions, with no separate split:')
+eq(sub('N','j,t+1'),' = ',frac(sup(sub('N','t'),'+'),'C'),' ;   ',sub('W','j,t+1'),' = ',sup(sub('W','t'),'+'),' ;   ',sup(sub('B','t'),'mv'),' = ',frac(seq(sup(sub('N','t'),'+'),sup(sub('W','t'),'+')),'1000'))
+p('From the next week the grow-out stage uses its own strategy’s depth band, treatment schedule, background mortality, units and capacity limits, and harvests by Section 7. The grow-out schedule is the conventional or submerged schedule of the whole cycle cut at the transfer: for a submerged grow-out, R is computed over all observed weeks of the cycle and the kept-week numbering starts at stocking. A treatment effect of the last nursery week would carry into the first grow-out week; as the nursery keeps no treatments it is zero. Transfer is not harvest and earns no revenue. The nursery is free for another batch after a fallow of ' + f'{val("nursery_fallow_weeks"):g} weeks; this enters only the economics (Section 9).')
 
-page('7. Current parameter snapshot')
-p('Each comparison site is declared in config/sites.json: locality ID, Lusedata export, PreventLice profile and a setup file. The technology definitions and every biological coefficient are shared by all sites; a site may change only its declared setup. The original historical replay defaults remain separate for reproducibility (690,000 fish and eight cages). All values below describe the selected comparison.')
-table(['Shared parameter','Value'],[
-('Initial fish / weight',f'{setup["initial_fish"]:,} / {c.initial_weight_g:g} g'),('Full-cycle cages',setup['cages']),
-('Growth / FCR',f'Skretting 2012 table / {c.fcr:g}'),
-('Standard fish-count ceiling',f'{c.max_fish_per_cage:,} per cage'),('Background reference horizon',f'{c.mortality_reference_weeks} weeks'),
-('Harvest policy','Whole cohort at fasting-adjusted weekly mean of at least 5 kg'),('Harvest / transfer fasting','3 / 3 days'),('Transfer target',f'{staged["transfer_weight_g"]:g} g')])
-table(['Site','Locality','Site MAB','Comparison setup'],[
-(v['name'],v['locality_id'],f'{site_mab(k):,.0f} kg',f"{site_setups[k]['initial_fish']:,} fish, {site_setups[k]['cages']} cages") for k,v in sites.items()],[2000,1400,2200,4000])
-p('Site provenance. ' + ' '.join(f"{v['name']}: {v['provenance']}" for v in sites.values()))
-table(['Full-cycle technology','Temperature','Cages','Volume / density','Background reference'],[
-(s['technology'],f'{s["depth_min_m"]}–{s["depth_max_m"]} m' if s['depth_min_m']!=s['depth_max_m'] else f'{s["depth_min_m"]} m',
- s.get('cages',setup['cages']),
- f'{s.get("cage_volume_m3",c.cage_volume_m3):,.0f} m³ / {s.get("max_density_kg_m3",c.max_density_kg_m3):g} kg/m³',
- f'{100*s.get("baseline_cycle_mortality",c.baseline_cycle_mortality):g}% / 78 weeks') for s in strategies],[2000,1300,900,3200,2200])
-p('Semi-closed uses three 60,000 m³ cages (user decision, 2026-10-05): 600,000 fish at the 200,000 fish-per-cage ceiling, about 16.5 kg/m³ at peak biomass, within its 45 kg/m³ limit. Six cages would leave the units at about 8 kg/m³ and roughly double capital cost per kg. Other technologies keep the site cage count; equal fish numbers do not imply equal infrastructure.')
-p('Evidence and feasibility qualifications', 'Heading2')
-p('Submerged requires assumed functioning air access. Semi-closed assumes adequate oxygen, water exchange and intake temperature representative of fish exposure. Neither condition is dynamically verified. The 60 m site-depth requirement is a declared scenario restriction; physical suitability at each comparison site is unverified.')
-p('The semi-closed cage is Aquatraz-inspired: S1 and C2 are both listed at 60,000 m³; the 30–40 m pumped intake, pump power and budget price used in Section 8 come from the C2 specification [16]. The 45 kg/m³ limit is a scenario assumption informed by historical reported permission, not proof of current permission or welfare at this density [7–8]. Standard cage geometry, fish-count constraints and site capacity should be checked against authoritative locality documentation before operational use.')
-p('The 10% background reference, smooth-U shape, 2% semi-closed extrapolation and treatment reductions are explicit assumptions. Shared equations enable a controlled comparison but do not make unequal assumptions equally certain. Section 8 prices these scenarios under explicitly sourced cost assumptions.')
-
-page('8. Economic evaluation')
-p('Economics is a separate layer. The biology run writes economic_input.csv (one row per scenario and week: smolts stocked, feed, treated cages and biomass, deaths, live harvest) and a run manifest; the economic runner prices these quantities and never changes the biology. Every economic parameter carries a unit, source and status (literature, data, assumption, scenario); the calculation is refused while any value needed for the site is missing. All values are in 2024 NOK, except the MTB price (2026 fixed price, not deflated). Licensed capacity (MTB) is priced as an opportunity cost (below). Symbols in this section:')
-table(['Symbol', 'Meaning / unit'], [
-('r_d ; r_w ; v_τ', 'Real annual discount rate; equivalent weekly rate; discount factor for week τ'),
-('T_p ; T_f ; T_c', 'Production, fallow and cycle weeks (T_c = T_p + T_f)'),
-('F_τ ; Q_τ ; N_0', 'Feed (kg) and live harvest (kg) in week τ (Section 4); smolts stocked'),
-('Y ; π', 'Gutted (HOG) kg per kg live; salmon price scenario (NOK per kg gutted)'),
-('P_feed ; P_smolt ; P_harv ; P_treat', 'Feed (NOK/kg), smolt (NOK/fish), harvest and slaughter (NOK/kg gutted), treatment (NOK per treated cage)'),
-('O', 'Other operating cost and insurance (NOK per kg gutted)'),
-('q_τ ; c_stage(τ)', 'Weekly treatment coverage (Section 2) and cage count of the active stage'),
-('I ; n ; κ(n)', 'Investment and economic life of a component; capital recovery factor'),
-('c_k ; m ; e_k ; P_el', 'Cages of technology k; maintenance share of investment; energy per cage-year (kWh); electricity price'),
-('Z ; z_k ; P_lab', 'Base site staffing and extra staffing of technology k (FTE); cost per FTE'),
-('B_τ ; P_MTB', 'Standing biomass at the start of week τ (t); price per tonne of licensed biomass, MTB (NOK)'),
-], [2900, 6700])
-p('Repeating cycle and discounting', 'Heading2')
-p('One cycle runs from stocking (τ = 0) through T_p simulated production weeks and a fallow of T_f = 10 weeks (median planned fallow in Mattilsynet’s active driftsplaner [21]; the legal minimum is two months [20]). Smolts are paid at stocking; other flows occur at the end of week τ = 1, ..., T_c and are discounted by:')
-eq(sub('v','τ'),' = ',sup(par('1 + ',sub('r','d')),'−τ/52'))
-p('Weekly variable costs follow the biology output:')
-eq(sub('C','feed,τ'),' = ',sub('P','feed'),sub('F','τ'),' ;   ',sub('C','smolt,0'),' = ',sub('P','smolt'),sub('N','0'),' ;   ',sub('C','harv,τ'),' = ',par(sub('P','harv'),' + O'),'Y',sub('Q','τ'))
-eq(sub('C','treat,τ'),' = ',sub('P','treat'),sub('q','τ'),sub('c','stage(τ)'))
-p('A week with retained treatments counts as one treatment of q_τ c_stage cages (maximum-overlap rule); the cost per treated cage is method-independent. Infrastructure consists of site components i (feed barge, workboat) and per-cage components j of each installed technology k; submerged carries the conventional per-cage components plus its own extra investment. Annual amounts per site:')
-eq(sub('A','cap'),' = ',sumop('∑','i','',seq(sub('I','i'),'κ',par(sub('n','i')))),' + ',sumop('∑','k','',seq(sub('c','k'),sumop('∑','j','',seq(sub('I','kj'),'κ',par(sub('n','kj')))))),' ;   κ',par('n'),' = ',frac(sub('r','d'),seq('1 − ',sup(par('1 + ',sub('r','d')),'−n'))))
-eq(sub('A','maint'),' = ',sub('m','site'),sumop('∑','i','',sub('I','i')),' + ',sumop('∑','k','',seq(sub('c','k'),sub('m','k'),sumop('∑','j','',sub('I','kj')))),' ;   ',sub('A','en'),' = ',sumop('∑','k','',seq(sub('c','k'),sub('e','k'),sub('P','el'))),' ;   ',sub('A','lab'),' = ',sub('P','lab'),par(seq('Z + ',sumop('∑','k','',sub('z','k')))))
-eq('a = A ',frac(sub('r','w'),seq(sup(par('1 + ',sub('r','w')),'52'),' − 1')),' ;   ',sub('r','w'),' = ',sup(par('1 + ',sub('r','d')),'1/52'),' − 1')
-p('Each annual amount is paid as the weekly series a with the same present value. Capital, maintenance and labour accrue in every week τ = 1, ..., T_c, including fallow; energy (pumping, air supply) accrues only while fish are in the sea, τ = 1, ..., T_p. Extra staffing is counted once per distinct technology at the site.')
-p('Two-site staged production. A staged cohort uses two sea sites, as the fallowing rule requires each site to be emptied and fallowed after its own cycle [20]: a nursery site holding the semi-closed unit and a grow-out site holding the receiving cages. Each site carries its own site components, staffing, capital and maintenance, charged only while this cohort occupies it: the nursery site from stocking through its fallow after transfer (τ = 1, ..., T_n + T_f), the grow-out site from transfer through harvest and fallow (τ = T_n + 1, ..., T_c). In between cohorts the nursery serves other grow-out sites. A new cohort can enter the grow-out site once it is free, so for annual measures the cycle length is the grow-out occupancy, T_g + T_f with T_g = T_p − T_n; for single-site strategies it is T_c. Output per year and EAV are therefore per grow-out site-year.')
-p('Licensed capacity. MTB is the standing biomass a holder may have in the sea at any time; the binding cap is the sum of the holder’s licences within a production area, alongside each site’s own cap [31]. Fish in sea-based closed, semi-closed and nursery units count; only land-based fish fall outside. A licence is perpetual, so holding one tonne of MTB for a year costs its forgone return, P_MTB r_d, with P_MTB the 2026 fixed price for capacity growth [32]. The charge applies to the standing biomass in production weeks only: the cap is shared across the holder’s sites, so a fallow site frees MTB for other sites. The weekly licence cost and the MTB productivity reported with each scenario are:')
-eq(sub('C','lic,τ'),' = ',par(sub('B','τ'),' − ',sub('B','prot,τ')),' ',sub('a','MTB'),' ;   ',sub('a','MTB'),' = ',sub('P','MTB'),sub('r','d'),frac(sub('r','w'),seq(sup(par('1 + ',sub('r','w')),'52'),' − 1')),' ;   ',sub('ρ','MTB'),' = ',frac(sumop('∑','τ','',sub('Q','τ')),seq(sumop('∑','τ = 1',sub('T','p'),sub('B','τ')),' / 52')))
-p('ρ_MTB is live tonnes harvested per tonne-year of standing biomass. Nationally, 1,648,750 t of salmon and rainbow trout were sold in 2024 against 947,943 t of MTB, about 1.74 [33]; simulated conventional values (about 1.6–2.0) lie close to this, slightly above because companies cannot keep the cap fully used all year.')
-p('Traffic-light system. In a red production area, holders lose 6% of their capacity, but the cut capacity may still be used in production units with a tight barrier, an intake that prevents lice eggs and larvae, sludge collection, double escape protection and independent verification [34]. The model approximates the holder’s cut at a site by a share φ of the site’s MAB M (φ = 0.06 in red areas under the 2026 colours, otherwise 0) [35]. Biomass in qualifying units, B_cl,τ (semi-closed units, by assumption), uses this capacity first and carries no MTB charge:')
-eq(sub('B','prot,τ'),' = min',par(sub('B','cl,τ'),', φM'))
-p('Exemption-based growth (unntaksvekst) is reported as an eligibility check, not a cash flow: a cohort qualifies if, from stocking to slaughter, it used at most one medicinal and at most six non-medicinal lice treatments, and adult female lice stayed below 0.1 per fish at every count in weeks 13–39, allowing at most one count per year at 0.17 or more and no four consecutive counts at 0.10 or more [34]. Retained treatment weeks are counted by type (in-feed and bath medicines and hydrogen peroxide as medicinal, unresolved methods conservatively as medicinal; mechanical, thermal and freshwater as non-medicinal). Lice use the site’s observed counts for open cages, scaled by s for submerged cages and set to zero for semi-closed units; extension weeks are not tested. Because the fixed price for the extra capacity equals the MTB price used here, eligibility has no value in the model beyond any gap between market and fixed licence prices.')
+# ---------------------------------------------------------------- 9 economics
+page('9. Economic evaluation')
+p('Economics is a separate layer and never changes the biology. src/scenarios/economic_input.py writes the only interface: one row per strategy and week with physical quantities and no prices (smolts stocked, start fish and biomass, feed, deaths and dead biomass, treatment methods, categories and coverage, treated biomass = coverage × start biomass, biomass moved by well-boat, harvested fish and live biomass, medicinal and non-medicinal treatment flags, lice proxy). src/economics prices these rows. Every economic parameter is a JSON object with value, unit, source and status (literature, data, assumption, scenario, missing); the calculation refuses missing values. All prices are 2024 NOK.')
+p('Cycle and discounting', 'Heading2')
+p(f'A cycle runs from stocking (τ = 0) through the T_p simulated weeks and a site fallow of T_f = {val("fallow_weeks"):g} weeks (median planned fallow in Mattilsynet’s active driftsplaner [13]; legal minimum two months [12]). Smolts are paid at τ = 0; other flows at the end of week τ. With real annual rate r = {val("discount_rate_real_annual"):g} [14]:')
+eq(sub('v','τ'),' = ',sup(par('1 + r'),'−τ/52'),' ;   ',sub('r','w'),' = ',sup(par('1 + r'),'1/52'),' − 1 ;   a(A) = A',frac(sub('r','w'),seq(sup(par('1 + ',sub('r','w')),'52'),' − 1')))
+p('a(A) is the weekly end-of-week payment with the same present value as an annual amount A paid at the year end.')
+p('Variable costs', 'Heading2')
+eq(sub('C','smolt,0'),' = ',sub('P','smolt'),sub('N','0'),' ;   ',sub('C','feed,τ'),' = ',sub('P','feed'),sub('F','τ'),' ;   ',sub('C','treat,τ'),' = ',sub('max',seq('e ∈ ',sub('E','τ'))),sub('P','treat'),par(sub('m','e')),' · ',sub('q','τ'),sub('B','τ'))
+eq(sub('C','harv,τ'),' = ',sub('P','harv'),'Y',sub('Q','τ'),' ;   ',sub('C','other,τ'),' = ',par('O + ',sub('P','ins')),'Y',sub('Q','τ'),' ;   ',sub('C','wb,τ'),' = ',sub('P','wb'),sup(sub('B','τ'),'mv'),' ;   ',sub('C','prev,τ'),' = ',sub('P','prev'),sub('φ','open'),'Y',sub('Q','τ'))
+p(f'Y = {val("live_to_gutted_yield"):g} kg gutted per kg live (NS 9417). A treatment week is one treatment of the treated biomass q_τ B_τ (start-of-week biomass) at the highest price among the week’s methods (Section 4.2). The well-boat rate applies to the biomass moved at the split and at the transfer. The preventive lice cost (cleaner fish, lice skirts; an industry average per kg) applies to open-net production only; for a staged cohort it is weighted by the share φ_open of the cohort’s biomass gain made in open nets or submerged cages, with gains from stocking to transfer and from transfer to harvest:')
+eq(sub('φ','open'),' = ',frac(sumop('∑','k','',seq(sub('u','k'),sub('g','k'))),sumop('∑','k','',sub('g','k'))),' ;   ',sub('u','k'),' ∈ {0, 1}')
+p('Plant, labour and occupancy', 'Heading2')
+p(f'The cohort occupies {c.cages} open or submerged positions, or one semi-closed unit, or one unit and then {c.cages} positions. Each infrastructure component has an investment I and an economic life n and is annuitised without salvage value. Submerged positions carry the conventional components plus the submergence investment. Site components (feed barge, workboats) and the semi-closed extra staff serve several cohorts; one cohort of {c.initial_fish:,} fish carries the share θ = {val("site_cost_share_per_cohort"):.4g} of a site. Energy is per unit-year (semi-closed pumping, fixed regardless of fish number; zero for open and submerged cages).')
+eq('κ(n) = ',frac('r',seq('1 − ',sup(par('1 + r'),'−n'))),' ;   ',sub('A','cap'),' = θ',sumop('∑','i','',seq(sub('I','i'),'κ',par(sub('n','i')))),' + ',sumop('∑','k','',seq(sub('c','k'),sumop('∑','j','',seq(sub('I','kj'),'κ',par(sub('n','kj')))))))
+eq(sub('A','maint'),' = θ',sub('m','site'),sumop('∑','i','',sub('I','i')),' + ',sumop('∑','k','',seq(sub('c','k'),sub('m','k'),sumop('∑','j','',sub('I','kj')))),' ;   ',sub('A','en'),' = ',sumop('∑','k','',seq(sub('c','k'),sub('e','k'),sub('P','el'))))
+eq(sub('A','lab'),' = ',sub('P','lab'),par('θ',sumop('∑','k','',sub('z','k')),' + ',frac(seq(sup('Q','round'),' · 52'),seq(sub('T','occ'),' ',sub('L','FTE')))))
+p(f'Base staffing follows output: the cohort’s harvest in round weight (live / {val("live_per_round_weight"):g}) per year of occupancy, divided by the industry’s {val("labour_round_tonnes_per_fte"):g} t round weight per FTE. Extra staffing z_k is counted once per distinct technology. Capital, maintenance and labour are paid as a(A) in every week the cohort occupies a site, fallow included; energy only in the weeks with fish in the unit.')
+p(f'Occupancy. A single-system cohort occupies its site for τ = 1, …, T_p + T_f. A staged cohort uses two sites, each charged only while this cohort occupies it: the nursery site (unit, its site share and staff) from stocking through the nursery fallow, τ = 1, …, T_n + {val("nursery_fallow_weeks"):g}; the grow-out site from transfer through harvest and fallow, τ = T_n + 1, …, T_p + T_f. The nursery’s remaining time is assumed to serve other cohorts. The cohort repeats when its grow-out site is free, so T_occ = T_p + T_f − T_n for a staged cohort and T_p + T_f otherwise; output per year and EAV are per year of that occupancy.')
+p('Licensed capacity and the red-area cut', 'Heading2')
+p(f'Standing biomass needs licensed capacity (MTB), capped per holder and production area; fish in sea-based semi-closed units count [12]. A perpetual licence costs its forgone return, so each tonne of start-of-week biomass in a production week costs P_MTB r per year, P_MTB = {val("mtb_price_nok_per_tonne"):,} NOK/t (2026 fixed price for capacity growth in 2024 NOK) [15]. Fallow weeks carry no charge, as the cap is shared across the holder’s sites. In a red production area a share φ of capacity is cut but may be used in units meeting produksjonsområdeforskriften §§ 14–15 [15]; the semi-closed unit is assumed to qualify. A qualifying unit holding biomass B_cl uses the cut capacity of the licences behind it, φ/(1 − φ) of it, with no MTB charge (a lower bound). φ = {", ".join(f"{v:g} in {k}" for k, v in red.items() if v > 0)} under the 2026 colours, otherwise 0.')
+eq(sub('C','lic,τ'),' = ',par(sub('B','τ'),' − ',sub('B','prot,τ')),' a',par(sub('P','MTB'),'r'),' ;   ',sub('B','prot,τ'),' = ',sub('B','cl,τ'),frac('φ','1 − φ'))
 p('Comparison metrics', 'Heading2')
-p('Levelised production cost (price-free), in NOK per kg gutted, where C_τ is the sum of all cost categories in week τ:')
-eq('LCOP = ',frac(sumop('∑','τ = 0',sub('T','c'),seq(sub('C','τ'),sub('v','τ'))),sumop('∑','τ = 0',sub('T','c'),seq('Y',sub('Q','τ'),sub('v','τ')))))
-p('Numerator and denominator scale identically when the cycle repeats, so LCOP is also the infinite-horizon break-even price. Category contributions sum to the total. For each price scenario π, the equivalent annual value converts one cycle’s net present value to an annual amount, making strategies with different cycle lengths comparable:')
-eq('NPV',par('π'),' = ',sumop('∑','τ','',seq(par(seq('πY',sub('Q','τ'),' − ',sub('C','τ'))),sub('v','τ'))),' ;   EAV',par('π'),' = NPV',par('π'),frac(sub('r','d'),seq('1 − ',sup(par('1 + ',sub('r','d')),seq('−',sub('T','c'),'/52')))))
-p('Scenarios without harvest have no LCOP or EAV. Assumptions: identical repeating cycles (zone-coordinated fallowing may prevent shorter cycles from adding production), one discount rate for all cash flows, one yield factor and price for all strategies, and no difference in product quality. The economic comparison is conditional on the biological scenarios; it is not a validated forecast of site profitability.')
+p('C_τ is the sum of the cost categories smolts, feed, treatments, harvest, other operating (incl. insurance), labour, infrastructure capital, infrastructure operation (maintenance and energy), licence, well-boat and lice prevention. The levelised production cost is price-free and equals the break-even price of a repeating cycle; its categories sum to the total. The equivalent annual value converts one cycle’s NPV at price π to an annual amount over the occupancy, so strategies with different cycle lengths compare:')
+eq('LCOP = ',frac(sumop('∑','τ','',seq(sub('C','τ'),sub('v','τ'))),sumop('∑','τ','',seq('Y',sub('Q','τ'),sub('v','τ')))),' ;   NPV',par('π'),' = ',sumop('∑','τ','',seq(par(seq('πY',sub('Q','τ'),' − ',sub('C','τ'))),sub('v','τ'))),' ;   EAV',par('π'),' = NPV',par('π'),frac('r',seq('1 − ',sup(par('1 + r'),seq('−',sub('T','occ'),'/52')))))
+p(f'Price scenarios π = {", ".join(f"{x:g}" for x in val("price_scenarios_nok_per_kg_gutted"))} NOK/kg gutted are scenarios, not forecasts. Each run also reports MTB productivity, live tonnes harvested per tonne-year of standing biomass. A strategy that does not harvest has no LCOP or EAV.')
+p('Exemption-based growth (unntaksvekst, produksjonsområdeforskriften § 12) is reported as an eligibility check, not a cash flow: at most one medicinal and six non-medicinal treatment weeks per cohort, and adult female lice below 0.10 at every count in weeks 13–39 (at most one count a year at 0.17 or more, no four consecutive counts at 0.10 or more). Medicinal weeks are those with a bath, in-feed or unresolved method (unresolved counted conservatively as medicinal); non-medicinal weeks those with thermal, mechanical, freshwater or the non-medicinal average. The lice test uses the site’s observed counts for open nets, scaled by s for submerged cages and set to zero in semi-closed units; extension weeks are not tested.')
 p('Economic parameters', 'Heading2')
-p('Values below are read from config/economics/*.json at build time; sources are recorded per value in those files and in each run’s parameters.csv. Status: data = official statistics or own site data; literature = published analysis; assumption = documented modelling choice approved by the user; scenario = not a claim about reality.')
+p('Values are read from config/economics/*.json at build time; each value’s source is recorded there [23]. Status: data = official statistics or own site data; literature = published analysis; assumption = documented modelling choice approved by the user; scenario = not a claim about reality.')
 def _fmt(x):
     if isinstance(x, list): return ', '.join(_fmt(y) for y in x)
     if isinstance(x, float) and x < 1: return f'{x:g}'
     return f'{x:,.0f}' if isinstance(x, (int, float)) and x >= 1000 else f'{x:g}'
-table(['Parameter', 'Value', 'Unit', 'Status'],
-      [(name.replace('_', ' '), _fmt(param.value) if param.status != 'missing' else '—', param.unit, param.status)
-       for name, param in econ_params.items()], [3600, 1500, 3300, 1200])
-p('Sensitivity (one parameter at a time)', 'Heading2')
-table(['Case', 'Change from base'],
-      [(c['label'], '; '.join(f"{k.replace('{site}', '<site>')} = {_fmt(v)}" for k, v in c.get('parameters', {}).items())
-        or '; '.join(f'{k} cages = {v}' for k, v in c.get('cages', {}).items())) for c in sensitivity_cases], [3400, 6200])
-p('A cage-count case changes only the economic plant and scales treated cages proportionally; biology is unchanged because density is not binding.')
+rows, red_done = [], False
+for name, prm in params.items():
+    if name.startswith('red_area_capacity_cut_share.'):
+        if not red_done:
+            rows.append(('red area capacity cut share', '; '.join(f'{k} {v:g}' for k, v in red.items() if v > 0) + '; other areas 0', prm.unit, prm.status))
+            red_done = True
+        continue
+    rows.append((name.replace('_', ' '), _fmt(prm.value) if prm.status != 'missing' else '—', prm.unit, prm.status))
+table(['Parameter', 'Value', 'Unit', 'Status'], rows, [3600, 1500, 3300, 1200])
 
-page('9. Plausibility assessment and provenance')
-p('A complete historical activity cycle is a continuous sequence of weekly active records immediately bracketed by reported fallow weeks. Unknown states or calendar gaps break sequences. An active-period start is a proxy for stocking, not a known stocking event.')
-p('Diagnostic replay runs the same parameters in each complete cycle without terminating at 5 kg or capacity violations. It records the first weekly end boundary reaching 5 kg and the model state at observed fallowing. No within-week interpolation is used; an unreached threshold has no date or timing error.')
-eq(sub('ε','cycle'),' = ',frac(seq(sub('date','5 kg'),' − ',sub('date','observed fallow')),'7 days'))
-p('Negative error means the modeled 5 kg threshold precedes fallowing. Agreement cannot independently validate growth, initial smolt weight, mortality or harvest policy. Operational comparisons instead report actual modeled collections, failure states and remaining fish. Incomplete input horizons should not be scored as completed zero-yield production cycles.')
-p('Implementation map', 'Heading2')
-table(['Equations / rules','Repository source'],[
-('Growth and mortality','src/aquaculture_model/{growth,mortality,config}.py'),('Coverage and constraints','src/aquaculture_model/{treatments,constraints}.py'),
-('Operational harvest','src/aquaculture_model/cage_harvest.py'),('Technology and transfer','src/production_strategies/{base,submerged,semi_closed,staged,transfer}.py'),
-('Cycle plausibility','src/aquaculture_model/validation.py'),('Sites','config/sites.json; config/scenarios/{naveide_setup,kaholmen_setup}.json'),('Selected parameters','config/scenarios/{naveide,semi_closed_to_open}.json'),('Biology → economics file','src/scenarios/economic_input.py'),('Economic evaluation','src/economics/{parameters,metrics,cashflows,sensitivity}.py; config/economics/*.json')],[2600,7000])
-p('Selected evidence already recorded in the project', 'Heading2')
+# ---------------------------------------------------------------- 10 sensitivity and break-even
+page('10. Sensitivity cases and break-even sweep')
+p('10.1 Sensitivity cases', 'Heading2')
+p('run_all.py evaluates each case in config/economics/sensitivity.json for every cycle, one at a time, on the base biology. A case may override parameter values or the number of units of a technology wherever it is used (full cycle or nursery); biology is unchanged.')
+def case_change(case):
+    parts = [f'{k} = {_fmt(v)}' for k, v in case.get('parameters', {}).items()]
+    parts += [f'{k} units = {v}' for k, v in case.get('units', {}).items()]
+    return '; '.join(parts)
+table(['Case', 'Change from base'], [(cs['label'], case_change(cs)) for cs in sensitivity]
+      + [(f'Submerged removal exponent β = {", ".join(f"{b:g}" for b in BETAS if b != beta)}', 'Biology rerun of conventional and the strategies with submerged cages: run_removal_sensitivity.py')],
+      [4400, 5200])
+p(f'In the 200,000-fish case the cohort needs two semi-closed units, so the unit’s capital, maintenance and energy double while the site share and extra staff stay as in the base case. The biology still runs one unit of {c.initial_fish:,} fish; with two units of half the fish neither the density nor the fish limit would bind, so the biology would not change. Two cases were considered and left out: a two-week nursery fallow and a 5.5 kg harvest weight.')
+p('10.2 Break-even treatment burden', 'Heading2')
+p(f'run_breakeven.py replaces each cycle’s reported treatments by a synthetic schedule and finds the burden at which an alternative costs the same as conventional production. For n = {BURDENS.start}, {BURDENS.start + BURDENS.step}, …, {BURDENS.stop - 1} treatment weeks per year, k_n weeks of the conventional run without treatments (T_w weeks long) receive one national-average treatment each (Section 4.3). The weeks are those with the highest 1–15 m copepodid density. Everything else is site-specific, and the strategies apply their usual rules: submerged keeps s + (1 − s)f of the weeks, semi-closed none, and the split moves to a scheduled week within its window.')
+eq(sub('k','n'),' = round',par(frac(seq('n ',sub('T','w')),'52')),' ;   ',sub('Δ','n'),' = ',sub('LCOP','alt,n'),' − ',sub('LCOP','conv,n'),' ;   ',sup('n','*'),' = ',sub('n','i−1'),' + ',par(sub('n','i'),' − ',sub('n','i−1')),frac(sub('Δ','i−1'),seq(sub('Δ','i−1'),' − ',sub('Δ','i'))))
+p('n* is the first crossing of zero, interpolated linearly between grid points; it is 0 if the alternative is already cheaper without treatments and undefined if it never becomes cheaper on the grid. The burden above which some strategy no longer reaches harvest within the input is reported as a censoring point.')
+
+# ---------------------------------------------------------------- 11 assumptions and limitations
+page('11. Main assumptions and limitations')
+for text in [
+    'Treatment history is exogenous. The model has no lice population, no treatment trigger and no efficacy or resistance; alternative technologies change the history only by removing whole treatment weeks by a fixed rule.',
+    f'Before 2024 the method of non-medicinal treatments and the cage count of partial treatments are filled with 2024–25 averages (coverage {c.partial_site_coverage:.3f}); the same coverage is used for partial records without a count after 2024. Coverage is a share of the site’s positions and is applied to the modelled cohort as if it were representative of the site.',
+    'Same-week records are combined by the maximum rule, which may understate repeated handling.',
+    'Splitting and transfer add no mortality; only fasting and the well-boat cost. This favours the strategies that move fish.',
+    'Freshwater weeks are never removed in the submerged cage but always removed in the semi-closed unit. The submerged exposure rests on the lice model to 19 m and on the exponent β.',
+    'Oxygen is not modelled and added oxygen is not costed; air supply for the submerged cage and feed-barge energy are not costed. The semi-closed unit is priced at a supplier budget price assumed to include mooring and the inner net.',
+    'Background mortality is constant per week; real mortality varies with age and season. Semi-closed mortality (2% over 78 weeks) is an assumption.',
+    'The growth table is a public reproduction attributed to Skretting (2012); growth is held at the grid edges outside 30–5,250 g and 1–20 °C. FCR is shared and provisional.',
+    f'Extension weeks past observed fallowing (up to {MAX_EXTENSION}) are treatment-free. The site biomass check uses Naveide’s MTB for every site.',
+    'Economics assumes identical repeating cycles, one discount rate, one yield and price for all strategies and no quality difference; the nursery’s idle time is assumed to serve other cohorts; a cohort carries two thirds of a site’s shared costs.',
+]: p(text)
+
+# ---------------------------------------------------------------- 12 implementation map and references
+page('12. Implementation map and references')
+table(['Part', 'Repository source'], [
+    ('Site inputs, cycle selection, treatment averages', 'build_site_inputs.py → data/sites/site_weeks.csv, cycles.csv, treatment_averages.json; fetch_preventlice.py → data/PreventLice/'),
+    ('Shared parameters', 'src/aquaculture_model/config.py (ModelConfig, METHOD_RULES)'),
+    ('Site data, cycle detection', 'src/aquaculture_model/io.py, validation.py'),
+    ('Growth and fasting', 'src/aquaculture_model/growth.py, table_growth.py'),
+    ('Treatment events, coverage, aggregation', 'src/aquaculture_model/treatments.py'),
+    ('Mortality', 'src/aquaculture_model/mortality.py'),
+    ('Weekly template (rates per week)', 'src/aquaculture_model/biology.py'),
+    ('Units, split, capacity, harvest', 'src/aquaculture_model/cage_harvest.py, constraints.py'),
+    ('Strategy settings and depth temperature', 'src/production_strategies/base.py, conventional.py; config/scenarios/strategies.json'),
+    ('Submerged and semi-closed treatment rules', 'src/production_strategies/submerged.py, semi_closed.py'),
+    ('Staged transfer', 'src/production_strategies/staged.py; config/scenarios/staged.json'),
+    ('Cycle loop, run horizon, comparison table', 'src/scenarios/runner.py, cycle_report.py'),
+    ('Biology → economics interface', 'src/scenarios/economic_input.py'),
+    ('Ledger, annuities, metrics, eligibility', 'src/economics/cashflows.py, metrics.py, regulation.py, parameters.py; config/economics/shared.json, technologies.json, production_areas.json'),
+    ('Sensitivity cases', 'src/economics/sensitivity.py; config/economics/sensitivity.json; run_removal_sensitivity.py'),
+    ('All cycles', 'run_all.py → outputs/all_cycles/'),
+    ('Break-even sweep', 'run_breakeven.py → outputs/breakeven/'),
+    ('This document', 'docs/build_supervisor_model.py'),
+], [3400, 6200])
+p('References', 'Heading2')
 for ref in [
-'[9] Skretting (2012), growth table reproduced by Havbrukslare (NMBU): https://www.havbrukslare.no/foring-for-a-sikre-en-lonnsom-naering . Accessed 5 October 2026; archived image and hash in docs/sources.',
-'[1] Aunsmo et al. (2014). Field validation of growth models used in Atlantic salmon farming. doi:10.1016/j.aquaculture.2014.03.007. See docs/GROWTH_EVIDENCE.md for evidence-extraction limits.',
-'[2] Handeland et al. (2008). Temperature, growth and feed efficiency in post-smolts. doi:10.1016/j.aquaculture.2008.06.042. Does not by itself establish the current whole-cycle TGC parameters.',
-'[3] Walde et al. (2022). Short-term growth effects of delousing. doi:10.1016/j.aquaculture.2022.738720. Exact coefficient interpretation and fasting overlap remain qualifications.',
-'[4] Walde et al. (2023), Table 2. doi:10.1016/j.prevetmed.2023.106062. See docs/TREATMENT_MORTALITY.md for mapping and coefficient interpretation.',
-'[5] Hvas et al. (2024). Fasting and its implications for fish welfare in Atlantic salmon aquaculture. doi:10.1111/raq.12898.',
-'[6] Aquatraz, manufacturer production account: https://aquatraz.com/en/results-from-aquatraz-in-operation/',
-'[7] Aquatraz, historical density account: https://aquatraz.com/en/fish-stocking-density/',
-'[8] Seafarming Systems, S1 specification: https://seafarmingsystems.com/aquatraz-s1-1/',
-'[10] Fiskeridirektoratet (2025). Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024. Feed price, harvest cost, insurance, other operating costs, labour per FTE.',
-'[11] Fiskeridirektoratet (2025). Nøkkeltall fra norsk havbruksnæring 2024. Smolt prices by county.',
-'[12] NS 9417:2023, conversion factors for salmon (live weight = 1.200 × gutted weight), as reproduced in [10], pp. 76–77.',
-'[13] Bjørndal, Holte, Hilmarsen & Tusvik (2018). Analyse av lukka oppdrett av laks – landbasert og i sjø. FHF project 901442. Conventional infrastructure, maintenance share, extra staffing.',
-'[14] Iversen, Hermansen, Nystøyl & Hess (2017). Nofima rapport 24/2017. Submerged extra investment; treatment cost references.',
-'[15] Sandstad et al. (2022). Aquatrazprosjektet – Sluttrapport. Semi-closed economic life and investment cross-check.',
-'[16] Seafarming Systems. Aquatraz semi-closed fish cage (C2 specification and budget price): https://seafarmingsystems.com/en/aquatraz-semi-closed-fish-cage/',
-'[17] Mowi (2024). Integrated Annual Report 2023, Note 8 (WACC). Basis for the 7% real discount rate.',
-'[18] Ministry of Finance (2021). Rundskriv R-109/2021 (4% real discount rate, sensitivity).',
-'[19] Statistics Norway: consumer price index (annual averages) and table 09364 (electricity prices in the end-user market).',
-'[20] Akvakulturdriftsforskriften (FOR-2008-06-17-822) § 40: minimum two months fallowing.',
-'[21] Mattilsynet, open aquaculture API: active driftsplaner (planned fallowing, stocking, technology), retrieved 6 October 2026. https://akvakultur-offentlig-api.fisk.mattilsynet.io/docs/',
-'[22] Albretsen, Sandvik, Barrett & Oldham (2023). PreventLice environmental and lice-larvae dataset. Zenodo. doi:10.5281/zenodo.7587506.',
-'[23] Myksvoll et al. (2018). Evaluation of a national operational salmon lice monitoring system. PLoS ONE 13:e0201338. doi:10.1371/journal.pone.0201338.',
-'[24] Oppedal et al. (2017). Snorkel technology to reduce sea lice infestations: efficacy depends on salinity at the farm site, but snorkels have minimal effects on salmon production. Pest Management Science 73:1935–1943. doi:10.1002/ps.4560.',
-'[25] Sandvik et al. (2020). Prediction of the salmon lice infestation pressure in a Norwegian fjord. ICES Journal of Marine Science 77:746–756. doi:10.1093/icesjms/fsz256.',
-'[26] Aldrin et al. (2013). Space-time modelling of the spread of salmon lice between and within Norwegian marine salmon farms. PLoS ONE 8:e64039; Aldrin et al. (2017). Ecological Modelling 359:333–348.',
-'[27] Oldham et al. (2022). Combined effects of lice-preventive measures in a commercial production cycle. Aquaculture 563:738902.',
-'[28] Coates, Johnsen, Dempster & Phillips (2021). Evolutionary Applications 14:2025–2038. doi:10.1111/eva.13255.',
-'[29] Atlantis Subsea Farming AS (2021). Sluttrapport, utviklingstillatelser (Fiskeridirektoratet); Barrett et al. (2020). Reviews in Aquaculture 12:2527–2543; Sievers et al. (2018). Aquaculture Environment Interactions 10:501–510; Warren-Myers et al. (2022). Aquaculture 548:737570.',
-'[30] Nilsen et al. (2017). Aquaculture 466:41–50. doi:10.1016/j.aquaculture.2016.09.009.',
-'[31] Akvakulturdriftsforskriften (FOR-2008-06-17-822) §§ 4 nr. 8 and 47–48b: biomass definition, holder biomass cap per production area and site cap; laksetildelingsforskriften (FOR-2022-11-07-1929) § 8-4: settefisk sites only on land.',
-'[32] Nærings- og fiskeridepartementet (10 September 2026). Fixed price for capacity growth and unntaksvekst in 2026: NOK 270,000 per tonne. https://www.regjeringen.no/no/aktuelt/ny-side8/id3172358/',
-'[33] Fiskeridirektoratet (2025). Nøkkeltall fra norsk havbruksnæring 2024, Tables 8 and 19.',
-'[34] Produksjonsområdeforskriften (FOR-2017-01-16-61) §§ 9, 12–15 (traffic-light adjustment, exemption-based growth criteria, use of reduced capacity in closed units), as amended to FOR-2026-04-26-689.',
-'[35] Nærings- og fiskeridepartementet (19 June 2026). Ny fargelegging i trafikklyssystemet: PO3 red; PO1, PO12, PO13 green; others yellow. https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/',
-]: p(ref,'Reference')
+    '[1] BarentsWatch fish-health API: weekly lice reports and treatment records 2021–2025; NYTEK installation certificates (production-unit positions). Raw copies in stage1/data/raw.',
+    '[2] Walde, C.S., Bang Jensen, B., Stormoen, M., Asche, F., Misund, B. & Pettersen, J.M. (2023). Prev. Vet. Med. 221:106062, Table 2. doi:10.1016/j.prevetmed.2023.106062.',
+    '[3] Oliveira, V.H.S. et al. (2021). Factors associated with baseline mortality in Norwegian Atlantic salmon farming. Scientific Reports 11:14702, Table 1.',
+    '[4] Albretsen, J., Sandvik, A.D., Barrett, L.T. & Oldham, T. (2023). PreventLice environmental and lice-larvae dataset. Zenodo. doi:10.5281/zenodo.7587506.',
+    '[5] Myksvoll, M.S. et al. (2018). Evaluation of a national operational salmon lice monitoring system. PLoS ONE 13:e0201338. doi:10.1371/journal.pone.0201338.',
+    '[6] Skretting (2012), growth table reproduced by Havbrukslare (NMBU): https://www.havbrukslare.no/foring-for-a-sikre-en-lonnsom-naering. Accessed 5 October 2026; image and hash in docs/sources.',
+    '[7] Brønnbåtveilederen, section 3.6 (fasting before handling); Sjømat Norge (2020), Tiltaksveileder, section 6.5 (50 degree-days before slaughter).',
+    '[8] Fiskeridirektoratet, biomass statistics per county (biostat-total-flk), harvested kg and fish of salmon 2021–2025; own calculation.',
+    '[9] Fiskeridirektoratet case 17/11183 and Mattilsynet: dispensation for Aquatraz G1–G4 (one cycle per unit, at most 400,000 fish and 45 kg/m³); Aquatraz G3 report p. 9.',
+    '[10] Seafarming Systems. Aquatraz semi-closed fish cage, C2 specification and budget price: https://seafarmingsystems.com/en/aquatraz-semi-closed-fish-cage/',
+    '[11] Sandstad et al. (2022). Aquatrazprosjektet – sluttrapport.',
+    '[12] Akvakulturdriftsforskriften (FOR-2008-06-17-822) §§ 4 nr. 8, 40, 47–48b, 47a.',
+    '[13] Mattilsynet, open aquaculture API, active driftsplaner, retrieved 6 October 2026; Mattilsynet (2020), Retningslinje for saksbehandling av søknader om kortere brakklegging, p. 3; Lerøy Vest, Tubmerd green-licence reports 2018 and 2020.',
+    '[14] Mowi (2024). Integrated Annual Report 2023, Note 8 (WACC); Finansdepartementet (2021), Rundskriv R-109/2021 (4%).',
+    '[15] Nærings- og fiskeridepartementet (10 September 2026), fixed price for capacity growth 2026; (19 June 2026), traffic-light colours 2026; produksjonsområdeforskriften (FOR-2017-01-16-61) §§ 9, 12–15.',
+    '[16] Oppedal, F. et al. (2017). Snorkel technology to reduce sea lice infestations. Pest Management Science 73:1935–1943. doi:10.1002/ps.4560.',
+    '[17] Sandvik, A.D. et al. (2020). Prediction of the salmon lice infestation pressure in a Norwegian fjord. ICES J. Mar. Sci. 77:746–756. doi:10.1093/icesjms/fsz256.',
+    '[18] Aldrin, M. et al. (2013). PLoS ONE 8:e64039; Aldrin, M. et al. (2017). Ecological Modelling 359:333–348.',
+    '[19] Oldham, T. et al. (2022). Combined effects of lice-preventive measures in a commercial production cycle. Aquaculture 563:738902.',
+    '[20] Atlantis Subsea Farming AS (2021), final report, development licences; Barrett, L.T. et al. (2020), Rev. Aquacult. 12:2527–2543; Sievers, M. et al. (2018), Aquacult. Environ. Interact. 10:501–510; Warren-Myers, F. et al. (2022), Aquaculture 548:737570.',
+    '[21] Coates, A., Johnsen, I.A., Dempster, T. & Phillips, B.L. (2021). Evolutionary Applications 14:2025–2038. doi:10.1111/eva.13255.',
+    '[22] Nilsen, A. et al. (2017). Aquaculture 466:41–50. doi:10.1016/j.aquaculture.2016.09.009.',
+    '[23] Economic sources (Fiskeridirektoratet profitability survey 2024 and key figures; Bjørndal & Tusvik 2018, SNF 07/18; Iversen et al. 2017, Nofima 24/2017; NS 9417:2023; SSB CPI 03014 and 09364): full strings per value in config/economics/*.json.',
+]: p(ref, 'Reference')
 
+# ---------------------------------------------------------------- write the package
 sect = node('w:sectPr')
 sect.append(node('w:pgSz',w=11906,h=16838))
 sect.append(node('w:pgMar',top=1000,right=1153,bottom=1000,left=1153,header=400,footer=400,gutter=0))

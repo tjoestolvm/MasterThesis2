@@ -1,47 +1,60 @@
 # Site-specific salmon production model
 
-The thesis analysis has three stages. **Stage 1** ([stage1/](stage1/README.md)) is the national regression of lice-related burden under conventional farming on public site characteristics. **Stage 2** (this folder's `src/`, `config/` and `run_*.py`) is the simulation of production and cost by technology at selected sites. **Stage 3** (planned) links the two.
+The thesis analysis has three stages. **Stage 1** ([stage1/](stage1/README.md)) is the national regression of lice-related burden under conventional farming on public site characteristics. **Stage 2** (this folder's `src/`, `config/` and `run_*.py`) simulates production and cost by strategy for every selected production cycle. **Stage 3** links the two through the break-even treatment burden.
 
-Current growth engine: **Skretting 2012 weight-by-temperature table**, publicly reproduced by Havbrukslare (NMBU). All technologies use the same engine. TGC remains only as a reference for converting treatment recovery penalties.
+## What the model does
 
-## Current analysis
+One cohort of 400,000 smolts (150 g) is grown at a real site over a real production cycle, with that site's PreventLice temperature by depth and its own reported treatments, under seven strategies:
 
-Run `python run_harvest_comparison.py --site naveide --cycle 5` (or `--site kaholmen --cycle 4`/`5`).
-Open [Naveide cycle 5](outputs/comparisons/naveide/cycle_5/REPORT.md), [Kåholmen cycle 4](outputs/comparisons/kaholmen/cycle_4/REPORT.md) or [Kåholmen cycle 5](outputs/comparisons/kaholmen/cycle_5/REPORT.md).
-Sites are declared in `config/sites.json` (locality ID, Lusedata export, PreventLice profile, setup and provenance). Kåholmen uses the same comparison setup as Naveide with its registered 3,900 t MAB; PreventLice covers 2020-2025, so only cycles inside that period can be compared.
-The run overwrites two tables and three charts, with full audit CSVs in `details/`. Check `run_manifest.json` for completion and input hashes.
+| ID | Label | Strategy |
+|---|---|---|
+| `conventional` | Conventional | Open net, whole cycle (baseline) |
+| `submerged` | Sub | Submerged cage (15-30 m), whole cycle |
+| `semi_closed` | SC | Semi-closed unit (Aquatraz C2, 35 m intake), whole cycle |
+| `sc_1kg_open`, `sc_2kg_open` | SC 1 kg → Open, SC 2 kg → Open | Semi-closed nursery, then open net |
+| `sc_1kg_submerged`, `sc_2kg_submerged` | SC 1 kg → Sub, SC 2 kg → Sub | Semi-closed nursery, then submerged cage |
 
-Common cohort: 600,000 fish at 150 g, six growout cages. Conventional uses 1-15 m temperatures; submerged uses 15-30 m and removes alternate eligible treatment weeks; semi-closed uses 35 m and removes eligible lice treatments; semi-closed-to-open transfers at 1 kg from one additional nursery to the six open cages. Scenarios are configured in `config/scenarios/` and are shared by all sites.
+All strategies share one biological engine (Skretting 2012 growth table, Walde et al. 2023 treatment effects, constant background mortality, whole-cohort harvest at 5.0 kg). The submerged cage keeps a share `s = R^0.5` of the treatment weeks, with R the copepodid density at 15-19 m relative to 1-15 m; freshwater weeks are always kept. The semi-closed unit keeps no treatments. A separate economic layer prices each run: levelised production cost per kg gutted (LCOP) and equivalent annual value (EAV) at 75, 100 and 125 NOK/kg.
 
-Shared harvest rule: whole-cohort collection at the first fasting-adjusted weekly mean reaching 5 kg, three fasting days for the entire cohort, MAB 3,120 t. Weekly overshoot is retained. No upper-weight cutoff or vessel schedule is imposed. Failures retain fish rather than counting them as harvested. Equal fish numbers do not imply equal investment or facility use. Costs are not modelled.
+The full specification, with every equation and parameter, is [docs/Naveide_mathematical_model.docx](docs/Naveide_mathematical_model.docx) (generated; rebuild with `python docs/build_supervisor_model.py`).
 
-## Economic comparison
-
-Run `python run_economic_comparison.py --site <site> --cycle <N>` after the biology run. It reads only `economic_input.csv` and the run manifest, and reports levelised production cost per kg gutted and equivalent annual value under price scenarios. Parameters live in `config/economics/` and are all still `missing`. See [economic assumptions](docs/assumptions/economics.md).
-
-## Equations and assumptions
-
-- [Current mathematical model with editable Word equations](docs/Naveide_mathematical_model.docx). Rebuild: `python docs/build_supervisor_model.py`.
-- [Growth equations and source](docs/SKRETTING_GROWTH.md).
-- [Treatment mortality](docs/TREATMENT_MORTALITY.md).
-- [Technology assumptions](docs/assumptions/).
-
-The table spans 30-5250 g and 1-20 C. Bilinear interpolation and seven daily percentage updates form each weekly step. Boundary holding is audited; `--table-boundaries error` rejects unsupported lookups. Source FCR columns are unused: configured FCR remains 1.25 as a provisional shared assumption pending verification of table FCR definitions and values. Treatment recovery is an explicit conversion assumption. Other biological coefficients and management rules are unchanged.
-
-Full-cycle semi-closed background mortality is 2% over a 78-week reference; conventional/submerged use 10%. Retained treatment mortality is additional. Actual losses depend on production duration. These references do not guarantee identical realised losses at different harvest dates.
-
-## Structure and verification
-
-`src/aquaculture_model/` contains shared biology, constraints, harvest and validation; `src/production_strategies/` contains technology exposure and staged transfer; `src/scenarios/` runs and reports comparisons. Raw inputs are preserved under `data/`.
+## Running
 
 ```powershell
 python -m pip install -r requirements.txt
-python run_harvest_comparison.py --cycle 5
+python build_site_inputs.py --preventlice-cache <folder>   # or --download
+python run_all.py --workers 6
+python run_breakeven.py --workers 6
+python run_removal_sensitivity.py --workers 6
+python run_averages_check.py --workers 6
+python run_cross_site_summary.py
 python -m pytest -q
 ```
 
-Optional diagnostics can be regenerated with `run_model.py`, `run_localities.py`, `run_growth_plausibility.py`, or `run_strategy_comparison.py`; all use the current engine. Historical defaults remain 690,000 fish/eight cages/150 g, separate from the comparison override. Unharvested historical replay continues to observed fallowing and records breaches; it is not a harvest plan.
+| Script | Reads | Writes |
+|---|---|---|
+| `build_site_inputs.py` | BarentsWatch lice and treatment files 2021-2025, NYTEK certificates (`stage1/data/raw/`), the Chapter 5 site population (`stage1/simple/site_year.csv`), PreventLice site files (fetched by `fetch_preventlice.py` into `data/PreventLice/`) | `data/sites/site_weeks.csv` (weekly rows per site), `data/sites/cycles.csv` (669 complete cycles stocked from 2021 at 376 sites), `data/sites/treatment_averages.json` (2024-25 averages used to fill pre-2024 records) |
+| `run_all.py [--workers N] [--limit N]` | `data/sites/`, `data/PreventLice/`, `config/scenarios/`, `config/economics/` | `outputs/all_cycles/summary.csv` (one row per cycle and strategy: biology, LCOP and cost items, EAV, unntaksvekst check), `sensitivity.csv` (LCOP per sensitivity case), `excluded.csv` (cycles that failed or where a strategy did not reach harvest), `cycles/<site>_<date>/` (weekly results and economic input; not committed) |
+| `run_breakeven.py [--workers N]` | as `run_all.py`, plus `outputs/all_cycles/excluded.csv` and `summary.csv` | `outputs/breakeven/breakeven_runs.csv` (LCOP per cycle, strategy and burden 0-30 treatment weeks per year), `breakeven_summary.csv` (break-even burden per cycle and strategy), `breakeven_example.png/pdf` |
+| `run_removal_sensitivity.py [--workers N]` | as `run_breakeven.py` | `outputs/sensitivity/removal_rule.csv` and `removal_rule_summary.csv` (submerged exponent 0.25, 0.5, 1) |
+| `run_averages_check.py [--workers N]` | as `run_breakeven.py` | `outputs/sensitivity/averages_check.csv` and `averages_check_summary.csv` (cycles stocked from 2024: detailed records against the same records in the pre-2024 format) |
+| `run_cross_site_summary.py` | `outputs/all_cycles/`, `outputs/breakeven/`, `outputs/sensitivity/` | LaTeX tables and figures in `outputs/all_cycles/tables/` |
 
-No observed cohort weights, stocking counts or biomass series are available. Fallowing agreement is a plausibility check, not independent validation or a profitability ranking. Missing inputs, stocking uncertainty, treatment-recovery mapping and boundary assumptions remain limitations.
+Run `build_site_inputs.py` first, then `run_all.py`; the break-even and removal-sensitivity runs skip the cycles listed in `excluded.csv`. The three model runs use a process pool. Each worker holds a site's PreventLice file and weekly results in memory, so `--workers` defaults to 6; lower it on a machine with little memory. `--limit N` in `run_all.py` runs the first N cycles for testing.
 
-See [the documentation index](docs/README.md) for current specifications, evidence and historical copies.
+Other scripts: `fetch_preventlice.py` (PreventLice site files and `data/PreventLice/MANIFEST.csv`), `fetch_mattilsynet_driftsplaner.py` (planned fallow, basis for the 10-week fallow), `run_background_figures.py` (Chapter 2 cost figure from the profitability survey).
+
+## Documentation
+
+- [Mathematical specification](docs/Naveide_mathematical_model.docx) (the reference; generated from `docs/build_supervisor_model.py`).
+- [Growth and feed](docs/SKRETTING_GROWTH.md), [treatments](docs/TREATMENT_MORTALITY.md).
+- [Assumptions by topic](docs/assumptions/): harvesting, submerged, semi-closed, staged, economics.
+- Economic parameters with unit, source and status: `config/economics/*.json`. Sensitivity cases: `config/economics/sensitivity.json`.
+
+## Structure
+
+`src/aquaculture_model/` holds the shared biology (growth, treatments, mortality, splitting, capacity, harvest, cycle detection); `src/production_strategies/` the depth exposure, treatment removal and staged transfer of each technology; `src/scenarios/` the cycle loop, comparison table, biology → economics file and figures; `src/economics/` the ledger, metrics, sensitivity cases and the unntaksvekst check. Raw inputs are preserved under `data/` and `stage1/data/raw/`.
+
+## Limitations
+
+No observed cohort weights, stocking numbers or biomass series are available; the first week with fish is the stocking proxy and observed fallowing is a plausibility check, not validation. Treatment histories are exogenous: there is no lice population model, and alternative strategies only remove whole treatment weeks by fixed rules. Splitting and transfer add no mortality; oxygen is not modelled or costed. Results are conditional comparisons, not forecasts of site profitability.

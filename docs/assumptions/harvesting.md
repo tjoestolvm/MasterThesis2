@@ -1,21 +1,26 @@
-# Shared whole-cohort harvesting
+# Cohort, splitting and harvest
 
-The primary comparison collects every surviving fish at the end of the first week whose predicted mean weight, after three harvest-fasting days, is at least 5 kg. The same rule applies to all technologies; in the staged strategy it applies after transfer to open cages.
+Shared by all strategies; code in `src/aquaculture_model/cage_harvest.py`, parameters in `ModelConfig`. Equations: Sections 6 and 7 of the [Word specification](../Naveide_mathematical_model.docx).
 
-At each week start:
+## Cohort and splitting (decision D2, 2026-11-02)
 
-1. Predict this week's end weight using the current temperature, treatment coverage and recovery state, with three additional fasting days for all occupied cages. Treatment and operation fasting overlap maximally.
-2. If the predicted fish-weighted mean reaches 5,000 g, use that fasting trajectory. Otherwise use ordinary growth, with treatment fasting only, and reassess next week.
-3. Apply growth, feed, background mortality and treatment mortality in the existing order.
-4. Check pre-mortality peak MAB, cage density and fish-count constraints. A breach stops production with survivors remaining and no harvest.
-5. If planned and feasible, collect all survivors at week end. Actual harvest weight includes weekly overshoot; do not reset weight or biomass to exactly 5 kg.
+- One cohort of 400,000 smolts at 150 g in every strategy.
+- Conventional and submerged: stocked in 2 cage positions of 200,000 fish (the per-unit limit of akvakulturdriftsforskriften § 47a), split into 4 positions at 3 kg. All 4 positions are paid for the whole cycle. Public check: site MTB / NYTEK positions gives a median of 2.4 positions per 200,000 fish at 5 kg.
+- Split timing: the first week whose start-of-week mean is at least 3 kg; moved to the first week with a crowding treatment (thermal, mechanical, freshwater, or an average non-medicinal or synthetic treatment) within the next 2 weeks, so one handling serves both. The strategy's own treatment schedule is used, after any removal.
+- All fish fast 4 days in the split week (Brønnbåtveilederen 3.6, median before sorting and treatment); with a treatment in the same week the longer fasting applies, no double fasting.
+- Half the fish are moved by well-boat; the cost is 0.95 NOK per kg live moved (economics).
+- Zero added mortality: no source gives a number. Limitation: the Aquatraz final report 2022, p. 60, notes "noe forhøyet dødelighet" after moving fish. The split is not a lice treatment, is never removed and is not part of the treatment burden.
 
-Operational runs may continue up to 52 weeks beyond the observed fallowing boundary (`--max-extension-weeks`, 0 disables) so that every strategy can reach harvest. Extension weeks must be consecutive source weeks fully covered by the environmental profile. They carry no intervention records, because the site was fallow or held another cohort. Their count is reported as `weeks_after_observed_fallowing`.
+## Capacity
 
-One operation clears all growout cages. Cage-level harvest records are allocations within that operation, not vessel trips. There is no 4.5 kg minimum, 5.5 kg ceiling, collection-slot restriction, transport limit or scheduling optimisation in this policy. Insufficient input data produces an incomplete run.
+Each week the pre-mortality peak biomass (start fish at the larger of start and end weight) is checked per unit against the density limit (25 kg/m3 open and submerged, 45 kg/m3 semi-closed) and the fish limit (200,000 per position, 400,000 per semi-closed unit), and in total against 3,120 t (Naveide's MAB, used for every site). A breach stops the run without harvest (`capacity_infeasible`).
 
-This is an idealised comparison policy, not a claim about practical logistics. Three fasting days remains an explicit assumption. MAB and density still constrain feasibility. Initial stocking and biological coefficients are unchanged. FCR remains a provisional shared 1.25.
+## Harvest
 
-Legacy policies remain executable for regression tests; their specification is archived in `docs/archive/harvesting_cage_by_cage.md`. Historical diagnostic replay still runs to observed fallowing without applying this harvest policy.
+- The whole cohort is harvested in the first week whose predicted end-of-week mean weight, with harvest fasting for all fish, reaches 5.0 kg live (decision D8). 5.0 kg live = 4.69 kg round, inside the national mean of 4.60-4.94 kg round in 2021-2025 (Fiskeridirektoratet biomass statistics; own calculation).
+- Harvest fasting: 50 degree-days (Sjømat Norge 2020, Tiltaksveileder 6.5), days = 50 / weekly temperature, at most 7.
+- If the prediction falls short, the week runs without harvest fasting and the decision is repeated next week. The harvested weight is the week's end weight and may exceed 5.0 kg. No upper weight limit, quota or vessel schedule.
 
-Current equations: [Word model](../Naveide_mathematical_model.docx). Current results: [cycle 5](../../outputs/comparisons/naveide/cycle_5/REPORT.md).
+## Run horizon
+
+Runs start at the observed stocking week and may continue up to 52 weeks past the last observed week with fish, so every strategy can reach harvest. Extension weeks must be consecutive and covered by the PreventLice profile. They carry no treatments and no lice counts (the site was fallow or held another cohort), which favours strategies that need more of them; their number is reported (`weeks_after_observed_fallowing`). A run that does not harvest within the input ends as `target_not_reached_within_input`, and `run_all.py` lists the cycle in `excluded.csv`.
