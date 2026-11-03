@@ -13,7 +13,7 @@ def run_simulation(data: pd.DataFrame, cfg: ModelConfig, *, stop_at_harvest: boo
     initial_post_coverage: float = 0.0, initial_post_delta_tgc: float = 0.0,
     additional_fasting_days: float = 0.0,
 ) -> pd.DataFrame:
-    """Replay weekly biology; validation disables both stopping rules.
+    """Replay weekly biology; the cage harvest disables both stopping rules.
 
     `date` remains the source week start for compatibility. `state_date`
     dates the resulting end state, seven days later. Constraint exceedances

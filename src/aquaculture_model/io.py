@@ -49,16 +49,3 @@ def load_site_data(csv_path: str | Path, locality_id: int) -> pd.DataFrame:
         df["intervention_count"], errors="coerce"
     ).fillna(0).astype(int)
     return df
-
-
-def infer_cycle(
-    df: pd.DataFrame,
-    start_date: str | pd.Timestamp,
-    end_date: str | pd.Timestamp | None = None,
-) -> pd.DataFrame:
-    """Select the observed period used for a deterministic replay."""
-    start = pd.Timestamp(start_date)
-    out = df.loc[df["date"] >= start].copy()
-    if end_date is not None:
-        out = out.loc[out["date"] <= pd.Timestamp(end_date)]
-    return out.reset_index(drop=True)

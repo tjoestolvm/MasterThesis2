@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from aquaculture_model import ModelConfig, run_simulation, detect_cycles, validate_cycles
+from aquaculture_model import ModelConfig, run_simulation, detect_cycles
 from aquaculture_model.constraints import validate_initial_conditions, constraint_status
 from aquaculture_model.io import load_site_data
 from aquaculture_model.mortality import baseline_weekly_mortality
@@ -74,9 +74,8 @@ def test_treatment_growth_penalty_and_one_week_carryover(method, effect):
     assert result.iloc[2].actual_gain_g == result.iloc[2].potential_gain_g
 
 
-@pytest.mark.parametrize("profile", ["constant", "smooth_u"])
-def test_baseline_mortality_calibration(profile):
-    cfg = replace(ModelConfig(), mortality_profile=profile)
+def test_baseline_mortality_calibration():
+    cfg = ModelConfig()
     rates = [baseline_weekly_mortality(i, cfg) for i in range(78)]
     assert np.prod(1 - np.array(rates)) == pytest.approx(1 - cfg.baseline_cycle_mortality, abs=1e-12)
     assert baseline_weekly_mortality(100, cfg) == rates[-1]
@@ -153,9 +152,6 @@ def test_missing_week_cannot_make_complete_cycle(missing):
 def test_empty_and_all_fallow():
     for data in [weekly([]), weekly([True, True]), weekly([None, None])]:
         assert detect_cycles(data).empty
-        result, summary = validate_cycles(data, ModelConfig())
-        assert result.empty and summary.empty
-        assert "modeled_5kg_date" in summary.columns
 
 
 def test_duplicate_dates_rejected():
@@ -164,56 +160,17 @@ def test_duplicate_dates_rejected():
         detect_cycles(pd.concat([data, data]))
 
 
-def test_validation_dates_and_full_observed_state():
-    cfg = replace(ModelConfig(), initial_weight_g=4990, initial_fish=100)
-    data = weekly([True, False, False, False, True])
-    result, summary = validate_cycles(data, cfg)
-    s = summary.iloc[0]
-    assert len(result) == 3
-    assert s.modeled_5kg_date == data.iloc[2].date
-    assert s.observed_cycle_length_weeks == 3
-    assert s.harvest_error_weeks == -2
-    assert result.iloc[-1].state_date == s.observed_fallow_start
-    assert s.mean_weight_at_observed_fallow_kg == result.iloc[-1].weight_end_g / 1000
-    assert s.cumulative_feed_kg == result.feed_kg.sum()
-    assert s.final_fish_count == result.iloc[-1].fish_end
-
-
-def test_validation_unreached_threshold_is_not_a_stop_date():
-    result, summary = validate_cycles(weekly([True, False, True]), ModelConfig())
-    assert pd.isna(summary.iloc[0].modeled_5kg_date)
-    assert pd.isna(summary.iloc[0].harvest_error_weeks)
-
-
-def test_validation_mab_and_treatment_totals_after_crossing():
-    cfg = replace(ModelConfig(), site_mab_kg=105_000)
-    data = weekly([True, False, False, False, True])
-    data.loc[2, "intervention_count"] = 2
-    data.loc[2, "intervention_methods"] = "termisk | mekanisk"
-    data.loc[2, "intervention_notes"] = "Antall merder: 2 | Antall merder: 4"
-    result, summary = validate_cycles(data, cfg)
-    s = summary.iloc[0]
-    assert s.first_MAB_violation_date == data.iloc[2].date
-    assert s.MAB_violation_week_count == 3
-    assert s.treatment_event_count == 2
-    assert s.treatment_week_count == 1
-    assert s.treatment_weighted_exposure == .5
-
-
 @pytest.fixture(scope="module")
 def site():
     return load_site_data(ROOT / "tests/fixtures/naveide/naveide_timeseries.csv", 11611)
 
 
-def test_historical_cycles_and_shared_stocking(site):
-    result, summary = validate_cycles(site, ModelConfig())
-    assert summary.cycle_id.tolist() == [2, 3, 4, 5]
-    assert summary.observed_cycle_length_weeks.tolist() == [53, 69, 64, 83]
-    assert len(result) == 269
-    for _, group in result.groupby("cycle_id"):
-        assert group.iloc[0].fish_start == 690_000
-        assert group.iloc[0].weight_start_g == 150
-        assert group.iloc[0].post_effect_from_previous_week_coverage == 0
+def test_historical_cycles(site):
+    cycles = detect_cycles(site)
+    complete = cycles.loc[cycles.complete_cycle]
+    assert complete.cycle_id.tolist() == [2, 3, 4, 5]
+    lengths = (complete.observed_fallow_start - complete.cycle_start).dt.days / 7
+    assert lengths.tolist() == [53, 69, 64, 83]
 
 
 def test_loader_duplicate_and_interpolation_flags(tmp_path):

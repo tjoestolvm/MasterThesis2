@@ -1,6 +1,7 @@
 """Matched-period strategy comparisons using the unmodified biological engine."""
 import pandas as pd
-from aquaculture_model import detect_cycles, validate_cycles
+from aquaculture_model import detect_cycles
+from aquaculture_model.cage_harvest import run_cage_harvest
 from production_strategies import conventional, submerged, semi_closed, staged
 from production_strategies.submerged import INTERVENTION_FIELDS
 
@@ -34,12 +35,11 @@ def extension_weeks(site, profile, cycle, max_weeks):
     return extension
 
 
-def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None, max_extension_weeks=0):
+def compare(site, profile, cfg, strategies, *, cycle_id=None, max_extension_weeks=0):
     """Compare strategies over complete cycles.
 
-    Operational runs may continue up to `max_extension_weeks` beyond the observed
-    fallowing boundary so that every strategy can reach harvest; diagnostic runs
-    always stop at the observed boundary.
+    Runs may continue up to `max_extension_weeks` beyond the observed fallowing
+    boundary so that every strategy can reach harvest.
     """
     ids = [s.scenario_id for s in strategies]
     if len(ids) != len(set(ids)):
@@ -56,7 +56,7 @@ def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None,
         if not cycle.complete_cycle:
             continue
         active = site.loc[site.date.between(cycle.cycle_start, cycle.cycle_last_active_week)].copy()
-        if operational and max_extension_weeks:
+        if max_extension_weeks:
             active = pd.concat([active, extension_weeks(site, profile, cycle, max_extension_weeks)],
                                ignore_index=True)
         # Strategy preparation needs the observed period (e.g. lice exposure is
@@ -66,8 +66,6 @@ def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None,
         for strategy in strategies:
             try:
                 if strategy.technology == "staged":
-                    if not operational:
-                        raise ValueError("Staged strategy currently supports operational comparison only")
                     data, audit = staged.prepare(active, profile, strategy, cfg)
                 elif strategy.technology == "semi_closed":
                     data, audit = semi_closed.prepare(active, profile, strategy, strategy.model_config(cfg))
@@ -82,30 +80,23 @@ def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None,
         # All strategies must have full exposure coverage for a matched comparison.
         if len(prepared) != len(strategies):
             continue
-        boundaries = site.loc[site.date.isin([cycle.cycle_start-pd.Timedelta(days=7), cycle.observed_fallow_start])]
         for strategy, data, audit in prepared:
             scenario_cfg = strategy.model_config(cfg)
-            if not operational:
-                replay = pd.concat([boundaries, data]).sort_values("date")
-            if operational:
-                from aquaculture_model.harvest import run_operational
-                if strategy.technology == "staged":
-                    result, summary = staged.run(data, strategy, cfg)
-                    if not audit.empty:
-                        is_nursery = audit.date.isin(result.loc[result.stage.eq("nursery"), "date"])
-                        audit.loc[~is_nursery, "retained"] = True
-                        audit.loc[~is_nursery, "eligibility_reason"] = "open_stage_historical_episode_retained"
-                        audit["stage"] = is_nursery.map({True:"nursery", False:"growout"})
-                else:
-                    result, summary = run_operational(data, scenario_cfg)
-                for row in result.attrs.pop("transfer_events", []):
-                    transfer_rows.append(dict(row, cycle_id=cycle.cycle_id, scenario_id=strategy.scenario_id, locality_id=cfg.locality_id))
-                for row in result.attrs.pop("cage_results", []):
-                    cage_rows.append(dict(row, cycle_id=cycle.cycle_id, scenario_id=strategy.scenario_id, locality_id=cfg.locality_id))
-                summary["observed_fallow_start"] = cycle.observed_fallow_start
-                audit = audit.loc[audit.date.le(result.date.iloc[-1])].copy() if not audit.empty else audit
+            if strategy.technology == "staged":
+                result, summary = staged.run(data, strategy, cfg)
+                if not audit.empty:
+                    is_nursery = audit.date.isin(result.loc[result.stage.eq("nursery"), "date"])
+                    audit.loc[~is_nursery, "retained"] = True
+                    audit.loc[~is_nursery, "eligibility_reason"] = "open_stage_historical_episode_retained"
+                    audit["stage"] = is_nursery.map({True:"nursery", False:"growout"})
             else:
-                result, summary = validate_cycles(replay, scenario_cfg)
+                result, summary = run_cage_harvest(data, scenario_cfg)
+            for row in result.attrs.pop("transfer_events", []):
+                transfer_rows.append(dict(row, cycle_id=cycle.cycle_id, scenario_id=strategy.scenario_id, locality_id=cfg.locality_id))
+            for row in result.attrs.pop("cage_results", []):
+                cage_rows.append(dict(row, cycle_id=cycle.cycle_id, scenario_id=strategy.scenario_id, locality_id=cfg.locality_id))
+            summary["observed_fallow_start"] = cycle.observed_fallow_start
+            audit = audit.loc[audit.date.le(result.date.iloc[-1])].copy() if not audit.empty else audit
             result["cycle_id"] = cycle.cycle_id
             result["beyond_observed_fallow"] = result.date.gt(cycle.cycle_last_active_week)
             summary["cycle_id"] = cycle.cycle_id
@@ -113,10 +104,8 @@ def compare(site, profile, cfg, strategies, *, operational=False, cycle_id=None,
             for frame in (result, summary):
                 frame.insert(0, "scenario_id", strategy.scenario_id)
                 frame.insert(1, "locality_id", cfg.locality_id)
-                frame["temperature_source"] = strategy.temperature_source
-            summary["depth_min_m"] = strategy.depth_min_m if strategy.temperature_source != "original" else float("nan")
-            summary["depth_max_m"] = strategy.depth_max_m if strategy.temperature_source != "original" else float("nan")
-            summary["site_feasibility"] = "unverified_60m_requirement" if strategy.minimum_site_depth_m is not None else "existing_setup_assumption"
+            summary["depth_min_m"] = strategy.depth_min_m
+            summary["depth_max_m"] = strategy.depth_max_m
             for name in ("initial_fish", "initial_weight_g", "cages", "cage_volume_m3", "max_density_kg_m3", "site_mab_kg", "max_fish_per_cage", "baseline_cycle_mortality", "mortality_reference_weeks"):
                 summary[name] = getattr(scenario_cfg, name)
             if strategy.technology == "staged":

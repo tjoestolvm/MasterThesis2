@@ -1,9 +1,9 @@
 """Deterministic counterfactual treatment schedules; no lice population model.
 
-Submerged retention is either the legacy alternate-episode rule or the site-specific
-lice-exposure rule: keep a share R**beta of eligible lice episodes, where R is the
-pressure-weighted copepodid density in the fish depth band relative to the
-reference band (PreventLice meanCopDensity; Myksvoll et al. 2018 lice model).
+Submerged retention follows the site-specific lice-exposure rule: keep a share
+R**beta of eligible lice episodes, where R is the pressure-weighted copepodid
+density in the fish depth band relative to the reference band (PreventLice
+meanCopDensity; Myksvoll et al. 2018 lice model).
 """
 import math
 import numpy as np
@@ -15,7 +15,7 @@ INTERVENTION_FIELDS = ["intervention_methods", "intervention_notes",
                        "intervention_products", "intervention_action_types"]
 
 
-def episode_eligibility(row, cfg, strategy):
+def episode_eligibility(row, cfg):
     events = treatment_events(row, cfg)
     if not events:
         return False, "no_event"
@@ -25,8 +25,6 @@ def episode_eligibility(row, cfg, strategy):
     # Every method counts: the records are reported measures against salmon lice (thermal,
     # mechanical, freshwater, bath, in-feed and other). Freshwater may also target gill disease;
     # the reports do not say so, unless a note does (above).
-    if not strategy.assume_reported_delousing_indication:
-        return False, "indication_not_confirmed"
     return True, "lice_indication_assumed_from_export"
 
 
@@ -80,7 +78,7 @@ def prepare(active, profile, strategy, cfg, *, remove_all_eligible=False):
         events = treatment_events(row, cfg)
         if not events:
             continue
-        eligible, reason = episode_eligibility(row, cfg, strategy)
+        eligible, reason = episode_eligibility(row, cfg)
         keep = True
         number = None
         if eligible:
@@ -89,8 +87,6 @@ def prepare(active, profile, strategy, cfg, *, remove_all_eligible=False):
                 keep = False
             elif share is not None:
                 keep = keep_lice_episode(number, share)
-            elif strategy.retained_episode_parity is not None:
-                keep = eligible_index % 2 == strategy.retained_episode_parity
             eligible_index += 1
         audit.append(dict(date=row.date, eligible_episode_number=number,
             eligible=eligible, eligibility_reason=reason, retained=keep,

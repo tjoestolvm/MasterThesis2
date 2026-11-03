@@ -9,8 +9,7 @@ from test_strategies import fixture_data
 
 
 def semi(**kwargs):
-    values=dict(scenario_id='semi_closed',technology='semi_closed',temperature_source='preventlice',
-                depth_min_m=1,depth_max_m=2,assume_reported_delousing_indication=True,
+    values=dict(scenario_id='semi_closed',technology='semi_closed',depth_min_m=1,depth_max_m=2,
                 max_density_kg_m3=45,cage_volume_m3=60000)
     values.update(kwargs)
     return StrategyConfig(**values)
@@ -71,37 +70,9 @@ def test_only_declared_capacity_changes_and_mab_still_applies():
 
 
 @pytest.mark.parametrize('kwargs',[{'max_density_kg_m3':-1},{'cage_volume_m3':float('nan')},
-                                 {'retained_episode_parity':1},{'adequate_oxygen_assumed':False}])
+                                 {'lice_exposure_power':.5},{'depth_min_m':0}])
 def test_invalid_configuration_rejected(kwargs):
     with pytest.raises(ValueError):semi(**kwargs)
-
-def test_full_cycle_operational_semiclosed_preserves_shared_policy_and_reports_failure():
-    import json
-    from pathlib import Path
-    from aquaculture_model.io import load_site_data
-    from scenarios.runner import compare
-    root=Path(__file__).resolve().parents[1]
-    # Regression of the earlier setup: semi-closed shared the site cage count.
-    settings=[replace(StrategyConfig(**x),cages=None,lice_exposure_power=None,retained_episode_parity=1 if x['technology']=='submerged' else None,
-                      **({'cage_volume_m3':60000} if x['technology']=='semi_closed' else {})) for x in json.loads((root/'config/scenarios/strategies.json').read_text())]  # earlier 60,000 m3 unit
-    cfg=replace(ModelConfig(),harvest_policy='cage_by_cage',harvest_weight_g=5500,harvest_fasting_degree_days=None)
-    site=load_site_data(root/'tests/fixtures/naveide/naveide_timeseries.csv',11611)
-    profile=pd.read_csv(root/'tests/fixtures/naveide/site_11611_raw.csv',parse_dates=['date'])
-    summary,weekly,audit,_=compare(site,profile,cfg,settings,operational=True)
-    semi_summary=summary.loc[summary.scenario_id.eq('semi_closed')].set_index('cycle_id')
-    assert (semi_summary.max_density_kg_m3==45).all()
-    assert (semi_summary.cage_volume_m3==60000).all()
-    assert (semi_summary.baseline_cycle_mortality==0.02).all()
-    assert semi_summary.loc[5,'policy_status']=='capacity_infeasible'
-    assert semi_summary.loc[5,'harvest_operation_count']==0
-    assert semi_summary.loc[5,'occupied_cages']==8
-    assert pd.isna(semi_summary.loc[5,'harvest_date'])
-    rows=weekly.loc[weekly.scenario_id.eq('semi_closed')]
-    assert not rows.pre_mortality_mab_ok.all() and rows.pre_mortality_density_ok.all()
-    assert rows.harvest_cage_count.max()==0 and rows.treatment_deaths.sum()==0
-    assert abs(semi_summary.accounting_residual_fish).max()<1e-8
-    assert summary.loc[summary.scenario_id.eq('conventional_matched') & summary.cycle_id.eq(5),'policy_status'].eq('harvested').all()
-    assert summary.loc[summary.scenario_id.eq('submerged') & summary.cycle_id.eq(5),'policy_status'].eq('harvest_window_infeasible').all()
 
 @pytest.mark.parametrize('value',[0.02,0.10,0.0])
 def test_background_mortality_calibrates_over_shared_reference(value):
@@ -112,37 +83,10 @@ def test_background_mortality_calibrates_over_shared_reference(value):
     survival=np.prod([1-baseline_weekly_mortality(t,cfg) for t in range(cfg.mortality_reference_weeks)])
     assert survival==pytest.approx(1-value,abs=1e-12)
     assert base.baseline_cycle_mortality==pytest.approx(1 - (1 - base.baseline_monthly_mortality) ** (78 * 7 / (365.25 / 12)))
-    assert cfg.mortality_reference_weeks==78 and cfg.mortality_profile==base.mortality_profile
+    assert cfg.mortality_reference_weeks==78
 
 
 @pytest.mark.parametrize('value',[-0.01,1,1.1,float('nan'),float('inf')])
 def test_invalid_mortality_override_rejected(value):
     with pytest.raises(ValueError,match='baseline_cycle_mortality'):
         semi(baseline_cycle_mortality=value)
-
-def test_selected_six_cage_setup_reports_semi_closed_window_failure():
-    import json
-    from pathlib import Path
-    from aquaculture_model.io import load_site_data
-    from scenarios.runner import compare
-    root=Path(__file__).resolve().parents[1]
-    setup={**json.loads((root/'config/scenarios/setup.json').read_text()),'initial_fish':600000,'cages':6}  # earlier site cohort
-    cfg=replace(ModelConfig(),**setup,harvest_policy='cage_by_cage',harvest_weight_g=5500,harvest_fasting_degree_days=None)
-    # Regression of the earlier setup: semi-closed shared the site cage count.
-    strategies=[replace(StrategyConfig(**s),cages=None,lice_exposure_power=None,retained_episode_parity=1 if s['technology']=='submerged' else None,
-                        **({'cage_volume_m3':60000} if s['technology']=='semi_closed' else {})) for s in json.loads((root/'config/scenarios/strategies.json').read_text())]
-    site=load_site_data(root/'tests/fixtures/naveide/naveide_timeseries.csv',11611)
-    profile=pd.read_csv(root/'tests/fixtures/naveide/site_11611_raw.csv',parse_dates=['date'])
-    summary,weekly,_,_=compare(site,profile,cfg,strategies,operational=True)
-    assert (summary.initial_fish==600000).all() and (summary.cages==6).all()
-    complete=summary.loc[summary.cycle_id.eq(5)]
-    semi_row=complete.loc[complete.scenario_id.eq('semi_closed')].iloc[0]
-    assert semi_row.policy_status=='harvest_window_infeasible'
-    assert semi_row.harvest_operation_count==5 and semi_row.remaining_fish>0
-    others=complete.loc[complete.scenario_id.ne('semi_closed')]
-    assert others.policy_status.eq('harvested').all()
-    assert others.harvest_operation_count.eq(6).all()
-    assert others.remaining_fish.eq(0).all()
-    assert weekly.pre_mortality_mab_ok.all() and weekly.pre_mortality_density_ok.all()
-    assert abs(summary.accounting_residual_fish).max()<1e-8
-    assert ModelConfig().initial_fish==690000 and ModelConfig().cages==8

@@ -4,16 +4,6 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class ModelConfig:
-    # Legacy smooth-U mortality shape and numerical calibration settings.
-    mortality_shape_floor: float = 0.65
-    mortality_early_amplitude: float = 1.35
-    mortality_early_decay_weeks: float = 5.0
-    mortality_late_amplitude: float = 0.85
-    mortality_late_midpoint_weeks: float = 60.0
-    mortality_late_scale_weeks: float = 7.0
-    mortality_scale_upper_bound: float = 0.2
-    mortality_probability_ceiling: float = 0.99
-    mortality_calibration_iterations: int = 80
     constraint_tolerance: float = 1e-9
 
     # Site / production setup
@@ -31,19 +21,12 @@ class ModelConfig:
     initial_weight_g: float = 150.0
     initial_fish: int = 690_000
     harvest_weight_g: float = 5_000.0
-    # Shared operational policy only; diagnostic biology ignores these settings.
-    harvest_policy: str = "final_only"  # comparisons use "whole_cohort"; legacy: "capacity_partial", "cage_by_cage"
-    minimum_partial_harvest_weight_g: float = 4_500.0
-    operational_harvest_weight_g: float = 5_500.0
 
-    # Fasting shared across technologies; slots/upper window apply only to legacy cage harvesting.
-    harvest_cages_per_week: int = 1
+    # Fasting before the whole-cohort harvest, shared across technologies.
     harvest_fasting_days: float = 3.0  # used only when harvest_fasting_degree_days is None
     # Fasting before harvest in degree-days: most slaughterhouses want at least 50 degree-days
     # (Sjømat Norge 2020, Tiltaksveileder, section 6.5); days = 50 / weekly temperature, at most 7.
     harvest_fasting_degree_days: float | None = 50.0
-    # None means unverified/unconstrained transport, not infinite real capacity.
-    harvest_max_batch_biomass_kg: float | None = None
 
     # Growth
     growth_engine: str = "skretting_table"  # sole supported engine, Skretting 2012
@@ -65,8 +48,7 @@ class ModelConfig:
     baseline_cycle_mortality: float = 1 - (1 - 0.00448) ** (78 * 7 / (365.25 / 12))
     mortality_reference_weeks: int = 78
     # Constant weekly risk, as the baseline in Walde et al. (2023); real mortality is higher after sea
-    # transfer and towards harvest (Bang Jensen et al. 2020; Oliveira et al. 2021). "smooth_u" kept as option.
-    mortality_profile: str = "constant"  # "constant" or "smooth_u"
+    # transfer and towards harvest (Bang Jensen et al. 2020; Oliveira et al. 2021).
 
     # Days without feed before a treatment: Walde et al. (2023, Table 2), 5 days for every
     # method (mean 5.6 in their data).
@@ -95,15 +77,12 @@ class ModelConfig:
     # Walde et al. (2023), Table 2, doi:10.1016/j.prevetmed.2023.106062.
     # Listed daily excess rates used as fixed scenario coefficients, not claimed
     # to be observed means/medians. Seven-day losses are applied once per event.
-    treatment_mortality_mode: str = "method_specific"  # or "legacy"
     treatment_mortality_days: float = 7.0
     mortality_daily_thermal: float = 0.000766
     mortality_daily_mechanical: float = 0.000646
     mortality_daily_hydrogen_peroxide: float = 0.000727
     mortality_daily_freshwater: float = 0.0000905
     mortality_daily_medicinal: float = 0.0000105
-    # Legacy scalar probability is used ONLY in legacy mode (zero disables this mortality component).
-    treatment_mortality_rate: float = 0.0
 
 
 METHOD_RULES = {

@@ -7,14 +7,8 @@ import pandas as pd
 class StrategyConfig:
     scenario_id: str
     technology: str
-    temperature_source: str
     depth_min_m: int = 1
     depth_max_m: int = 15
-    retained_episode_parity: int | None = None
-    assume_reported_delousing_indication: bool = False
-    minimum_site_depth_m: float | None = None
-    air_access_assumed: bool = False
-    adequate_oxygen_assumed: bool = True
 
     max_density_kg_m3: float | None = None
     cage_volume_m3: float | None = None
@@ -24,7 +18,7 @@ class StrategyConfig:
 
     # Site-specific lice protection (submerged): keep R**power of eligible lice
     # episodes, R = pressure-weighted copepodid density in the fish band relative
-    # to the reference band. None keeps the parity rule or all episodes.
+    # to the reference band. None keeps all episodes.
     lice_exposure_power: float | None = None
     lice_reference_depth_min_m: int = 1
     lice_reference_depth_max_m: int = 15
@@ -38,18 +32,12 @@ class StrategyConfig:
     def __post_init__(self):
         if self.technology not in {"conventional", "submerged", "semi_closed"}:
             raise ValueError("Unknown technology")
-        if self.temperature_source not in {"original", "preventlice"}:
-            raise ValueError("Unknown temperature source")
         if (not isinstance(self.depth_min_m, int) or not isinstance(self.depth_max_m, int)
                 or not 1 <= self.depth_min_m <= self.depth_max_m):
             raise ValueError("Depth band must use positive integer metres")
-        if self.retained_episode_parity not in (None, 0, 1):
-            raise ValueError("Episode parity must be 0, 1 or None")
         if self.lice_exposure_power is not None:
             if self.technology != "submerged":
                 raise ValueError("Lice-exposure treatment retention applies to submerged strategies only")
-            if self.retained_episode_parity is not None:
-                raise ValueError("Use either episode parity or lice-exposure retention, not both")
             if not math.isfinite(self.lice_exposure_power) or self.lice_exposure_power <= 0:
                 raise ValueError("lice_exposure_power must be positive and finite")
             if not 1 <= self.lice_reference_depth_min_m <= self.lice_reference_depth_max_m:
@@ -63,18 +51,6 @@ class StrategyConfig:
         mortality = self.baseline_cycle_mortality
         if mortality is not None and (not math.isfinite(mortality) or not 0 <= mortality < 1):
             raise ValueError("baseline_cycle_mortality must be finite and in [0, 1)")
-        if self.technology == "semi_closed" and self.retained_episode_parity is not None:
-            raise ValueError("Semi-closed removes all eligible episodes, not alternate episodes")
-        if self.technology == "semi_closed" and not self.adequate_oxygen_assumed:
-            raise ValueError("Semi-closed currently requires assumed adequate oxygen")
-        if self.technology == "conventional" and self.retained_episode_parity is not None:
-            raise ValueError("Conventional reference must retain historical episodes")
-        if self.technology == "submerged" and not self.air_access_assumed:
-            raise ValueError("This submerged model requires assumed functioning air access")
-        if self.minimum_site_depth_m is not None and (
-            not math.isfinite(self.minimum_site_depth_m) or self.minimum_site_depth_m <= self.depth_max_m
-        ):
-            raise ValueError("Required site depth must exceed occupied band bottom")
 
 
 MAX_MISSING_DAYS = 2  # days per week a PreventLice profile may lack

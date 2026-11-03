@@ -1,8 +1,8 @@
-﻿"""Shared cage accounting for whole-cohort and legacy cage-by-cage harvesting.
+﻿"""Shared cage accounting for the whole-cohort harvest.
 
 Uses the existing growth function and the historical engine's treatment/mortality
-probabilities. No fish are redistributed when a cage is emptied. Planning uses
-known replay inputs, not a fitted forecast or an economic optimisation.
+probabilities. The whole cohort is harvested in the first week whose
+fasting-adjusted mean weight reaches the target; no future scheduling.
 """
 import math
 import numpy as np
@@ -22,35 +22,12 @@ def _validate(cfg):
     dd = cfg.harvest_fasting_degree_days
     if dd is not None and (not math.isfinite(dd) or dd < 0):
         raise ValueError("Harvest fasting degree-days must be non-negative and finite")
-    if cfg.harvest_policy == "whole_cohort":
-        if not math.isfinite(cfg.harvest_weight_g) or cfg.harvest_weight_g <= 0:
-            raise ValueError("Harvest target must be positive and finite")
-        if not math.isfinite(cfg.harvest_fasting_days) or not 0 <= cfg.harvest_fasting_days <= 7:
-            raise ValueError("Harvest fasting must be between zero and seven days")
-        if not isinstance(cfg.cages, int) or cfg.cages < 1:
-            raise ValueError("Cages must be a positive integer")
-        return
-    if not isinstance(cfg.cages, int) or cfg.cages < 1:
-        raise ValueError("Cages must be a positive integer")
-    if (not isinstance(cfg.harvest_cages_per_week, int)
-            or isinstance(cfg.harvest_cages_per_week, bool)
-            or cfg.harvest_cages_per_week < 1):
-        raise ValueError("Harvest cages per week must be a positive integer")
+    if not math.isfinite(cfg.harvest_weight_g) or cfg.harvest_weight_g <= 0:
+        raise ValueError("Harvest target must be positive and finite")
     if not math.isfinite(cfg.harvest_fasting_days) or not 0 <= cfg.harvest_fasting_days <= 7:
         raise ValueError("Harvest fasting must be between zero and seven days")
-    if (not all(math.isfinite(v) for v in (cfg.minimum_partial_harvest_weight_g, cfg.harvest_weight_g))
-            or not 0 < cfg.minimum_partial_harvest_weight_g <= cfg.harvest_weight_g):
-        raise ValueError("Harvest weight window must be positive and ordered")
-    cap = cfg.harvest_max_batch_biomass_kg
-    if cap is not None and (not math.isfinite(cap) or cap <= 0):
-        raise ValueError("Harvest batch biomass limit must be positive or None")
-
-
-def _selection(fish, weight, cfg):
-    # Equal cages break ties by cage number; no selective sorting within a cage.
-    eligible = [i for i in range(cfg.cages)
-                if fish[i] > 0 and weight[i] >= cfg.minimum_partial_harvest_weight_g]
-    return sorted(eligible, key=lambda i: (-weight[i], i))[:cfg.harvest_cages_per_week]
+    if not isinstance(cfg.cages, int) or cfg.cages < 1:
+        raise ValueError("Cages must be a positive integer")
 
 
 def _advance(fish, weight, source, selected, cfg):
@@ -76,36 +53,10 @@ def _advance(fish, weight, source, selected, cfg):
     density_ok = bool(np.all(peak_biomass/cfg.cage_volume_m3 <= cfg.max_density_kg_m3+cfg.constraint_tolerance))
     count_ok = bool(np.all(fish <= cfg.max_fish_per_cage+cfg.constraint_tolerance))
     mab_ok = bool(peak_biomass.sum() <= cfg.site_mab_kg+cfg.constraint_tolerance)
-    window_ok = cfg.harvest_policy == 'whole_cohort' or bool(np.all(end_weight[fish > 0] <= cfg.harvest_weight_g+cfg.constraint_tolerance))
-    transport_ok = cfg.harvest_policy == 'whole_cohort' or cfg.harvest_max_batch_biomass_kg is None or all(
-        surviving[i]*end_weight[i]/1000 <= cfg.harvest_max_batch_biomass_kg+cfg.constraint_tolerance for i in selected)
-    status = ('capacity_infeasible' if not (density_ok and count_ok and mab_ok)
-              else 'harvest_window_infeasible' if not window_ok
-              else 'transport_infeasible' if not transport_ok else '')
+    status = 'capacity_infeasible' if not (density_ok and count_ok and mab_ok) else ''
     return dict(gain=gain, weight=end_weight, baseline=baseline, treatment=treatment, weight_outside=weight_outside,
                 surviving=surviving, peak_biomass=peak_biomass, density_ok=density_ok,
                 count_ok=count_ok, mab_ok=mab_ok, status=status)
-
-
-def _delay_is_unsafe(fish, weight, sources, cfg):
-    """Test deferring the first collection by one week, then clearing in slots.
-
-    Look ahead at most ceil(occupied cages / weekly slots)+1 weeks. No inputs
-    beyond the supplied active period are fabricated. Current-week peaks never
-    credit current-week deaths; subsequent weeks use projected surviving fish.
-    """
-    fish, weight = fish.copy(), weight.copy()
-    horizon = math.ceil(np.count_nonzero(fish)/cfg.harvest_cages_per_week)+1
-    for offset, source in enumerate(sources[:horizon]):
-        selected = _selection(fish, weight, cfg) if offset else []
-        step = _advance(fish, weight, source, selected, cfg)
-        if step['status']:
-            return True
-        fish, weight = step['surviving'].copy(), step['weight']
-        fish[selected] = 0
-        if not fish.any():
-            break
-    return False
 
 
 def run_cage_harvest(data, cfg, *, biological_template=None):
@@ -116,21 +67,14 @@ def run_cage_harvest(data, cfg, *, biological_template=None):
     fish = np.full(cfg.cages, cfg.initial_fish/cfg.cages, dtype=float)
     weight = np.full(cfg.cages, cfg.initial_weight_g, dtype=float)
     rows, cages = [], []
-    clearance_started = False
     status = 'target_not_reached_within_input'
-    for t, source in enumerate(sources):
-        if cfg.harvest_policy == 'whole_cohort':
-            # Same-week fasting-adjusted prediction only; no future scheduling.
-            occupied_ids = list(np.flatnonzero(fish > 0))
-            candidate = _advance(fish, weight, source, occupied_ids, cfg)
-            planned = float(np.average(candidate['weight'], weights=fish)) >= cfg.harvest_weight_g
-            selected = occupied_ids if planned else []
-            step = candidate if planned else _advance(fish, weight, source, [], cfg)
-        else:
-            eligible = _selection(fish, weight, cfg)
-            selected = eligible if eligible and (clearance_started or any(weight[i] >= cfg.harvest_weight_g for i in eligible)
-                                                or _delay_is_unsafe(fish, weight, sources[t:], cfg)) else []
-            step = _advance(fish, weight, source, selected, cfg)
+    for source in sources:
+        # Same-week fasting-adjusted prediction only; no future scheduling.
+        occupied_ids = list(np.flatnonzero(fish > 0))
+        candidate = _advance(fish, weight, source, occupied_ids, cfg)
+        planned = float(np.average(candidate['weight'], weights=fish)) >= cfg.harvest_weight_g
+        selected = occupied_ids if planned else []
+        step = candidate if planned else _advance(fish, weight, source, [], cfg)
         gain, w1, surviving = step['gain'], step['weight'], step['surviving']
         # A violation remains visible and cannot be erased by an end-week sale.
         harvested = np.zeros(cfg.cages)
@@ -188,7 +132,6 @@ def run_cage_harvest(data, cfg, *, biological_template=None):
                 harvested_fish=harvested[i], harvested_biomass_kg=hb[i],
                 occupied=bool(occupied[i])))
         fish, weight = end_fish, w1
-        clearance_started |= bool(harvested.any())
         if step['status'] or final:
             status = step['status'] or 'harvested'
             break
@@ -197,13 +140,13 @@ def run_cage_harvest(data, cfg, *, biological_template=None):
         result['cumulative_'+name] = result[name].cumsum()
     last = result.iloc[-1]
     nf, biomass = result.harvested_fish.sum(), result.harvested_biomass_kg.sum()
-    summary = pd.DataFrame([dict(policy=cfg.harvest_policy, policy_status=status,
+    summary = pd.DataFrame([dict(policy_status=status,
         observed_start_date=result.date.iloc[0], end_date=last.state_date, simulated_weeks=len(result),
         first_harvest_date=result.harvest_date.min(), harvest_date=last.state_date if status=='harvested' else pd.NaT,
         harvest_mean_weight_kg=biomass/nf if nf else float('nan'),
         minimum_harvest_weight_kg=result.harvest_mean_weight_kg.min(),
         maximum_harvest_weight_kg=result.harvest_mean_weight_kg.max(),
-        harvest_operation_count=int(result.harvested_fish.gt(0).sum()) if cfg.harvest_policy == 'whole_cohort' else int(result.harvest_cage_count.sum()),
+        harvest_operation_count=int(result.harvested_fish.gt(0).sum()),
         harvested_cage_count=int(result.harvest_cage_count.sum()),
         harvested_fish=nf, harvested_biomass_kg=biomass,
         remaining_fish=last.fish_end, remaining_biomass_kg=last.biomass_end_kg,

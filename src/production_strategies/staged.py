@@ -21,7 +21,6 @@ class StagedStrategyConfig:
     nursery_cages: int = 1
     nursery_max_fish_per_cage: int = 200000  # § 47a
     technology: str = 'staged'
-    temperature_source: str = 'preventlice'
 
     def __post_init__(self):
         if self.nursery.technology != 'semi_closed' or self.growout.technology != 'conventional':
@@ -44,10 +43,6 @@ class StagedStrategyConfig:
         # Shared summary fields describe the receiving configuration; stage
         # overrides are explicitly exported separately by the runner.
         return self.growout.model_config(shared)
-
-    @property
-    def minimum_site_depth_m(self):
-        return self.nursery.minimum_site_depth_m
 
     @property
     def depth_min_m(self):
@@ -84,11 +79,8 @@ def run(prepared, strategy, cfg):
         raise ValueError("Stage inputs require nonempty matching weekly dates")
     configs=strategy.stage_configs(cfg)
     nursery_cfg,open_cfg=configs['nursery'],configs['growout']
-    harvest_minimum = cfg.harvest_weight_g if cfg.harvest_policy == 'whole_cohort' else cfg.minimum_partial_harvest_weight_g
-    if not cfg.initial_weight_g < strategy.transfer_weight_g < harvest_minimum:
-        raise ValueError('Transfer target must be above initial weight and below harvest minimum')
-    if cfg.harvest_policy not in ('whole_cohort', 'cage_by_cage'):
-        raise ValueError('Staged operations require whole-cohort or cage-by-cage harvest policy')
+    if not cfg.initial_weight_g < strategy.transfer_weight_g < cfg.harvest_weight_g:
+        raise ValueError('Transfer target must be above initial weight and below harvest target')
     fish,weight=float(cfg.initial_fish),float(cfg.initial_weight_g)
     post_q=post_delta=0.
     sources=[]
@@ -192,7 +184,6 @@ def run(prepared, strategy, cfg):
     for column in ['baseline_deaths','treatment_deaths','harvested_fish','harvested_biomass_kg','feed_kg']:
         result['cumulative_'+column]=result[column].cumsum()
     last=result.iloc[-1]
-    summary.loc[0,'policy']='staged_'+cfg.harvest_policy
     summary.loc[0,'observed_start_date']=result.date.iloc[0]
     summary.loc[0,'simulated_weeks']=len(result)
     for name in ['baseline_deaths','treatment_deaths','feed_kg']:

@@ -56,8 +56,7 @@ def load_cycles():
 def model_inputs(row):
     """Configuration, strategies, site weeks, PreventLice profile and cycle number for one cycle."""
     setup = json.loads((SCENARIOS / "setup.json").read_text(encoding="utf-8"))
-    cfg = replace(ModelConfig(), locality_id=int(row.locality_id), **{**setup, "site_cages": int(row.site_cages)},
-                  harvest_policy="whole_cohort")
+    cfg = replace(ModelConfig(), locality_id=int(row.locality_id), **{**setup, "site_cages": int(row.site_cages)})
     strategies = [StrategyConfig(**r) for r in json.loads((SCENARIOS / "strategies.json").read_text(encoding="utf-8"))]
     strategies.append(load_staged_strategy(SCENARIOS / "semi_closed_to_open.json", strategies))
     site = load_site_data(SITE_WEEKS, int(row.locality_id))
@@ -78,7 +77,7 @@ def run_cycle(row):
     """Biology, economics and sensitivity cases for one cycle; returns (summary, sensitivity) frames."""
     row = SimpleNamespace(**row) if isinstance(row, dict) else row
     cfg, strategies, site, profile, cycle_id = model_inputs(row)
-    summary, weekly, _, _ = compare(site, profile, cfg, strategies, operational=True, cycle_id=cycle_id,
+    summary, weekly, _, _ = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
                                     max_extension_weeks=MAX_EXTENSION_WEEKS)
     table = comparison_table(weekly, summary).set_index("scenario_id")
     lice = pd.to_numeric(site.set_index("date")["adult_female_lice"], errors="coerce")

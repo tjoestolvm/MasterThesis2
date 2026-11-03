@@ -32,7 +32,7 @@ def cycle(row):
     rows = []
     for beta in BETAS:
         pair = [by_id["conventional_matched"], replace(by_id["submerged"], lice_exposure_power=beta)]
-        summary, weekly, _, _ = compare(site, profile, cfg, pair, operational=True, cycle_id=cycle_id,
+        summary, weekly, _, _ = compare(site, profile, cfg, pair, cycle_id=cycle_id,
                                         max_extension_weeks=MAX_EXTENSION_WEEKS)
         data = economic_input(weekly, summary, pair, cfg)
         info = summary.set_index("scenario_id")

@@ -95,7 +95,7 @@ def simulate(inputs, weeks, params, po):
         return ext
     runner.extension_weeks = extension
     try:
-        summary, weekly, _, _ = runner.compare(data, profile, cfg, strategies, operational=True, cycle_id=cycle_id,
+        summary, weekly, _, _ = runner.compare(data, profile, cfg, strategies, cycle_id=cycle_id,
                                                max_extension_weeks=MAX_EXTENSION_WEEKS)
     finally:
         runner.extension_weeks = original

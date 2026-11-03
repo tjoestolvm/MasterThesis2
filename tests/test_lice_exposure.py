@@ -58,14 +58,11 @@ def test_kept_episodes_total_round_share_and_are_spread(share, eligible):
 
 
 def test_configuration_rules():
-    StrategyConfig("s", "submerged", "preventlice", 15, 30, air_access_assumed=True, lice_exposure_power=0.5)
-    with pytest.raises(ValueError, match="either"):
-        StrategyConfig("s", "submerged", "preventlice", 15, 30, retained_episode_parity=1,
-                       air_access_assumed=True, lice_exposure_power=0.5)
+    StrategyConfig("s", "submerged", 15, 30, lice_exposure_power=0.5)
     with pytest.raises(ValueError, match="submerged"):
-        StrategyConfig("c", "conventional", "preventlice", lice_exposure_power=0.5)
+        StrategyConfig("c", "conventional", lice_exposure_power=0.5)
     with pytest.raises(ValueError, match="positive"):
-        StrategyConfig("s", "submerged", "preventlice", 15, 30, air_access_assumed=True, lice_exposure_power=0)
+        StrategyConfig("s", "submerged", 15, 30, lice_exposure_power=0)
 
 
 def test_naveide_cycle_5_exposure_ratio():
@@ -91,8 +88,7 @@ def test_ratio_uses_observed_period_not_extension_weeks():
                                intervention_notes=["Omfang: hele lokaliteten", "", ""],
                                intervention_products="", intervention_action_types="",
                                beyond_observed_fallow=[False, False, True]))
-    strategy = StrategyConfig("s", "submerged", "preventlice", 15, 19, air_access_assumed=True,
-                              assume_reported_delousing_indication=True, lice_exposure_power=0.5)
+    strategy = StrategyConfig("s", "submerged", 15, 19, lice_exposure_power=0.5)
     from aquaculture_model import ModelConfig
     _, audit = prepare(active, profile, strategy, ModelConfig())
     expected, _ = lice_exposure_ratio(profile, dates[:2], (15, 19), (1, 15))

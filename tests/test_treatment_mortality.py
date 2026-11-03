@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-from aquaculture_model import ModelConfig, run_simulation, validate_cycles
+from aquaculture_model import ModelConfig, run_simulation, detect_cycles
 from aquaculture_model.io import load_site_data
 from aquaculture_model.mortality import treatment_mortality_probability
 from aquaculture_model.treatments import treatment_events
@@ -53,8 +53,6 @@ def test_product_mapping_does_not_assume_positional_alignment(methods, products,
 @pytest.mark.parametrize('changes', [
     {'mortality_daily_thermal': -1}, {'mortality_daily_thermal': float('nan')},
     {'mortality_daily_medicinal': float('inf')}, {'treatment_mortality_days': 0},
-    {'treatment_mortality_mode': 'bad'}, {'treatment_mortality_rate': .1},
-    {'treatment_mortality_mode': 'legacy', 'treatment_mortality_rate': 1.1},
 ])
 def test_invalid_mortality_configuration_rejected(changes):
     with pytest.raises(ValueError):
@@ -71,10 +69,10 @@ def test_end_week_deaths_feed_and_no_carryover_mortality():
     assert first.treatment_deaths == pytest.approx(first.fish_start*(1-first.baseline_mortality_rate)*(1-math.exp(-7*.000766)))
     np.testing.assert_allclose(result.fish_end, result.fish_start-result.baseline_deaths-result.treatment_deaths)
     assert (result.treatment_deaths.iloc[1:] == 0).all()
-    legacy = run_simulation(data, replace(cfg, treatment_mortality_mode='legacy'))
-    np.testing.assert_array_equal(result.weight_end_g, legacy.weight_end_g)
-    assert result.feed_kg.iloc[0] == legacy.feed_kg.iloc[0]
-    assert (result.feed_kg.iloc[1:] < legacy.feed_kg.iloc[1:]).all()
+    no_mortality = run_simulation(data, replace(cfg, mortality_daily_thermal=0))
+    np.testing.assert_array_equal(result.weight_end_g, no_mortality.weight_end_g)
+    assert result.feed_kg.iloc[0] == no_mortality.feed_kg.iloc[0]
+    assert (result.feed_kg.iloc[1:] < no_mortality.feed_kg.iloc[1:]).all()
 
 
 def test_pre_mortality_diagnostic_does_not_change_stopping_policy():
@@ -87,13 +85,18 @@ def test_pre_mortality_diagnostic_does_not_change_stopping_policy():
     assert not row.pre_mortality_density_ok and row.density_ok
 
 
-def test_historical_growth_unchanged_and_summary_death_balance():
+def test_historical_growth_unchanged_and_death_balance():
     root = Path(__file__).resolve().parents[1]
     data = load_site_data(root/'tests/fixtures/naveide/naveide_timeseries.csv',11611)
-    result,summary = validate_cycles(data,ModelConfig())
-    legacy,old_summary = validate_cycles(data,replace(ModelConfig(),treatment_mortality_mode='legacy'))
-    np.testing.assert_array_equal(result.weight_end_g,legacy.weight_end_g)
-    pd.testing.assert_series_equal(summary.modeled_5kg_date,old_summary.modeled_5kg_date)
-    assert (summary.final_fish_count < old_summary.final_fish_count).all()
-    np.testing.assert_allclose(summary.final_fish_count+summary.cumulative_baseline_deaths+summary.cumulative_treatment_deaths,690000)
-    assert summary.treatment_mortality_unresolved_event_count.sum() > 0
+    no_mortality = replace(ModelConfig(), **{f'mortality_daily_{m}': 0 for m in
+                           ('thermal', 'mechanical', 'hydrogen_peroxide', 'freshwater', 'medicinal')})
+    unresolved = 0
+    for c in detect_cycles(data).query('complete_cycle').itertuples():
+        active = data.loc[data.date.between(c.cycle_start, c.cycle_last_active_week)]
+        result = run_simulation(active, ModelConfig(), stop_at_harvest=False, stop_at_constraint=False)
+        control = run_simulation(active, no_mortality, stop_at_harvest=False, stop_at_constraint=False)
+        np.testing.assert_array_equal(result.weight_end_g, control.weight_end_g)
+        assert result.fish_end.iloc[-1] < control.fish_end.iloc[-1]
+        assert result.fish_end.iloc[-1] + result.baseline_deaths.sum() + result.treatment_deaths.sum() == pytest.approx(690000)
+        unresolved += result.treatment_mortality_unresolved_event_count.sum()
+    assert unresolved > 0

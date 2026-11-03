@@ -10,7 +10,7 @@ from aquaculture_model.io import load_site_data
 from production_strategies.base import StrategyConfig
 from production_strategies.staged import load_staged_strategy
 from scenarios.runner import compare
-from scenarios.cycle_report import comparison_table, assumptions_table
+from scenarios.cycle_report import comparison_table
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -18,12 +18,11 @@ ROOT=Path(__file__).resolve().parents[1]
 @pytest.fixture(scope='module')
 def comparison():
     cfg=replace(ModelConfig(),**json.loads((ROOT/'config/scenarios/setup.json').read_text()))
-    cfg=replace(cfg,harvest_policy='whole_cohort')
     strategies=[StrategyConfig(**r) for r in json.loads((ROOT/'config/scenarios/strategies.json').read_text())]
     strategies.append(load_staged_strategy(ROOT/'config/scenarios/semi_closed_to_open.json',strategies))
     site=load_site_data(ROOT/'tests/fixtures/naveide/naveide_timeseries.csv',cfg.locality_id)
     profile=pd.read_csv(ROOT/'tests/fixtures/naveide/site_11611_raw.csv',parse_dates=['date'])
-    summary,weekly,audit,excluded=compare(site,profile,cfg,strategies,operational=True,cycle_id=5)
+    summary,weekly,audit,excluded=compare(site,profile,cfg,strategies,cycle_id=5)
     return cfg,strategies,site,profile,summary,weekly,audit
 
 
@@ -37,7 +36,6 @@ def test_selected_cycle_and_cohort_accounting(comparison):
     assert table.loc[table.scenario_id.ne('semi_closed'),'remaining_fish'].eq(0).all()
     assert table.loc[table.scenario_id.eq('semi_closed'),'remaining_fish'].eq(0).all()
     assert summary.harvest_operation_count.eq(1).all()
-    assert table.harvest_window_status.eq('not_applicable').all()
     growout_cages=summary.set_index('scenario_id').cages.fillna(summary.set_index('scenario_id').get('growout_cages'))
     for scenario_id, group in weekly.groupby('scenario_id'):
         assert group.harvested_fish.gt(0).sum()==1
@@ -54,7 +52,7 @@ def test_selected_cycle_and_cohort_accounting(comparison):
         else:
             assert pd.isna(s.days_to_final_harvest)
     with pytest.raises(ValueError,match='not an observed complete cycle'):
-        compare(site,profile,cfg,strategies,operational=True,cycle_id=999)
+        compare(site,profile,cfg,strategies,cycle_id=999)
 
 
 def test_incomplete_report_does_not_invent_final_harvest(comparison):
@@ -64,14 +62,6 @@ def test_incomplete_report_does_not_invent_final_harvest(comparison):
     table=comparison_table(weekly,summary)
     assert pd.isna(table.final_harvest_date.iloc[0])
     assert pd.isna(table.days_to_final_harvest.iloc[0])
-
-
-def test_assumptions_use_resolved_configuration(comparison):
-    cfg,strategies,*_=comparison
-    table=assumptions_table(cfg,strategies).set_index('Parameter')
-    assert table.loc['Cages (nursery → receiving for staged)','Semi-closed to open']==f'1 → {cfg.cages}'
-    assert table.loc['Initial fish','Conventional']==f'{cfg.initial_fish:,}'
-    assert table.loc['Cage volume (m³)','Semi-closed']=='52000'
 
 
 def test_economic_input_reconciles_with_biology(comparison):

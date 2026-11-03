@@ -10,15 +10,15 @@ from production_strategies.staged import StagedStrategyConfig, prepare, run
 
 
 def config(**kwargs):
-    values=dict(initial_fish=100,initial_weight_g=900,cages=6,harvest_policy='cage_by_cage',harvest_weight_g=5500)
+    values=dict(initial_fish=100,initial_weight_g=900,cages=6)
     values.update(kwargs)
     return replace(ModelConfig(),**values)
 
 
 def strategy(**kwargs):
-    nursery=StrategyConfig('semi_closed','semi_closed','preventlice',2,2,
-        assume_reported_delousing_indication=True,cage_volume_m3=60000,max_density_kg_m3=45,baseline_cycle_mortality=.02)
-    growout=StrategyConfig('conventional_matched','conventional','preventlice',1,1)
+    nursery=StrategyConfig('semi_closed','semi_closed',2,2,
+        cage_volume_m3=60000,max_density_kg_m3=45,baseline_cycle_mortality=.02)
+    growout=StrategyConfig('conventional_matched','conventional',1,1)
     return StagedStrategyConfig('staged_test',nursery,growout,**kwargs)
 
 
@@ -27,11 +27,10 @@ def data(n=70):
         temperature_celsius=10,intervention_count=0))
 
 
-@pytest.mark.parametrize('policy,target,operations',[('cage_by_cage',5500,6),('whole_cohort',5000,1)])
-def test_complete_staged_run_conserves_fish_and_biomass_at_both_levels(policy,target,operations):
-    r,s=run((data(),data()),strategy(),config(harvest_policy=policy,harvest_weight_g=target))
+def test_complete_staged_run_conserves_fish_and_biomass_at_both_levels():
+    r,s=run((data(),data()),strategy(),config())
     assert s.policy_status.iloc[0]=='harvested'
-    assert s.harvest_operation_count.iloc[0]==operations
+    assert s.harvest_operation_count.iloc[0]==1
     assert r.transfer_occurred.sum()==1
     assert s.transfer_weight_kg.iloc[0]>=1
     assert r.loc[r.stage.eq('nursery'),'harvested_fish'].sum()==0
@@ -53,13 +52,13 @@ def test_complete_staged_run_conserves_fish_and_biomass_at_both_levels(policy,ta
     assert event['transfer_deaths']==0
 
 
-def test_open_stage_mortality_uses_continuing_age_and_shared_profile():
-    cfg=config(mortality_profile='smooth_u')  # continuing age only shows with an age-dependent profile
+def test_open_stage_continues_age_and_uses_open_mortality():
+    cfg=config()
     r,s=run((data(),data()),strategy(),cfg)
     open_first=r.loc[r.stage.eq('growout')].iloc[0]
     assert open_first.week_index>0
     assert open_first.baseline_mortality_rate==pytest.approx(baseline_weekly_mortality(int(open_first.week_index),cfg))
-    assert open_first.baseline_mortality_rate!=pytest.approx(baseline_weekly_mortality(0,cfg))
+    assert r.loc[r.stage.eq('nursery'),'baseline_mortality_rate'].iloc[0]<open_first.baseline_mortality_rate
     nursery_last=r.loc[r.stage.eq('nursery')].iloc[-1]
     assert open_first.fish_start==pytest.approx(nursery_last.fish_end)
     assert open_first.weight_start_g==pytest.approx(nursery_last.weight_end_g)
