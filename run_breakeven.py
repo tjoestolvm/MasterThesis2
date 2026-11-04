@@ -93,7 +93,7 @@ def summarise(data):
     """Break-even burden per cycle and alternative strategy."""
     conv = data[data.scenario_id.eq("conventional")].set_index(["key", "burden"])
     index = data.set_index(["key", "burden"]).index
-    data = data.assign(gap_nok_per_kg=data.lcop_nok_per_kg_gutted - index.map(conv.lcop_nok_per_kg_gutted),
+    data = data.assign(gap_nok_per_kg=data.lcop_nok_per_kg_round - index.map(conv.lcop_nok_per_kg_round),
                        both_harvested=data.policy_status.eq("harvested") & (index.map(conv.policy_status) == "harvested"))
     table = []
     for (key, sid), g in data[data.scenario_id.ne("conventional")].groupby(["key", "scenario_id"], sort=False):

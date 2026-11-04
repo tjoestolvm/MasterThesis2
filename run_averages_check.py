@@ -55,15 +55,15 @@ def main(workers):
         data = pd.concat(pool.map(check, cycles), ignore_index=True)
     data.to_csv(OUT / "averages_check.csv", index=False)
     wide = data.pivot_table(index=["key", "scenario_id"], columns="records",
-                            values=["lcop_nok_per_kg_gutted", "production_weeks", "treatment_weeks"])
+                            values=["lcop_nok_per_kg_round", "production_weeks", "treatment_weeks"])
     diff = (wide.xs("pre_2024_format", axis=1, level=1) - wide.xs("reported", axis=1, level=1)).reset_index()
-    gap = data.pivot_table(index=["key", "records"], columns="scenario_id", values="lcop_nok_per_kg_gutted")
+    gap = data.pivot_table(index=["key", "records"], columns="scenario_id", values="lcop_nok_per_kg_round")
     gap = gap.sub(gap["conventional"], axis=0).drop(columns="conventional")
     gap_diff = (gap.xs("pre_2024_format", level="records") - gap.xs("reported", level="records")).stack()
     summary = pd.DataFrame({
         "cycles": diff.groupby("scenario_id").key.nunique(),
-        "median_lcop_diff": diff.groupby("scenario_id").lcop_nok_per_kg_gutted.median(),
-        "mean_abs_lcop_diff": diff.groupby("scenario_id").lcop_nok_per_kg_gutted.apply(lambda s: s.abs().mean()),
+        "median_lcop_diff": diff.groupby("scenario_id").lcop_nok_per_kg_round.median(),
+        "mean_abs_lcop_diff": diff.groupby("scenario_id").lcop_nok_per_kg_round.apply(lambda s: s.abs().mean()),
         "median_weeks_diff": diff.groupby("scenario_id").production_weeks.median(),
         "median_gap_diff": gap_diff.groupby(level="scenario_id").median(),
         "mean_abs_gap_diff": gap_diff.abs().groupby(level="scenario_id").mean()}).round(3)

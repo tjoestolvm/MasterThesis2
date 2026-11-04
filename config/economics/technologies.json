@@ -3,9 +3,9 @@
   "site": {
     "feed_barge": {
       "investment_nok": {
-        "value": 25327014,
-        "unit": "NOK (2024)",
-        "source": "User-approved 2026-10-28 after source audit. Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (2017 NOK) x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6): 'Fôrflåte' 20,000,000",
+        "value": 26104265,
+        "unit": "NOK (2025)",
+        "source": "User-approved 2026-10-28 after source audit. Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (2017 NOK) x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6): 'Fôrflåte' 20,000,000. Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
         "status": "literature"
       },
       "economic_life_years": {
@@ -17,9 +17,9 @@
     },
     "workboat": {
       "investment_nok": {
-        "value": 569858,
-        "unit": "NOK (2024)",
-        "source": "User-approved 2026-10-28 after source audit. Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (2017 NOK) x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6): 'Arbeidsbåt – liten' 450,000",
+        "value": 587346,
+        "unit": "NOK (2025)",
+        "source": "User-approved 2026-10-28 after source audit. Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (2017 NOK) x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6): 'Arbeidsbåt – liten' 450,000. Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
         "status": "literature"
       },
       "economic_life_years": {
@@ -31,9 +31,9 @@
     },
     "large_workboat_share": {
       "investment_nok": {
-        "value": 633175,
-        "unit": "NOK per site (2024)",
-        "source": "User-approved 2026-10-28 after source audit. Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (2017 NOK) x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6): 'Arbeidsbåt – stor' 3,000,000, one per company; the company in the report has 5-8 sites, so one site carries 1/6",
+        "value": 652606,
+        "unit": "NOK per site (2025)",
+        "source": "User-approved 2026-10-28 after source audit. Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (2017 NOK) x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6): 'Arbeidsbåt – stor' 3,000,000, one per company; the company in the report has 5-8 sites, so one site carries 1/6. Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
         "status": "literature"
       },
       "economic_life_years": {
@@ -54,9 +54,9 @@
     "per_cage": {
       "ring_and_mooring": {
         "investment_nok": {
-          "value": 2850585,
-          "unit": "NOK (2024)",
-          "source": "User-approved 2026-10-28 after source audit. Approx. 3.0 MNOK (2017) per 160 m / 60,800 m3 cage (assumption: the scaling from the 130 m cage is a judgement, supported by Nofima 37/2018 pp. 29-30: 60-80 MNOK to equip a large site), split as Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (130 m cage of 25,000 m3: 'Merdar, 130-metring (inkl. oppankring)' 1,375,000; 'Notpose' 300,000; 'Belysning, sensorikk, fôrslange' 157,500); x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6)",
+          "value": 2938066,
+          "unit": "NOK (2025)",
+          "source": "User-approved 2026-10-28 after source audit. Approx. 3.0 MNOK (2017) per 160 m / 60,800 m3 cage (assumption: the scaling from the 130 m cage is a judgement, supported by Nofima 37/2018 pp. 29-30: 60-80 MNOK to equip a large site), split as Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (130 m cage of 25,000 m3: 'Merdar, 130-metring (inkl. oppankring)' 1,375,000; 'Notpose' 300,000; 'Belysning, sensorikk, fôrslange' 157,500); x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6). Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
           "status": "assumption"
         },
         "economic_life_years": {
@@ -68,9 +68,9 @@
       },
       "net": {
         "investment_nok": {
-          "value": 621946,
-          "unit": "NOK (2024)",
-          "source": "User-approved 2026-10-28 after source audit. Approx. 3.0 MNOK (2017) per 160 m / 60,800 m3 cage (assumption: the scaling from the 130 m cage is a judgement, supported by Nofima 37/2018 pp. 29-30: 60-80 MNOK to equip a large site), split as Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (130 m cage of 25,000 m3: 'Merdar, 130-metring (inkl. oppankring)' 1,375,000; 'Notpose' 300,000; 'Belysning, sensorikk, fôrslange' 157,500); x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6)",
+          "value": 641033,
+          "unit": "NOK (2025)",
+          "source": "User-approved 2026-10-28 after source audit. Approx. 3.0 MNOK (2017) per 160 m / 60,800 m3 cage (assumption: the scaling from the 130 m cage is a judgement, supported by Nofima 37/2018 pp. 29-30: 60-80 MNOK to equip a large site), split as Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (130 m cage of 25,000 m3: 'Merdar, 130-metring (inkl. oppankring)' 1,375,000; 'Notpose' 300,000; 'Belysning, sensorikk, fôrslange' 157,500); x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6). Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
           "status": "assumption"
         },
         "economic_life_years": {
@@ -82,9 +82,9 @@
       },
       "equipment": {
         "investment_nok": {
-          "value": 326522,
-          "unit": "NOK (2024)",
-          "source": "User-approved 2026-10-28 after source audit. Approx. 3.0 MNOK (2017) per 160 m / 60,800 m3 cage (assumption: the scaling from the 130 m cage is a judgement, supported by Nofima 37/2018 pp. 29-30: 60-80 MNOK to equip a large site), split as Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (130 m cage of 25,000 m3: 'Merdar, 130-metring (inkl. oppankring)' 1,375,000; 'Notpose' 300,000; 'Belysning, sensorikk, fôrslange' 157,500); x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6)",
+          "value": 336543,
+          "unit": "NOK (2025)",
+          "source": "User-approved 2026-10-28 after source audit. Approx. 3.0 MNOK (2017) per 160 m / 60,800 m3 cage (assumption: the scaling from the 130 m cage is a judgement, supported by Nofima 37/2018 pp. 29-30: 60-80 MNOK to equip a large site), split as Bjørndal & Tusvik (2018), Økonomisk analyse av alternative produksjonsformer innan oppdrett, SNF-rapport 07/18 (FHF 901442), Tabell 2, p. 52 (130 m cage of 25,000 m3: 'Merdar, 130-metring (inkl. oppankring)' 1,375,000; 'Notpose' 300,000; 'Belysning, sensorikk, fôrslange' 157,500); x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6). Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
           "status": "assumption"
         },
         "economic_life_years": {
@@ -130,9 +130,9 @@
     "per_cage": {
       "submergence_extra": {
         "investment_nok": {
-          "value": 1266351,
-          "unit": "NOK per cage (2024), on top of conventional components",
-          "source": "User-approved 2026-10-28 after source audit. No published cost for a submerged pen: Nofima rapport 24/2017 (Iversen et al.), p. 19: 'For nedsenket merd har vi for lite erfaringstall til å anslå kostnader'. Assumption borrowed from the snorkel cage on p. 18 of the same report ('en ekstrakostnad på om lag 1 million i forhold til merd av sammenlignbar størrelse (160m)', 2017 NOK), x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6). A lower bound: air dome, air supply, buoyancy system and control container (Atlantis Subsea Farming, fact sheet 2) are not costed separately",
+          "value": 1305214,
+          "unit": "NOK per cage (2025), on top of conventional components",
+          "source": "User-approved 2026-10-28 after source audit. No published cost for a submerged pen: Nofima rapport 24/2017 (Iversen et al.), p. 19: 'For nedsenket merd har vi for lite erfaringstall til å anslå kostnader'. Assumption borrowed from the snorkel cage on p. 18 of the same report ('en ekstrakostnad på om lag 1 million i forhold til merd av sammenlignbar størrelse (160m)', 2017 NOK), x 1.2664 (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2024 133.6). A lower bound: air dome, air supply, buoyancy system and control container (Atlantis Subsea Farming, fact sheet 2) are not costed separately. Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
           "status": "assumption"
         },
         "economic_life_years": {
@@ -178,9 +178,9 @@
     "per_cage": {
       "cage": {
         "investment_nok": {
-          "value": 58213508,
-          "unit": "NOK per unit (2024)",
-          "source": "User-approved 2026-11-02. Seafarming Systems, Aquatraz C2 budget price NOK 1,000 per m3 (2025) x 60,000 m3 farming volume = 60 MNOK, x 133.6/137.7 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2024 133.6, 2025 137.7). A supplier budget price, below the realised generation-3 cost (50 MNOK in 2021 for 52,000 m3, about 1,100 NOK per m3 in 2024 NOK; Aunsmo & Aunsmo, FHF lusekonferanse 7 Apr 2022, slide 7), which is a sensitivity case. Assumed to include mooring and the inner net",
+          "value": 60000000,
+          "unit": "NOK per unit (2025)",
+          "source": "User-approved 2026-11-02. Seafarming Systems, Aquatraz C2 budget price NOK 1,000 per m3 (2025) x 60,000 m3 farming volume = 60 MNOK. A supplier budget price, below the realised generation-3 cost (50 MNOK in 2021 for 52,000 m3, about 1,100 NOK per m3 in 2025 NOK; Aunsmo & Aunsmo, FHF lusekonferanse 7 Apr 2022, slide 7), which is a sensitivity case. Assumed to include mooring and the inner net",
           "status": "literature"
         },
         "economic_life_years": {
@@ -193,8 +193,8 @@
       "mooring": {
         "investment_nok": {
           "value": 0,
-          "unit": "NOK per unit (2024)",
-          "source": "User decision 2026-11-02: assumed included in the C2 budget price (the supplier does not say so). The realised-cost sensitivity case adds 2,850,585 NOK, as the conventional ring and mooring, since the realised Aquatraz cost excluded the frame mooring (final report 2022, p. 13)",
+          "unit": "NOK per unit (2025)",
+          "source": "User decision 2026-11-02: assumed included in the C2 budget price (the supplier does not say so). The realised-cost sensitivity case adds 2,938,066 NOK, as the conventional ring and mooring, since the realised Aquatraz cost excluded the frame mooring (final report 2022, p. 13)",
           "status": "assumption"
         },
         "economic_life_years": {
@@ -207,8 +207,8 @@
       "net": {
         "investment_nok": {
           "value": 0,
-          "unit": "NOK per unit (2024)",
-          "source": "User decision 2026-11-02: assumed included in the C2 budget price. The realised-cost sensitivity case adds 621,946 NOK, as the conventional net (the inner net 'har betydelig kortere levetid enn merden', Aquatraz final report 2022, risk G1, p. 31)",
+          "unit": "NOK per unit (2025)",
+          "source": "User decision 2026-11-02: assumed included in the C2 budget price. The realised-cost sensitivity case adds 641,033 NOK, as the conventional net (the inner net 'har betydelig kortere levetid enn merden', Aquatraz final report 2022, risk G1, p. 31)",
           "status": "assumption"
         },
         "economic_life_years": {

@@ -35,7 +35,7 @@ def test_cheaper_without_treatments_breaks_even_at_zero():
 def test_summarise_builds_gap_and_harvest_flags():
     rows = [("conventional", 0, 50., "harvested"), ("conventional", 2, 52., "harvested"),
             ("semi_closed", 0, 54., "harvested"), ("semi_closed", 2, 54., "harvested")]
-    data = pd.DataFrame(rows, columns=["scenario_id", "burden", "lcop_nok_per_kg_gutted", "policy_status"]).assign(
+    data = pd.DataFrame(rows, columns=["scenario_id", "burden", "lcop_nok_per_kg_round", "policy_status"]).assign(
         key="cycle", locality_id=1, production_area_code=3)
     data, table = summarise(data)
     assert data.gap_nok_per_kg.tolist() == [0, 0, 4, 2] and data.both_harvested.all()

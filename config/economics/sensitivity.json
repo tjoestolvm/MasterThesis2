@@ -17,11 +17,11 @@
     },
     {
       "id": "semi_closed_realised_cost",
-      "label": "Semi-closed unit at the realised Aquatraz cost per m3: 50 MNOK (2021) / 52,000 m3 x 133.6/116.1 x 60,000 m3 = 66.4 MNOK, plus mooring and net",
+      "label": "Semi-closed unit at the realised Aquatraz cost per m3: 50 MNOK (2021) / 52,000 m3 x 137.7/116.1 x 60,000 m3 = 68.4 MNOK, plus mooring and net (2025 NOK)",
       "parameters": {
-        "semi_closed.per_cage.cage.investment_nok": 66388392,
-        "semi_closed.per_cage.mooring.investment_nok": 2850585,
-        "semi_closed.per_cage.net.investment_nok": 621946
+        "semi_closed.per_cage.cage.investment_nok": 68425760,
+        "semi_closed.per_cage.mooring.investment_nok": 2938066,
+        "semi_closed.per_cage.net.investment_nok": 641033
       }
     },
     {
@@ -40,9 +40,9 @@
     },
     {
       "id": "submerged_high",
-      "label": "Submerged extra investment 3.3 MNOK/cage",
+      "label": "Submerged extra investment 3.4 MNOK/cage (2025 NOK)",
       "parameters": {
-        "submerged.per_cage.submergence_extra.investment_nok": 3292512
+        "submerged.per_cage.submergence_extra.investment_nok": 3393555
       }
     },
     {

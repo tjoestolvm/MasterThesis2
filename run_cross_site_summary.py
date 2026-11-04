@@ -80,7 +80,7 @@ def main_table(data):
                         f"{weeks[sid].median():+.0f} & {days[sid].median():+.0f} \\\\")
     write_table(OUT / "table_main.tex",
                 "Strategies against conventional production. Cost gap: levelised production cost minus conventional "
-                "(NOK per kg gutted), median across cycles with the 10th and 90th percentiles; cheaper: share of "
+                "(NOK per kg round weight), median across cycles with the 10th and 90th percentiles; cheaper: share of "
                 r"cycles where the strategy costs less (\%); treatment weeks and days to harvest: median difference.",
                 "tab:res-main", [r"Strategy & Cost gap & Cheaper (\%) & Treatment weeks & Days to harvest \\"],
                 body, "lcccc")
@@ -92,7 +92,7 @@ def staged_table(data):
             for growout, name in (("open", "Open net"), ("submerged", "Submerged"))]
     write_table(OUT / "table_staged.tex",
                 "Staged strategies: semi-closed nursery, then grow-out, by grow-out cage and transfer weight. "
-                "Levelised production cost minus conventional (NOK per kg gutted), median across cycles with "
+                "Levelised production cost minus conventional (NOK per kg round weight), median across cycles with "
                 "the 10th and 90th percentiles.",
                 "tab:res-staged", [r"Grow-out & Transfer at 1 kg & Transfer at 2 kg \\"], body, "lcc")
 
@@ -109,12 +109,12 @@ def sensitivity_table(data):
         r = pd.read_csv(removal)
         r = r[r.key.isin(data.key)]
         for beta in (0.25, 1.0):
-            wide = r[r.beta.eq(beta)].pivot_table(index="key", columns="scenario_id", values="lcop_nok_per_kg_gutted")
+            wide = r[r.beta.eq(beta)].pivot_table(index="key", columns="scenario_id", values="lcop_nok_per_kg_round")
             ids = [s for s in ALTERNATIVES if s in wide]
             body.append(row(rf"Submerged keeps $R^{{{beta:g}}}$ of treatment weeks",
                             wide[ids].sub(wide["conventional"], axis=0), ids))
     write_table(OUT / "table_sensitivity.tex",
-                "Sensitivity of the cost gap to conventional (NOK per kg gutted, median across cycles), one "
+                "Sensitivity of the cost gap to conventional (NOK per kg round weight, median across cycles), one "
                 "assumption at a time. The removal rule changes only strategies with submerged cages.",
                 "tab:res-sensitivity", [r"Case & " + " & ".join(LABEL[s] for s in ALTERNATIVES) + r" \\"],
                 body, "l" + "r" * len(ALTERNATIVES))
@@ -129,7 +129,7 @@ def budget_table(data):
     body += [r"\hline", "Total & " + " & ".join(f"{total[s].median():+.2f}" for s in ALTERNATIVES) + r" \\"]
     write_table(OUT / "table_budget.tex",
                 "Partial budget against conventional production: median difference in levelised cost by item "
-                "(NOK per kg gutted). Items equal per kilogram for all strategies (harvest, insurance, other "
+                "(NOK per kg round weight). Items equal per kilogram for all strategies (harvest, insurance, other "
                 "operating costs) are omitted. Medians of items need not sum to the median total.",
                 "tab:res-budget", [r"Item & " + " & ".join(LABEL[s] for s in ALTERNATIVES) + r" \\"],
                 body, "l" + "r" * len(ALTERNATIVES))

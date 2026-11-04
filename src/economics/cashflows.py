@@ -92,7 +92,7 @@ def stage_sites(rows, plant, production, cycle, nursery_fallow):
 
 
 def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
-    """Weekly costs by category and gutted harvest for one scenario's repeating cycle.
+    """Weekly costs by category and round-weight harvest for one scenario's repeating cycle.
 
     red_cut_share: share of licensed capacity cut in a red production area. The cut capacity
     belongs to each licence and may be used only in units meeting the closed-unit conditions
@@ -103,24 +103,25 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
     rows = rows.sort_values("week_index").reset_index(drop=True)
     production, cycle = len(rows), len(rows) + int(fallow_weeks)
     # One array per item over times 0 (stocking) .. cycle (end of the fallow); week t ends at time t.
-    book = {c: np.zeros(cycle + 1) for c in [*CATEGORIES, "gutted_kg", "standing_biomass_t", "protected_mtb_t"]}
+    book = {c: np.zeros(cycle + 1) for c in [*CATEGORIES, "round_kg", "standing_biomass_t", "protected_mtb_t"]}
     book["smolts"][0] = rows.smolts_stocked.sum() * value(params, "smolt_price_nok_per_fish")
     weeks = slice(1, production + 1)
-    gutted = rows.harvested_live_biomass_kg.to_numpy() * value(params, "live_to_gutted_yield")
+    # Harvest in round weight (whole fish equivalent, NS 9417): the unit of every per-kg cost and price.
+    round_kg = rows.harvested_live_biomass_kg.to_numpy() / value(params, "live_per_round_weight")
     book["feed"][weeks] = rows.feed_kg.to_numpy() * value(params, "feed_price_nok_per_kg")
     def week_price(categories):
         return max((value(params, f"treatment_cost_nok_per_kg_treated.{PRICED_AS.get(c, c)}")
                     for c in categories.split(" | ") if c), default=0.0)
     week_price = rows.treatment_categories.fillna("").map(week_price)
     book["treatments"][weeks] = rows.treated_biomass_kg.to_numpy() * week_price.to_numpy()
-    book["gutted_kg"][weeks] = gutted
-    book["harvest"][weeks] = gutted * value(params, "harvest_cost_nok_per_kg_gutted")
-    book["other_operating"][weeks] = gutted * (value(params, "other_operating_cost_nok_per_kg_gutted")
-                                                   + value(params, "insurance_nok_per_kg_gutted"))
+    book["round_kg"][weeks] = round_kg
+    book["harvest"][weeks] = round_kg * value(params, "harvest_cost_nok_per_kg_round")
+    book["other_operating"][weeks] = round_kg * (value(params, "other_operating_cost_nok_per_kg_round")
+                                                 + value(params, "insurance_nok_per_kg_round"))
     # Well-boat moves: the transfer from the nursery and the split into more cages.
     book["well_boat"][weeks] = rows.moved_biomass_kg.to_numpy() * value(params, "well_boat_cost_nok_per_kg_moved")
     sites = stage_sites(rows, plant, production, cycle, value(params, "nursery_fallow_weeks"))
-    # Preventive lice measures (cleaner fish, lice skirts) per kg gutted, on the share of the cohort's
+    # Preventive lice measures (cleaner fish, lice skirts) per kg round weight, on the share of the cohort's
     # growth that takes place in units using them (open nets); closed units do not need them.
     uses = [max(value(params, f"{t}.uses_preventive_lice_measures") for t, _ in site_plant)
             for site_plant, _, _ in sites]
@@ -131,7 +132,7 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
         open_share = sum(u * g for u, g in zip(uses, gains)) / sum(gains)
     else:
         open_share = uses[0]
-    book["lice_prevention"][weeks] = gutted * value(params, "preventive_lice_cost_nok_per_kg_gutted") * open_share
+    book["lice_prevention"][weeks] = round_kg * value(params, "preventive_lice_cost_nok_per_kg_round") * open_share
     # A perpetual licence costs its forgone return: price x r per tonne-year held.
     standing_t = rows.biomass_start_kg.to_numpy() / 1000
     protected = np.zeros(production)
@@ -152,7 +153,7 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
     # Base staffing follows output: round-weight harvest per year of the (grow-out) unit's
     # occupancy divided by the industry's tonnes per FTE.
     growout_weeks = sites[-1][1]
-    round_t = rows.harvested_live_biomass_kg.sum() / value(params, "live_per_round_weight") / 1000
+    round_t = round_kg.sum() / 1000
     fte = round_t * 52 / len(growout_weeks) / value(params, "labour_round_tonnes_per_fte")
     book["labour"][growout_weeks] += weekly_from_annual(fte * value(params, "labour_cost_nok_per_fte"), r)
     # Output is counted per year of the (grow-out) site's occupancy.
@@ -163,29 +164,29 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
 
 
 def evaluate(book, params):
-    """Levelised cost per kg gutted (total and by category), annual output and EAV per price."""
+    """Levelised cost per kg round weight (total and by category), annual output and EAV per price."""
     r = value(params, "discount_rate_real_annual")
     df = discount(book.time_weeks.to_numpy(), r)
-    pv_kg = float((book.gutted_kg * df).sum())
+    pv_kg = float((book.round_kg * df).sum())
     pv = {c: float((book[c] * df).sum()) for c in CATEGORIES}
     # A cohort repeats when its (grow-out) site is free again.
     cycle_weeks = int(book.site_occupied.sum())
     out = dict(cycle_weeks=cycle_weeks, production_weeks=int(book.phase.eq("production").sum()),
-               gutted_t_per_cycle=book.gutted_kg.sum() / 1000,
-               gutted_t_per_year=book.gutted_kg.sum() / 1000 * 52 / cycle_weeks,
-               pv_cost_nok=sum(pv.values()), pv_gutted_kg=pv_kg)
+               round_t_per_cycle=book.round_kg.sum() / 1000,
+               round_t_per_year=book.round_kg.sum() / 1000 * 52 / cycle_weeks,
+               pv_cost_nok=sum(pv.values()), pv_round_kg=pv_kg)
     # MTB productivity: live harvest per tonne-year of standing biomass (production weeks).
     mtb_tonne_years = float(book.standing_biomass_t.sum()) / 52
     out["mtb_tonne_years"] = mtb_tonne_years
     out["protected_mtb_tonne_years"] = float(book.protected_mtb_t.sum()) / 52
-    out["live_t_per_mtb_tonne_year"] = (book.gutted_kg.sum() / 1000 / value(params, "live_to_gutted_yield")
+    out["live_t_per_mtb_tonne_year"] = (book.round_kg.sum() / 1000 * value(params, "live_per_round_weight")
                                         / mtb_tonne_years if mtb_tonne_years > 0 else np.nan)
     harvested = pv_kg > 0
     out["status"] = "harvested" if harvested else "not_harvested"
     for c in CATEGORIES:
         out[f"lcop_{c}"] = pv[c] / pv_kg if harvested else np.nan
-    out["lcop_nok_per_kg_gutted"] = sum(pv.values()) / pv_kg if harvested else np.nan
-    for price in value(params, "price_scenarios_nok_per_kg_gutted"):
+    out["lcop_nok_per_kg_round"] = sum(pv.values()) / pv_kg if harvested else np.nan
+    for price in value(params, "price_scenarios_nok_per_kg_round"):
         npv = price * pv_kg - sum(pv.values()) if harvested else np.nan
         out[f"eav_mnok_per_year_at_{price:g}"] = equivalent_annual(npv, r, cycle_weeks) / 1e6
     return out

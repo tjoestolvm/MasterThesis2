@@ -17,7 +17,7 @@ Four staged strategies in a 2 x 2 design, with equal standing:
 
 - Nursery: the semi-closed unit of `semi_closed.md` with the whole cohort of 400,000 fish (35 m temperature, 2% background mortality, no treatments).
 - Transfer: at the end of the first week whose predicted mean weight, with 3 days of transfer fasting for all fish, reaches the transfer weight. Same decision rule as the harvest; no repeated fasting while waiting.
-- All surviving fish are moved by well-boat straight into the 4 grow-out positions (no separate split), zero added mortality (as for splitting; no source gives a number). Well-boat cost 0.95 NOK per kg live moved.
+- All surviving fish are moved by well-boat straight into the 4 grow-out positions (no separate split), zero added mortality (as for splitting; no source gives a number). Well-boat cost 0.98 NOK per kg live moved.
 - From the next week the grow-out uses its own strategy's depth band, background mortality, units, capacity limits and treatment rule, and harvests at 5.0 kg. The grow-out schedule is that strategy's schedule for the whole cycle cut at the transfer; for a submerged grow-out, R is computed over all observed weeks of the cycle and the kept weeks are numbered from stocking.
 - No treatment effect carries over: the nursery has no treatments, and the grow-out weeks start with no previous-week growth loss.
 - Transfer is not harvest and earns no revenue.

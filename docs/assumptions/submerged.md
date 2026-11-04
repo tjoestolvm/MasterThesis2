@@ -22,4 +22,4 @@ Code: `src/production_strategies/submerged.py`; settings in `config/scenarios/st
 
 ## Limitations
 
-No lice population or treatment-trigger model; the rule scales the site's own history. The lice model has a surface salinity bias in inner fjords; brackish layers can push lice deeper; lice may adapt to deeper farming; fish are assumed to stay in the band. Submerged cages use the same preventive lice measures and cost as open nets (user decision 2026-10-29, conservative). The extra investment (1.27 MNOK per cage, from the snorkel cage) is a lower bound; air supply energy is not costed.
+No lice population or treatment-trigger model; the rule scales the site's own history. The lice model has a surface salinity bias in inner fjords; brackish layers can push lice deeper; lice may adapt to deeper farming; fish are assumed to stay in the band. Submerged cages use the same preventive lice measures and cost as open nets (user decision 2026-10-29, conservative). The extra investment (1.31 MNOK per cage in 2025 NOK, from the snorkel cage) is a lower bound; air supply energy is not costed.

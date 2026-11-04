@@ -1,105 +1,99 @@
 {
-  "_comment": "Shared economic parameters, 2024 NOK. Values are entered only after user approval; see docs/assumptions/economics.md.",
+  "_comment": "Shared economic parameters, 2025 NOK, per kg round weight (whole fish equivalent, NS 9417:2023: 1 kg live = 1/1.067 kg round). Values are entered only after user approval; see docs/assumptions/economics.md.",
   "discount_rate_real_annual": {
     "value": 0.077,
     "unit": "fraction per year, real",
     "source": "User-approved 2026-10-28 after source audit. Mowi Norway Farming pre-tax nominal WACC 10.9% (Mowi Integrated Annual Report 2023, Note 8) less 3% inflation: 1.109/1.03 - 1 = 7.7%. Peers: Lerøy 2023 9.1% before corporate tax (nominal); SalMar 2024 7.8% after tax. Sensitivity 4% (Finance Ministry circular R-109/2021) and 10%",
     "status": "assumption"
   },
-  "live_to_gutted_yield": {
-    "value": 0.833,
-    "unit": "kg gutted (HOG) per kg live",
-    "source": "NS 9417:2023 (live weight = 1.200 x gutted weight), reproduced in Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024 (publ. 2025), pp. 76-77",
-    "status": "literature"
-  },
-  "price_scenarios_nok_per_kg_gutted": {
+  "price_scenarios_nok_per_kg_round": {
     "value": [
-      75,
-      100,
-      125
+      60,
+      80,
+      100
     ],
-    "unit": "NOK per kg gutted",
-    "source": "User-selected price scenarios, 2026-10-05; not forecasts",
+    "unit": "NOK per kg round weight (2025 NOK)",
+    "source": "User-selected price scenarios, 2026-11-04; not forecasts. For reference, the realised average salmon price in the profitability survey 2021-2025 was 57.4, 71.4, 73.5, 70.4 and 61.3 NOK per kg round weight in 2025 NOK (mean 66.8; nominal 48.38, 63.69, 69.22, 68.26, 61.31; Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025 (publ. 29.10.2026), Table C.3.1, and the 2008-2024 time series lon-mat02-helelandet.xlsx; SSB CPI table 03014)",
     "status": "scenario"
   },
   "feed_price_nok_per_kg": {
-    "value": 19.73,
-    "unit": "NOK per kg feed (2024)",
-    "source": "Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024 (publ. 2025), Table C.5.3, p. 25",
+    "value": 19.33,
+    "unit": "NOK per kg feed (2025)",
+    "source": "User-approved 2026-11-04 (round weight, 2025 NOK). Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025 (publ. 29.10.2026), Table C.5.3, p. 25 (2024: 19.73)",
     "status": "data"
   },
   "smolt_price_nok_per_fish": {
-    "value": 26.0,
-    "unit": "NOK per 150 g smolt (2024)",
-    "source": "Proxy approved by user 2026-10-05: 2024 smolt prices in counties dominated by small smolt (Nordland 24.67, Troms/Finnmark 25.86), Fiskeridirektoratet, Nøkkeltall fra norsk havbruksnæring 2024; national average 28.49",
-    "status": "assumption"
-  },
-  "harvest_cost_nok_per_kg_gutted": {
-    "value": 5.25,
-    "unit": "NOK per kg gutted (2024)",
-    "source": "Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024 (publ. 2025), Table E.1.6: slaughter incl. freight 4.67 NOK/kg round weight x 1.125 round per gutted (NS 9417:2023)",
+    "value": 26.05,
+    "unit": "NOK per smolt (2025)",
+    "source": "User-approved 2026-11-04 (round weight, 2025 NOK). Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025 (publ. 29.10.2026), Table E.8.5 (also D.6.3): price per smolt sold by hatcheries selling only smolt under 250 g (group 1), 26.05 in 2025 (2024: 25.01). The model's smolt is 150 g; the group's mean weight is not reported. All smolt sizes: 29.22 (Table C.4.3); all hatcheries incl. large smolt: 32.07 (Table D.3.1)",
     "status": "data"
   },
-  "insurance_nok_per_kg_gutted": {
-    "value": 0.29,
-    "unit": "NOK per kg gutted (2024)",
-    "source": "Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024 (publ. 2025), Table E.1.6: insurance 0.26 NOK/kg round weight x 1.125",
+  "harvest_cost_nok_per_kg_round": {
+    "value": 4.83,
+    "unit": "NOK per kg round weight (2025)",
+    "source": "User-approved 2026-11-04 (round weight, 2025 NOK). Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025 (publ. 29.10.2026), Table E.1.6: slaughter incl. freight 4.83 NOK per kg round weight (2024: 4.67)",
     "status": "data"
   },
-  "other_operating_cost_nok_per_kg_gutted": {
-    "value": 8.56,
-    "unit": "NOK per kg gutted (2024)",
-    "source": "User-approved 2026-10-28 after source audit. Fiskeridirektoratet, Lønnsomhetsundersøkelse 2022, Table C.4.6: 'annet' 6.23 NOK/kg round weight (2022) x 133.6/122.8 (SSB CPI table 03014) x 1.125 round per gutted (NS 9417:2023), plus the 2024 production fee 0.935 NOK per kg gutted sold (Lønnsomhetsundersøkelse 2024, p. 22). 2022 is used because the 2023 restructuring (separate operating companies leasing equipment) moved equipment costs into 'annet' (Lønnsomhetsundersøkelse 2023), which would double-count the modelled capital. Fish health and environment/maintenance excluded because treatments and maintenance are modelled separately",
+  "insurance_nok_per_kg_round": {
+    "value": 0.25,
+    "unit": "NOK per kg round weight (2025)",
+    "source": "User-approved 2026-11-04 (round weight, 2025 NOK). Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025 (publ. 29.10.2026), Table E.1.6: insurance 0.25 NOK per kg round weight (2024: 0.26)",
+    "status": "data"
+  },
+  "other_operating_cost_nok_per_kg_round": {
+    "value": 7.84,
+    "unit": "NOK per kg round weight (2025)",
+    "source": "User-approved 2026-11-04 (round weight, 2025 NOK). Fiskeridirektoratet, Lønnsomhetsundersøkelse 2022, Table C.4.6: 'annet' 6.23 NOK per kg round weight (2022) x 137.7/122.8 (SSB CPI table 03014) = 6.99, plus the 2025 production fee 0.965 NOK per kg gutted sold (Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025 (publ. 29.10.2026), p. 22) / 1.125 gutted per round (NS 9417:2023) = 0.86. 2022 is used because the 2023 restructuring (separate operating companies leasing equipment) moved equipment rent into 'annet' (2025: 14.50 NOK/kg, Table C.4.6), which would double-count the modelled capital. Fish health and environment/maintenance excluded because treatments and maintenance are modelled separately",
     "status": "data"
   },
   "treatment_cost_nok_per_kg_treated": {
     "thermal": {
-      "value": 0.403,
-      "unit": "NOK per kg live weight treated (2024)",
-      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: thermal 0.37 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
+      "value": 0.415,
+      "unit": "NOK per kg live weight treated (2025)",
+      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: thermal 0.37 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
       "status": "literature"
     },
     "mechanical": {
-      "value": 0.283,
-      "unit": "NOK per kg live weight treated (2024)",
-      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: mechanical 0.26 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
+      "value": 0.292,
+      "unit": "NOK per kg live weight treated (2025)",
+      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: mechanical 0.26 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
       "status": "literature"
     },
     "hydrogen_peroxide": {
-      "value": 0.544,
-      "unit": "NOK per kg live weight treated (2024)",
-      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: hydrogen_peroxide 0.5 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
+      "value": 0.561,
+      "unit": "NOK per kg live weight treated (2025)",
+      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: hydrogen_peroxide 0.5 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
       "status": "literature"
     },
     "freshwater": {
-      "value": 1.447,
-      "unit": "NOK per kg live weight treated (2024)",
-      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: freshwater 1.33 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
+      "value": 1.491,
+      "unit": "NOK per kg live weight treated (2025)",
+      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: freshwater 1.33 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
       "status": "literature"
     },
     "medicinal": {
-      "value": 0.403,
-      "unit": "NOK per kg live weight treated (2024)",
-      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: medicinal 0.37 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6)",
+      "value": 0.415,
+      "unit": "NOK per kg live weight treated (2025)",
+      "source": "User-approved 2026-10-26. Walde, Bang Jensen, Stormoen, Asche, Misund & Pettersen (2023), Prev. Vet. Med. 221:106062, Table 2: medicinal 0.37 (2022 NOK per kg live weight treated, from Iversen et al. 2017 inflated; mortality cost removed), x 133.6/122.8 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
       "status": "literature"
     },
     "nonmedicinal_average": {
-      "value": 0.509,
-      "unit": "NOK per kg live weight treated (2024)",
+      "value": 0.525,
+      "unit": "NOK per kg live weight treated (2025)",
       "source": "User-approved 2026-11-02 (D1, D13). Non-medicinal treatment of unknown method: the prices above weighted by the shares of the known non-medicinal methods in the 2024-25 treatment records (mechanical 43.9%, thermal 40.9%, freshwater 15.2%; data/sites/treatment_averages.json, built by build_site_inputs.py)",
       "status": "data"
     },
     "national_average": {
-      "value": 0.488,
-      "unit": "NOK per kg live weight treated (2024)",
+      "value": 0.503,
+      "unit": "NOK per kg live weight treated (2025)",
       "source": "User-approved 2026-11-03 (D14). Average reported treatment for the break-even schedules: the prices above weighted by the coverage-weighted shares of all 2024-25 treatment records (data/sites/treatment_averages.json); in-feed treatments at the medicinal price",
       "status": "data"
     }
   },
   "well_boat_cost_nok_per_kg_moved": {
-    "value": 0.95,
-    "unit": "NOK per kg live weight moved (2024)",
-    "source": "User-approved 2026-10-26. Iversen, Hermansen, Nystøyl & Hess (2017), Kostnadsutvikling i lakseoppdrett, Nofima rapport 24/2017, pp. 30-31, Table 8: well-boat hire 0.75 NOK/kg (15,000 NOK/h at 20 t/h, 2017 prices), x 133.6/105.5 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). User decision 2026-11-02: charged on the live biomass moved by well-boat, all fish at the transfer from the nursery and half the fish at the split from 2 to 4 cages at 3 kg",
+    "value": 0.98,
+    "unit": "NOK per kg live weight moved (2025)",
+    "source": "User-approved 2026-10-26. Iversen, Hermansen, Nystøyl & Hess (2017), Kostnadsutvikling i lakseoppdrett, Nofima rapport 24/2017, pp. 30-31, Table 8: well-boat hire 0.75 NOK/kg (15,000 NOK/h at 20 t/h, 2017 prices), x 133.6/105.5 to 2024 NOK (SSB CPI table 03014 annual averages (2015=100): 2017 105.5, 2021 116.1, 2022 122.8, 2024 133.6). User decision 2026-11-02: charged on the live biomass moved by well-boat, all fish at the transfer from the nursery and half the fish at the split from 2 to 4 cages at 3 kg. Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
     "status": "literature"
   },
   "nursery_fallow_weeks": {
@@ -109,9 +103,9 @@
     "status": "data"
   },
   "labour_round_tonnes_per_fte": {
-    "value": 288,
+    "value": 348,
     "unit": "tonnes round weight produced per FTE",
-    "source": "Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024 (publ. 2025), p. 17 ('288 114 kg') and Table E.1.5. User-approved 2026-10-26: labour follows output",
+    "source": "User-approved 2026-11-04 (round weight, 2025 NOK). Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025 (publ. 29.10.2026), p. 17 ('348 398 kg') and Table E.1.5 (2024: 288). Labour follows output (user-approved 2026-10-26)",
     "status": "data"
   },
   "live_per_round_weight": {
@@ -127,27 +121,27 @@
     "status": "assumption"
   },
   "labour_cost_nok_per_fte": {
-    "value": 1070965,
-    "unit": "NOK per FTE-year (2024)",
-    "source": "Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2024 (publ. 2025), Table C.4.5",
+    "value": 1047727,
+    "unit": "NOK per FTE-year (2025)",
+    "source": "User-approved 2026-11-04 (round weight, 2025 NOK). Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025 (publ. 29.10.2026), Table C.4.5, gross labour cost per FTE in 2025 kroner (2024: 1,102,951)",
     "status": "data"
   },
   "electricity_price_nok_per_kwh": {
-    "value": 1.15,
-    "unit": "NOK per kWh incl. grid rent and electricity tax (2024)",
-    "source": "User-approved 2026-10-28 after source audit. Energy: SSB table 09364, 2024 quarterly prices excl. taxes, manufacturing excl. energy-intensive (73.4, 51.0, 34.2, 51.7 øre/kWh; mean 52.6). Grid rent: RME average for a large business customer in the distribution grid (400 kW, 1 GWh/yr), 47.42 øre/kWh in 2024 (Energiministeren, answer to Storting question no. 1228, 24 Feb 2025, Table 2). Electricity tax: general rate 9.51 øre (Jan-Mar) and 16.44 øre (Apr-Dec) 2024, about 14.7 øre on average; fish farming (NACE 03) does not qualify for the reduced industry rate (særavgiftsforskriften § 3-12-4, NACE 05-33). Total about 115 øre/kWh",
+    "value": 1.185,
+    "unit": "NOK per kWh incl. grid rent and electricity tax (2025)",
+    "source": "User-approved 2026-10-28 after source audit. Energy: SSB table 09364, 2024 quarterly prices excl. taxes, manufacturing excl. energy-intensive (73.4, 51.0, 34.2, 51.7 øre/kWh; mean 52.6). Grid rent: RME average for a large business customer in the distribution grid (400 kW, 1 GWh/yr), 47.42 øre/kWh in 2024 (Energiministeren, answer to Storting question no. 1228, 24 Feb 2025, Table 2). Electricity tax: general rate 9.51 øre (Jan-Mar) and 16.44 øre (Apr-Dec) 2024, about 14.7 øre on average; fish farming (NACE 03) does not qualify for the reduced industry rate (særavgiftsforskriften § 3-12-4, NACE 05-33). Total about 115 øre/kWh. Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
     "status": "data"
   },
   "mtb_price_nok_per_tonne": {
-    "value": 262000,
-    "unit": "NOK per tonne MTB (2024 NOK)",
-    "source": "User-approved 2026-10-28 after source audit. Fixed price 270,000 NOK per tonne for capacity growth and unntaksvekst in the 2026 round, set by Nærings- og fiskeridepartementet (regjeringen.no, 10 Sep 2026, https://www.regjeringen.no/no/aktuelt/ny-side8/id3172358/), deflated to 2024 NOK with the latest annual CPI: x 133.6/137.7 (SSB table 03014, 2024 and 2025). For comparison, the 2024 auction averaged about 305,000 NOK/t (17,330 t for 5.29 bn NOK). Opportunity cost of licensed capacity: MTB is standing biomass at any time, capped per holder per production area (akvakulturdriftsforskriften §§ 4 nr. 8 and 47). Charged as price x real discount rate per tonne-year of standing biomass in production weeks (perpetual licence); fallow weeks free MTB for the holder's other sites",
+    "value": 270000,
+    "unit": "NOK per tonne MTB (2025 NOK)",
+    "source": "User-approved 2026-10-28 after source audit. Fixed price 270,000 NOK per tonne for capacity growth and unntaksvekst in the 2026 round, set by Nærings- og fiskeridepartementet (regjeringen.no, 10 Sep 2026, https://www.regjeringen.no/no/aktuelt/ny-side8/id3172358/); latest annual CPI is 2025, so no deflation. For comparison, the 2024 auction averaged about 305,000 NOK/t (17,330 t for 5.29 bn NOK). Opportunity cost of licensed capacity: MTB is standing biomass at any time, capped per holder per production area (akvakulturdriftsforskriften §§ 4 nr. 8 and 47). Charged as price x real discount rate per tonne-year of standing biomass in production weeks (perpetual licence); fallow weeks free MTB for the holder's other sites",
     "status": "data"
   },
-  "preventive_lice_cost_nok_per_kg_gutted": {
-    "value": 0.9,
-    "unit": "NOK per kg gutted from open-net production (2024)",
-    "source": "User-approved 2026-10-29. Cleaner fish 0.83: purchase 735.2 MNOK for 33.4 million cleaner fish stocked by salmon and trout farms in 2022 (Fiskeridirektoratet, akvakulturstatistikk rensefisk, sta-laks-mat-10) over 1,636,900 t salmon and trout sold (Nøkkeltall fra norsk havbruksnæring 2023, Table 20) = 0.449 NOK/kg round; x 1.51 for transport, hides, feed and extra net cleaning relative to purchase (Iversen et al. 2017, Nofima rapport 24/2017, Table 5: (1.25 - 0.27 labour)/0.65); x 133.6/122.8 (SSB CPI 03014); x 1.125 round per gutted. Lice skirts about 0.1: 0.06-0.11 NOK/kg excluding labour (Nofima 24/2017, Table 2, 2017 NOK) x 133.6/105.5 x 1.125. Cleaner fish sit in the profitability survey's 'fiskehelse' item (Lønnsomhetsundersøkelse 2022, p. 23), which the model otherwise omits, so there is no double counting. Lasers and labour excluded",
+  "preventive_lice_cost_nok_per_kg_round": {
+    "value": 0.87,
+    "unit": "NOK per kg round weight from open-net production (2025)",
+    "source": "User-approved 2026-11-04 (round weight, 2025 NOK). Cleaner fish 0.76: purchase 735.2 MNOK for 33.4 million cleaner fish stocked by salmon and trout farms in 2022 (Fiskeridirektoratet, akvakulturstatistikk rensefisk, sta-laks-mat-10) over 1,636,900 t salmon and trout sold (Nøkkeltall fra norsk havbruksnæring 2023, Table 20) = 0.449 NOK/kg round; x 1.51 for transport, hides, feed and extra net cleaning relative to purchase (Iversen et al. 2017, Nofima rapport 24/2017, Table 5: (1.25 - 0.27 labour)/0.65); x 137.7/122.8 (SSB CPI 03014). Lice skirts 0.11: midpoint of 0.06-0.11 NOK/kg excluding labour (Nofima 24/2017, Table 2, 2017 NOK) x 137.7/105.5. Cleaner fish sit in the profitability survey's 'fiskehelse' item, which the model otherwise omits, so there is no double counting. Lasers and labour excluded. Flat for open nets (D7, user decision 2026-11-02)",
     "status": "literature"
   }
 }

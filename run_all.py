@@ -63,7 +63,7 @@ def example_cycle():
     summary = pd.read_csv(OUT / "summary.csv")
     complete = {c["key"] for c in complete_cycles()}
     conv = summary[summary.scenario_id.eq("conventional") & summary.key.isin(complete)]
-    conv = conv.set_index("key").lcop_nok_per_kg_gutted.sort_values()
+    conv = conv.set_index("key").lcop_nok_per_kg_round.sort_values()
     return conv.index[len(conv) // 2]
 
 

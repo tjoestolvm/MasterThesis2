@@ -23,7 +23,8 @@ The current priority is a biological and economic comparison of seven strategies
 conventional (baseline), submerged, semi-closed, and a semi-closed nursery followed
 by open-net or submerged grow-out with transfer at 1 or 2 kg (decision list
 2026-11-02/03, ../model_decisions_plan.md). Economics (levelised production cost per
-kg gutted and equivalent annual value under price scenarios; decided 2026-10-05) is
+kg round weight and equivalent annual value under price scenarios, in 2025 NOK;
+decided 2026-10-05, units 2026-11-04) is
 a separate layer that reads the biology output file and never changes biology.
 Historical fallowing checks are plausibility checks, not independent validation.
 

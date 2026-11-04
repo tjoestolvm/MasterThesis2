@@ -8,7 +8,7 @@ Shared by all strategies; code in `src/aquaculture_model/cohort.py` (the cohort 
 - Conventional and submerged: stocked in 2 cage positions of 200,000 fish (the per-unit limit of akvakulturdriftsforskriften § 47a), split into 4 positions at 3 kg. All 4 positions are paid for the whole cycle. Public check: site MTB / NYTEK positions gives a median of 2.4 positions per 200,000 fish at 5 kg.
 - Split timing: the first week whose start-of-week mean is at least 3 kg; moved to the first week with a crowding treatment (thermal, mechanical, freshwater, or an average non-medicinal or synthetic treatment) within the next 2 weeks, so one handling serves both. The strategy's own treatment schedule is used, after any removal.
 - All fish fast 4 days in the split week (Brønnbåtveilederen 3.6, median before sorting and treatment); with a treatment in the same week the longer fasting applies, no double fasting.
-- Half the fish are moved by well-boat; the cost is 0.95 NOK per kg live moved (economics).
+- Half the fish are moved by well-boat; the cost is 0.98 NOK per kg live moved (economics).
 - Zero added mortality: no source gives a number. Limitation: the Aquatraz final report 2022, p. 60, notes "noe forhøyet dødelighet" after moving fish. The split is not a lice treatment, is never removed and is not part of the treatment burden.
 
 ## Capacity

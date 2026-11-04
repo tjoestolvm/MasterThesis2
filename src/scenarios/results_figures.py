@@ -12,7 +12,7 @@ import matplotlib.dates as mdates
 from .figures import STYLE, STRATEGIES, GROUPS, ALTERNATIVES, WIDTH, INK, MUTED, DASHED, line
 
 
-def gaps(summary, value="lcop_nok_per_kg_gutted"):
+def gaps(summary, value="lcop_nok_per_kg_round"):
     """Per cycle (key): each alternative's value minus conventional."""
     wide = summary.pivot_table(index="key", columns="scenario_id", values=value)
     return wide[ALTERNATIVES].sub(wide["conventional"], axis=0)
@@ -112,7 +112,7 @@ def gap_by_cycle(summary, path):
     with plt.rc_context(STYLE):
         fig, ax = plt.subplots(figsize=(WIDTH, 3.0))
         strip(ax, gaps(summary))
-        ax.set_xlabel("Cost minus conventional (NOK per kg gutted)")
+        ax.set_xlabel("Cost minus conventional (NOK per kg round weight)")
         fig.tight_layout()
         save(fig, path)
 
@@ -138,7 +138,7 @@ def gap_against_burden(summary, path):
             ax.set_title(title, fontsize=8)
             ax.set_xlabel("Treatment weeks per year\n(conventional)")
             ax.legend(loc="upper right", fontsize=6.5)
-        axes[0].set_ylabel("Cost minus conventional\n(NOK per kg gutted)")
+        axes[0].set_ylabel("Cost minus conventional\n(NOK per kg round weight)")
         fig.tight_layout()
         save(fig, path)
 
@@ -184,15 +184,15 @@ def breakeven_example(data, key, path):
     with plt.rc_context(STYLE):
         fig, axes = plt.subplots(1, len(GROUPS), figsize=(WIDTH, 2.6), sharey=True)
         for ax, (title, ids) in zip(axes, GROUPS.items()):
-            ax.plot(conv.burden, conv.lcop_nok_per_kg_gutted, **line("conventional"))
+            ax.plot(conv.burden, conv.lcop_nok_per_kg_round, **line("conventional"))
             for sid in ids:
                 s = g[g.scenario_id.eq(sid)]
-                ax.plot(s.burden, s.lcop_nok_per_kg_gutted, **line(sid))
+                ax.plot(s.burden, s.lcop_nok_per_kg_round, **line(sid))
             ax.set_title(title, fontsize=8)
             ax.set_xlim(0, 30)
             ax.set_xlabel("Treatment weeks per year")
             ax.legend(loc="upper left", fontsize=6.5)
-        axes[0].set_ylabel("Production cost (NOK per kg gutted)")
+        axes[0].set_ylabel("Production cost (NOK per kg round weight)")
         fig.tight_layout()
         save(fig, path)
 
@@ -211,7 +211,7 @@ def map_of_cycles(summary, positions, path):
         ax.set_xlabel("Longitude (°E)")
         ax.set_ylabel("Latitude (°N)")
         bar = fig.colorbar(points, ax=ax, shrink=.7, pad=.02)
-        bar.set_label("Submerged minus conventional\n(NOK per kg gutted)", fontsize=7.5)
+        bar.set_label("Submerged minus conventional\n(NOK per kg round weight)", fontsize=7.5)
         bar.ax.tick_params(labelsize=7)
         fig.tight_layout()
         save(fig, path)

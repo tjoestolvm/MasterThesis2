@@ -21,17 +21,16 @@ def p(value, status="assumption"):
 
 
 def write_params(tmp_path, *, r=0.0, prices=(80,)):
-    shared = {"discount_rate_real_annual": p(r), "live_to_gutted_yield": p(.8),
-              "price_scenarios_nok_per_kg_gutted": p(list(prices), "scenario"), "feed_price_nok_per_kg": p(15),
-              "smolt_price_nok_per_fish": p(10), "harvest_cost_nok_per_kg_gutted": p(5),
-              "insurance_nok_per_kg_gutted": p(.5), "other_operating_cost_nok_per_kg_gutted": p(2),
+    shared = {"discount_rate_real_annual": p(r), "price_scenarios_nok_per_kg_round": p(list(prices), "scenario"), "feed_price_nok_per_kg": p(15),
+              "smolt_price_nok_per_fish": p(10), "harvest_cost_nok_per_kg_round": p(5),
+              "insurance_nok_per_kg_round": p(.5), "other_operating_cost_nok_per_kg_round": p(2),
               "treatment_cost_nok_per_kg_treated": {"thermal": p(.4), "mechanical": p(.3), "hydrogen_peroxide": p(.5),
                                                     "freshwater": p(1.3), "medicinal": p(.4),
                                                     "nonmedicinal_average": p(.6), "national_average": p(.7)},
               "well_boat_cost_nok_per_kg_moved": p(1), "nursery_fallow_weeks": p(2),
-              "labour_round_tonnes_per_fte": p(250), "live_per_round_weight": p(1), "site_cost_share_per_cohort": p(1),
+              "labour_round_tonnes_per_fte": p(250), "live_per_round_weight": p(1.25), "site_cost_share_per_cohort": p(1),
               "labour_cost_nok_per_fte": p(1_040_000), "electricity_price_nok_per_kwh": p(1),
-              "mtb_price_nok_per_tonne": p(200_000), "preventive_lice_cost_nok_per_kg_gutted": p(0)}
+              "mtb_price_nok_per_tonne": p(200_000), "preventive_lice_cost_nok_per_kg_round": p(0)}
     def item(i, n): return {"investment_nok": p(i), "economic_life_years": p(n)}
     def opex(fte=0, kwh=0, closed=0): return {"maintenance_share_of_investment_per_year": p(.05),
                                               "uses_preventive_lice_measures": p(1 - closed),
@@ -57,8 +56,8 @@ def rows(weeks=10, harvest_kg=1_000_000.0, treated_kg=0.0, category="thermal"):
     return df
 
 
-# Output-based labour: 1,000 t round per cycle / 250 t per FTE x 1.04 MNOK (synthetic values).
-OUTPUT_LABOUR = 1000 / 250 * 1_040_000
+# Output-based labour: 1,000 t live / 1.25 = 800 t round per cycle / 250 t per FTE x 1.04 MNOK (synthetic values).
+OUTPUT_LABOUR = 800 / 250 * 1_040_000
 
 
 def test_parameter_rules(tmp_path):
@@ -104,7 +103,7 @@ def test_ledger_accounting_without_discounting(tmp_path):
         # Unidentified baths and in-feed at the medicinal price; averages at their own price.
         book_c = ledger(rows(treated_kg=300_000, category=category), [("conventional", 2)], params, 4)
         assert book_c.treatments.sum() == pytest.approx(300_000 * price)
-    assert book.gutted_kg.sum() == pytest.approx(800_000)
+    assert book.round_kg.sum() == pytest.approx(800_000)
     assert book.harvest.sum() == pytest.approx(800_000 * 5)
     assert book.other_operating.sum() == pytest.approx(800_000 * 2.5)
     assert book.labour.sum() == pytest.approx(OUTPUT_LABOUR)
@@ -117,10 +116,10 @@ def test_ledger_accounting_without_discounting(tmp_path):
     assert book.infrastructure_operation.sum() == pytest.approx(maintenance * 14 / 52)
     result = evaluate(book, params)
     total = sum(book[c].sum() for c in CATEGORIES)
-    assert result["lcop_nok_per_kg_gutted"] == pytest.approx(total / 800_000)
-    assert sum(result[f"lcop_{c}"] for c in CATEGORIES) == pytest.approx(result["lcop_nok_per_kg_gutted"])
+    assert result["lcop_nok_per_kg_round"] == pytest.approx(total / 800_000)
+    assert sum(result[f"lcop_{c}"] for c in CATEGORIES) == pytest.approx(result["lcop_nok_per_kg_round"])
     assert result["eav_mnok_per_year_at_80"] == pytest.approx((80 * 800_000 - total) * 52 / 14 / 1e6)
-    assert result["gutted_t_per_year"] == pytest.approx(800 * 52 / 14)
+    assert result["round_t_per_year"] == pytest.approx(800 * 52 / 14)
 
 
 def test_technology_specific_plant_costs(tmp_path):
@@ -162,7 +161,7 @@ def test_unharvested_scenario_has_no_cost_per_kg(tmp_path):
     params = write_params(tmp_path)
     result = evaluate(ledger(rows(harvest_kg=0.0), [("conventional", 1)], params, 4), params)
     assert result["status"] == "not_harvested"
-    assert math.isnan(result["lcop_nok_per_kg_gutted"]) and math.isnan(result["eav_mnok_per_year_at_80"])
+    assert math.isnan(result["lcop_nok_per_kg_round"]) and math.isnan(result["eav_mnok_per_year_at_80"])
 
 
 def test_project_parameter_files_are_valid():
@@ -235,14 +234,14 @@ def test_staged_cohort_charges_each_site_only_while_occupied(tmp_path):
     result = evaluate(book, params)
     # The cohort repeats when the grow-out site is free: 6 production + 3 fallow weeks.
     assert result["cycle_weeks"] == 9
-    assert result["gutted_t_per_year"] == pytest.approx(800 * 52 / 9)
+    assert result["round_t_per_year"] == pytest.approx(800 * 52 / 9)
 
 
 def test_lice_prevention_charged_on_growth_in_open_nets(tmp_path):
     params = write_params(tmp_path)
-    name = "preventive_lice_cost_nok_per_kg_gutted"
+    name = "preventive_lice_cost_nok_per_kg_round"
     params[name] = Parameter(name, 1, "NOK/kg", "test", "data")
-    # 1,000 t live harvested x 0.8 yield = 800 t gutted.
+    # 1,000 t live harvested / 1.25 = 800 t round.
     assert ledger(rows(), [("conventional", 2)], params, 0).lice_prevention.sum() == pytest.approx(800_000)
     assert ledger(rows(), [("submerged", 2)], params, 0).lice_prevention.sum() == pytest.approx(800_000)
     assert ledger(rows(), [("semi_closed", 1)], params, 0).lice_prevention.sum() == 0
@@ -308,7 +307,7 @@ def test_units_case_applies_to_every_plant_of_the_technology(tmp_path):
     plant = {"full": [("semi_closed", 1)], "staged": [("semi_closed", 1), ("conventional", 2)]}
     out = run_cases(data, plant, params, [case], 3).set_index(["case_id", "scenario_id"]).lcop_infrastructure_capital
     assert out["two", "full"] == pytest.approx(2 * out["base", "full"])
-    # Nursery: 4 production weeks + 2 fallow weeks between batches; 800 t gutted.
+    # Nursery: 4 production weeks + 2 fallow weeks between batches; 800 t round.
     nursery = annual_plant_costs([("semi_closed", 1)], params)[0] * 6 / 52 / 800_000
     assert out["two", "staged"] == pytest.approx(out["base", "staged"] + nursery)
 

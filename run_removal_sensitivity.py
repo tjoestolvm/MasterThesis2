@@ -51,7 +51,7 @@ def main(workers):
     with ProcessPoolExecutor(workers) as pool:
         out = pd.concat(pool.map(cycle, complete_cycles()), ignore_index=True)
     out.to_csv(OUT / "removal_rule.csv", index=False)
-    lcop = out.pivot_table(index=["key", "beta"], columns="scenario_id", values="lcop_nok_per_kg_gutted")
+    lcop = out.pivot_table(index=["key", "beta"], columns="scenario_id", values="lcop_nok_per_kg_round")
     gap = lcop.drop(columns="conventional").sub(lcop["conventional"], axis=0).stack().rename("gap").reset_index()
     by = gap.groupby(["scenario_id", "beta"]).gap
     summary = pd.DataFrame({"median_gap": by.median(), "p10_gap": by.quantile(.1), "p90_gap": by.quantile(.9),
