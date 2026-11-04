@@ -81,8 +81,8 @@ Set in src/aquaculture_model/config.py (ModelConfig) and config/scenarios/.
 - Temperature: PreventLice by depth band (conventional 1-15 m, submerged
   15-30 m, semi-closed 35 m)
 - Site biomass limit: 3,120,000 kg (Naveide) for every site
-- Growth model: Skretting 2012 table (user-selected 5 October 2026); boundary
-  holding is explicit and audited, see docs/SKRETTING_GROWTH.md
+- Growth model: Skretting 2012 table (user-selected 5 October 2026); outside the
+  table the nearest edge is used and the week is flagged, see docs/SKRETTING_GROWTH.md
 - Post-treatment growth loss: -delta TGC / 2.8 of the next week's growth
   (Walde et al. 2023, Table 2); TGC is used for nothing else
 - Shared FCR: 1.25, provisional; source-table FCR columns remain inactive
