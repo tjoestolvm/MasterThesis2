@@ -1,0 +1,109 @@
+"""The unit of analysis: one row per production cycle, then one row per site (mean over its cycles).
+
+A site keeps its production system for many cycles, so the thesis compares systems per site. A cycle
+is included only when every strategy reached harvest (matched comparison). Every "gap" is the
+alternative's value minus the conventional value in the same cycle; a site's gap is the mean over its
+cycles, so every site has the same weight whether it has one cycle or four.
+"""
+import numpy as np
+import pandas as pd
+from .style import ALTERNATIVES
+
+SINGLE = ["submerged", "semi_closed"]  # one system for the whole cycle: the choice conventional / Sub / SC
+STRATEGIES = ["conventional", *ALTERNATIVES]
+ITEMS = ["feed", "smolts", "treatments", "labour", "infrastructure_capital", "infrastructure_operation",
+         "licence", "well_boat", "lice_prevention"]
+PRICES = [60, 80, 100]
+WEEKS_PER_YEAR = 52
+
+
+def load_summary(runs, complete_keys):
+    """summary.csv restricted to the complete cycles."""
+    s = pd.read_csv(runs / "summary.csv", parse_dates=["stocked"])
+    return s[s.key.isin(complete_keys)].copy()
+
+
+def _wide(summary, column):
+    return summary.pivot_table(index="key", columns="scenario_id", values=column)
+
+
+def gaps(summary, column="lcop_nok_per_kg_round", alternatives=ALTERNATIVES):
+    """Per cycle (key): each alternative's value minus conventional."""
+    wide = _wide(summary, column)
+    return wide[alternatives].sub(wide["conventional"], axis=0)
+
+
+def cycle_results(summary):
+    """One row per cycle: site conditions under conventional production, gaps and levels by strategy."""
+    summary = summary.assign(mortality_percent=summary.background_deaths_percent + summary.treatment_deaths_percent)
+    conv = summary[summary.scenario_id.eq("conventional")].set_index("key")
+    sub = summary[summary.scenario_id.eq("submerged")].set_index("key")
+    out = pd.DataFrame({
+        "locality_id": conv.locality_id, "locality_name": conv.locality_name,
+        "production_area": conv.production_area_code, "stocked": conv.stocked,
+        "site_cages_source": conv.site_cages_source,
+        "temperature_c": conv.mean_temperature_c,
+        # treatment burden: weeks with a reported treatment per year of the conventional cycle
+        "treatment_weeks_per_year": conv.treatment_weeks / conv.days_to_harvest * 365,
+        "lice_exposure_ratio": sub.lice_exposure_ratio,  # R: copepodids at 15-19 m relative to 1-15 m
+        "lcop_conventional": conv.lcop_nok_per_kg_round,
+        "days_to_harvest_conventional": conv.days_to_harvest,
+        "treatment_weeks_conventional": conv.treatment_weeks,
+        "mortality_conventional": conv.mortality_percent,
+        "round_t_per_year_conventional": conv.round_t_per_year,
+    })
+    for column, name in (("lcop_nok_per_kg_round", "gap"), ("treatment_weeks", "diff_treatment_weeks"),
+                         ("days_to_harvest", "diff_days"), ("mortality_percent", "diff_mortality"),
+                         ("round_t_per_year", "diff_round_t_per_year")):
+        out = out.join(gaps(summary, column).add_prefix(f"{name}_"))
+    for item in ITEMS:
+        out = out.join(gaps(summary, f"lcop_{item}").add_prefix(f"gap_{item}_"))
+    for price in PRICES:
+        out = out.join(_wide(summary, f"eav_mnok_per_year_at_{price}")[STRATEGIES].add_prefix(f"eav{price}_"))
+    return out
+
+
+def cheapest(frame, alternatives=SINGLE, prefix="gap_"):
+    """The cheapest strategy per row among conventional and the given alternatives."""
+    table = frame[[f"{prefix}{a}" for a in alternatives]].rename(columns=lambda c: c[len(prefix):])
+    return table.assign(conventional=0.0).idxmin(axis=1)
+
+
+def site_breakeven(breakeven, keys):
+    """Per site and alternative: the median break-even burden over its uncensored cycles (inf = none
+    within the sweep), and the mean cost gap without treatments."""
+    b = breakeven[breakeven.key.isin(keys) & breakeven.censored_from.isna()].copy()
+    b["burden"] = b.breakeven_weeks_per_year.fillna(np.inf)
+    by = b.groupby(["locality_id", "scenario_id"])
+    return (by.burden.median().unstack().add_prefix("breakeven_")
+            .join(by.gap_at_0.mean().unstack().add_prefix("gap_at_zero_burden_")))
+
+
+def site_results(cycles, breakeven, positions, predictions):
+    """One row per site: means over its cycles, position, break-even, Chapter 5 prediction and the
+    cheapest system (of conventional, submerged and semi-closed, and of all seven strategies)."""
+    numeric = cycles.select_dtypes("number").columns.difference(["locality_id", "production_area"])
+    by = cycles.groupby("locality_id")
+    site = pd.concat([by[["locality_name", "production_area", "site_cages_source"]].first(),
+                      by.size().rename("cycles"), by[numeric].mean(), positions, predictions,
+                      site_breakeven(breakeven, cycles.index)], axis=1)
+    site = site.loc[by.size().index].copy()  # sites of the compared cycles only (positions and predictions cover more)
+    site["production_area"] = site.production_area.astype(int)
+    site["cheapest"] = cheapest(site)
+    site["cheapest_of_all"] = cheapest(site, ALTERNATIVES)
+    # Does the cheapest of the three change between the site's cycles? (NaN for single-cycle sites)
+    per_cycle = cheapest(cycles).groupby(cycles.locality_id).nunique()
+    site["cheapest_changes"] = per_cycle.gt(1).where(site.cycles > 1)
+    return site
+
+
+def national_burden(site_year, from_year=2024, min_weeks=26):
+    """Treatment weeks per year at conventional sites nationally (site-years with fish at least half the year)."""
+    recent = site_year[site_year.conventional & site_year.year.ge(from_year) & site_year.weeks_with_fish.ge(min_weeks)]
+    return recent.treat_weeks / recent.weeks_with_fish * WEEKS_PER_YEAR
+
+
+def temperature_at(burden, parameters):
+    """Temperature of a typical Chapter 5 site whose expected burden is `burden` (other characteristics at the median)."""
+    p = parameters.iloc[0]
+    return p.typical_temp + np.log(burden / p.typical_burden) / p.beta_temp

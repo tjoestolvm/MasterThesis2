@@ -1,6 +1,6 @@
 """Break-even treatment burden: synthetic treatment schedules instead of the site's history.
 
-For each complete cycle in outputs/all_cycles (run_all.py), the reported treatments are replaced by
+For each complete cycle in results/simulation/runs (run_all.py), the reported treatments are replaced by
 N treatment weeks per year (N = 0, 2, ..., 30) of the conventional cycle. The weeks are placed where
 the modelled copepodid density at 1-15 m (PreventLice) is highest. Each week holds one average
 treatment: the coverage-weighted average of all reported treatment records 2024-25 (effects, coverage
@@ -10,8 +10,8 @@ the historical runs: submerged keeps s + (1 - s) f of the weeks, f the freshwate
 treatment; semi-closed keeps none. The break-even burden is where a strategy's LCOP equals the
 conventional LCOP.
 
-Writes outputs/breakeven/: breakeven_runs.csv, breakeven_summary.csv,
-breakeven_example.png/pdf (one cycle: cost per kg against treatment weeks per year).
+Writes results/simulation/runs/breakeven_runs.csv and breakeven_summary.csv (the figures are drawn by
+run_results.py).
 
     python run_breakeven.py [--workers N]
 """
@@ -24,11 +24,9 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from aquaculture_model.treatments import NATIONAL_AVERAGE, clear_treatments
 from economics.parameters import load_parameters
-from scenarios.results_figures import breakeven_example
-from run_all import PARAMETER_FILES, complete_cycles, model_inputs, simulate, example_cycle
+from run_all import PARAMETER_FILES, RUNS, complete_cycles, model_inputs, simulate
 
 BURDENS = range(0, 31, 2)
-OUT = ROOT / "outputs/breakeven"
 
 
 def weekly_density(profile, dates):
@@ -106,13 +104,11 @@ def summarise(data):
 
 
 def main(workers):
-    OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(workers) as pool:
         data = pd.concat(pool.map(sweep, complete_cycles()), ignore_index=True)
     data, table = summarise(data)
-    data.to_csv(OUT / "breakeven_runs.csv", index=False)
-    table.to_csv(OUT / "breakeven_summary.csv", index=False)
-    breakeven_example(data, example_cycle(), OUT / "breakeven_example")
+    data.to_csv(RUNS / "breakeven_runs.csv", index=False)
+    table.to_csv(RUNS / "breakeven_summary.csv", index=False)
     for sid, g in table.groupby("scenario_id"):
         print(f"{sid:20s} cycles {len(g)}  break-even found {g.breakeven_weeks_per_year.notna().sum()}  "
               f"censored {g.censored_from.notna().sum()}  median {g.breakeven_weeks_per_year.median():.1f}")

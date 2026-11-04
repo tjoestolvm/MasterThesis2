@@ -11,14 +11,15 @@ Estimation sample: 3,961 site-years at 895 conventional sites.
 From this folder:
 
 ```powershell
-python simple/prepare_data.py          # data/ -> simple/site_year.csv and simple/output/sample_flow.csv
-Rscript simple/regression.R            # -> simple/output/ (tables, figures, link to the cost model)
+python simple/prepare_data.py          # data/ -> simple/site_year.csv and ../results/regression/data/sample_flow.csv
+Rscript simple/regression.R            # -> ../results/regression/ (tables/, figures/, data/)
 python -m pytest
 ```
 
-`regression.R` needs the R packages `fixest`, `ggplot2` and `MASS`. Its last section reads
-`../outputs/breakeven/breakeven_summary.csv`, so run `python ../run_breakeven.py` first when the cost
-model has changed. Both scripts are deterministic (fixed seed, single-threaded estimation).
+`regression.R` needs the R packages `fixest`, `ggplot2` and `MASS`. Its last section writes the expected
+treatment weeks per year at each site (`data/site_predictions.csv`) and the parameters that express a
+burden as a temperature; `../run_results.py` links them to the cost model's break-even burdens. Both
+scripts are deterministic (fixed seed, single-threaded estimation).
 
 ## Data flow
 

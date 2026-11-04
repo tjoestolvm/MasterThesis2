@@ -1,0 +1,94 @@
+"""Site-level results: gaps, aggregation to sites, break-even per site and the decision rules."""
+import numpy as np
+import pandas as pd
+import pytest
+from results import sites, decisions
+from results.style import ALTERNATIVES
+
+STRATEGIES = ["conventional", *ALTERNATIVES]
+
+
+def summary_rows(key, site, po, lcop, stocked="2021-03-01"):
+    """One cycle's summary rows: conventional at `lcop`, each alternative at lcop + its gap."""
+    rows = []
+    for i, sid in enumerate(STRATEGIES):
+        cost = lcop + (0 if sid == "conventional" else lcop_gap(sid))
+        row = dict(key=key, locality_id=site, locality_name=f"site {site}", production_area_code=po,
+                   stocked=pd.Timestamp(stocked), scenario_id=sid, site_cages_source="nytek",
+                   mean_temperature_c=9.0, treatment_weeks=8 if sid == "conventional" else 2, days_to_harvest=365,
+                   background_deaths_percent=7.0, treatment_deaths_percent=1.0, round_t_per_year=1000.0,
+                   lice_exposure_ratio=0.1 if sid == "submerged" else np.nan, lcop_nok_per_kg_round=cost)
+        for item in sites.ITEMS:
+            row[f"lcop_{item}"] = cost / len(sites.ITEMS)
+        for price in sites.PRICES:
+            row[f"eav_mnok_per_year_at_{price}"] = price - cost
+        rows.append(row)
+    return rows
+
+
+def lcop_gap(sid):
+    return {"submerged": -1.0, "semi_closed": 2.0}.get(sid, 3.0)
+
+
+@pytest.fixture
+def summary():
+    rows = summary_rows("1_2021", 1, 3, 70) + summary_rows("1_2023", 1, 3, 72, "2023-03-01") + summary_rows("2_2021", 2, 6, 80)
+    return pd.DataFrame(rows)
+
+
+def test_gaps_are_alternative_minus_conventional(summary):
+    g = sites.gaps(summary)
+    assert g.loc["1_2021", "submerged"] == pytest.approx(-1.0)
+    assert g.loc["2_2021", "semi_closed"] == pytest.approx(2.0)
+
+
+def test_site_is_the_mean_over_its_cycles(summary):
+    cycles = sites.cycle_results(summary)
+    breakeven = pd.DataFrame(dict(key=["1_2021", "1_2023", "2_2021"], locality_id=[1, 1, 2], scenario_id="submerged",
+                                  gap_at_0=[1.0, 2.0, 1.5], breakeven_weeks_per_year=[4.0, np.nan, 6.0],
+                                  censored_from=[np.nan, np.nan, np.nan]))
+    positions = pd.DataFrame(dict(lat=[60.0, 65.0], lon=[5.0, 12.0]), index=pd.Index([1, 2], name="locality_id"))
+    predictions = pd.DataFrame(dict(predicted_treatment_weeks_per_year=[5.0, 3.0]), index=pd.Index([1, 2], name="locality_id"))
+    site = sites.site_results(cycles, breakeven, positions, predictions)
+    assert site.loc[1, "cycles"] == 2 and site.loc[2, "cycles"] == 1
+    assert site.loc[1, "lcop_conventional"] == pytest.approx(71.0)
+    assert site.loc[1, "treatment_weeks_per_year"] == pytest.approx(8.0)
+    assert np.isinf(site.loc[1, "breakeven_submerged"])  # median of 4 and no crossing (inf) is inf
+    assert site.loc[2, "breakeven_submerged"] == pytest.approx(6.0)
+    assert site.loc[1, "gap_at_zero_burden_submerged"] == pytest.approx(1.5)
+    assert site.cheapest.eq("submerged").all()  # submerged is 1 NOK/kg cheaper everywhere
+    assert site.loc[1, "cheapest_changes"] == False and pd.isna(site.loc[2, "cheapest_changes"])
+    assert site.loc[2, "lat"] == 65.0 and site.loc[2, "predicted_treatment_weeks_per_year"] == 3.0
+
+
+def site_frame():
+    """Six sites in two areas; burden decides the cheapest system by construction."""
+    burden = pd.Series([1.0, 3.0, 5.0, 7.0, 9.0, 11.0])
+    frame = pd.DataFrame(dict(production_area=[3, 3, 3, 6, 6, 6], treatment_weeks_per_year=burden,
+                              predicted_treatment_weeks_per_year=burden,
+                              gap_submerged=4.0 - burden, gap_semi_closed=7.0 - 1.2 * burden))
+    frame["cheapest"] = sites.cheapest(frame)
+    return frame
+
+
+def test_threshold_rule_and_cost():
+    site = site_frame()
+    choice = decisions.threshold_rule(site.treatment_weeks_per_year, 4.0, 6.0)
+    assert list(choice) == ["conventional", "conventional", "submerged", "semi_closed", "semi_closed", "semi_closed"]
+    cost = decisions.cost_of(choice, site)
+    assert cost.iloc[0] == 0 and cost.iloc[2] == pytest.approx(-1.0) and cost.iloc[5] == pytest.approx(7 - 13.2)
+
+
+def test_rules_are_scored_against_hindsight():
+    site = site_frame()
+    scores = decisions.evaluate(site, {"hindsight": site.cheapest, "conventional": pd.Series("conventional", index=site.index)})
+    assert scores.loc["hindsight", "right"] == 1.0
+    assert scores.loc["conventional", "saving"] == 0.0
+    assert scores.loc["hindsight", "saving"] > 0
+
+
+def test_tuned_rule_leaves_the_area_out():
+    site = site_frame()
+    choice = decisions.tuned_rule(site.treatment_weeks_per_year, site)
+    assert set(choice) <= {"conventional", "submerged", "semi_closed"}
+    assert len(choice) == len(site)

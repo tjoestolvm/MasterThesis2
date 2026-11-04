@@ -2,13 +2,14 @@
 # Input: simple/site_year.csv (made by simple/prepare_data.py). Run from the stage1 folder:
 #   Rscript simple/regression.R
 # Needs the packages fixest and ggplot2:  install.packages(c("fixest", "ggplot2"))
-# Writes the thesis tables and figures to simple/output/.
+# Writes the thesis tables, figures and data to ../results/regression/ (tables/, figures/, data/).
 
 library(fixest)
 library(ggplot2)
 
-out <- "simple/output"
-dir.create(out, showWarnings = FALSE)
+res <- "../results/regression"
+tables <- file.path(res, "tables"); figures <- file.path(res, "figures"); out <- file.path(res, "data")
+for (f in c(tables, figures, out)) dir.create(f, showWarnings = FALSE, recursive = TRUE)
 set.seed(1)
 setFixest_nthreads(1)  # single thread: estimates and simulated intervals identical on every run
 
@@ -78,7 +79,7 @@ tex <- c("\\begin{tabular}{lcc}", "\\toprule",
          sprintf("Deviance explained beyond year effects & %.1f\\%% & %.1f\\%% \\\\",
                  100 * dev_explained(treat), 100 * dev_explained(lice)),
          "Year effects & Yes & Yes \\\\", "\\bottomrule", "\\end{tabular}")
-writeLines(tex, file.path(out, "rate_ratios.tex"))
+writeLines(tex, file.path(tables, "rate_ratios.tex"))
 
 # Robustness table (appendix): rate ratios with significance stars, Main and R1-R3
 rr_cell <- function(m, v) {
@@ -93,7 +94,7 @@ rob_rows <- function(models) sapply(rob_vars, function(v)
 writeLines(c("\\begin{tabular}{lcccc}", "\\toprule", "Variable & Main & R1 & R2 & R3 \\\\", "\\midrule",
              "\\multicolumn{5}{l}{\\emph{Treatment weeks}} \\\\", rob_rows(list(treat, r1, r2, r3)),
              "\\multicolumn{5}{l}{\\emph{Adult female lice}} \\\\", rob_rows(list(lice, NULL, lice_r2, lice_r3)),
-             "\\bottomrule", "\\end{tabular}"), file.path(out, "robustness.tex"))
+             "\\bottomrule", "\\end{tabular}"), file.path(tables, "robustness.tex"))
 
 # Descriptives of the estimation sample (main text)
 desc_vars <- c(treat_rate = "Treatment weeks per fish week", lice_mean = "Adult female lice per fish",
@@ -159,7 +160,7 @@ rows <- unlist(lapply(levels(lh$outcome), function(o) {
 }))
 writeLines(c("\\begin{tabular}{llccc}", "\\toprule",
              "Characteristic & Low $\\rightarrow$ high & Low & High & Difference [95\\% CI] \\\\", "\\midrule",
-             rows, "\\bottomrule", "\\end{tabular}"), file.path(out, "low_high.tex"))
+             rows, "\\bottomrule", "\\end{tabular}"), file.path(tables, "low_high.tex"))
 
 # ---------------------------------------------------------------------------
 # 4. Figures
@@ -188,7 +189,7 @@ p <- ggplot(lh, aes(y = y)) +
   guides(shape = guide_legend(override.aes = list(fill = c("white", ACCENT)))) +
   scale_x_continuous(expand = expansion(mult = .28)) +
   facet_wrap(~outcome, scales = "free_x") + labs(x = NULL, y = NULL) + theme_thesis
-ggsave(file.path(out, "effects_low_high.pdf"), p, width = 7.4, height = 2.9, device = cairo_pdf)
+ggsave(file.path(figures, "effects_low_high.pdf"), p, width = 7.4, height = 2.9, device = cairo_pdf)
 
 # Figure (appendix): predicted burden across the range of each characteristic, others at the median
 curves <- do.call(rbind, lapply(fits, function(f) do.call(rbind, lapply(vars, function(v) {
@@ -214,7 +215,7 @@ p <- ggplot(curves, aes(x = x)) +
   labs(x = "°C  |  salinity  |  cm/s  |  farm-equivalents", y = NULL) + theme_thesis +
   theme(strip.placement = "outside", strip.text.y.left = element_text(angle = 90, hjust = .5), axis.title.x = element_blank(),
         panel.grid.major.y = element_line(colour = "#ecebe6", linewidth = .3))
-ggsave(file.path(out, "effect_curves.pdf"), p, width = 7.6, height = 4.2, device = cairo_pdf)
+ggsave(file.path(figures, "effect_curves.pdf"), p, width = 7.6, height = 4.2, device = cairo_pdf)
 
 # Figure (appendix): where sites treat more or less than their characteristics predict.
 # Per site: observed treatment weeks / predicted treatment weeks, summed over its years.
@@ -237,38 +238,19 @@ p <- ggplot(res, aes(lon, lat, colour = ratio)) +
   theme(legend.title = element_text(colour = MUTED, size = 8), legend.key.width = unit(1.2, "cm"),
         panel.grid.major.y = element_line(colour = "#ecebe6", linewidth = .3)) +
   guides(colour = guide_colourbar(title.position = "top"))
-ggsave(file.path(out, "residual_map.pdf"), p, width = 5.2, height = 6.4, device = cairo_pdf)
+ggsave(file.path(figures, "residual_map.pdf"), p, width = 5.2, height = 6.4, device = cairo_pdf)
 
 # ---------------------------------------------------------------------------
-# 5. Link to the cost model: where is the break-even burden exceeded?
+# 5. Predictions for the cost model (Chapter 6; the link is made in run_results.py)
 # ---------------------------------------------------------------------------
-# The cost model (run_breakeven.py, ../outputs/breakeven) gives, per simulated cycle (stockings from 2021
-# at conventional sites) and strategy, the break-even burden: treatment weeks per year at which the
-# strategy costs the same as a conventional cage. A treatment week there is a week with any reported
-# treatment, as here. For each cycle, the regression gives the expected burden at that site
-# (its characteristics in the years it is observed, average year effect).
-be <- read.csv("../outputs/breakeven/breakeven_summary.csv")
+# Expected treatment weeks per year at each site from its characteristics (its observed years, average
+# year effect), and the parameters that turn a burden into the temperature of a typical site with that
+# burden: temp(n) = typical_temp + log(n / typical_burden) / beta_temp, other characteristics at the median.
 pred_x <- function(row) predict_burden(coef(treat), row, 52)
 site_pred <- sapply(split(d[vars], d$site_nr), function(x) mean(apply(x, 1, pred_x)))
-be$predicted <- site_pred[as.character(be$locality_id)]
-full <- subset(d, weeks_with_fish >= 26 & year >= 2024)
-observed <- full$treat_weeks / full$weeks_with_fish * 52                # site-years with fish at least half the year
+write.csv(data.frame(site_nr = as.integer(names(site_pred)), predicted_treatment_weeks_per_year = site_pred),
+          file.path(out, "site_predictions.csv"), row.names = FALSE)
 typical <- sapply(d[vars], median)
-mu_typical <- pred_x(typical)
-temp_at <- function(n) typical[["temp"]] + log(n / mu_typical) / coef(treat)[["temp"]]
-
-# Censored cycles (conventional or the strategy stops reaching harvest before a break-even) are left
-# out; a cycle without break-even within 30 treatment weeks counts as Inf, as in the break-even figure.
-link <- do.call(rbind, lapply(split(be, be$scenario_id), function(g) {
-  g <- g[is.na(g$censored_from), ]
-  n <- ifelse(is.na(g$breakeven_weeks_per_year), Inf, g$breakeven_weeks_per_year)
-  m <- quantile(n, 0.5, type = 1, names = FALSE)
-  data.frame(scenario_id = g$scenario_id[1], cycles = nrow(g), breakeven_found = sum(is.finite(n)),
-             median_breakeven = m, temp_threshold_at_median = if (is.finite(m)) temp_at(m) else NA,
-             share_cycles_predicted_above = mean(g$predicted > n, na.rm = TRUE),
-             share_siteyears_above_median = mean(observed > m))
-}))
-cat("\nTypical site:", round(mu_typical, 1), "treatment weeks per year at", round(typical[["temp"]], 1), "C\n")
-print(link, digits = 3, row.names = FALSE)
-write.csv(link, file.path(out, "breakeven_link.csv"), row.names = FALSE)
-write.csv(be, file.path(out, "breakeven_cycles.csv"), row.names = FALSE)
+write.csv(data.frame(typical_temp = typical[["temp"]], typical_burden = pred_x(typical), beta_temp = coef(treat)[["temp"]]),
+          file.path(out, "prediction_parameters.csv"), row.names = FALSE)
+cat("\nTypical site:", round(pred_x(typical), 1), "treatment weeks per year at", round(typical[["temp"]], 1), "C\n")

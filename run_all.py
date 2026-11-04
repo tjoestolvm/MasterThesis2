@@ -6,10 +6,10 @@ config/scenarios/strategies.json and staged.json, the shared setup in ModelConfi
 site's own number of production-unit positions (the denominator of reported treatment coverage).
 
 Writes:
-  outputs/all_cycles/summary.csv       one row per cycle and strategy: biology, LCOP and its items
-  outputs/all_cycles/sensitivity.csv   LCOP per cycle, strategy and sensitivity case
-  outputs/all_cycles/excluded.csv      cycles that could not be run, and why
-  outputs/all_cycles/cycles/<key>/     per-cycle weekly results and economic input (not committed)
+  results/simulation/runs/summary.csv       one row per cycle and strategy: biology, LCOP and its items
+  results/simulation/runs/sensitivity.csv   LCOP per cycle, strategy and sensitivity case
+  results/simulation/runs/excluded.csv      cycles that could not be run, and why
+  results/simulation/runs/cycles/<key>/     per-cycle weekly results and economic input (not committed)
 
     python run_all.py [--workers N] [--limit N]
 """
@@ -42,7 +42,8 @@ SCENARIOS = ROOT / "config/scenarios"
 PARAMETER_FILES = [ROOT / "config/economics/shared.json", ROOT / "config/economics/technologies.json",
                    ROOT / "config/economics/production_areas.json"]
 SENSITIVITY = ROOT / "config/economics/sensitivity.json"
-OUT = ROOT / "outputs/all_cycles"
+RUNS = ROOT / "results/simulation/runs"
+EXAMPLE_CYCLE = "11611_2022-09-05"  # Naveide, the case site: the cycle shown week by week in the results
 MAX_EXTENSION_WEEKS = 52  # weeks past observed fallowing allowed for every strategy to reach harvest
 
 
@@ -54,17 +55,8 @@ def load_cycles():
 
 def complete_cycles():
     """Cycles where every strategy reached harvest in run_all (not in excluded.csv), as dicts."""
-    excluded = set(pd.read_csv(OUT / "excluded.csv").key)
+    excluded = set(pd.read_csv(RUNS / "excluded.csv").key)
     return [r._asdict() for r in load_cycles().itertuples(index=False) if r.key not in excluded]
-
-
-def example_cycle():
-    """The complete cycle with the median conventional cost: the example in the results figures."""
-    summary = pd.read_csv(OUT / "summary.csv")
-    complete = {c["key"] for c in complete_cycles()}
-    conv = summary[summary.scenario_id.eq("conventional") & summary.key.isin(complete)]
-    conv = conv.set_index("key").lcop_nok_per_kg_round.sort_values()
-    return conv.index[len(conv) // 2]
 
 
 def model_inputs(row):
@@ -128,7 +120,7 @@ def run_cycle(row):
                  mean_temperature_c=float(weekly.loc[weekly.scenario_id.eq("conventional"), "temperature_c"].mean()))
     out = pd.DataFrame(results).assign(**ident)
     sens = run_cases(rows, plants, params, load_cases(SENSITIVITY), po).assign(key=row.key)
-    detail = OUT / "cycles" / row.key
+    detail = RUNS / "cycles" / row.key
     detail.mkdir(parents=True, exist_ok=True)
     weekly.to_csv(detail / "weekly_results.csv", index=False)
     rows.to_csv(detail / "economic_input.csv", index=False)
@@ -136,7 +128,7 @@ def run_cycle(row):
 
 
 def main(workers, limit=None):
-    OUT.mkdir(parents=True, exist_ok=True)
+    RUNS.mkdir(parents=True, exist_ok=True)
     cycles = load_cycles()
     if limit:
         cycles = cycles.head(limit)
@@ -161,10 +153,10 @@ def main(workers, limit=None):
     summary = pd.concat(summaries, ignore_index=True)
     first = ["key", "locality_id", "locality_name", "production_area_code", "stocked", "scenario_id"]
     summary = summary[first + [c for c in summary.columns if c not in first]].sort_values(["production_area_code", "key", "scenario_id"])
-    summary.to_csv(OUT / "summary.csv", index=False)
+    summary.to_csv(RUNS / "summary.csv", index=False)
     (pd.concat(sensitivities, ignore_index=True).sort_values(["key", "case_id", "scenario_id"], kind="stable")
-     .to_csv(OUT / "sensitivity.csv", index=False))
-    pd.DataFrame(excluded, columns=["key", "reason"]).sort_values("key").to_csv(OUT / "excluded.csv", index=False)
+     .to_csv(RUNS / "sensitivity.csv", index=False))
+    pd.DataFrame(excluded, columns=["key", "reason"]).sort_values("key").to_csv(RUNS / "excluded.csv", index=False)
     print(f"Cycles run: {summary.key.nunique()} of {len(cycles)}; excluded or incomplete: {len(excluded)}")
 
 

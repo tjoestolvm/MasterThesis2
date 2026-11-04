@@ -1,6 +1,6 @@
 """The single biology → economics interface file: physical quantities only, no prices.
 
-One row per scenario and simulated week (written to outputs/all_cycles/cycles/<key>/
+One row per scenario and simulated week (written to results/simulation/runs/cycles/<key>/
 economic_input.csv). Economics reads only these quantities and never imports the biological engine.
 """
 import pandas as pd

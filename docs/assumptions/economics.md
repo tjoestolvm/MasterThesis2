@@ -4,7 +4,7 @@ Economics is a separate layer and never changes the biology. Equations: Section 
 
 ## Workflow
 
-`run_all.py` runs the biology for each cycle, writes the interface file (`src/scenarios/economic_input.py`: one row per strategy and week, physical quantities only) and prices it with `config/economics/shared.json`, `technologies.json` and `production_areas.json`. Results go to `outputs/all_cycles/summary.csv`; the sensitivity cases in `config/economics/sensitivity.json` go to `outputs/all_cycles/sensitivity.csv`.
+`run_all.py` runs the biology for each cycle, writes the interface file (`src/scenarios/economic_input.py`: one row per strategy and week, physical quantities only) and prices it with `config/economics/shared.json`, `technologies.json` and `production_areas.json`. Results go to `results/simulation/runs/summary.csv`; the sensitivity cases in `config/economics/sensitivity.json` go to `results/simulation/runs/sensitivity.csv`.
 
 ## Metrics
 

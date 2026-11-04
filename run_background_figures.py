@@ -7,8 +7,8 @@ and rainbow trout (lon-mat11-kostnad-pr-kg.xlsx, lon-mat02-helelandet.xlsx, upda
 29.10.2026); SSB table 08981 (CPI, annual average). Per kg produced fish, round weight.
 
 Writes:
-    outputs/figures/background/cost_development.pdf|png
-    outputs/figures/background/cost_development.csv   (the plotted numbers)
+    results/background/cost_development.pdf|png
+    results/background/cost_development.csv   (the plotted numbers)
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "data" / "fiskeridir_profitability"
-OUT = ROOT / "outputs" / "figures" / "background"
+OUT = ROOT / "results" / "background"
 BASE_YEAR = 2025
 
 # Cost items in the survey, grouped for the figure. Depreciation is grouped with other

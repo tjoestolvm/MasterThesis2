@@ -192,13 +192,14 @@ Keep calibration and validation conceptually separate.
 
 - src/aquaculture_model/: shared biological engine (cohort.py: growth, deaths, splitting, capacity, harvest; growth.py, treatments.py, mortality.py, cycles.py, io.py)
 - src/production_strategies/: technology configuration, depth exposure, treatment removal and staged transfer
-- src/scenarios/: cycle loop, comparison table, biology → economics file, figures
+- src/scenarios/: cycle loop, comparison table, biology → economics file
+- src/results/: site-level dataset (the unit of analysis), decision rules, thesis tables and figures
 - config/scenarios/strategies.json, staged.json: the seven strategies
 - build_site_inputs.py: builds data/sites/ (site_weeks.csv, cycles.csv with site_cages_source, treatment_averages.json) from BarentsWatch, NYTEK, the aquaculture register (MTB) and PreventLice
 - docs/Naveide_mathematical_model.docx: current mathematical specification
 - src/scenarios/economic_input.py: the only biology → economics interface file
 - src/economics/, config/economics/: economic evaluation (separate layer; every parameter needs unit, source and status)
-- run_all.py → outputs/all_cycles/; run_breakeven.py → outputs/breakeven/; run_removal_sensitivity.py and run_averages_check.py → outputs/sensitivity/
+- results/: all generated results (see results/README.md): regression/ (Chapter 5, stage1/simple/regression.R), simulation/ (Chapter 6: runs/ from run_all.py, run_breakeven.py, run_removal_sensitivity.py, run_averages_check.py; site_results.csv, tables/ and figures/ from run_results.py), background/ (Chapter 2)
 
 ## Mathematical specification (mandatory)
 

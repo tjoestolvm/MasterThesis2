@@ -222,4 +222,4 @@ __marimo__/
 
 # Large regenerable data (see fetch_preventlice.py, data/PreventLice/MANIFEST.csv) and per-cycle details
 data/PreventLice/site_*_raw.csv
-outputs/all_cycles/cycles/
+results/simulation/runs/cycles/

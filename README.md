@@ -27,22 +27,25 @@ python run_all.py --workers 6
 python run_breakeven.py --workers 6
 python run_removal_sensitivity.py --workers 6
 python run_averages_check.py --workers 6
-python run_cross_site_summary.py
+python run_results.py
 python -m pytest -q
 ```
+
+All generated results are under [results/](results/README.md): `regression/` (Chapter 5), `simulation/`
+(Chapter 6: `runs/` raw model output, `site_results.csv`, `tables/`, `figures/`) and `background/`.
 
 | Script | Reads | Writes |
 |---|---|---|
 | `build_site_inputs.py` | BarentsWatch lice and treatment files 2019-2025 (2019 only for the fallow before 2020 stockings), NYTEK certificates and the aquaculture register (MTB) (`stage1/data/raw/`), the Chapter 5 site population (`stage1/simple/site_year.csv`), PreventLice site files (fetched by `fetch_preventlice.py` into `data/PreventLice/`) | `data/sites/site_weeks.csv` (weekly rows per site), `data/sites/cycles.csv` (1,589 complete cycles stocked from 2020 at 737 conventional sites, with the source of each site's cage positions: NYTEK, MTB estimate or unknown), `data/sites/treatment_averages.json` (2024-25 averages used to fill pre-2024 records) |
-| `run_all.py [--workers N] [--limit N]` | `data/sites/`, `data/PreventLice/`, `config/scenarios/`, `config/economics/` | `outputs/all_cycles/summary.csv` (one row per cycle and strategy: biology, LCOP and cost items, EAV, unntaksvekst check), `sensitivity.csv` (LCOP per sensitivity case), `excluded.csv` (cycles that failed or where a strategy did not reach harvest), `cycles/<site>_<date>/` (weekly results and economic input; not committed) |
-| `run_breakeven.py [--workers N]` | as `run_all.py`, plus `outputs/all_cycles/excluded.csv` and `summary.csv` | `outputs/breakeven/breakeven_runs.csv` (LCOP per cycle, strategy and burden 0-30 treatment weeks per year), `breakeven_summary.csv` (break-even burden per cycle and strategy), `breakeven_example.png/pdf` |
-| `run_removal_sensitivity.py [--workers N]` | as `run_breakeven.py` | `outputs/sensitivity/removal_rule.csv` and `removal_rule_summary.csv` (submerged exponent 0.25, 0.5, 1) |
-| `run_averages_check.py [--workers N]` | as `run_breakeven.py` | `outputs/sensitivity/averages_check.csv` and `averages_check_summary.csv` (cycles stocked from 2024: detailed records against the same records in the pre-2024 format) |
-| `run_cross_site_summary.py` | `outputs/all_cycles/`, `outputs/breakeven/`, `outputs/sensitivity/` | LaTeX tables and figures in `outputs/all_cycles/tables/` |
+| `run_all.py [--workers N] [--limit N]` | `data/sites/`, `data/PreventLice/`, `config/scenarios/`, `config/economics/` | `results/simulation/runs/summary.csv` (one row per cycle and strategy: biology, LCOP and cost items, EAV, unntaksvekst check), `sensitivity.csv` (LCOP per sensitivity case), `excluded.csv` (cycles that failed or where a strategy did not reach harvest), `cycles/<site>_<date>/` (weekly results and economic input; not committed) |
+| `run_breakeven.py [--workers N]` | as `run_all.py`, plus `excluded.csv` and `summary.csv` | `results/simulation/runs/breakeven_runs.csv` (LCOP per cycle, strategy and burden 0-30 treatment weeks per year), `breakeven_summary.csv` (break-even burden per cycle and strategy) |
+| `run_removal_sensitivity.py [--workers N]` | as `run_breakeven.py` | `results/simulation/runs/removal_rule.csv` and `removal_rule_summary.csv` (submerged exponent 0.25, 0.5, 1) |
+| `run_averages_check.py [--workers N]` | as `run_breakeven.py` | `results/simulation/runs/averages_check.csv` and `averages_check_summary.csv` (cycles stocked from 2024: detailed records against the same records in the pre-2024 format) |
+| `run_results.py` | `results/simulation/runs/`, `results/regression/data/site_predictions.csv`, `stage1/simple/site_year.csv` | `results/simulation/cycle_results.csv`, `site_results.csv` (one row per site: the unit of analysis), the LaTeX tables in `tables/` and the figures in `figures/` (`src/results/`) |
 
 Run `build_site_inputs.py` first, then `run_all.py`; the break-even, removal-sensitivity and averages-check runs skip the cycles listed in `excluded.csv` and reuse `run_all.simulate` and `run_all.costs`. The model runs use a process pool. Each worker holds a site's PreventLice file and weekly results in memory, so `--workers` defaults to 6; lower it on a machine with little memory. `--limit N` in `run_all.py` runs the first N cycles for testing.
 
-Other scripts: `fetch_preventlice.py` (PreventLice site files and `data/PreventLice/MANIFEST.csv`), `fetch_mattilsynet_driftsplaner.py` (planned fallow, basis for the 10-week fallow), `run_background_figures.py` (Chapter 2 cost figure from the profitability survey, 2008-2025 in 2025 NOK).
+Other scripts: `fetch_preventlice.py` (PreventLice site files and `data/PreventLice/MANIFEST.csv`), `fetch_mattilsynet_driftsplaner.py` (planned fallow, basis for the 10-week fallow; `data/mattilsynet/`), `run_background_figures.py` (Chapter 2 cost figure from the profitability survey, 2008-2025 in 2025 NOK; `results/background/`).
 
 ## Documentation
 
@@ -53,7 +56,7 @@ Other scripts: `fetch_preventlice.py` (PreventLice site files and `data/PreventL
 
 ## Structure
 
-`src/aquaculture_model/` holds the shared biology: `cohort.py` is the single engine (growth, deaths, splitting, capacity, harvest), with `growth.py`, `treatments.py`, `mortality.py`, `cycles.py` and `io.py`; `src/production_strategies/` the depth exposure, treatment removal and staged transfer of each technology; `src/scenarios/` the cycle loop, comparison table, biology → economics file and figures; `src/economics/` the ledger, metrics, sensitivity cases and the unntaksvekst check. Raw inputs are preserved under `data/` and `stage1/data/raw/`.
+`src/aquaculture_model/` holds the shared biology: `cohort.py` is the single engine (growth, deaths, splitting, capacity, harvest), with `growth.py`, `treatments.py`, `mortality.py`, `cycles.py` and `io.py`; `src/production_strategies/` the depth exposure, treatment removal and staged transfer of each technology; `src/scenarios/` the cycle loop, comparison table and biology → economics file; `src/economics/` the ledger, metrics, sensitivity cases and the unntaksvekst check; `src/results/` the site-level dataset (`sites.py`), decision rules (`decisions.py`), tables and figures (`tables.py`, `figures.py`, `style.py`). Raw inputs are preserved under `data/` and `stage1/data/raw/`.
 
 ## Limitations
 

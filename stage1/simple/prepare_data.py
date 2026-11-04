@@ -12,7 +12,7 @@ Input files (downloaded earlier, in stage1/data/):
   processed/norkyst_covariates.csv         (committed), which is used when the parquet files are absent
   processed/nonconventional_sites.csv      sites that do not use open-net cages (evidence list)
 
-Output: simple/site_year.csv and simple/output/sample_flow.csv
+Output: simple/site_year.csv and ../results/regression/data/sample_flow.csv
 
 Run from the stage1 folder:  python simple/prepare_data.py
 """
@@ -160,6 +160,6 @@ for step, keep in [("Site-years in the population (2021-2025)", lambda x: x),
     s = keep(s)
     flow.append(dict(step=step, site_years=len(s), sites=s["site_nr"].nunique()))
     print(f"{step}: {len(s)} site-years, {s['site_nr'].nunique()} sites")
-Path("simple/output").mkdir(exist_ok=True)
-pd.DataFrame(flow).to_csv("simple/output/sample_flow.csv", index=False)
+Path("../results/regression/data").mkdir(parents=True, exist_ok=True)
+pd.DataFrame(flow).to_csv("../results/regression/data/sample_flow.csv", index=False)
 d.to_csv("simple/site_year.csv", index=False)

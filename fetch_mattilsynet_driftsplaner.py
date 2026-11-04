@@ -1,7 +1,7 @@
 """Download Mattilsynet's active driftsplaner and write a readable Excel workbook.
 
-Raw API responses are saved unchanged under data/mattilsynet/; the workbook in
-outputs/mattilsynet/ is derived from that file. Source: Mattilsynet open API
+Raw API responses are saved unchanged under data/mattilsynet/; the workbook next to
+them is derived from that file. Source: Mattilsynet open API
 (https://akvakultur-offentlig-api.fisk.mattilsynet.io/docs/), NLOD licence.
 """
 from datetime import date
@@ -150,9 +150,7 @@ def main():
     raw_dir.mkdir(parents=True, exist_ok=True)
     raw_name = f"driftsplaner_aktive_{retrieved}.json"
     (raw_dir / raw_name).write_text(json.dumps(plans, ensure_ascii=False, indent=1), encoding="utf-8")
-    out_dir = ROOT / "outputs/mattilsynet"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"driftsplaner_{retrieved}.xlsx"
+    path = raw_dir / f"driftsplaner_{retrieved}.xlsx"
     frames = tables(plans)
     write_workbook(frames, path, retrieved, raw_name)
     print(f"{len(plans)} plans; {sum(f['in_operation'].eq('Yes').sum() for f in [frames['plans']])} in operation")
