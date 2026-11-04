@@ -257,13 +257,16 @@ typical <- sapply(d[vars], median)
 mu_typical <- pred_x(typical)
 temp_at <- function(n) typical[["temp"]] + log(n / mu_typical) / coef(treat)[["temp"]]
 
+# Censored cycles (conventional or the strategy stops reaching harvest before a break-even) are left
+# out; a cycle without break-even within 30 treatment weeks counts as Inf, as in the break-even figure.
 link <- do.call(rbind, lapply(split(be, be$scenario_id), function(g) {
-  n <- g$breakeven_weeks_per_year
-  data.frame(scenario_id = g$scenario_id[1], cycles = nrow(g), breakeven_found = sum(!is.na(n)),
-             median_breakeven = median(n, na.rm = TRUE),
-             temp_threshold_at_median = if (any(!is.na(n))) temp_at(median(n, na.rm = TRUE)) else NA,
-             share_cycles_predicted_above = mean(!is.na(n) & g$predicted > n),
-             share_siteyears_above_median = if (any(!is.na(n))) mean(observed > median(n, na.rm = TRUE)) else 0)
+  g <- g[is.na(g$censored_from), ]
+  n <- ifelse(is.na(g$breakeven_weeks_per_year), Inf, g$breakeven_weeks_per_year)
+  m <- quantile(n, 0.5, type = 1, names = FALSE)
+  data.frame(scenario_id = g$scenario_id[1], cycles = nrow(g), breakeven_found = sum(is.finite(n)),
+             median_breakeven = m, temp_threshold_at_median = if (is.finite(m)) temp_at(m) else NA,
+             share_cycles_predicted_above = mean(g$predicted > n),
+             share_siteyears_above_median = mean(observed > m))
 }))
 cat("\nTypical site:", round(mu_typical, 1), "treatment weeks per year at", round(typical[["temp"]], 1), "C\n")
 print(link, digits = 3, row.names = FALSE)
