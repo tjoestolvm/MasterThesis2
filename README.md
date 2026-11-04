@@ -33,7 +33,7 @@ python -m pytest -q
 
 | Script | Reads | Writes |
 |---|---|---|
-| `build_site_inputs.py` | BarentsWatch lice and treatment files 2021-2025, NYTEK certificates (`stage1/data/raw/`), the Chapter 5 site population (`stage1/simple/site_year.csv`), PreventLice site files (fetched by `fetch_preventlice.py` into `data/PreventLice/`) | `data/sites/site_weeks.csv` (weekly rows per site), `data/sites/cycles.csv` (669 complete cycles stocked from 2021 at 376 sites), `data/sites/treatment_averages.json` (2024-25 averages used to fill pre-2024 records) |
+| `build_site_inputs.py` | BarentsWatch lice and treatment files 2019-2025 (2019 only for the fallow before 2020 stockings), NYTEK certificates and the aquaculture register (MTB) (`stage1/data/raw/`), the Chapter 5 site population (`stage1/simple/site_year.csv`), PreventLice site files (fetched by `fetch_preventlice.py` into `data/PreventLice/`) | `data/sites/site_weeks.csv` (weekly rows per site), `data/sites/cycles.csv` (1,589 complete cycles stocked from 2020 at 737 conventional sites, with the source of each site's cage positions: NYTEK, MTB estimate or unknown), `data/sites/treatment_averages.json` (2024-25 averages used to fill pre-2024 records) |
 | `run_all.py [--workers N] [--limit N]` | `data/sites/`, `data/PreventLice/`, `config/scenarios/`, `config/economics/` | `outputs/all_cycles/summary.csv` (one row per cycle and strategy: biology, LCOP and cost items, EAV, unntaksvekst check), `sensitivity.csv` (LCOP per sensitivity case), `excluded.csv` (cycles that failed or where a strategy did not reach harvest), `cycles/<site>_<date>/` (weekly results and economic input; not committed) |
 | `run_breakeven.py [--workers N]` | as `run_all.py`, plus `outputs/all_cycles/excluded.csv` and `summary.csv` | `outputs/breakeven/breakeven_runs.csv` (LCOP per cycle, strategy and burden 0-30 treatment weeks per year), `breakeven_summary.csv` (break-even burden per cycle and strategy), `breakeven_example.png/pdf` |
 | `run_removal_sensitivity.py [--workers N]` | as `run_breakeven.py` | `outputs/sensitivity/removal_rule.csv` and `removal_rule_summary.csv` (submerged exponent 0.25, 0.5, 1) |
@@ -42,7 +42,7 @@ python -m pytest -q
 
 Run `build_site_inputs.py` first, then `run_all.py`; the break-even, removal-sensitivity and averages-check runs skip the cycles listed in `excluded.csv` and reuse `run_all.simulate` and `run_all.costs`. The model runs use a process pool. Each worker holds a site's PreventLice file and weekly results in memory, so `--workers` defaults to 6; lower it on a machine with little memory. `--limit N` in `run_all.py` runs the first N cycles for testing.
 
-Other scripts: `fetch_preventlice.py` (PreventLice site files and `data/PreventLice/MANIFEST.csv`), `fetch_mattilsynet_driftsplaner.py` (planned fallow, basis for the 10-week fallow), `run_background_figures.py` (Chapter 2 cost figure from the profitability survey).
+Other scripts: `fetch_preventlice.py` (PreventLice site files and `data/PreventLice/MANIFEST.csv`), `fetch_mattilsynet_driftsplaner.py` (planned fallow, basis for the 10-week fallow), `run_background_figures.py` (Chapter 2 cost figure from the profitability survey, 2008-2025 in 2025 NOK).
 
 ## Documentation
 

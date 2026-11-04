@@ -265,7 +265,7 @@ link <- do.call(rbind, lapply(split(be, be$scenario_id), function(g) {
   m <- quantile(n, 0.5, type = 1, names = FALSE)
   data.frame(scenario_id = g$scenario_id[1], cycles = nrow(g), breakeven_found = sum(is.finite(n)),
              median_breakeven = m, temp_threshold_at_median = if (is.finite(m)) temp_at(m) else NA,
-             share_cycles_predicted_above = mean(g$predicted > n),
+             share_cycles_predicted_above = mean(g$predicted > n, na.rm = TRUE),
              share_siteyears_above_median = mean(observed > m))
 }))
 cat("\nTypical site:", round(mu_typical, 1), "treatment weeks per year at", round(typical[["temp"]], 1), "C\n")

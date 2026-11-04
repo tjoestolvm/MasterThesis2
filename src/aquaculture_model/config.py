@@ -10,9 +10,10 @@ class ModelConfig:
     locality_id: int = 11611
     cages: int = 4
     stocked_cages: int = 2
-    # Positions at the site (NYTEK), the denominator for reported 'k cages' treatment coverage;
-    # independent of the number of positions the cohort uses. Each run sets the site's own count.
-    site_cages: int = 8
+    # Positions at the site (NYTEK, else estimated from MTB), the denominator for reported 'k cages'
+    # treatment coverage; independent of the number of positions the cohort uses. Each run sets the
+    # site's own count; None (unknown) counts such records as 'parts of the site'.
+    site_cages: int | None = 8
     cage_volume_m3: float = 60_806.0
     max_fish_per_cage: int = 200_000
     max_density_kg_m3: float = 25.0

@@ -47,7 +47,7 @@ def _coverage(note, cfg):
     if "hele lokaliteten" in low:
         return 1.0
     match = re.search(r"antall\s+merder\s*:\s*(\d+)", low)
-    if match:
+    if match and cfg.site_cages:
         return min(1.0, int(match.group(1)) / cfg.site_cages)
     if "deler av lokaliteten" in low:
         return cfg.partial_site_coverage

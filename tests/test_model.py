@@ -196,3 +196,12 @@ def test_national_average_treatment():
     assert event["method"] == event["category"] == "national_average"
     assert event["coverage"] == cfg.national_average_coverage
     assert event["fasting_days"] == cfg.fasting_days_national_average
+
+
+def test_cage_count_without_site_positions_counts_as_part_of_site():
+    row = pd.Series({"intervention_count": 1, "intervention_methods": "termisk behandling",
+                     "intervention_notes": "Omfang: deler av lokaliteten; Antall merder: 3"})
+    known, = treatment_events(row, ModelConfig(site_cages=12))
+    unknown, = treatment_events(row, ModelConfig(site_cages=None))
+    assert known["coverage"] == pytest.approx(3 / 12)
+    assert unknown["coverage"] == ModelConfig().partial_site_coverage

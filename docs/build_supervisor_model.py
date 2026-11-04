@@ -146,7 +146,20 @@ MAX_MISSING_DAYS = const('src/production_strategies/base.py', 'MAX_MISSING_DAYS'
 CROWDING = sorted(const('src/aquaculture_model/cohort.py', 'CROWDING'))
 BURDENS = const('run_breakeven.py', 'BURDENS')
 BETAS = const('run_removal_sensitivity.py', 'BETAS')
-FIRST_STOCKING = '1 January 2021'
+# FIRST_STOCKING is pd.Timestamp('YYYY-MM-DD') in build_site_inputs.py: read its literal argument.
+_first = next(n.value.args[0].value for n in ast.parse((ROOT / 'build_site_inputs.py').read_text(encoding='utf-8-sig')).body
+              if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'FIRST_STOCKING')
+FIRST_STOCKING = date.fromisoformat(_first).strftime('%d %B %Y').lstrip('0')
+LICE_YEARS = const('build_site_inputs.py', 'YEARS')
+site_source = {}
+for r in cycles:
+    site_source[r['locality_id']] = r.get('site_cages_source', 'nytek')
+source_count = {k: sum(v == k for v in site_source.values()) for k in ('nytek', 'mtb_estimate', 'unknown')}
+by_year = {}
+for r in cycles:
+    by_year[r['stocked'][:4]] = by_year.get(r['stocked'][:4], 0) + 1
+# Positions per tonne MTB at NYTEK sites: printed by build_site_inputs.py (not stored in a file).
+POSITIONS_PER_1000T, POSITIONS_IQR, ESTIMATE_ERROR = '2.56', '1.9–3.2', 'about 25%'
 MIN_CYCLE_WEEKS = const('build_site_inputs.py', 'MIN_CYCLE_WEEKS')
 MIN_DEPTH = const('build_site_inputs.py', 'MIN_DEPTH_M')
 # Monthly mortality behind the open-net reference loss (Oliveira et al. 2021), recovered from mu.
@@ -176,18 +189,19 @@ table(['Symbol', 'Meaning / unit'], [
     ('h_t', 'Fasting days for an operation: split, transfer or harvest'),
     ('b ; p_t', 'Background and treatment mortality probability per week'),
     ('H_t ; Q_t ; F_t', 'Harvested fish, harvested live biomass (kg), feed (kg)'),
-    ('C_0 ; C ; C_site', 'Units stocked; units in use after the split; the site’s NYTEK positions'),
+    ('C_0 ; C ; C_site', 'Units stocked; units in use after the split; the site’s cage positions (NYTEK, else estimated from MTB)'),
     ('V ; ρ_max ; N_max ; M', 'Unit volume (m³), density limit (kg/m³), fish per unit limit, site biomass limit (kg)'),
     ('R ; s ; β ; f', 'Relative lice exposure; kept share of treatment weeks; exponent; freshwater share of an average treatment'),
 ], [2600, 7000])
 
 # ---------------------------------------------------------------- 1 data
 page('1. Data and cycle selection')
-p('build_site_inputs.py builds the inputs from national sources without manual export: BarentsWatch weekly lice reports and treatment records 2021–2025 [1], NYTEK installation certificates (production-unit positions per site) [1], the population of conventional salmon grow-out sites used in Chapter 5 (stage1/simple/site_year.csv) and PreventLice site files with modelled temperature and copepodid density by depth and day [4, 5]. It writes data/sites/site_weeks.csv (one row per site and week), data/sites/cycles.csv (one row per selected cycle) and data/sites/treatment_averages.json (Section 4.3).')
+p(f'build_site_inputs.py builds the inputs from national sources without manual export: BarentsWatch weekly lice reports and treatment records {LICE_YEARS[0]}–{LICE_YEARS[-1]} [1] ({LICE_YEARS[0]} only for the fallow week before the first stockings), NYTEK installation certificates (production-unit positions per site) [1], site capacity (MTB) in the aquaculture register [24], the population of conventional salmon grow-out sites used in Chapter 5 (stage1/simple/site_year.csv) and PreventLice site files with modelled temperature and copepodid density by depth and day [4, 5]. It writes data/sites/site_weeks.csv (one row per site and week), data/sites/cycles.csv (one row per selected cycle) and data/sites/treatment_averages.json (Section 4.3).')
 p('A cycle is a run of consecutive weeks reported with fish, with a week reported without fish (“trolig uten fisk”) immediately before and after it. An unknown state or a calendar gap ends a run. The first week with fish is the stocking proxy; observed stocking dates, numbers and weights are not available.')
-p(f'A cycle is selected when (i) the site is a conventional grow-out site in the Chapter 5 population, (ii) its latest NYTEK certificate gives the number of production-unit positions, (iii) its PreventLice profile reaches at least {MIN_DEPTH} m (the semi-closed intake), (iv) the cycle is complete and stocked from {FIRST_STOCKING}, and (v) it has at least {MIN_CYCLE_WEEKS} active weeks (shorter runs are not grow-out cycles). The current inputs hold {n_cycles} cycles at {n_sites} sites, stocked {stocked[0]} to {stocked[-1]}; by production area: ' + ', '.join(f'PO{k} {v}' for k, v in sorted(by_po.items())) + '.')
+p(f'A cycle is selected when (i) the site is a conventional grow-out site in the Chapter 5 population, (ii) its PreventLice profile reaches at least {MIN_DEPTH} m (the semi-closed intake), (iii) the cycle is complete and stocked from {FIRST_STOCKING}, when PreventLice starts, and (iv) it has at least {MIN_CYCLE_WEEKS} active weeks (shorter runs are not grow-out cycles). Chapter 5’s regression covers 2021–2025; the cost model includes 2020 as well. In the run of 4 November 2026 build_site_inputs.py reported 961 conventional sites, 1,816 complete cycles from 2020 with at least 30 active weeks, 1,805 with a PreventLice file and 1,589 with a profile to 35 m. The current inputs (data/sites/cycles.csv) hold {n_cycles:,} cycles at {n_sites} sites, stocked {stocked[0]} to {stocked[-1]}; by stocking year: ' + ', '.join(f'{k} {v}' for k, v in sorted(by_year.items())) + '; by production area: ' + ', '.join(f'PO{k} {v}' for k, v in sorted(by_po.items())) + '. How many of them are compared follows from the run outputs (outputs/all_cycles/excluded.csv, below).')
+p(f'Cage positions. The number of cage positions at the site, C_site, is the denominator of a treatment reported as k cages (Section 4.1). It comes from the site’s latest NYTEK certificate ({source_count["nytek"]} sites). A site without a certificate ({source_count["mtb_estimate"]} sites) gets an estimate: its MTB in the aquaculture register times the median number of positions per tonne of MTB at NYTEK sites ({POSITIONS_PER_1000T} per 1,000 t; interquartile range {POSITIONS_IQR}), rounded, and at least the largest k the site has reported. At NYTEK sites the median error of this estimate is {ESTIMATE_ERROR}. This is an assumption. {source_count["unknown"]} sites have neither; their k-cage records count as part of the site without a count. The source is recorded per cycle (site_cages_source: nytek, mtb_estimate, unknown). The positions are used for nothing else.')
 p('A cycle is compared only when every strategy can be prepared: each depth band needs a complete temperature series (Section 2) and the submerged rule needs usable copepodid profiles (Section 8.1). run_all.py lists cycles that fail, and cycles where any strategy does not reach harvest, in outputs/all_cycles/excluded.csv; the break-even sweep and the removal-exponent sensitivity use only the cycles not listed there.')
-p('Treatment records. Each BarentsWatch treatment record is one event in its ISO week; exact duplicate records are dropped. From 2024 the records give the method (thermal, mechanical, freshwater, bath, in-feed or “annen behandling”) and, for treatments of part of the site, the number of cages. Before 2024 non-medicinal treatments are reported only as “ikke-medikamentell” and partial treatments without a cage count; medicinal treatments keep their reported type (bath or in-feed) and active substance. Each site keeps its own history; the gaps before 2024 are filled with averages of the 2024–25 records (Sections 4.1 and 4.3), not with other sites’ records.')
+p('Treatment records. Each BarentsWatch treatment record is one event in its ISO week; exact duplicate records are dropped. From 2024 the records give the method (thermal, mechanical, freshwater, bath, in-feed or “annen behandling”) and, for treatments of part of the site, the number of cages. Before 2024 (2020–2023 in the selected cycles) non-medicinal treatments are reported only as “ikke-medikamentell” and partial treatments without a cage count; medicinal treatments keep their reported type (bath or in-feed) and active substance. Each site keeps its own history; the gaps before 2024 are filled with averages of the 2024–25 records (Sections 4.1 and 4.3), not with other sites’ records.')
 
 # ---------------------------------------------------------------- 2 temperature
 page('2. Temperature by depth band')
@@ -216,13 +230,13 @@ eq(sub('F','t'),' = ',frac(seq('FCR · ',sub('N','t'),par(sup(sub('W','t'),'+'),
 # ---------------------------------------------------------------- 4 treatments
 page('4. Treatments')
 p('4.1 Events and coverage', 'Heading2')
-p('Each record e in week t gives a method m_e and a coverage q_e, the share of the cohort treated. Coverage is the share of the site’s production-unit positions treated, C_site from NYTEK, independent of how many units the modelled cohort occupies, and it is applied uniformly to the cohort’s occupied units. This assumes that the modelled cohort is representative of the site.')
+p('Each record e in week t gives a method m_e and a coverage q_e, the share of the cohort treated. Coverage is the share of the site’s cage positions treated, C_site from NYTEK or estimated from MTB (Section 1), independent of how many units the modelled cohort occupies, and it is applied uniformly to the cohort’s occupied units. This assumes that the modelled cohort is representative of the site.')
 table(['Reported scope', 'Coverage q_e'], [
     ('Whole site (“hele lokaliteten”)', '1'),
-    ('Part of the site with k cages (“deler av lokaliteten; antall merder k”)', 'min(1, k / C_site)'),
+    ('Part of the site with k cages (“deler av lokaliteten; antall merder k”)', 'min(1, k / C_site); as without a count if C_site is unknown'),
     ('Part of the site without a cage count (all partial records before 2024)', f'{c.partial_site_coverage:.3f}: mean of k / C_site over the 2024–25 partial records with a count'),
     ('Synthetic average treatment (break-even sweep only, Section 10.2)', f'{c.national_average_coverage:.3f}: mean coverage of the 2024–25 records'),
-    ('Scope missing', '0 (no exposure is invented; no 2021-25 record lacks a scope)'),
+    ('Scope missing', '0 (no exposure is invented; no 2019–25 record lacks a scope)'),
 ], [5400, 4200])
 p('4.2 Method effects', 'Heading2')
 p(f'Fasting days, TGC change and excess mortality per method are those of Walde et al. (2023, Table 2) [2]; the cost per kg treated is the same table’s, indexed to 2025 NOK (Section 9). Excess mortality is a daily rate λ applied over {c.treatment_mortality_days:g} days once, at the end of the treatment week. The listed rates are used as fixed coefficients, not as estimated site means.')
@@ -395,7 +409,7 @@ p('run_averages_check.py tests the fill-in of Section 4.3 (decision D1). For eve
 page('11. Main assumptions and limitations')
 for text in [
     'Treatment history is exogenous. The model has no lice population, no treatment trigger and no efficacy or resistance; alternative technologies change the history only by removing reported treatment records by fixed rules (Section 8).',
-    f'Before 2024 the method of non-medicinal treatments and the cage count of partial treatments are filled with 2024–25 averages (coverage {c.partial_site_coverage:.3f}); the same coverage is used for partial records without a count after 2024. Coverage is a share of the site’s positions and is applied to the modelled cohort as if it were representative of the site.',
+    f'Before 2024 the method of non-medicinal treatments and the cage count of partial treatments are filled with 2024–25 averages (coverage {c.partial_site_coverage:.3f}); the same coverage is used for partial records without a count after 2024. Coverage is a share of the site’s positions and is applied to the modelled cohort as if it were representative of the site. At sites without a NYTEK certificate the positions are estimated from MTB (median error about 25% at NYTEK sites), and MTB is today’s register value applied to past cycles.',
     'Same-week records are combined by the maximum rule, which may understate repeated handling.',
     'Splitting and transfer add no mortality; only fasting and the well-boat cost. This favours the strategies that move fish.',
     'Freshwater records are never removed in the submerged cage but always removed in the semi-closed unit. The submerged exposure rests on the lice model to 19 m and on the exponent β.',
@@ -431,7 +445,7 @@ table(['Part', 'Repository source'], [
 ], [3400, 6200])
 p('References', 'Heading2')
 for ref in [
-    '[1] BarentsWatch fish-health API: weekly lice reports and treatment records 2021–2025; NYTEK installation certificates (production-unit positions). Raw copies in stage1/data/raw.',
+    '[1] BarentsWatch fish-health API: weekly lice reports and treatment records 2019–2025; NYTEK installation certificates (production-unit positions). Raw copies in stage1/data/raw.',
     '[2] Walde, C.S., Bang Jensen, B., Stormoen, M., Asche, F., Misund, B. & Pettersen, J.M. (2023). Prev. Vet. Med. 221:106062, Table 2. doi:10.1016/j.prevetmed.2023.106062.',
     '[3] Oliveira, V.H.S. et al. (2021). Factors associated with baseline mortality in Norwegian Atlantic salmon farming. Scientific Reports 11:14702, Table 1.',
     '[4] Albretsen, J., Sandvik, A.D., Barrett, L.T. & Oldham, T. (2023). PreventLice environmental and lice-larvae dataset. Zenodo. doi:10.5281/zenodo.7587506.',
@@ -454,6 +468,7 @@ for ref in [
     '[21] Coates, A., Johnsen, I.A., Dempster, T. & Phillips, B.L. (2021). Evolutionary Applications 14:2025–2038. doi:10.1111/eva.13255.',
     '[22] Nilsen, A. et al. (2017). Aquaculture 466:41–50. doi:10.1016/j.aquaculture.2016.09.009.',
     '[23] Economic sources (Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025, publ. 29.10.2026, and earlier years; key figures; Bjørndal & Tusvik 2018, SNF 07/18; Iversen et al. 2017, Nofima 24/2017; NS 9417:2023; SSB CPI 03014 and 09364): full strings per value in config/economics/*.json.',
+    '[24] Fiskeridirektoratet, Akvakulturregisteret: site capacity (MTB) per site, stage1/data/raw/akvakulturregisteret.geojson.',
 ]: p(ref, 'Reference')
 
 # ---------------------------------------------------------------- write the package

@@ -1,10 +1,10 @@
 """
 Background figures for Chapter 2 (Norwegian salmon farming), built from public data.
 
-Figure: production cost per kg of salmon by component, and the salmon price, 2008-2024,
-in 2024 NOK (CPI-adjusted). Source: Fiskeridirektoratet, profitability survey for salmon
+Figure: production cost per kg of salmon by component, and the salmon price, 2008-2025,
+in 2025 NOK (CPI-adjusted). Source: Fiskeridirektoratet, profitability survey for salmon
 and rainbow trout (lon-mat11-kostnad-pr-kg.xlsx, lon-mat02-helelandet.xlsx, updated
-13.11.2025); SSB table 08981 (CPI, annual average). Per kg produced fish, round weight.
+29.10.2026); SSB table 08981 (CPI, annual average). Per kg produced fish, round weight.
 
 Writes:
     outputs/figures/background/cost_development.pdf|png
@@ -20,7 +20,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "data" / "fiskeridir_profitability"
 OUT = ROOT / "outputs" / "figures" / "background"
-BASE_YEAR = 2024
+BASE_YEAR = 2025
 
 # Cost items in the survey, grouped for the figure. Depreciation is grouped with other
 # operating costs because leased equipment moved between the two items from 2023.

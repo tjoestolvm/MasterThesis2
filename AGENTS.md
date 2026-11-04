@@ -13,9 +13,11 @@ available site data to compare the biological and economic performance of:
 - semi-closed systems
 - closed systems
 
-The model runs every complete production cycle stocked from 2021 at conventional
-sites with NYTEK positions and a PreventLice profile to 35 m (669 cycles at 376
-sites; selected by build_site_inputs.py into data/sites/cycles.csv). Naveide
+The model runs every complete production cycle stocked from 2020 (when PreventLice
+starts) at conventional sites in the Chapter 5 population with a PreventLice profile
+to 35 m and at least 30 active weeks (1,589 cycles at 737 sites; selected by
+build_site_inputs.py into data/sites/cycles.csv). Chapter 5's regression covers
+2021-2025; the cost model includes 2020. Naveide
 (11611) was the first case site; its registered MAB is still the site biomass
 limit for every site.
 
@@ -108,16 +110,23 @@ Historical treatments are exogenous inputs during historical replay.
 
 Treatment effects should account for treatment coverage.
 
-If k cages are treated at a site with C production-unit positions (NYTEK):
+If k cages are treated at a site with C cage positions:
 
 coverage = k / C
+
+C is the site's NYTEK positions. Without a NYTEK certificate, C is estimated
+from the site's MTB in the aquaculture register x the median positions per
+tonne MTB at NYTEK sites (2.56 per 1,000 t), rounded and at least the largest k
+the site has reported: an explicit assumption (median error about 25% at NYTEK
+sites; MTB is today's register value). Where C is unknown (3 sites), 'k cages'
+records count as "parts of site".
 
 If the source says "whole site":
 
 coverage = 1
 
 If the source says "parts of site" without a cage count (all such records
-before 2024):
+before 2024, i.e. 2020-2023 in the selected cycles):
 
 coverage = partial_site_coverage (0.304, the 2024-25 mean); it must remain an
 explicit, configurable parameter.
@@ -185,7 +194,7 @@ Keep calibration and validation conceptually separate.
 - src/production_strategies/: technology configuration, depth exposure, treatment removal and staged transfer
 - src/scenarios/: cycle loop, comparison table, biology → economics file, figures
 - config/scenarios/strategies.json, staged.json: the seven strategies
-- build_site_inputs.py: builds data/sites/ (site_weeks.csv, cycles.csv, treatment_averages.json) from BarentsWatch, NYTEK and PreventLice
+- build_site_inputs.py: builds data/sites/ (site_weeks.csv, cycles.csv with site_cages_source, treatment_averages.json) from BarentsWatch, NYTEK, the aquaculture register (MTB) and PreventLice
 - docs/Naveide_mathematical_model.docx: current mathematical specification
 - src/scenarios/economic_input.py: the only biology → economics interface file
 - src/economics/, config/economics/: economic evaluation (separate layer; every parameter needs unit, source and status)

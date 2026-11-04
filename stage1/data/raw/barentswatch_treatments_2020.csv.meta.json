@@ -1,0 +1,29 @@
+{
+  "artefact": "barentswatch_treatments_2020.csv",
+  "source_name": "BarentsWatch fishhealth Treatments",
+  "endpoint_url": "https://www.barentswatch.no/bwapi/v1/geodata/download/fishhealth",
+  "request_params": {
+    "reporttype": "Treatments",
+    "filetype": "Csv",
+    "fromyear": 2020,
+    "fromweek": 1,
+    "toyear": 2020,
+    "toweek": 53
+  },
+  "fetched_at_utc": "2026-11-04T10:01:40+00:00",
+  "git_commit": "64792da02d0ef2095f7980d07b6e3c95ad0e0e18",
+  "sha256": "d06ae7bcb2f86b21d103021ab3527c7966510ed4fbd31dd73c502914ec093182",
+  "bytes": 580923,
+  "n_records": 3994,
+  "columns": null,
+  "auth_required": true,
+  "script": "src/fetch/barentswatch.py",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "2.3.3",
+    "requests": "2.33.1",
+    "pyarrow": "25.0.1",
+    "geopandas": "1.2.0"
+  },
+  "note": "Response bytes verbatim. Do not re-serialise via pandas."
+}

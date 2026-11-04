@@ -5,6 +5,7 @@ Sources (all national, no manual export):
   stage1/data/raw/barentswatch_treatments_{year}.csv  BarentsWatch fishhealth API, treatment records
   stage1/simple/site_year.csv                         Chapter 5 population: conventional salmon grow-out sites
   stage1/data/raw/nytek_certificates.json             NYTEK: production-unit positions per site
+  stage1/data/raw/akvakulturregisteret.geojson        site capacity (MTB), to estimate positions without NYTEK
   PreventLice site files (see fetch_preventlice.py)   modelled temperature and copepodid density by depth
 
 Writes:
@@ -12,13 +13,16 @@ Writes:
   data/sites/cycles.csv                 one row per selected production cycle
   data/sites/treatment_averages.json    averages from the 2024-25 treatment records (see treatment_averages)
 
-A cycle is selected when the site is conventional, has a NYTEK certificate with its number of
-production-unit positions, has a PreventLice profile down to 35 m (the semi-closed intake), and the
-cycle is complete in the lice reports (a fallow week before stocking and after the last fish) with
-stocking from 2021 and at least 30 active weeks. From 2024 the reports give the treatment method and
-the number of cages treated; before 2024 non-medicinal treatments were reported only as
-'ikke-medikamentell' and partial treatments without a cage count. The model fills these gaps with
-the averages of the 2024-25 records.
+A cycle is selected when the site is conventional (Chapter 5 population), has a PreventLice profile
+down to 35 m (the semi-closed intake), and the cycle is complete in the lice reports (a fallow week
+before stocking and after the last fish) with stocking from 2020 (PreventLice starts on 1 January 2020)
+and at least 30 active weeks. From 2024 the reports give the treatment method and the number of cages
+treated; before 2024 non-medicinal treatments were reported only as 'ikke-medikamentell' and partial
+treatments without a cage count. The model fills these gaps with the averages of the 2024-25 records.
+
+The number of cage positions at a site (the denominator of 'k cages treated') comes from the NYTEK
+certificate; where a site has none, it is estimated from the site's MTB with the median positions per
+tonne of MTB at NYTEK sites, and is at least the largest k the site has reported (see site_positions).
 """
 from pathlib import Path
 import json
@@ -35,9 +39,9 @@ from fetch_preventlice import ensure
 RAW = ROOT / "stage1/data/raw"
 PREVENTLICE = ROOT / "data/PreventLice"
 OUT = ROOT / "data/sites"
-YEARS = (2021, 2022, 2023, 2024, 2025)
+YEARS = (2019, 2020, 2021, 2022, 2023, 2024, 2025)  # 2019 only shows the fallow before 2020 stockings
 DETAILED_YEARS = (2024, 2025)       # method and number of cages reported
-FIRST_STOCKING = pd.Timestamp("2021-01-01")
+FIRST_STOCKING = pd.Timestamp("2020-01-01")         # PreventLice starts on 1 January 2020
 MIN_DEPTH_M = 35
 MIN_CYCLE_WEEKS = 30                # shorter active runs are not grow-out cycles (e.g. transfers)
 KNOWN_NONMEDICINAL = {"mekanisk behandling": "mechanical", "termisk behandling": "thermal",
@@ -86,6 +90,35 @@ def production_units():
                              site_cages=int(cert["productionUnitsMax"])))
     return (pd.DataFrame(rows).sort_values("issued").drop_duplicates("locality_id", keep="last")
             .set_index("locality_id").site_cages)
+
+
+def site_capacity():
+    """Licensed capacity (MTB, tonnes) per site from the aquaculture register."""
+    register = json.loads((RAW / "akvakulturregisteret.geojson").read_text(encoding="utf-8"))
+    return pd.Series({f["properties"]["loknr"]: f["properties"]["kapasitet_lok"] for f in register["features"]
+                      if f["properties"].get("kapasitet_unittype") == "TN" and f["properties"].get("kapasitet_lok")})
+
+
+def site_positions(sites, treatments):
+    """(positions, source, positions per tonne MTB) per site: NYTEK, else estimated from MTB.
+
+    The estimate is MTB x the median positions per tonne of MTB at NYTEK sites, rounded, and at
+    least the largest number of cages the site has reported treated. Sites with neither have no
+    positions; their 'k cages' records then count as 'parts of the site'.
+    """
+    nytek, mtb = production_units(), site_capacity()
+    both = nytek.index.intersection(mtb.index)
+    per_tonne = float((nytek[both] / mtb[both]).median())
+    reported = treatments.loc[treatments["Antall merder"].gt(0)].groupby("Lokalitetsnummer")["Antall merder"].max()
+    rows = {}
+    for site in sites:
+        if site in nytek.index:
+            rows[site] = (int(nytek[site]), "nytek")
+        elif site in mtb.index:
+            rows[site] = (max(round(mtb[site] * per_tonne), int(reported.get(site, 0)), 1), "mtb_estimate")
+        else:
+            rows[site] = (float("nan"), "unknown")
+    return pd.DataFrame.from_dict(rows, orient="index", columns=["site_cages", "site_cages_source"]), per_tonne
 
 
 def preventlice_depth(site):
@@ -164,30 +197,32 @@ def main(cache=None, download=False, out=OUT):
     (out / "treatment_averages.json").write_text(json.dumps(averages, indent=2), encoding="utf-8")
     population = pd.read_csv(ROOT / "stage1/simple/site_year.csv")
     conventional = set(population.loc[population.conventional, "site_nr"])
-    units = production_units()
+    records = pd.concat(pd.read_csv(RAW / f"barentswatch_treatments_{y}.csv", encoding="utf-8-sig") for y in DETAILED_YEARS)
+    positions, per_tonne = site_positions(sorted(conventional), records)
     weeks = weekly_lice().merge(weekly_treatments(), on=["locality_id", "year", "week"], how="left")
     weeks["intervention_count"] = weeks.intervention_count.fillna(0).astype(int)
-    weeks = weeks[weeks.locality_id.isin(conventional & set(units.index))].sort_values(["locality_id", "year", "week"])
+    weeks = weeks[weeks.locality_id.isin(conventional)].sort_values(["locality_id", "year", "week"])
     columns = ["locality_id", "locality_name", "production_area_code", "year", "week", "week_label",
                "adult_female_lice", "temperature_celsius", "is_fallow", "intervention_count",
                "intervention_action_types", "intervention_methods", "intervention_products", "intervention_notes"]
     path = out / "site_weeks.csv"
     weeks[columns].to_csv(path, sep=";", index=False)
 
-    cycles, counts = [], dict(conventional_with_nytek=weeks.locality_id.nunique())
+    cycles, counts = [], dict(conventional_sites=weeks.locality_id.nunique())
     for site, g in weeks.groupby("locality_id"):
         c = detect_cycles(load_site_data(path, site))
         c = c[c.complete_cycle & c.cycle_start.ge(FIRST_STOCKING)]
         for r in c.itertuples():
             cycles.append(dict(locality_id=site, locality_name=g.locality_name.iloc[-1],
                                production_area_code=int(g.production_area_code.dropna().iloc[-1]),
-                               site_cages=int(units[site]), stocked=r.cycle_start.date(),
+                               site_cages=positions.site_cages[site],
+                               site_cages_source=positions.site_cages_source[site], stocked=r.cycle_start.date(),
                                last_active_week=r.cycle_last_active_week.date(),
                                observed_fallow_start=r.observed_fallow_start.date(),
                                active_weeks=int(r.active_weeks_observed)))
     cycles = pd.DataFrame(cycles)
     cycles = cycles[cycles.active_weeks.ge(MIN_CYCLE_WEEKS)]
-    counts["complete_cycles_from_2021"] = len(cycles)
+    counts["complete_cycles_from_2020"] = len(cycles)
     ensure(cycles.locality_id, cache=cache, download=download)  # PreventLice files for the candidate sites
     cycles["preventlice_max_depth_m"] = cycles.locality_id.map(preventlice_depth)
     counts["with_preventlice_file"] = int(cycles.preventlice_max_depth_m.notna().sum())
@@ -195,7 +230,8 @@ def main(cache=None, download=False, out=OUT):
     counts["with_profile_to_35m"] = len(cycles)
     cycles.sort_values(["production_area_code", "locality_id", "stocked"]).to_csv(out / "cycles.csv", index=False)
     print(" -> ".join(f"{k}: {v}" for k, v in counts.items()))
-    print(f"Selected cycles: {len(cycles)} at {cycles.locality_id.nunique()} sites")
+    print(f"Selected cycles: {len(cycles)} at {cycles.locality_id.nunique()} sites; positions per 1,000 t MTB "
+          f"{1000 * per_tonne:.2f}; position source: {cycles.drop_duplicates('locality_id').site_cages_source.value_counts().to_dict()}")
     print(cycles.groupby("production_area_code").size().to_string())
 
 

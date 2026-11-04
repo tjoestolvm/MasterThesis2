@@ -69,7 +69,8 @@ def example_cycle():
 
 def model_inputs(row):
     """Configuration, strategies, site weeks, PreventLice profile and cycle number for one cycle."""
-    cfg = replace(ModelConfig(), locality_id=int(row.locality_id), site_cages=int(row.site_cages))
+    positions = None if pd.isna(row.site_cages) else int(row.site_cages)
+    cfg = replace(ModelConfig(), locality_id=int(row.locality_id), site_cages=positions)
     strategies = [StrategyConfig(**r) for r in json.loads((SCENARIOS / "strategies.json").read_text(encoding="utf-8"))]
     strategies += load_staged_strategies(SCENARIOS / "staged.json", strategies)
     site = load_site_data(SITE_WEEKS, int(row.locality_id))
@@ -122,7 +123,7 @@ def run_cycle(row):
     results = [dict(scenario_id=s.scenario_id, **table.loc[s.scenario_id].to_dict(), **costs(rows, s, cfg, params, po),
                     **unntak_eligibility(rows.loc[rows.scenario_id.eq(s.scenario_id)])) for s in strategies]
     ident = dict(key=row.key, locality_id=int(row.locality_id), locality_name=row.locality_name,
-                 production_area_code=po, site_cages=int(row.site_cages), stocked=pd.Timestamp(row.stocked).date(),
+                 production_area_code=po, site_cages=row.site_cages, site_cages_source=row.site_cages_source, stocked=pd.Timestamp(row.stocked).date(),
                  observed_fallow_start=pd.Timestamp(row.observed_fallow_start).date(),
                  mean_temperature_c=float(weekly.loc[weekly.scenario_id.eq("conventional"), "temperature_c"].mean()))
     out = pd.DataFrame(results).assign(**ident)

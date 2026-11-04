@@ -7,11 +7,11 @@ Reported treatments are exogenous inputs from the site's BarentsWatch records. C
 | Reported scope | Coverage |
 |---|---|
 | Whole site | 1 |
-| Part of the site, k cages | min(1, k / C), C = the site's production-unit positions (NYTEK) |
+| Part of the site, k cages | min(1, k / C), C = the site's cage positions: NYTEK, else estimated from the site's MTB in the aquaculture register x the median positions per tonne MTB at NYTEK sites (2.56 per 1,000 t; IQR 1.9-3.2), rounded and at least the largest k the site has reported; as without a count if C is unknown |
 | Part of the site, no cage count (all such records before 2024) | `partial_site_coverage` = 0.304, mean of k / C in the 2024-25 partial records |
-| Scope missing | 0 (no 2021-25 record lacks a scope) |
+| Scope missing | 0 (no 2019-25 record lacks a scope) |
 
-Coverage is applied uniformly to the cohort's occupied units, as if the modelled cohort were representative of the site.
+Coverage is applied uniformly to the cohort's occupied units, as if the modelled cohort were representative of the site. The MTB estimate of positions is an assumption: at NYTEK sites its median error is about 25%, and MTB is today's register value applied to past cycles. The source per cycle is in `data/sites/cycles.csv` (`site_cages_source`).
 
 ## Method effects
 
