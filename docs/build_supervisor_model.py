@@ -142,6 +142,7 @@ with open(ROOT / c.growth_table_path, encoding='utf-8-sig', newline='') as f:
 grid_weights = [float(r[0]) for r in grid[1:]]
 grid_temps = [h for h in grid[0] if h.startswith('sgr_')]
 MAX_EXTENSION = const('run_all.py', 'MAX_EXTENSION_WEEKS')
+PLAUSIBLE_EXTENSION = const('run_all.py', 'PLAUSIBLE_EXTENSION_WEEKS')
 MAX_MISSING_DAYS = const('src/production_strategies/base.py', 'MAX_MISSING_DAYS')
 CROWDING = sorted(const('src/aquaculture_model/cohort.py', 'CROWDING'))
 BURDENS = const('run_breakeven.py', 'BURDENS')
@@ -281,7 +282,7 @@ p('No mortality is added for the split or the transfer (Sections 6 and 8.3), sin
 
 # ---------------------------------------------------------------- 6 cohort and capacity
 page('6. Cohort, units and capacity')
-p(f'Every strategy stocks one cohort of {c.initial_fish:,} smolts at {c.initial_weight_g:g} g. Open nets and submerged cages are stocked in {c.stocked_cages} cage positions of {c.max_fish_per_cage:,} fish (the per-unit limit of akvakulturdriftsforskriften § 47a [12]) and split into {c.cages} positions at {c.split_weight_g / 1000:g} kg; all {c.cages} positions are paid for the whole cycle. The semi-closed unit is one Aquatraz C2 unit of {semi["cage_volume_m3"]:,} m³ holding the whole cohort: {semi_fish:,} fish and {semi["max_density_kg_m3"]:g} kg/m³ as in the dispensation for Aquatraz G1–G4 [9]; it is never split.')
+p(f'Every strategy stocks one cohort of {c.initial_fish:,} smolts at {c.initial_weight_g:g} g, the Norwegian mean weight at release in the FHF/Nofima survey of large-smolt production (200 g for spring and 180 g for autumn releases; no national register exists) [27]. Open nets and submerged cages are stocked in {c.stocked_cages} cage positions of {c.max_fish_per_cage:,} fish (the per-unit limit of akvakulturdriftsforskriften § 47a [12]) and split into {c.cages} positions at {c.split_weight_g / 1000:g} kg; all {c.cages} positions are paid for the whole cycle. The semi-closed unit is one Aquatraz C2 unit of {semi["cage_volume_m3"]:,} m³ holding the whole cohort: {semi_fish:,} fish and {semi["max_density_kg_m3"]:g} kg/m³ as in the dispensation for Aquatraz G1–G4 [9]; it is never split.')
 table(['Setting', 'Conventional / submerged', 'Semi-closed unit (full cycle and nursery)'], [
     ('Fish stocked', f'{c.initial_fish:,} at {c.initial_weight_g:g} g', f'{c.initial_fish:,} at {c.initial_weight_g:g} g'),
     ('Units stocked → after split', f'{c.stocked_cages} → {c.cages} positions', f'{semi["stocked_cages"]} unit, no split'),
@@ -309,7 +310,7 @@ p('At the start of each week the engine computes the candidate end-of-week weigh
 eq(sub('I','t'),' = 1',par(sub('Ŵ','t'),' ≥ ',sub('W','harv')),' ;   ',sub('H','t'),' = ',sup(sub('N','t'),'+'),sub('I','t'),' ;   ',sub('Q','t'),' = ',frac(seq(sub('H','t'),sup(sub('W','t'),'+')),'1000'))
 p('The harvested weight is the week’s end weight and may exceed 5.0 kg; biomass is never reset to the target. There is no upper weight limit, harvest quota or vessel schedule. Harvested biomass is live weight; economics converts it to round weight.')
 p('Run horizon', 'Heading2')
-p(f'A run starts at the observed stocking week and may continue up to {MAX_EXTENSION} weeks past the last observed week with fish, so that every strategy can reach harvest. Extension weeks must be consecutive and fully covered by the PreventLice profile; the extension stops at the first gap. The site was fallow or held another cohort in those weeks, so they carry no treatments and no lice counts; a strategy that needs more of them gains treatment-free weeks. The number of extension weeks is reported per strategy. A run that has not harvested by the end of the input stops with status target_not_reached_within_input.')
+p(f'A run starts at the observed stocking week and may continue up to {MAX_EXTENSION} weeks past the last observed week with fish, so that every strategy can reach harvest. A cycle is used in the results only if the conventional cohort harvests within {PLAUSIBLE_EXTENSION} weeks of the observed fallowing: a site is harvested over several weeks, so a longer gap means the observed cohort started from a different smolt size or ended for reasons outside the model (plausibility criterion, decision 2026-11-05; applied to the conventional cohort only, so that a slow alternative does not drop a cycle). Extension weeks must be consecutive and fully covered by the PreventLice profile; the extension stops at the first gap. The site was fallow or held another cohort in those weeks, so they carry no treatments and no lice counts; a strategy that needs more of them gains treatment-free weeks. The number of extension weeks is reported per strategy. A run that has not harvested by the end of the input stops with status target_not_reached_within_input.')
 
 # ---------------------------------------------------------------- 8 strategies
 page('8. Strategies')
@@ -418,7 +419,7 @@ for text in [
     'Oxygen is not modelled and added oxygen is not costed; air supply for the submerged cage and feed-barge energy are not costed. The semi-closed unit is priced at a supplier budget price assumed to include mooring and the inner net.',
     'Background mortality is constant per week; real mortality varies with age and season. Semi-closed mortality (2% over 78 weeks) is an assumption.',
     'The growth table is a public reproduction attributed to Skretting (2012); growth is held at the grid edges outside 30–5,250 g and 1–20 °C. FCR is shared and provisional.',
-    f'Extension weeks past observed fallowing (up to {MAX_EXTENSION}) are treatment-free. The site biomass check uses Naveide’s MTB for every site.',
+    f'Extension weeks past observed fallowing (up to {MAX_EXTENSION}; cycles used only if conventional harvests within {PLAUSIBLE_EXTENSION}) are treatment-free. The site biomass check uses Naveide’s MTB for every site.',
     'Economics assumes identical repeating cycles, one discount rate, one yield and price for all strategies and no quality difference; the nursery’s idle time is assumed to serve other cohorts; a cohort carries two thirds of a site’s shared costs.',
 ]: p(text)
 
@@ -473,6 +474,7 @@ for ref in [
     '[24] Fiskeridirektoratet, Akvakulturregisteret: site capacity (MTB) per site, stage1/data/raw/akvakulturregisteret.geojson.',
     '[25] Hamre, L.A., Bui, S., Oppedal, F., Skern-Mauritzen, R. & Dalvin, S. (2019). Development of the salmon louse Lepeophtheirus salmonis parasitic stages in temperatures ranging from 3 to 24 °C. Aquaculture Environment Interactions 11:429–443, Tables 2–3. doi:10.3354/aei00320.',
     '[26] Stien, A., Bjørn, P.A., Heuch, P.A. & Elston, D.A. (2005). Population dynamics of salmon lice Lepeophtheirus salmonis on Atlantic salmon and sea trout. Marine Ecology Progress Series 290:263–275, Table 3.',
+    '[27] Ytrestøyl, T. et al. (2023). The smolt are larger now than previously, but are they stronger? Nofima, 15 June 2023; FHF project Surveying the knowledge: the production of large salmon smolt. https://nofima.com/results/the-smolt-are-larger-now-than-previously-but-are-they-stronger/',
 ]: p(ref, 'Reference')
 
 # ---------------------------------------------------------------- write the package

@@ -4,7 +4,7 @@ The thesis analysis has three stages. **Stage 1** ([stage1/](stage1/README.md)) 
 
 ## What the model does
 
-One cohort of 400,000 smolts (150 g) is grown at a real site over a real production cycle, with that site's PreventLice temperature by depth and its own reported treatments, under seven strategies:
+One cohort of 400,000 smolts (200 g) is grown at a real site over a real production cycle, with that site's PreventLice temperature by depth and its own reported treatments, under seven strategies:
 
 | ID | Label | Strategy |
 |---|---|---|

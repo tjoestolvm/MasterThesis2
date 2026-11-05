@@ -34,7 +34,7 @@ python run_examples.py                        # gallery of cycle figures by area
 ## simulation/ (Chapter 6)
 
 `runs/` holds the raw model output (`run_all.py`: `summary.csv` one row per cycle and strategy,
-`sensitivity.csv`, `excluded.csv`, `cycles/<key>/` weekly details, not committed; `run_breakeven.py`:
+`sensitivity.csv`, `excluded.csv`, `implausible.csv` (run but not used: conventional harvest more than 10 weeks past observed fallowing), `cycles/<key>/` weekly details, not committed; `run_breakeven.py`:
 `breakeven_runs.csv`, `breakeven_summary.csv`; `run_removal_sensitivity.py`: `removal_rule*.csv`;
 `run_averages_check.py`: `averages_check*.csv`).
 

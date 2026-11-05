@@ -25,7 +25,7 @@
   "smolt_price_nok_per_fish": {
     "value": 26.05,
     "unit": "NOK per smolt (2025)",
-    "source": "User-approved 2026-11-04 (round weight, 2025 NOK). Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025 (publ. 29.10.2026), Table E.8.5 (also D.6.3): price per smolt sold by hatcheries selling only smolt under 250 g (group 1), 26.05 in 2025 (2024: 25.01). The model's smolt is 150 g; the group's mean weight is not reported. All smolt sizes: 29.22 (Table C.4.3); all hatcheries incl. large smolt: 32.07 (Table D.3.1)",
+    "source": "User-approved 2026-11-04 (round weight, 2025 NOK). Fiskeridirektoratet, Lønnsomhetsundersøkelse for produksjon av laks og regnbueørret 2025 (publ. 29.10.2026), Table E.8.5 (also D.6.3): price per smolt sold by hatcheries selling only smolt under 250 g (group 1), 26.05 in 2025 (2024: 25.01). The model's smolt is 200 g (from 2026-11-05; 150 g before); the group's mean weight is not reported. All smolt sizes: 29.22 (Table C.4.3); all hatcheries incl. large smolt: 32.07 (Table D.3.1)",
     "status": "data"
   },
   "harvest_cost_nok_per_kg_round": {

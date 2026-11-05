@@ -9,6 +9,7 @@ Writes:
   results/simulation/runs/summary.csv       one row per cycle and strategy: biology, LCOP and its items
   results/simulation/runs/sensitivity.csv   LCOP per cycle, strategy and sensitivity case
   results/simulation/runs/excluded.csv      cycles that could not be run, and why
+  results/simulation/runs/implausible.csv   run, but not used: conventional harvest > PLAUSIBLE_EXTENSION_WEEKS past fallowing
   results/simulation/runs/cycles/<key>/     per-cycle weekly results and economic input (not committed)
 
     python run_all.py [--workers N] [--limit N]
@@ -46,7 +47,11 @@ RUNS = ROOT / "results/simulation/runs"
 EXAMPLE_CYCLE = "11611_2022-09-05"  # Naveide, the case site: the cycle in the accounts table and the break-even example
 # Cycles shown week by week (figure name: cycle key); the second is a site in production area 6 with many treatments
 EXAMPLE_CYCLES = {"example_cycle": EXAMPLE_CYCLE, "example_cycle_2": "29116_2022-04-04"}
-MAX_EXTENSION_WEEKS = 52  # weeks past observed fallowing allowed for every strategy to reach harvest
+MAX_EXTENSION_WEEKS = 26  # run horizon: weeks past observed fallowing allowed for every strategy to reach harvest (was 52)
+# Plausibility criterion (decision 2026-11-05): a cycle is used only if the conventional cohort reaches harvest
+# within this many weeks of the observed fallowing. A site is harvested over several weeks, so a longer gap
+# means the observed cohort started from a different smolt size or ended for reasons outside the model.
+PLAUSIBLE_EXTENSION_WEEKS = 10
 
 
 def load_cycles():
@@ -56,9 +61,15 @@ def load_cycles():
 
 
 def complete_cycles():
-    """Cycles where every strategy reached harvest in run_all (not in excluded.csv), as dicts."""
+    """Cycles used in the results, as dicts: every strategy reached harvest in run_all (not in
+    excluded.csv) and the conventional cohort harvested within PLAUSIBLE_EXTENSION_WEEKS of the
+    observed fallowing (the plausibility criterion; the dropped cycles are listed in implausible.csv)."""
     excluded = set(pd.read_csv(RUNS / "excluded.csv").key)
-    return [r._asdict() for r in load_cycles().itertuples(index=False) if r.key not in excluded]
+    summary = pd.read_csv(RUNS / "summary.csv", usecols=["key", "scenario_id", "weeks_after_observed_fallowing"])
+    conventional = summary[summary.scenario_id.eq("conventional")].set_index("key").weeks_after_observed_fallowing
+    implausible = set(conventional.index[conventional > PLAUSIBLE_EXTENSION_WEEKS])
+    return [r._asdict() for r in load_cycles().itertuples(index=False)
+            if r.key not in excluded and r.key not in implausible]
 
 
 def model_inputs(row):
@@ -160,6 +171,12 @@ def main(workers, limit=None):
      .to_csv(RUNS / "sensitivity.csv", index=False))
     pd.DataFrame(excluded, columns=["key", "reason"]).sort_values("key").to_csv(RUNS / "excluded.csv", index=False)
     print(f"Cycles run: {summary.key.nunique()} of {len(cycles)}; excluded or incomplete: {len(excluded)}")
+    conv = summary[summary.scenario_id.eq("conventional")]
+    implausible = conv.loc[conv.weeks_after_observed_fallowing > PLAUSIBLE_EXTENSION_WEEKS,
+                           ["key", "weeks_after_observed_fallowing"]].sort_values("key")
+    implausible.to_csv(RUNS / "implausible.csv", index=False)
+    print(f"Conventional harvest more than {PLAUSIBLE_EXTENSION_WEEKS} weeks past observed fallowing (not used): "
+          f"{len(implausible)}; cycles used: {len(complete_cycles())}")
 
 
 if __name__ == "__main__":

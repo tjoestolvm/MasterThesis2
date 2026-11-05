@@ -29,7 +29,10 @@ class ModelConfig:
     split_fasting_days: float = 4.0
 
     # Stocking / harvest
-    initial_weight_g: float = 150.0
+    # 200 g: Norwegian mean weight at release in the FHF/Nofima survey of large-smolt production
+    # (Ytrestøyl et al., Nofima 15.06.2023: 200 g spring, 180 g autumn releases; no national register).
+    # Was 150 g until 2026-11-05.
+    initial_weight_g: float = 200.0
     initial_fish: int = 400_000
     # 5.0 kg live = 4.69 kg round weight; mean harvest weight 4.60-4.94 kg round in 2021-2025
     # (Fiskeridirektoratet biomass statistics, harvested kg / harvested fish, own calculation).

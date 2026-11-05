@@ -74,7 +74,8 @@ Historical fallowing checks are plausibility checks, not independent validation.
 
 Set in src/aquaculture_model/config.py (ModelConfig) and config/scenarios/.
 
-- Weekly time step; one cohort of 400,000 smolts at 150 g in every strategy
+- Weekly time step; one cohort of 400,000 smolts at 200 g in every strategy (Nofima/FHF
+  large-smolt survey 2023: Norwegian mean 200 g spring, 180 g autumn)
 - Conventional and submerged: stocked in 2 cage positions of 200,000 fish,
   split into 4 positions at 3 kg (moved to a crowding treatment within 2 weeks;
   4 days fasting for all fish; no added mortality); 60,806 m3 and 25 kg/m3 per
@@ -97,8 +98,9 @@ Set in src/aquaculture_model/config.py (ModelConfig) and config/scenarios/.
   positions, no added mortality; nursery fallow 4 weeks (economics only); after the
   transfer the fish are lice-free for one louse generation at the grow-out temperature
   (Hamre et al. 2019 molt rate; 36 days at 10 C) and treatment records in those weeks are removed
-- Runs may continue up to 52 weeks past observed fallowing; extension weeks
-  carry no treatments
+- Runs may continue up to 26 weeks past observed fallowing; extension weeks
+  carry no treatments. A cycle is used only if the conventional cohort harvests
+  within 10 weeks of the observed fallowing (plausibility criterion, run_all.py)
 - Disease effects are currently excluded
 
 These are current modelling assumptions and may later be revised.
