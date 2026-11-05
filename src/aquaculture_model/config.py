@@ -82,6 +82,20 @@ class ModelConfig:
     # (before 2024): mean share of positions treated in such records in 2024-25.
     partial_site_coverage: float = 0.30437
 
+    # Lice-free period after the transfer from the semi-closed nursery (staged strategies): the
+    # transferred fish carry no lice, and a treatment needs adult female lice. Female salmon lice
+    # pass lice_stages_to_adult stages from copepodid to adult at the mean daily molt rate
+    # r(T) = b T^2 + c T + d stages per day (Hamre et al. 2019, Aquacult Environ Interact 11:429-443,
+    # Table 3, females, fitted 6-21 C; one generation 5 / r(T) days: 68 at 6 C, 36 at 10 C, 21 at 15 C;
+    # Stien et al. 2005 agree within days). The grow-out accumulates r(T) x 7 / 5 generations per week
+    # at its own depth temperature; treatment records in weeks that end before
+    # transfer_lice_free_generations generations have passed are removed (decision 2026-11-05).
+    lice_molt_rate_b: float = 0.000485
+    lice_molt_rate_c: float = 0.008667
+    lice_molt_rate_d: float = 0.003750
+    lice_stages_to_adult: int = 5
+    transfer_lice_free_generations: float = 1.0
+
     # Walde et al. (2023), Table 2, doi:10.1016/j.prevetmed.2023.106062.
     # Listed daily excess rates used as fixed scenario coefficients, not claimed
     # to be observed means/medians. The seven-day loss is applied once, in the treatment week; with

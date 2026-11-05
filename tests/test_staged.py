@@ -81,7 +81,8 @@ def test_treatment_schedule_switches_on_calendar_date_and_temperature_switches()
     # Only the nursery removes treatments.
     assert nursery_data.intervention_count.eq(0).all() and exposure == {}
     assert growout_data.intervention_count.tolist() == active.intervention_count.tolist()
-    r, _ = run((nursery_data, growout_data), strategy(), config())
+    # No lice-free period here: this test checks the schedule and temperature switch at the transfer
+    r, _ = run((nursery_data, growout_data), strategy(), config(transfer_lice_free_generations=0))
     a = r.loc[r.stage.eq("nursery")]
     b = r.loc[r.stage.eq("growout")]
     assert (a.temperature_c == 12).all() and (b.temperature_c == 8).all()
@@ -107,6 +108,22 @@ def test_submerged_growout_removes_growout_treatments():
     growout = r.loc[r.stage.eq("growout")]
     kept = growout_data.loc[growout_data.date.isin(growout.date), "intervention_count"].gt(0).sum()
     assert growout.treatment_count.gt(0).sum() == kept <= 1
+
+
+def test_lice_free_period_after_transfer_removes_early_growout_treatments():
+    """At 10 C one louse generation is 5 / r(10) = 36 days: the weekly treatments in the first five
+    grow-out weeks are removed, the sixth is the first kept."""
+    growout_data = treated(70, every=1)
+    r, s = run((data(70), growout_data), strategy(), config())
+    growout = r.loc[r.stage.eq("growout")].reset_index(drop=True)
+    assert growout.treatment_count.iloc[:5].eq(0).all() and growout.treatment_count.iloc[5] > 0
+    assert s.treatment_weeks_quarantined.iloc[0] == 5
+    # Colder water: one generation at 6 C is 68 days, so at least nine weeks are lice-free
+    cold = run((data(70).assign(temperature_celsius=6), growout_data.assign(temperature_celsius=6)), strategy(), config())[0]
+    assert cold.loc[cold.stage.eq("growout"), "treatment_count"].reset_index(drop=True).iloc[:9].eq(0).all()
+    # Zero generations: nothing is removed
+    none = run((data(70), growout_data), strategy(), config(transfer_lice_free_generations=0))[0]
+    assert none.loc[none.stage.eq("growout"), "treatment_count"].iloc[0] > 0
 
 
 def test_transfer_fasting_overlaps_treatment_fasting():

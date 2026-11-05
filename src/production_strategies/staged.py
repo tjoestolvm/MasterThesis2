@@ -1,8 +1,10 @@
 """One cohort in two stages: a semi-closed nursery, then grow-out in open or submerged cages."""
 from dataclasses import dataclass, replace
 import json
+import numpy as np
 import pandas as pd
 from aquaculture_model.cohort import run_cohort, summarise
+from aquaculture_model.treatments import clear_treatments
 from . import conventional, semi_closed, submerged
 from .base import StrategyConfig
 
@@ -76,7 +78,9 @@ def run(prepared, strategy, cfg):
                            "harvested_biomass_kg", "operation_fasting_days", "occupied_cages"]] = [
             fish, kg, fish, kg, 0.0, 0.0, strategy.transfer_fasting_days, nursery_cfg.cages]
         status = "target_not_reached_within_input"
-        tail = growout_data.iloc[len(nursery):]
+        tail = growout_data.iloc[len(nursery):].copy()
+        quarantined = lice_free_weeks(tail, cfg) & tail.intervention_count.gt(0)
+        clear_treatments(tail, tail.index[quarantined])
         if not tail.empty:
             growout_cfg = replace(configs["growout"], initial_fish=fish,
                                   initial_weight_g=nursery.at[last, "weight_end_g"])
@@ -88,4 +92,16 @@ def run(prepared, strategy, cfg):
     summary["transfer_weight_kg"] = nursery.weight_end_g.iloc[-1] / 1000 if transferred else float("nan")
     summary["nursery_weeks"] = len(nursery)
     summary["growout_weeks"] = len(result) - len(nursery)
+    summary["treatment_weeks_quarantined"] = int(quarantined.sum()) if transferred else 0
     return result, summary
+
+
+def lice_free_weeks(growout, cfg):
+    """Grow-out weeks (from the transfer) that end before the transferred, lice-free fish can carry
+    adult female lice: the cohort accumulates r(T) x 7 / stages generations of louse development per
+    week at its depth temperature (Hamre et al. 2019; ModelConfig), and a week is lice-free while the
+    total at its end is below transfer_lice_free_generations."""
+    t = growout.temperature_celsius.to_numpy(dtype=float)
+    rate = cfg.lice_molt_rate_b * t ** 2 + cfg.lice_molt_rate_c * t + cfg.lice_molt_rate_d  # stages per day
+    generations = np.cumsum(rate * 7 / cfg.lice_stages_to_adult)
+    return pd.Series(generations < cfg.transfer_lice_free_generations, index=growout.index)

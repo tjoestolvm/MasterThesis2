@@ -24,6 +24,7 @@ def comparison_table(weekly, summary):
             cumulative_feed_t=s.cumulative_feed_kg/1000,
             treatment_weeks=int(g.treatment_count.gt(0).sum()),
             treatment_weeks_removed=s.treatment_weeks_removed,
+            treatment_weeks_quarantined=int(q) if pd.notna(q := getattr(s, "treatment_weeks_quarantined", 0)) else 0,
             lice_exposure_ratio=s.lice_exposure_ratio, retained_lice_share=s.retained_lice_share,
             treatment_weighted_exposure=g.treatment_coverage.sum(),
             split_date=s.split_date, split_weight_kg=s.split_weight_kg, split_with_treatment=s.split_with_treatment,
