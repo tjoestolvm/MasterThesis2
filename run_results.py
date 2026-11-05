@@ -47,6 +47,7 @@ def main():
     tables.sample_by_area(site, cycles, TABLES / "sample_by_area.tex")
     tables.cycle_accounts(summary, EXAMPLE_CYCLE, TABLES / "cycle_accounts.tex")
     tables.main_results(site, TABLES / "main_results.tex")
+    tables.cheapest_by_region(site, TABLES / "cheapest_by_region.tex")
     fits = tables.site_regression(site, TABLES / "site_regression.tex")
     scores = tables.decision_rules(site, thresholds, TABLES / "decision_rules.tex")
     tables.eav_by_price(site, TABLES / "eav_by_price.tex")

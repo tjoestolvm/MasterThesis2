@@ -22,6 +22,8 @@ CASES = {"discount_4": r"Discount rate 4\%", "discount_10": r"Discount rate 10\%
          "submerged_high": "Submerged extra 3.4 MNOK per cage",
          "red_cut_accumulated": r"Red-area cut 16.94\% (PO3, PO4)"}
 SYSTEM = {"conventional": "Conv", "submerged": "Sub", "semi_closed": "SC"}
+REGIONS = {"South (PO1--2)": [1, 2], "West (PO3--4)": [3, 4], r"M{\o}re and Mid-Norway (PO5--7)": [5, 6, 7],
+           "Helgeland to Lofoten (PO8--9)": [8, 9], "North (PO10--13)": [10, 11, 12, 13]}
 
 
 def spread(values, digits=1):
@@ -56,6 +58,17 @@ def sample_by_area(site, cycles, path):
           "lcclcccccc",
           [r"Area & Sites & Cycles & Stocked & \textdegree C & Treat. weeks/yr & Days & LCOP & Above Sub & Above SC \\"],
           body)
+
+
+def cheapest_by_region(site, path):
+    """Share of sites where each of conventional, submerged and semi-closed is cheapest, by region."""
+    def row(name, s):
+        return f"{name} & {len(s)} & " + " & ".join(pct(s.cheapest.eq(x).mean()) for x in SYSTEM) + r" \\"
+    body = [row(name, site[site.production_area.isin(areas)]) for name, areas in REGIONS.items()]
+    body += [r"\midrule", row("All", site)]
+    write(path, "Cheapest system by region: share of sites where conventional, submerged or semi-closed production "
+          "has the lowest levelised cost (%; site mean over its cycles). Regions group the production areas.",
+          "lcccc", ["Region & Sites & " + " & ".join(SYSTEM.values()) + r" \\"], body)
 
 
 def cycle_accounts(summary, key, path, strategies=("conventional", "submerged", "semi_closed", "sc_1kg_submerged")):
