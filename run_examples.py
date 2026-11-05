@@ -2,8 +2,8 @@
 
 Draws the same figure as the thesis example (results.figures.example_cycle) for a sample of complete
 cycles: in every production area, one cycle per stocking year (at most YEARS_PER_AREA), drawn at
-random with a fixed seed from the cycles where every strategy reached harvest. The gallery is not a
-thesis output and is ignored by git; the thesis examples are EXAMPLE_CYCLES in run_all.py.
+random with a fixed seed from the cycles where every strategy reached harvest. The gallery is for
+inspection, not a thesis output; the thesis examples are EXAMPLE_CYCLES in run_all.py.
 
 Output: results/simulation/examples/area_<nn>/<year>_<site name>_<cycle key>.png (and a listing,
 results/simulation/examples/cycles.csv with the cycle's conditions and cost gaps).

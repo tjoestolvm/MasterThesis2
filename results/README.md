@@ -16,7 +16,7 @@ python run_removal_sensitivity.py --workers 6 # submerged removal exponent      
 python run_averages_check.py --workers 6      # pre-2024 fill-in check          -> simulation/runs/
 python run_results.py                         # site dataset, tables, figures   -> simulation/
 python run_background_figures.py              # Chapter 2                       -> background/
-python run_examples.py                        # gallery of cycle figures by area and year -> simulation/examples/ (ignored by git)
+python run_examples.py                        # gallery of cycle figures by area and year -> simulation/examples/
 ```
 
 ## regression/ (Chapter 5, `stage1/simple/regression.R`)
