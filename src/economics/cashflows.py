@@ -40,10 +40,10 @@ def cage_components(params, technology):
     return {**components(params, f"{base}.per_cage."), **own} if base else own
 
 
-def annual_plant_costs(plant, params):
-    """Annual capital charge, maintenance and energy (full-year operation) for one cohort's plant.
+def annual_site_costs(params):
+    """Annual capital charge and maintenance of the site components (feed barge, workboats).
 
-    Site components (feed barge, workboat) serve several cohorts; one cohort carries its share.
+    Site components serve several cohorts; one cohort carries its share.
     """
     r = value(params, "discount_rate_real_annual")
     share = value(params, "site_cost_share_per_cohort")
@@ -51,6 +51,15 @@ def annual_plant_costs(plant, params):
     capital = share * sum(i * annuity_factor(r, n) for i, n in site_items.values())
     maintenance = share * (sum(i for i, _ in site_items.values())
                            * value(params, "site_maintenance_share_of_investment_per_year"))
+    return capital, maintenance
+
+
+def annual_plant_costs(plant, params, site=True):
+    """Annual capital charge, maintenance and energy (full-year operation) for one cohort's plant,
+    with the cohort's share of the site components unless site=False.
+    """
+    r = value(params, "discount_rate_real_annual")
+    capital, maintenance = annual_site_costs(params) if site else (0.0, 0.0)
     energy = 0.0
     for technology, cages in plant:
         items = cage_components(params, technology)
@@ -79,7 +88,8 @@ def stage_sites(rows, plant, production, cycle, nursery_fallow):
     between batches (nursery_fallow weeks), and the grow-out cages from transfer through
     harvest and the site's fallow. Each is charged only while this cohort occupies it, so
     the nursery's idle time serves other cohorts. A single-stage cohort uses one unit for
-    the whole cycle.
+    the whole cycle. The site components are not part of the plants: both units stand at
+    the same site and share its feed barge and workboats (see ledger).
     """
     stage = rows["stage"] if "stage" in rows else pd.Series("full_cycle", index=rows.index)
     nursery = int(stage.eq("nursery").sum())
@@ -144,8 +154,13 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
     book["protected_mtb_t"][weeks] = protected
     book["licence"][weeks] = (standing_t - protected) * weekly_from_annual(
         value(params, "mtb_price_nok_per_tonne") * r, r)
+    # The site components (feed barge, workboats) are charged once, from stocking through the site's
+    # fallow, whichever unit holds the fish: the nursery and the grow-out cages share them.
+    site_capital, site_maintenance = annual_site_costs(params)
+    book["infrastructure_capital"][1:cycle + 1] += weekly_from_annual(site_capital, r)
+    book["infrastructure_operation"][1:cycle + 1] += weekly_from_annual(site_maintenance, r)
     for site_plant, occupied, site_production in sites:
-        capital, maintenance, energy = annual_plant_costs(site_plant, params)
+        capital, maintenance, energy = annual_plant_costs(site_plant, params, site=False)
         book["labour"][occupied] += weekly_from_annual(annual_labour(site_plant, params), r)
         book["infrastructure_capital"][occupied] += weekly_from_annual(capital, r)
         book["infrastructure_operation"][occupied] += weekly_from_annual(maintenance, r)

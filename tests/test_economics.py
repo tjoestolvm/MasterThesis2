@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 from economics.parameters import load_parameters, value, Parameter
 from economics.metrics import annuity_factor, weekly_from_annual, discount, equivalent_annual, weekly_rate
-from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_labour, CATEGORIES
+from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_site_costs, annual_labour, CATEGORIES
 from economics.sensitivity import load_cases, apply_case, run_cases
 from economics.regulation import unntak_eligibility
 
@@ -223,10 +223,16 @@ def test_staged_cohort_charges_each_site_only_while_occupied(tmp_path):
     staged.loc[3, "moved_biomass_kg"] = 520_000
     plant = [("semi_closed", 1), ("conventional", 2)]
     book = ledger(staged, plant, params, fallow_weeks=3)
-    nursery_capital, _, _ = annual_plant_costs([plant[0]], params)
-    growout_capital, _, _ = annual_plant_costs([plant[1]], params)
-    # Nursery: weeks 1-6 (4 production + 2 weeks between batches); grow-out cage: weeks 5-13.
-    assert book.infrastructure_capital.sum() == pytest.approx((nursery_capital * 6 + growout_capital * 9) / 52)
+    nursery_capital, nursery_maint, _ = annual_plant_costs([plant[0]], params, site=False)
+    growout_capital, growout_maint, _ = annual_plant_costs([plant[1]], params, site=False)
+    site_capital, site_maint = annual_site_costs(params)
+    # Nursery: weeks 1-6 (4 production + 2 weeks between batches); grow-out cage: weeks 5-13;
+    # the shared feed barge and workboats once, weeks 1-13 (not twice in the overlap, weeks 5-6).
+    assert book.infrastructure_capital.sum() == pytest.approx(
+        (nursery_capital * 6 + growout_capital * 9 + site_capital * 13) / 52)
+    assert book.infrastructure_operation.sum() == pytest.approx(
+        (nursery_maint * 6 + growout_maint * 9 + site_maint * 13
+         + annual_plant_costs([plant[0]], params)[2] * 4 + annual_plant_costs([plant[1]], params)[2] * 6) / 52)
     assert book.labour.sum() == pytest.approx((annual_labour([plant[0]], params) * 6
                                                + annual_labour([plant[1]], params) * 9) / 52 + OUTPUT_LABOUR)
     # Transfer by well-boat at the end of the last nursery week: 520 t moved at 1 NOK/kg.
