@@ -16,6 +16,7 @@ python run_removal_sensitivity.py --workers 6 # submerged removal exponent      
 python run_averages_check.py --workers 6      # pre-2024 fill-in check          -> simulation/runs/
 python run_results.py                         # site dataset, tables, figures   -> simulation/
 python run_background_figures.py              # Chapter 2                       -> background/
+python run_examples.py                        # gallery of cycle figures by area and year -> simulation/examples/ (ignored by git)
 ```
 
 ## regression/ (Chapter 5, `stage1/simple/regression.R`)
@@ -50,7 +51,7 @@ Tables (`tables/`, bare `tabular`; the suggested caption is the comment on the f
 | Result | File | Shows |
 |---|---|---|
 | Sample | `sample_by_area.tex` | Sites, cycles, conditions and conventional results by production area; share of sites above the area's break-even |
-| One cycle | `cycle_accounts.tex`, `example_cycle` | Naveide 2022: cost per kg by item, profit at the price scenarios, biology; the cycle week by week |
+| One cycle | `cycle_accounts.tex`, `example_cycle`, `example_cycle_2` | Naveide 2022: cost per kg by item, profit at the price scenarios, biology; the cycle week by week (transfer and lice-free period marked for the staged strategies); `example_cycle_2` is a second site (Reirøklakken 2022, area 6), `EXAMPLE_CYCLES` in run_all.py |
 | Comparison | `main_results.tex`, `gap_distribution` | A: cost gap, share of sites cheaper, treatment weeks, days, mortality; B: partial budget by item. Cumulative distribution of the site gap (Sub, SC) |
 | Mechanisms | `temperature_growth`, `burden_and_exposure` | Temperature → days to harvest → conventional cost; cost gap against treatment burden (binned) and against R |
 | Site conditions (RQ1) | `site_regression.tex`, `decision_map`, `maps` | OLS of the gap on burden, temperature, R, latitude; cheapest system by burden × temperature; coast maps |

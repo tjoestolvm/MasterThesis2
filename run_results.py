@@ -17,7 +17,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from results import sites, tables, figures
-from run_all import RUNS, EXAMPLE_CYCLE, complete_cycles
+from run_all import RUNS, EXAMPLE_CYCLE, EXAMPLE_CYCLES, complete_cycles
 
 OUT = ROOT / "results/simulation"
 TABLES, FIGURES = OUT / "tables", OUT / "figures"
@@ -56,7 +56,11 @@ def main():
     print("Regression R2:", {a: round(f.rsquared, 2) for a, f in fits.items()})
     print(scores.round(2).to_string())
 
-    figures.example_cycle(pd.read_csv(RUNS / "cycles" / EXAMPLE_CYCLE / "weekly_results.csv"), FIGURES / "example_cycle")
+    for name, key in EXAMPLE_CYCLES.items():
+        c = summary.loc[summary.key.eq(key)].iloc[0]
+        figures.example_cycle(pd.read_csv(RUNS / "cycles" / key / "weekly_results.csv"), FIGURES / name,
+                              title=f"{c.locality_name} ({c.locality_id}), production area {c.production_area_code}, stocked {c.stocked:%d %b %Y}",
+                              observed_fallow=c.observed_fallow_start)
     figures.gap_distribution(site, FIGURES / "gap_distribution")
     figures.temperature_growth(site, FIGURES / "temperature_growth")
     figures.burden_and_exposure(site, FIGURES / "burden_and_exposure")

@@ -10,6 +10,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from matplotlib.colors import ListedColormap, TwoSlopeNorm
+from aquaculture_model import ModelConfig
+from production_strategies.staged import lice_free_weeks
 from .style import STYLE, STRATEGIES, GROUPS, ALTERNATIVES, WIDTH, INK, MUTED, DASHED, OPEN, SUBMERGED, CLOSED, line
 from .sites import SINGLE
 
@@ -41,14 +43,30 @@ def _marker(sid):
     return dict(color=colour, mfc="none" if dash == DASHED else colour, mew=.8)
 
 
-def example_cycle(weekly, path):
-    """One cycle week by week: temperature by depth, mean weight per group, treatment weeks."""
+def _transfer(g):
+    """Transfer date and the lice-free period of a staged run: (date, period start, period end) or None.
+
+    The transfer is the week with moved fish; the fish are in the grow-out cages from that week's
+    state date. The lice-free weeks are the model's own rule (production_strategies.staged)."""
+    moved = g[g.moved_fish.gt(0)]
+    if moved.empty or not g.stage.eq("nursery").any():  # the split of a one-system run also moves fish
+        return None
+    growout = g[g.stage.eq("growout")]
+    free = lice_free_weeks(growout.rename(columns={"temperature_c": "temperature_celsius"}), ModelConfig())
+    dates = pd.to_datetime(growout.date[free.to_numpy()])
+    start = pd.Timestamp(moved.state_date.iloc[0])
+    end = dates.max() + pd.Timedelta(days=7) if len(dates) else start
+    return start, start, end
+
+
+def example_cycle(weekly, path, title=None, observed_fallow=None):
+    """One cycle week by week: temperature by depth, mean weight of every strategy, treatment weeks.
+
+    Staged strategies show the transfer (triangle) and the lice-free period after it (shaded);
+    a dotted vertical line marks the observed start of fallowing at the site."""
     with plt.rc_context(STYLE):
-        fig = plt.figure(figsize=(WIDTH, 6.2))
-        grid = fig.add_gridspec(3, 3, height_ratios=[1, 1.1, 1])
-        top = fig.add_subplot(grid[0, :])
-        weight = [fig.add_subplot(grid[1, i]) for i in range(3)]
-        bottom = fig.add_subplot(grid[2, :], sharex=top)
+        fig, (top, mid, bottom) = plt.subplots(3, 1, figsize=(WIDTH, 6.6), sharex=True,
+                                               gridspec_kw=dict(height_ratios=[1, 1.3, 1]))
         def series(sid):
             g = weekly[weekly.scenario_id.eq(sid)].sort_values("date")
             return pd.to_datetime(g.date), g
@@ -56,30 +74,46 @@ def example_cycle(weekly, path):
             d, g = series(sid)
             top.plot(d, g.temperature_c, **line(sid, label=name, lw=1.3, color=STRATEGIES[sid][1]))
         top.set_ylabel("Temperature (°C)")
-        top.legend(loc="upper left", ncol=3)
-        for ax, (title, ids) in zip(weight, GROUPS.items()):
-            for sid in ["conventional", *ids]:
-                d, g = series(sid)
-                ax.plot(d, g.weight_end_g / 1000, **line(sid, lw=1.3))
-            ax.axhline(5, color=MUTED, lw=.8, ls=":")
-            ax.set_title(title, fontsize=8)
-            ax.legend(loc="upper left", fontsize=6.5)
-            ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7]))
-            ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %y"))
-        weight[0].set_ylabel("Mean weight (kg)")
+        top.legend(loc="lower right", bbox_to_anchor=(1, 1), ncol=3, fontsize=7.5)  # above the panel, right of the title
+        if title:
+            top.set_title(title, loc="left", fontsize=8.5, color=INK, pad=16)  # above the legend row
+        transfers = {}
+        for sid in STRATEGIES:
+            d, g = series(sid)
+            mid.plot(d, g.weight_end_g / 1000, **line(sid, lw=1.3))
+            if (t := _transfer(g)) is not None:
+                transfers[sid] = t
+                at = g.loc[pd.to_datetime(g.date).eq(t[0]), "weight_start_g"]
+                mid.plot([t[0]], at / 1000, "^", ms=5, color=STRATEGIES[sid][1], mfc="white", mew=1, zorder=5)
+        mid.axhline(5, color=MUTED, lw=.8, ls=":")
+        mid.set_ylabel("Mean weight (kg)")
+        mid.legend(loc="lower right", ncol=2, fontsize=7, frameon=True, facecolor="white", edgecolor="none", framealpha=.9)
         rows = list(STRATEGIES)
         for sid in rows:
             d, g = series(sid)
+            y = len(rows) - 1 - rows.index(sid)
+            if sid in transfers:
+                date, start, end = transfers[sid]
+                bottom.plot([start, end], [y, y], color=STRATEGIES[sid][1], lw=7, alpha=.18, solid_capstyle="butt")
+                bottom.plot([date], [y], "^", ms=5, color=STRATEGIES[sid][1], mfc="white", mew=1, zorder=5)
             treated = d[g.treatment_count.gt(0).to_numpy()]
-            bottom.plot(treated, [len(rows) - 1 - rows.index(sid)] * len(treated), "|",
-                        color=STRATEGIES[sid][1], ms=8, mew=1.5)
+            bottom.plot(treated, [y] * len(treated), "|", color=STRATEGIES[sid][1], ms=8, mew=1.5)
         bottom.set_yticks(range(len(rows)), [STRATEGIES[s][0] for s in reversed(rows)])
         bottom.set_ylim(-.6, len(rows) - .4)
         bottom.grid(axis="y", visible=False)
         bottom.set_title("Weeks with treatment", loc="left", fontsize=8.5, color=INK)
+        handles = []
+        if observed_fallow is not None and pd.notna(observed_fallow):
+            for ax in (top, mid, bottom):
+                ax.axvline(pd.Timestamp(observed_fallow), color=INK, lw=.9, ls=(0, (1.5, 2.5)), zorder=0)
+            handles.append(plt.Line2D([], [], color=INK, lw=.9, ls=(0, (1.5, 2.5)), label="Observed start of fallowing"))
+        if transfers:
+            handles += [plt.Line2D([], [], marker="^", ls="", ms=5, color=MUTED, mfc="white", mew=1, label="Transfer"),
+                        plt.Line2D([], [], color=MUTED, lw=7, alpha=.25, label="Lice-free period after transfer")]
+        if handles:
+            bottom.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, -.28), ncol=3, fontsize=7)
         bottom.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))
         bottom.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
-        plt.setp(top.get_xticklabels(), visible=False)
         fig.tight_layout()
         save(fig, path)
 

@@ -439,7 +439,7 @@ table(['Part', 'Repository source'], [
     ('Biology → economics interface', 'src/scenarios/economic_input.py'),
     ('Ledger, annuities, metrics, eligibility', 'src/economics/cashflows.py, metrics.py, regulation.py, parameters.py; config/economics/shared.json, technologies.json, production_areas.json'),
     ('Sensitivity cases', 'src/economics/sensitivity.py; config/economics/sensitivity.json'),
-    ('All cycles; shared run functions', 'run_all.py (simulate, costs, complete_cycles, EXAMPLE_CYCLE) → results/simulation/runs/'),
+    ('All cycles; shared run functions', 'run_all.py (simulate, costs, complete_cycles, EXAMPLE_CYCLE, EXAMPLE_CYCLES) → results/simulation/runs/'),
     ('Break-even sweep', 'run_breakeven.py → results/simulation/runs/'),
     ('Removal exponent, pre-2024 averages check', 'run_removal_sensitivity.py, run_averages_check.py → results/simulation/runs/'),
     ('Site-level results, tables and figures', 'run_results.py; src/results/ (sites.py, decisions.py, tables.py, figures.py) → results/simulation/'),
