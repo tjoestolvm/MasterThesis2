@@ -363,6 +363,7 @@ site,file,bytes,sha256,source_url,obtained
 13594,site_13594_raw.csv,6485120,8a192515ea98c4cce6abb58b263772ba904595d0024130104ec8740ecf96e2d8,https://preventlice.no/api/site-raw-csv?loc=13594,downloaded 2026-11-04
 13595,site_13595_raw.csv,8488366,08c18690b7b1d3783a7fa8701ddb4d3a3052eefd4cd25e9a0ddbff17963644f5,https://preventlice.no/api/site-raw-csv?loc=13595,"copied from local cache, downloaded 2026-09-03"
 13597,site_13597_raw.csv,9191468,d0295b2e80d752de603ba5bae87f496e94203f9a53630cf9a0e3e6cdaafc1a17,https://preventlice.no/api/site-raw-csv?loc=13597,downloaded 2026-11-04
+13612,site_13612_raw.csv,4489547,dfff33bd8ddad706a7161e2ed9b26caf2f8c7ffbadcae69d7dadf06045d50b8a,https://preventlice.no/api/site-raw-csv?loc=13612,"present locally, file dated 2026-11-06"
 13629,site_13629_raw.csv,10057927,03b5366e8d0ef542fdd8a2a7629bf7f2530de6d22ff2b7efdb4a24bed3fa795e,https://preventlice.no/api/site-raw-csv?loc=13629,"copied from local cache, downloaded 2026-09-03"
 13643,site_13643_raw.csv,10259945,2eda3c64d5658e091c6d104464c4c262ae8c10d254657a2b2db6585a36a5f92e,https://preventlice.no/api/site-raw-csv?loc=13643,downloaded 2026-11-04
 13644,site_13644_raw.csv,10235203,c9e696bb0d0249f4f2dd8e36f75d2f4ad9f4c2d28d3079816a6c9d4746385ec3,https://preventlice.no/api/site-raw-csv?loc=13644,"copied from local cache, downloaded 2026-09-03"
@@ -403,6 +404,7 @@ site,file,bytes,sha256,source_url,obtained
 14043,site_14043_raw.csv,7843542,54053988a5293e9be4fa77a69b6d9ada0d19cfd244d065be5ca2dd913cf51b5c,https://preventlice.no/api/site-raw-csv?loc=14043,"copied from local cache, downloaded 2026-09-03"
 14081,site_14081_raw.csv,9955685,56d9cd8b9c62d482c79bdcb774a6cf8982b87bda46827e5aa971e098c028a31b,https://preventlice.no/api/site-raw-csv?loc=14081,downloaded 2026-11-04
 14086,site_14086_raw.csv,5102937,04779ea19316068abee0da92b998b5cfe832401c3109a7d67a1f9029ed7f4691,https://preventlice.no/api/site-raw-csv?loc=14086,"copied from local cache, downloaded 2026-09-03"
+14136,site_14136_raw.csv,3319341,49087d663d375a2889719119e7799c84900b6d9c5118d7a36f02234da45dbf09,https://preventlice.no/api/site-raw-csv?loc=14136,"present locally, file dated 2026-11-06"
 14245,site_14245_raw.csv,10145721,29eaff547731374e8ff07fefb4406f7219163d23ef4af468c31de1e6d4b025d2,https://preventlice.no/api/site-raw-csv?loc=14245,downloaded 2026-11-04
 14435,site_14435_raw.csv,7594211,2953e2f18c18dd80e94bbe71bc1f8e2fd3262aacf54e5fec00aa1344853fb14e,https://preventlice.no/api/site-raw-csv?loc=14435,"copied from local cache, downloaded 2026-09-03"
 14495,site_14495_raw.csv,10260048,bb2a18b47ced57cbfa731153b34f827fbec6760fee2e47187138a61c2f259a97,https://preventlice.no/api/site-raw-csv?loc=14495,"copied from local cache, downloaded 2026-09-03"

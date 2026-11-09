@@ -38,12 +38,20 @@ def ensure(sites, cache=None, download=False):
     """Make site_{nr}_raw.csv available for each site; return the sites still missing."""
     OUT.mkdir(parents=True, exist_ok=True)
     manifest_path = OUT / "MANIFEST.csv"
-    manifest = (pd.read_csv(manifest_path) if manifest_path.exists() else
-                pd.DataFrame(columns=["site", "file", "bytes", "sha256", "source_url", "obtained"]))
+    columns = ["site", "file", "bytes", "sha256", "source_url", "obtained"]
+    # One row per site, keyed by site number, so a new row replaces the old one and nothing else.
+    rows = ({int(r["site"]): r for r in pd.read_csv(manifest_path).to_dict("records")}
+            if manifest_path.exists() else {})
     missing = []
     for site in sorted(set(int(s) for s in sites)):
         target = OUT / f"site_{site}_raw.csv"
-        if not target.exists():
+        if target.exists():
+            if site in rows:
+                continue
+            # A file already here but not in the manifest (placed by hand or by an earlier run): record it.
+            stamp = datetime.fromtimestamp(target.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d")
+            obtained = f"present locally, file dated {stamp}"
+        else:
             source = Path(cache) / target.name if cache else None
             if source is not None and source.exists():
                 shutil.copy2(source, target)
@@ -60,10 +68,9 @@ def ensure(sites, cache=None, download=False):
             else:
                 missing.append(site)
                 continue
-            manifest = manifest[manifest.site.ne(site)]
-            manifest.loc[len(manifest)] = [site, target.name, target.stat().st_size, sha256(target),
-                                           f"{URL}?loc={site}", obtained]
-    manifest.sort_values("site").to_csv(manifest_path, index=False)
+        rows[site] = dict(zip(columns, [site, target.name, target.stat().st_size, sha256(target),
+                                        f"{URL}?loc={site}", obtained]))
+    pd.DataFrame([rows[s] for s in sorted(rows)], columns=columns).to_csv(manifest_path, index=False)
     return missing
 
 
