@@ -94,7 +94,8 @@ Set in src/aquaculture_model/config.py (ModelConfig) and config/scenarios/.
   submerged cages (Oliveira et al. 2021), 2% for the semi-closed unit
 - Harvest: whole cohort in the first week whose fasting-adjusted mean reaches
   5.0 kg; fasting 50 degree-days, at most 7 days; no upper weight cutoff or cage slots
-- Staged: transfer at 1 or 2 kg, 3 days fasting, straight into 4 grow-out
+- Staged: nursery unit at the grow-out site (same temperature profile, shared feed
+  barge and workboats); transfer at 1 or 2 kg, 3 days fasting, straight into 4 grow-out
   positions, no added mortality; nursery fallow 4 weeks (economics only); after the
   transfer the fish are lice-free for one louse generation at the grow-out temperature
   (Hamre et al. 2019 molt rate; 36 days at 10 C) and treatment records in those weeks are removed
