@@ -45,7 +45,7 @@ def sample_by_area(site, cycles, path):
     """Sites and cycles by production area, with conditions and conventional results."""
     def row(name, s, c):
         above = {a: pct((s.treatment_weeks_per_year > s[f"breakeven_{a}"].median()).mean()) for a in SINGLE}
-        return (f"{name} & {len(s)} & {len(c)} & {c.stocked.min():%b %Y}--{c.stocked.max():%b %Y} & "
+        return (f"{name} & {len(s)} & {len(c):,} & {c.stocked.min():%b %Y}--{c.stocked.max():%b %Y} & "
                 f"{s.temperature_c.median():.1f} & {s.treatment_weeks_per_year.median():.1f} & "
                 f"{s.days_to_harvest_conventional.median():.0f} & {s.lcop_conventional.median():.1f} & "
                 f"{above['submerged']} & {above['semi_closed']} \\\\")
