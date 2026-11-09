@@ -40,6 +40,8 @@ def main():
     summary = sites.load_summary(RUNS, {c["key"] for c in complete_cycles()})
     cycles = sites.cycle_results(summary)
     picked = sample(summary, a.years_per_area, a.seed)
+    for old in OUT.glob("area_*/*.png"):  # the sample changes with the cycle selection
+        old.unlink()
     listing = []
     for c in picked.itertuples():
         folder = OUT / f"area_{c.production_area_code:02d}"
