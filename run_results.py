@@ -45,6 +45,7 @@ def main():
 
     thresholds = {a: site[f"breakeven_{a}"].median() for a in sites.SINGLE}
     tables.sample_by_area(site, cycles, TABLES / "sample_by_area.tex")
+    tables.results_by_area(site, TABLES / "results_by_area.tex")
     tables.cycle_accounts(summary, EXAMPLE_CYCLE, TABLES / "cycle_accounts.tex")
     tables.main_results(site, TABLES / "main_results.tex")
     tables.cheapest_by_region(site, TABLES / "cheapest_by_region.tex")

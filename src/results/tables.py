@@ -42,21 +42,33 @@ def write(path, caption, columns, header, body):
 
 
 def sample_by_area(site, cycles, path):
-    """Sites and cycles by production area, with conditions and conventional results."""
+    """Sites and cycles by production area with their conditions (the sample, Chapter 6)."""
     def row(name, s, c):
-        above = {a: pct((s.treatment_weeks_per_year > s[f"breakeven_{a}"].median()).mean()) for a in SINGLE}
         return (f"{name} & {len(s)} & {len(c):,} & {c.stocked.min():%b %Y}--{c.stocked.max():%b %Y} & "
-                f"{s.temperature_c.median():.1f} & {s.treatment_weeks_per_year.median():.1f} & "
-                f"{s.days_to_harvest_conventional.median():.0f} & {s.lcop_conventional.median():.1f} & "
-                f"{above['submerged']} & {above['semi_closed']} \\\\")
+                f"{s.temperature_c.median():.1f} & {s.treatment_weeks_per_year.median():.1f} \\\\")
     body = [row(f"PO{po}", s, cycles[cycles.production_area.eq(po)]) for po, s in site.groupby("production_area")]
     body += [r"\midrule", row("All", site, cycles)]
     write(path, "Sites and production cycles by production area. Medians across sites: temperature at 1-15 m over "
-          "the conventional cycle, treatment weeks per year, days to harvest and production cost (NOK per kg round "
-          "weight) under conventional production; share of sites whose treatment burden exceeds the area's median "
-          "break-even burden for submerged and semi-closed production (%).",
-          "lcclcccccc",
-          [r"Area & Sites & Cycles & Stocked & \textdegree C & Treat. weeks/yr & Days & LCOP & Above Sub & Above SC \\"],
+          "the conventional cycle and treatment weeks per year under conventional production.",
+          "lcclcc",
+          [r"Area & Sites & Cycles & Stocked & \textdegree C & Treat. weeks/yr \\"],
+          body)
+
+
+def results_by_area(site, path):
+    """Conventional results and the share of sites above the break-even burden, by production area (Chapter 7)."""
+    def row(name, s):
+        above = {a: pct((s.treatment_weeks_per_year > s[f"breakeven_{a}"].median()).mean()) for a in SINGLE}
+        return (f"{name} & {len(s)} & {s.days_to_harvest_conventional.median():.0f} & {s.lcop_conventional.median():.1f} & "
+                f"{above['submerged']} & {above['semi_closed']} \\\\")
+    body = [row(f"PO{po}", s) for po, s in site.groupby("production_area")]
+    body += [r"\midrule", row("All", site)]
+    write(path, "Conventional production and the break-even burden by production area. Medians across sites: days "
+          "from stocking to harvest and production cost (NOK per kg round weight) under conventional production; "
+          "share of sites whose treatment burden exceeds the area's median break-even burden for submerged and "
+          "semi-closed production (%).",
+          "lccccc",
+          [r"Area & Sites & Days & LCOP & Above Sub & Above SC \\"],
           body)
 
 
