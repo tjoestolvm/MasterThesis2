@@ -1,56 +1,237 @@
 {
-  "_comment": "One-at-a-time sensitivity cases, agreed with the user 2026-11-03. 'parameters' overrides parameter values; 'units' sets the number of units of a technology in every plant that uses it, in the economics only (biology is unchanged). The submerged removal exponent (0.25 and 1) changes the biology and is run by run_removal_sensitivity.py.",
-  "cases": [
+  "_comment": "Sensitivity analysis on the economic layer (biology unchanged), rebuilt with the user 2026-11-09 (ranges revised the same day: SC maintenance high 8%, submergence extra low 0.8 MNOK, feed price high +20%, treatment price high x 3). Each factor scales the parameters matching its patterns by one multiplier k (k = level value / base value of the reference parameter, or the level's multiplier); a level's 'set' adds overrides. 'switching' is how run_sensitivity.py finds the value at which an alternative costs the same as conventional: 'linear' (LCOP is linear in k) or a grid of reference values. Scenarios combine factor levels. The treatment burden is a biology input and is varied by run_breakeven.py; the investment x treatment-burden map combines the two. The submerged removal exponent is run by run_removal_sensitivity.py.",
+  "factors": [
     {
-      "id": "discount_4",
-      "label": "Discount rate 4% (Finance Ministry R-109)",
-      "parameters": {
-        "discount_rate_real_annual": 0.04
+      "id": "discount_rate",
+      "label": "Real discount rate",
+      "parameters": [
+        "discount_rate_real_annual"
+      ],
+      "reference": "discount_rate_real_annual",
+      "show": "value",
+      "format": "{:.1%}",
+      "low": {
+        "label": "4% (Finance Ministry R-109)",
+        "value": 0.04,
+        "source": "Finance Ministry circular R-109/2021, real rate for public projects"
+      },
+      "high": {
+        "label": "10%",
+        "value": 0.1,
+        "source": "Upper end of the industry WACC range (Mowi 10.9% nominal pre-tax, see the base value)"
+      },
+      "switching": {
+        "grid": [
+          0.0,
+          0.2,
+          0.005
+        ]
+      },
+      "table": {
+        "scale": 1,
+        "format": "{:.1%}"
       }
     },
     {
-      "id": "discount_10",
-      "label": "Discount rate 10%",
-      "parameters": {
-        "discount_rate_real_annual": 0.1
+      "id": "sc_investment",
+      "label": "Semi-closed unit investment",
+      "parameters": [
+        "semi_closed.per_cage.*.investment_nok"
+      ],
+      "reference": "semi_closed.per_cage.cage.investment_nok",
+      "show": "multiplier",
+      "low": {
+        "label": "-50% (cost reduction with scale)",
+        "multiplier": 0.5,
+        "source": "Scenario, no published estimate: halved unit cost as more units are built"
+      },
+      "high": {
+        "label": "Realised Aquatraz cost (68.4 MNOK + mooring 2.9, net 0.6)",
+        "value": 68425760,
+        "set": {
+          "semi_closed.per_cage.mooring.investment_nok": 2938066,
+          "semi_closed.per_cage.net.investment_nok": 641033
+        },
+        "source": "50 MNOK (2021) / 52,000 m3 x 137.7/116.1 x 60,000 m3 (Aunsmo & Aunsmo, FHF lusekonferanse 2022), plus mooring and net as the conventional cage"
+      },
+      "switching": "linear",
+      "table": {
+        "scale": 1e-06,
+        "format": "{:.1f} MNOK per unit"
       }
     },
     {
-      "id": "semi_closed_realised_cost",
-      "label": "Semi-closed unit at the realised Aquatraz cost per m3: 50 MNOK (2021) / 52,000 m3 x 137.7/116.1 x 60,000 m3 = 68.4 MNOK, plus mooring and net (2025 NOK)",
-      "parameters": {
-        "semi_closed.per_cage.cage.investment_nok": 68425760,
-        "semi_closed.per_cage.mooring.investment_nok": 2938066,
-        "semi_closed.per_cage.net.investment_nok": 641033
+      "id": "sc_maintenance",
+      "label": "Semi-closed maintenance share",
+      "parameters": [
+        "semi_closed.maintenance_share_of_investment_per_year"
+      ],
+      "reference": "semi_closed.maintenance_share_of_investment_per_year",
+      "show": "value",
+      "format": "{:.1%}",
+      "low": {
+        "label": "2% of investment per year",
+        "value": 0.02,
+        "source": "Scenario: maintenance below the 5% assumed for open pens (Bjørndal & Tusvik 2018)"
+      },
+      "switching": "linear",
+      "table": {
+        "scale": 1,
+        "format": "{:.0%} of investment per year"
+      },
+      "high": {
+        "label": "8% of investment per year",
+        "value": 0.08,
+        "source": "Scenario: maintenance above the 5% assumed for open pens (Bjørndal & Tusvik 2018); pumps, thrusters and the closed bag wear more than an open net"
       }
     },
     {
-      "id": "semi_closed_200k",
-      "label": "200,000 fish per semi-closed unit (akvakulturdriftsforskriften § 47a without dispensation): two units per cohort",
-      "units": {
-        "semi_closed": 2
+      "id": "submerged_investment",
+      "label": "Submergence extra investment",
+      "parameters": [
+        "submerged.per_cage.submergence_extra.investment_nok"
+      ],
+      "reference": "submerged.per_cage.submergence_extra.investment_nok",
+      "show": "multiplier",
+      "high": {
+        "label": "3.4 MNOK per cage",
+        "value": 3393555,
+        "source": "The base value is a lower bound (snorkel cage, Nofima 24/2017); upper case 3.4 MNOK per cage (2.6 x base)"
+      },
+      "switching": "linear",
+      "table": {
+        "scale": 1e-06,
+        "format": "{:.2f} MNOK per cage"
+      },
+      "low": {
+        "label": "0.8 MNOK per cage",
+        "value": 800000,
+        "source": "Scenario: lower submergence extra (0.61 x base), user decision 2026-11-09"
       }
     },
     {
-      "id": "semi_closed_maintenance_2",
-      "label": "Semi-closed maintenance 2% of investment per year",
-      "parameters": {
-        "semi_closed.maintenance_share_of_investment_per_year": 0.02
+      "id": "cage_site_investment",
+      "label": "Open-net cage and site investment",
+      "parameters": [
+        "conventional.per_cage.*.investment_nok",
+        "site.*.investment_nok"
+      ],
+      "reference": "conventional.per_cage.ring_and_mooring.investment_nok",
+      "show": "multiplier",
+      "low": {
+        "label": "-25%",
+        "multiplier": 0.75,
+        "source": "Scenario, symmetric range"
+      },
+      "high": {
+        "label": "+25%",
+        "multiplier": 1.25,
+        "source": "Scenario, symmetric range"
+      },
+      "switching": "linear",
+      "table": {
+        "base_note": "Cage 3.9 MNOK per position; feed barge and workboats 27.3 MNOK per site"
       }
     },
     {
-      "id": "submerged_high",
-      "label": "Submerged extra investment 3.4 MNOK/cage (2025 NOK)",
-      "parameters": {
-        "submerged.per_cage.submergence_extra.investment_nok": 3393555
+      "id": "feed_price",
+      "label": "Feed price",
+      "parameters": [
+        "feed_price_nok_per_kg"
+      ],
+      "reference": "feed_price_nok_per_kg",
+      "show": "value",
+      "format": "{:.1f}",
+      "low": {
+        "label": "15.40 NOK/kg (2020)",
+        "value": 15.4,
+        "source": "Fiskeridirektoratet, Lønnsomhetsundersøkelse 2021: 12.55 NOK/kg in 2020, x 137.7/112.2 (SSB CPI 03014) to 2025 NOK; lowest year 2020-2025"
+      },
+      "high": {
+        "label": "23.20 NOK/kg (+20%)",
+        "value": 23.2,
+        "source": "Scenario: +20% on the 2025 price, the same distance above the base as the 2020 low is below it; above the 2023 high (19.56 NOK/kg, 20.78 in 2025 NOK; Fiskeridirektoratet, Lønnsomhetsundersøkelse 2023)"
+      },
+      "switching": "linear",
+      "table": {
+        "scale": 1,
+        "format": "{:.2f} NOK/kg"
       }
     },
     {
-      "id": "red_cut_accumulated",
-      "label": "Red-area cut usable in closed units 16.94% in PO3 and PO4 (accumulated cuts; 2026 draft regulation, utilisation 83.06%)",
-      "parameters": {
-        "red_area_capacity_cut_share.po3": 0.1694,
-        "red_area_capacity_cut_share.po4": 0.1694
+      "id": "treatment_price",
+      "label": "Price per lice treatment (all methods)",
+      "parameters": [
+        "treatment_cost_nok_per_kg_treated.*"
+      ],
+      "reference": "treatment_cost_nok_per_kg_treated.national_average",
+      "show": "multiplier",
+      "low": {
+        "label": "x 0.5",
+        "multiplier": 0.5,
+        "source": "Scenario: every method's price halved, relative prices kept"
+      },
+      "high": {
+        "label": "x 3",
+        "multiplier": 3.0,
+        "source": "Scenario: every method's price tripled (rising well-boat and treatment costs), relative prices kept"
+      },
+      "switching": "linear",
+      "table": {
+        "base_note": "Thermal 0.42, mechanical 0.29, hydrogen peroxide 0.56, freshwater 1.49, medicinal 0.42 NOK per kg treated"
+      }
+    },
+    {
+      "id": "mtb_price",
+      "label": "Licence (MTB) price",
+      "parameters": [
+        "mtb_price_nok_per_tonne"
+      ],
+      "reference": "mtb_price_nok_per_tonne",
+      "show": "value",
+      "format": "{:,.0f}",
+      "low": {
+        "label": "172,700 NOK/t (2022 auction)",
+        "value": 172687,
+        "source": "2022 auction average 154,000 NOK/t (regjeringen.no, høringsnotat om auksjonsinnretning), x 137.7/122.8 (SSB CPI 03014)"
+      },
+      "high": {
+        "label": "314,400 NOK/t (2024 auction)",
+        "value": 314360,
+        "source": "2024 auction about 305,000 NOK/t (17,330 t for 5.29 bn NOK), x 137.7/133.6 (SSB CPI 03014)"
+      },
+      "switching": "linear",
+      "table": {
+        "scale": 1,
+        "format": "{:,.0f} NOK/t"
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "closed_favourable",
+      "label": "Favourable to semi-closed units",
+      "levels": {
+        "discount_rate": "low",
+        "sc_investment": "low",
+        "sc_maintenance": "low",
+        "cage_site_investment": "high",
+        "feed_price": "high",
+        "treatment_price": "high",
+        "mtb_price": "high"
+      }
+    },
+    {
+      "id": "closed_unfavourable",
+      "label": "Unfavourable to semi-closed units",
+      "levels": {
+        "discount_rate": "high",
+        "sc_investment": "high",
+        "cage_site_investment": "low",
+        "feed_price": "low",
+        "treatment_price": "low",
+        "mtb_price": "low",
+        "sc_maintenance": "high"
       }
     }
   ]

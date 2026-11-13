@@ -97,6 +97,31 @@ def site_results(cycles, breakeven, positions, predictions):
     return site
 
 
+def winner_stability(cycles, alternatives=SINGLE):
+    """One row per pair of consecutive cycles at the same site (ordered by stocking): the cheapest system in
+    each, and what it costs in the later cycle (NOK/kg round weight above that cycle's cheapest) to use
+      cost_previous      the system that was cheapest in the earlier cycle (choosing from one cycle),
+      cost_fixed         the site's cheapest system over all its cycles (one system kept; chosen in hindsight),
+      cost_conventional  conventional production."""
+    c = cycles.sort_values(["locality_id", "stocked"])
+    g = c[[f"gap_{a}" for a in alternatives]].rename(columns=lambda x: x[len("gap_"):]).assign(conventional=0.0)
+    winner = g.idxmin(axis=1)
+    fixed = g.groupby(c.locality_id).transform("mean").idxmin(axis=1)
+    following = pd.Series(c.index, index=c.index).groupby(c.locality_id).shift(-1).dropna()
+    later = g.loc[following.to_numpy()]
+    best = later.min(axis=1).to_numpy()
+    def cost(choice):
+        return later.to_numpy()[np.arange(len(later)), [g.columns.get_loc(x) for x in choice]] - best
+    out = pd.DataFrame({"locality_id": c.locality_id.loc[following.index].to_numpy(),
+                        "production_area": c.production_area.loc[following.index].astype(int).to_numpy(),
+                        "key": following.index, "next_key": following.to_numpy(),
+                        "winner": winner.loc[following.index].to_numpy(), "next_winner": winner.loc[later.index].to_numpy(),
+                        "cost_previous": cost(winner.loc[following.index]), "cost_fixed": cost(fixed.loc[following.index]),
+                        "cost_conventional": cost(["conventional"] * len(later))})
+    out["changed"] = out.winner.ne(out.next_winner)
+    return out
+
+
 def national_burden(site_year, from_year=2024, min_weeks=26):
     """Treatment weeks per year at conventional sites nationally (site-years with fish at least half the year)."""
     recent = site_year[site_year.conventional & site_year.year.ge(from_year) & site_year.weeks_with_fish.ge(min_weeks)]
@@ -107,3 +132,31 @@ def temperature_at(burden, parameters):
     """Temperature of a typical Chapter 5 site whose expected burden is `burden` (other characteristics at the median)."""
     p = parameters.iloc[0]
     return p.typical_temp + np.log(burden / p.typical_burden) / p.beta_temp
+
+
+def site_ranking(site, price=80):
+    """Sites ranked by result per kg round weight at `price` with their cheapest strategy (of all seven),
+    with the result under conventional production for comparison."""
+    lcop = pd.DataFrame({"conventional": site.lcop_conventional,
+                         **{a: site.lcop_conventional + site[f"gap_{a}"] for a in ALTERNATIVES}})
+    out = pd.DataFrame({"locality_name": site.locality_name, "production_area": site.production_area,
+                        "cycles": site.cycles, "best_strategy": lcop.idxmin(axis=1),
+                        "lcop_best": lcop.min(axis=1), "lcop_conventional": site.lcop_conventional})
+    out["result_best"] = price - out.lcop_best
+    out["result_conventional"] = price - out.lcop_conventional
+    out = out.sort_values("result_best", ascending=False)
+    out.insert(0, "rank", range(1, len(out) + 1))
+    return out
+
+
+def switching_gain(site):
+    """Sites ranked by what they gain per kg by replacing conventional production with their best
+    alternative (lowest cost of the six alternatives); negative = conventional is cheaper by that much."""
+    lcop = pd.DataFrame({a: site.lcop_conventional + site[f"gap_{a}"] for a in ALTERNATIVES})
+    out = pd.DataFrame({"locality_name": site.locality_name, "production_area": site.production_area,
+                        "cycles": site.cycles, "best_alternative": lcop.idxmin(axis=1),
+                        "lcop_conventional": site.lcop_conventional, "lcop_best_alternative": lcop.min(axis=1)})
+    out["gain_nok_per_kg"] = out.lcop_conventional - out.lcop_best_alternative
+    out = out.sort_values("gain_nok_per_kg", ascending=False)
+    out.insert(0, "rank", range(1, len(out) + 1))
+    return out

@@ -129,7 +129,7 @@ nm, na = averages['nonmedicinal_average'], averages['national_average']
 econ_files = [ROOT / f'config/economics/{n}.json' for n in ('shared', 'technologies', 'production_areas')]
 params = load_parameters(*econ_files)
 val = lambda name: params[name].value
-sensitivity = read_json('config/economics/sensitivity.json')['cases']
+sensitivity = read_json('config/economics/sensitivity.json')
 with open(ROOT / 'data/sites/cycles.csv', encoding='utf-8-sig', newline='') as f:
     cycles = list(csv.DictReader(f))
 n_cycles, n_sites = len(cycles), len({r['locality_id'] for r in cycles})
@@ -390,17 +390,29 @@ for name, prm in params.items():
 table(['Parameter', 'Value', 'Unit', 'Status'], rows, [3600, 1500, 3300, 1200])
 
 # ---------------------------------------------------------------- 10 sensitivity and break-even
-page('10. Sensitivity cases and break-even sweep')
-p('10.1 Sensitivity cases', 'Heading2')
-p('run_all.py evaluates each case in config/economics/sensitivity.json for every cycle, one at a time, on the base biology. A case may override parameter values (an unknown name raises an error) or the number of units of a technology wherever it is used (full cycle or nursery; an unknown technology raises an error); biology is unchanged.')
-def case_change(case):
-    parts = [f'{k} = {_fmt(v)}' for k, v in case.get('parameters', {}).items()]
-    parts += [f'{k} units = {v}' for k, v in case.get('units', {}).items()]
-    return '; '.join(parts)
-table(['Case', 'Change from base'], [(cs['label'], case_change(cs)) for cs in sensitivity]
-      + [(f'Submerged removal exponent β = {", ".join(f"{b:g}" for b in BETAS if b != beta)}', 'Biology rerun of conventional and the strategies with submerged cages: run_removal_sensitivity.py')],
-      [4400, 5200])
-p(f'In the 200,000-fish case the cohort needs two semi-closed units, so the unit’s capital, maintenance and energy double while the site share and extra staff stay as in the base case. The biology still runs one unit of {c.initial_fish:,} fish; with two units of half the fish neither the density nor the fish limit would bind, so the biology would not change. Two cases were considered and left out: a two-week nursery fallow and a 5.5 kg harvest weight.')
+page('10. Sensitivity analysis and break-even sweep')
+p('10.1 Sensitivity factors, scenarios and switching values', 'Heading2')
+p('run_sensitivity.py reprices the saved economic input of every compared cycle (biology unchanged) under the factors in config/economics/sensitivity.json. A factor scales a group of parameters (name patterns; a pattern that matches nothing raises an error) by one multiplier k = level value / base value of its reference parameter, or the level’s stated multiplier; a level may also set other parameters explicitly. Each factor’s low and high value is evaluated one at a time (the tornado), and the scenarios combine levels of several factors.')
+def level_text(f, level):
+    if level not in f:
+        return '—'
+    lv = f[level]
+    k = lv.get('multiplier', None)
+    text = f'× {k:g}' if k is not None else f'{_fmt(lv["value"])} (× {lv["value"] / val(f["reference"]):.2f})'
+    if lv.get('set'):
+        text += '; ' + '; '.join(f'{n} = {_fmt(v)}' for n, v in lv['set'].items())
+    return text
+table(['Factor', 'Parameters scaled', 'Low', 'High'],
+      [(f['label'], ', '.join(f['parameters']), level_text(f, 'low'), level_text(f, 'high')) for f in sensitivity['factors']],
+      [2200, 3200, 2100, 2100])
+labels = {f['id']: f['label'] for f in sensitivity['factors']}
+table(['Scenario', 'Factor levels'],
+      [(sc['label'], '; '.join(f'{labels[k]}: {v}' for k, v in sc['levels'].items())) for sc in sensitivity.get('scenarios', [])],
+      [2600, 7000])
+p('Switching value. With all else at the base, the gap Δ(k) = LCOP_alt(k) − LCOP_conv(k) is linear in k for every factor except the discount rate (feed, treatment and licence prices and the investments enter the ledger linearly). The switching multiplier is therefore solved exactly from the base and from k = 2; it is reported as unreachable (never) if Δ does not depend on k or the solution is negative. For the discount rate, Δ is evaluated on a grid of real rates and the zero crossing nearest the base rate is interpolated linearly. At site level the linear switching value is solved from the site’s mean gap and mean slope over its cycles (exact, as a mean of linear functions); the discount rate’s is the median over the site’s cycles.')
+eq(sub('Δ','alt'),'(k) = ',sub('Δ','alt'),'(1) + ',sub('s','alt'),'(k − 1) ;   ',sup('k','*'),' = 1 − ',frac(seq(sub('Δ','alt'),'(1)'),sub('s','alt')),' ;   ',sub('s','alt'),' = ',sub('Δ','alt'),'(2) − ',sub('Δ','alt'),'(1)')
+p('Investment × treatment burden. The semi-closed investment and the costs proportional to it (capital charge and maintenance) enter linearly, with present value PV_inv = s_alt · PV_kg in the base. Combined with the break-even sweep (Section 10.2), LCOP_alt(n, m) = LCOP_alt(n) + (m − 1) PV_inv / PV_kg(n) for burden n and investment multiplier m. PV_inv does not depend on n: the semi-closed unit keeps no treatments, so its biology and occupancy are the same in every run of the sweep (checked: the semi-closed LCOP at n = 0 equals the base LCOP in every cycle).')
+p(f'The submerged removal exponent β = {", ".join(f"{b:g}" for b in BETAS if b != beta)} changes the biology and is a rerun of conventional and the strategies with submerged cages (run_removal_sensitivity.py).')
 p('10.2 Break-even treatment burden', 'Heading2')
 p(f'run_breakeven.py replaces each cycle’s reported treatments by a synthetic schedule and finds the burden at which an alternative costs the same as conventional production. For n = {BURDENS.start}, {BURDENS.start + BURDENS.step}, …, {BURDENS.stop - 1} treatment weeks per year, k_n weeks of the conventional run without treatments (T_w weeks long) receive one national-average treatment each (Section 4.3). The weeks are those with the highest 1–15 m copepodid density. Everything else is site-specific, and the strategies apply their usual rules: submerged keeps a share s of the scheduled weeks and, of the removed ones, a share f as a freshwater treatment (s + (1 − s)f in expectation); semi-closed keeps none; the split moves to a scheduled week within its window. The run with n = 0 has no treatments at all.')
 eq(sub('k','n'),' = round',par(frac(seq('n ',sub('T','w')),'52')),' ;   ',sub('Δ','n'),' = ',sub('LCOP','alt,n'),' − ',sub('LCOP','conv,n'),' ;   ',sup('n','*'),' = ',sub('n','i−1'),' + ',par(sub('n','i'),' − ',sub('n','i−1')),frac(sub('Δ','i−1'),seq(sub('Δ','i−1'),' − ',sub('Δ','i'))))
@@ -439,7 +451,7 @@ table(['Part', 'Repository source'], [
     ('Cycle loop, run horizon, comparison table', 'src/scenarios/runner.py, cycle_report.py'),
     ('Biology → economics interface', 'src/scenarios/economic_input.py'),
     ('Ledger, annuities, metrics, eligibility', 'src/economics/cashflows.py, metrics.py, regulation.py, parameters.py; config/economics/shared.json, technologies.json, production_areas.json'),
-    ('Sensitivity cases', 'src/economics/sensitivity.py; config/economics/sensitivity.json'),
+    ('Sensitivity factors, scenarios, switching values', 'src/economics/sensitivity.py; config/economics/sensitivity.json; run_sensitivity.py, run_results.py → results/simulation/economics/; src/results/sensitivity.py'),
     ('All cycles; shared run functions', 'run_all.py (simulate, costs, complete_cycles, EXAMPLE_CYCLE, EXAMPLE_CYCLES) → results/simulation/runs/'),
     ('Break-even sweep', 'run_breakeven.py → results/simulation/runs/'),
     ('Removal exponent, pre-2024 averages check', 'run_removal_sensitivity.py, run_averages_check.py → results/simulation/runs/'),

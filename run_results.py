@@ -1,10 +1,15 @@
 """Results for the thesis from the model runs: site-level dataset, LaTeX tables and figures.
 
-Reads results/simulation/runs/ (run_all.py, run_breakeven.py, run_removal_sensitivity.py), the Chapter 5
+Reads results/simulation/runs/ (run_all.py, run_breakeven.py, run_sensitivity.py, run_removal_sensitivity.py), the Chapter 5
 site predictions (results/regression/data/, stage1/simple/regression.R) and the Chapter 5 site panel
 (stage1/simple/site_year.csv). Writes to results/simulation/:
   cycle_results.csv   one row per complete cycle: site conditions, cost gaps and levels by strategy
   site_results.csv    one row per site (mean over its cycles): the unit of analysis in the thesis
+  winner_stability.csv one row per pair of consecutive cycles at a site: cheapest system in each and the cost of
+                      choosing from the earlier cycle
+  results_report.pdf  the tables and figures above in one PDF, for reading without LaTeX (needs pdflatex)
+  economics/          the economic sensitivity analysis (run_sensitivity.py): tables/, figures/, the site-level
+                      data (gaps per case, switching values, investment x burden map) and sensitivity_report.pdf
   tables/*.tex        the result tables (suggested caption as a comment on the first line)
   figures/*.pdf|png   the result figures
 See results/README.md for what each table and figure shows.
@@ -16,8 +21,11 @@ import sys
 import pandas as pd
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from results import sites, tables, figures
-from run_all import RUNS, EXAMPLE_CYCLE, EXAMPLE_CYCLES, complete_cycles
+from results import sites, tables, figures, sensitivity, report, context
+from run_all import RUNS, EXAMPLE_CYCLE, EXAMPLE_CYCLES, PARAMETER_FILES, SITE_WEEKS, complete_cycles, load_cycles
+from run_sensitivity import SENSITIVITY, ECONOMICS, ECONOMICS_RUNS
+from economics.parameters import load_parameters
+from economics.sensitivity import load_spec
 
 OUT = ROOT / "results/simulation"
 TABLES, FIGURES = OUT / "tables", OUT / "figures"
@@ -48,12 +56,18 @@ def main():
     tables.cycle_accounts(summary, EXAMPLE_CYCLE, TABLES / "cycle_accounts.tex")
     tables.main_results(site, TABLES / "main_results.tex")
     tables.cheapest_by_region(site, TABLES / "cheapest_by_region.tex")
+    pairs = sites.winner_stability(cycles)
+    pairs.to_csv(OUT / "winner_stability.csv", index=False)
+    tables.winner_stability(site, pairs, TABLES / "winner_stability.tex")
+    tables.winner_transitions(pairs, TABLES / "winner_transitions.tex")
+    figures.winner_stability(site, pairs, FIGURES / "winner_stability")
+    print(f"Winner changes in {pairs.changed.mean():.0%} of {len(pairs)} pairs of consecutive cycles; cost of choosing "
+          f"from the earlier cycle {pairs.cost_previous.mean():.2f} NOK/kg (fixed best {pairs.cost_fixed.mean():.2f})")
     fits = tables.site_regression(site, TABLES / "site_regression.tex")
     scores = tables.decision_rules(site, thresholds, TABLES / "decision_rules.tex")
     tables.eav_by_price(site, TABLES / "eav_by_price.tex")
     tables.breakeven_table(site, national, parameters, TABLES / "breakeven.tex")
-    tables.sensitivity(site, cycles, pd.read_csv(RUNS / "sensitivity.csv"), pd.read_csv(RUNS / "removal_rule.csv"),
-                       TABLES / "sensitivity.tex")
+    sensitivity_results(site, cycles, national)
     print("Regression R2:", {a: round(f.rsquared, 2) for a, f in fits.items()})
     print(scores.round(2).to_string())
 
@@ -69,6 +83,76 @@ def main():
     figures.maps(site, FIGURES / "maps")
     figures.breakeven(site, national, FIGURES / "breakeven")
     figures.breakeven_example(pd.read_csv(RUNS / "breakeven_runs.csv"), EXAMPLE_CYCLE, FIGURES / "breakeven_example")
+    context_results(site, cycles)
+    report.build("Simulation results", sorted(TABLES.glob("*.tex")), sorted(FIGURES.glob("*.png")), OUT / "results_report.pdf")
+
+
+def context_results(site, cycles):
+    """Variation within and between production areas, temperature by depth over the year, the treatment season
+    and modelled against observed cycle length."""
+    variance = context.area_variance(site)
+    temperature = context.temperature_by_week(RUNS, cycles)
+    season = context.treatment_season(SITE_WEEKS, site)
+    season_area = context.treatment_season_by_area(SITE_WEEKS, site)
+    validation = context.cycle_validation(pd.read_csv(RUNS / "summary.csv"), load_cycles(), set(cycles.index))
+    variance.to_csv(OUT / "area_variance.csv", index=False)
+    temperature.to_csv(OUT / "temperature_by_week.csv", index=False)
+    season.to_csv(OUT / "treatment_season.csv", index=False)
+    season_area.to_csv(OUT / "treatment_season_by_area.csv", index=False)
+    validation.to_csv(OUT / "cycle_validation.csv", index=False)
+    figures.area_gaps(site, variance, FIGURES / "area_gaps")
+    figures.area_gaps(site, variance, FIGURES / "area_gaps_post_smolt",
+                      ["sc_1kg_open", "sc_2kg_open", "sc_1kg_submerged", "sc_2kg_submerged"])
+    figures.temperature_by_depth(temperature, FIGURES / "temperature_by_depth")
+    figures.treatment_season(season, FIGURES / "treatment_season")
+    national = season_area.groupby("week").apply(lambda g: pd.Series({"share_treated": (g.share_treated * g.site_weeks).sum() / g.site_weeks.sum()}),
+                                                 include_groups=False).reset_index()
+    figures.treatment_season_by_area(season_area, national, FIGURES / "treatment_season_by_area")
+    figures.cycle_validation(validation, FIGURES / "cycle_validation")
+    print("Variance of the cost gap between production areas:",
+          variance.set_index("scenario_id").between_share.round(2).to_dict())
+
+
+def sensitivity_results(site, cycles, national):
+    """Tornado, switching values, scenarios by region and the investment x treatment-burden map."""
+    spec, params = load_spec(SENSITIVITY), load_parameters(*PARAMETER_FILES)
+    tables_dir, figures_dir = ECONOMICS / "tables", ECONOMICS / "figures"
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    figures_dir.mkdir(parents=True, exist_ok=True)
+    runs = pd.read_csv(ECONOMICS_RUNS / "sensitivity.csv")
+    switching = pd.read_csv(ECONOMICS_RUNS / "sensitivity_switching.csv")
+    gaps = sensitivity.site_gaps(runs, cycles)
+    site_sw = sensitivity.site_switching(switching, cycles, spec, params)
+    summary = sensitivity.switching_summary(site_sw, spec, params)
+    tornado = sensitivity.tornado(gaps, spec)
+    grid = sensitivity.investment_burden_map(pd.read_csv(RUNS / "breakeven_runs.csv"), switching, runs, cycles)
+    gaps.to_csv(ECONOMICS / "sensitivity_site_gaps.csv")
+    site_sw.to_csv(ECONOMICS / "sensitivity_site_switching.csv", index=False)
+    summary.to_csv(ECONOMICS / "sensitivity_switching_summary.csv", index=False)
+    grid.to_csv(ECONOMICS / "sensitivity_investment_burden.csv", index=False)
+    components = pd.read_csv(ECONOMICS_RUNS / "cost_components.csv")
+    tables.strategy_accounts(components[components.key.isin(cycles.index)], sites.load_summary(RUNS, set(cycles.index)),
+                             tables_dir / "strategy_accounts.tex")
+    tables.sensitivity_factors(spec, params, tables_dir / "sensitivity_factors.tex")
+    tables.sensitivity(gaps, spec, params, cycles, pd.read_csv(RUNS / "removal_rule.csv"), tables_dir / "sensitivity.tex")
+    tables.switching_values(summary, spec, params, tables_dir / "switching_values.tex")
+    tables.scenarios_by_region(sensitivity.site_cheapest(gaps), site, spec, tables_dir / "scenarios_by_region.tex")
+    tables.switching_by_region(site_sw, site, spec, params, tables_dir / "switching_by_region.tex")
+    figures.tornado(tornado, spec, figures_dir / "tornado_one_system", ["submerged", "semi_closed"])
+    figures.tornado(tornado, spec, figures_dir / "tornado_post_smolt",
+                    ["sc_1kg_open", "sc_2kg_open", "sc_1kg_submerged", "sc_2kg_submerged"])
+    figures.investment_burden_map(grid, national, figures_dir / "investment_burden_map")
+    ranking = sites.site_ranking(site)
+    ranking.to_csv(ECONOMICS / "site_ranking.csv")
+    figures.site_ranking(ranking, figures_dir / "site_ranking")
+    gain = sites.switching_gain(site)
+    gain.to_csv(ECONOMICS / "switching_gain.csv")
+    figures.switching_gain(gain, figures_dir / "switching_gain")
+    figures.switch_or_stay(site, gain, figures_dir / "switch_or_stay")
+    order = ["strategy_accounts", "sensitivity_factors", "sensitivity", "switching_values", "switching_by_region", "scenarios_by_region"]
+    report.build("Economic results: strategy accounts and sensitivity analysis", [tables_dir / f"{n}.tex" for n in order],
+                 [figures_dir / f"{n}.png" for n in ("site_ranking", "switching_gain", "switch_or_stay", "tornado_one_system", "tornado_post_smolt", "investment_burden_map")],
+                 ECONOMICS / "sensitivity_report.pdf")
 
 
 if __name__ == "__main__":

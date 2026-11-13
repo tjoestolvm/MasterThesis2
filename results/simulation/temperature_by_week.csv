@@ -1,0 +1,781 @@
+region,scenario_id,week,temperature_c,site_weeks
+Helgeland to Lofoten (PO8–9),conventional,1,5.746646349206349,225
+Helgeland to Lofoten (PO8–9),conventional,2,5.425890241298313,223
+Helgeland to Lofoten (PO8–9),conventional,3,5.197205920205921,222
+Helgeland to Lofoten (PO8–9),conventional,4,4.943800085800087,222
+Helgeland to Lofoten (PO8–9),conventional,5,4.743941558441558,220
+Helgeland to Lofoten (PO8–9),conventional,6,4.524611255411256,220
+Helgeland to Lofoten (PO8–9),conventional,7,4.4525277056277055,220
+Helgeland to Lofoten (PO8–9),conventional,8,4.42080865006553,218
+Helgeland to Lofoten (PO8–9),conventional,9,4.415743119266055,218
+Helgeland to Lofoten (PO8–9),conventional,10,4.340133245958934,218
+Helgeland to Lofoten (PO8–9),conventional,11,4.307492354740061,218
+Helgeland to Lofoten (PO8–9),conventional,12,4.4098219269103,215
+Helgeland to Lofoten (PO8–9),conventional,13,4.35313488372093,215
+Helgeland to Lofoten (PO8–9),conventional,14,4.439053377630121,215
+Helgeland to Lofoten (PO8–9),conventional,15,4.681245625692137,215
+Helgeland to Lofoten (PO8–9),conventional,16,4.967851802403204,214
+Helgeland to Lofoten (PO8–9),conventional,17,5.148288651143276,227
+Helgeland to Lofoten (PO8–9),conventional,18,5.455501679509978,241
+Helgeland to Lofoten (PO8–9),conventional,19,5.79222693452381,256
+Helgeland to Lofoten (PO8–9),conventional,20,6.352794117647059,272
+Helgeland to Lofoten (PO8–9),conventional,21,6.929422448979592,280
+Helgeland to Lofoten (PO8–9),conventional,22,7.6866932525660445,283
+Helgeland to Lofoten (PO8–9),conventional,23,8.435154218880534,285
+Helgeland to Lofoten (PO8–9),conventional,24,9.083000490918018,291
+Helgeland to Lofoten (PO8–9),conventional,25,9.768736288998358,290
+Helgeland to Lofoten (PO8–9),conventional,26,10.51102290327896,289
+Helgeland to Lofoten (PO8–9),conventional,27,11.133926511781183,289
+Helgeland to Lofoten (PO8–9),conventional,28,11.678897156084656,288
+Helgeland to Lofoten (PO8–9),conventional,29,12.188120742534302,295
+Helgeland to Lofoten (PO8–9),conventional,30,12.590052802073211,294
+Helgeland to Lofoten (PO8–9),conventional,31,12.700288619854721,295
+Helgeland to Lofoten (PO8–9),conventional,32,13.033708213486737,298
+Helgeland to Lofoten (PO8–9),conventional,33,13.077523491001752,299
+Helgeland to Lofoten (PO8–9),conventional,34,12.743809523809523,304
+Helgeland to Lofoten (PO8–9),conventional,35,12.475658965896589,303
+Helgeland to Lofoten (PO8–9),conventional,36,12.266910088781275,295
+Helgeland to Lofoten (PO8–9),conventional,37,11.974345238095237,288
+Helgeland to Lofoten (PO8–9),conventional,38,11.393109642433487,281
+Helgeland to Lofoten (PO8–9),conventional,39,11.016454451345757,276
+Helgeland to Lofoten (PO8–9),conventional,40,10.607546031746033,270
+Helgeland to Lofoten (PO8–9),conventional,41,10.124741105637659,261
+Helgeland to Lofoten (PO8–9),conventional,42,9.579054715219423,255
+Helgeland to Lofoten (PO8–9),conventional,43,9.204906310491676,246
+Helgeland to Lofoten (PO8–9),conventional,44,8.825102321920504,242
+Helgeland to Lofoten (PO8–9),conventional,45,8.499163321526957,242
+Helgeland to Lofoten (PO8–9),conventional,46,8.150929171668666,238
+Helgeland to Lofoten (PO8–9),conventional,47,7.704790678824721,235
+Helgeland to Lofoten (PO8–9),conventional,48,7.283858784893267,232
+Helgeland to Lofoten (PO8–9),conventional,49,6.895345086119555,235
+Helgeland to Lofoten (PO8–9),conventional,50,6.586742857142857,235
+Helgeland to Lofoten (PO8–9),conventional,51,6.210482374768089,231
+Helgeland to Lofoten (PO8–9),conventional,52,5.986283099906629,255
+Helgeland to Lofoten (PO8–9),semi_closed,1,6.192089452603471,214
+Helgeland to Lofoten (PO8–9),semi_closed,2,5.849061032863849,213
+Helgeland to Lofoten (PO8–9),semi_closed,3,5.703625850340136,210
+Helgeland to Lofoten (PO8–9),semi_closed,4,5.557698036560597,211
+Helgeland to Lofoten (PO8–9),semi_closed,5,5.45050778605281,211
+Helgeland to Lofoten (PO8–9),semi_closed,6,5.244591836734694,210
+Helgeland to Lofoten (PO8–9),semi_closed,7,5.209108843537415,210
+Helgeland to Lofoten (PO8–9),semi_closed,8,5.0138843537414965,210
+Helgeland to Lofoten (PO8–9),semi_closed,9,4.913424470266576,209
+Helgeland to Lofoten (PO8–9),semi_closed,10,5.01032967032967,208
+Helgeland to Lofoten (PO8–9),semi_closed,11,4.9638233264320215,207
+Helgeland to Lofoten (PO8–9),semi_closed,12,4.880376306620209,205
+Helgeland to Lofoten (PO8–9),semi_closed,13,4.914592334494774,205
+Helgeland to Lofoten (PO8–9),semi_closed,14,5.056634146341464,205
+Helgeland to Lofoten (PO8–9),semi_closed,15,5.122767857142857,208
+Helgeland to Lofoten (PO8–9),semi_closed,16,5.2367959183673465,210
+Helgeland to Lofoten (PO8–9),semi_closed,17,5.44237668161435,223
+Helgeland to Lofoten (PO8–9),semi_closed,18,5.541107142857143,240
+Helgeland to Lofoten (PO8–9),semi_closed,19,5.678379446640316,253
+Helgeland to Lofoten (PO8–9),semi_closed,20,5.937647371216144,269
+Helgeland to Lofoten (PO8–9),semi_closed,21,6.196514285714286,275
+Helgeland to Lofoten (PO8–9),semi_closed,22,6.474275436793422,278
+Helgeland to Lofoten (PO8–9),semi_closed,23,6.8980010277492285,278
+Helgeland to Lofoten (PO8–9),semi_closed,24,7.276297786720322,284
+Helgeland to Lofoten (PO8–9),semi_closed,25,7.678762575452716,284
+Helgeland to Lofoten (PO8–9),semi_closed,26,8.423084300858152,283
+Helgeland to Lofoten (PO8–9),semi_closed,27,8.723382130237253,283
+Helgeland to Lofoten (PO8–9),semi_closed,28,9.257328320802005,285
+Helgeland to Lofoten (PO8–9),semi_closed,29,9.745965517241379,290
+Helgeland to Lofoten (PO8–9),semi_closed,30,9.705704467353952,291
+Helgeland to Lofoten (PO8–9),semi_closed,31,9.734658811978399,291
+Helgeland to Lofoten (PO8–9),semi_closed,32,10.22719541328237,299
+Helgeland to Lofoten (PO8–9),semi_closed,33,10.419057142857143,300
+Helgeland to Lofoten (PO8–9),semi_closed,34,10.882559923298178,298
+Helgeland to Lofoten (PO8–9),semi_closed,35,10.984295269947443,299
+Helgeland to Lofoten (PO8–9),semi_closed,36,11.283037542662116,293
+Helgeland to Lofoten (PO8–9),semi_closed,37,11.24707881773399,290
+Helgeland to Lofoten (PO8–9),semi_closed,38,11.156200716845877,279
+Helgeland to Lofoten (PO8–9),semi_closed,39,11.064895724713242,274
+Helgeland to Lofoten (PO8–9),semi_closed,40,10.8655873015873,270
+Helgeland to Lofoten (PO8–9),semi_closed,41,10.570065181966322,263
+Helgeland to Lofoten (PO8–9),semi_closed,42,10.271794150731159,254
+Helgeland to Lofoten (PO8–9),semi_closed,43,9.931138211382114,246
+Helgeland to Lofoten (PO8–9),semi_closed,44,9.627338470657973,241
+Helgeland to Lofoten (PO8–9),semi_closed,45,9.181120689655172,232
+Helgeland to Lofoten (PO8–9),semi_closed,46,8.821928251121076,223
+Helgeland to Lofoten (PO8–9),semi_closed,47,8.578038183015142,217
+Helgeland to Lofoten (PO8–9),semi_closed,48,8.108397863818425,214
+Helgeland to Lofoten (PO8–9),semi_closed,49,7.4849735449735455,216
+Helgeland to Lofoten (PO8–9),semi_closed,50,7.0715141540487165,217
+Helgeland to Lofoten (PO8–9),semi_closed,51,6.841154873164219,214
+Helgeland to Lofoten (PO8–9),semi_closed,52,6.617786304604486,242
+Helgeland to Lofoten (PO8–9),submerged,1,6.011928489137591,217
+Helgeland to Lofoten (PO8–9),submerged,2,5.6681719269103,215
+Helgeland to Lofoten (PO8–9),submerged,3,5.513409315339039,217
+Helgeland to Lofoten (PO8–9),submerged,4,5.343689927583937,217
+Helgeland to Lofoten (PO8–9),submerged,5,5.197532093482555,217
+Helgeland to Lofoten (PO8–9),submerged,6,4.972397009966778,215
+Helgeland to Lofoten (PO8–9),submerged,7,4.926867035546613,213
+Helgeland to Lofoten (PO8–9),submerged,8,4.788210916442049,212
+Helgeland to Lofoten (PO8–9),submerged,9,4.722178402166554,211
+Helgeland to Lofoten (PO8–9),submerged,10,4.776461734693878,210
+Helgeland to Lofoten (PO8–9),submerged,11,4.735416524265209,209
+Helgeland to Lofoten (PO8–9),submerged,12,4.690123360938578,207
+Helgeland to Lofoten (PO8–9),submerged,13,4.719283980582524,206
+Helgeland to Lofoten (PO8–9),submerged,14,4.8347135055478505,206
+Helgeland to Lofoten (PO8–9),submerged,15,4.9604919299450545,208
+Helgeland to Lofoten (PO8–9),submerged,16,5.109555272108843,210
+Helgeland to Lofoten (PO8–9),submerged,17,5.3300024023062145,223
+Helgeland to Lofoten (PO8–9),submerged,18,5.489389508928571,240
+Helgeland to Lofoten (PO8–9),submerged,19,5.684830532212885,255
+Helgeland to Lofoten (PO8–9),submerged,20,6.022250593041645,271
+Helgeland to Lofoten (PO8–9),submerged,21,6.347465955806783,278
+Helgeland to Lofoten (PO8–9),submerged,22,6.750499681122449,280
+Helgeland to Lofoten (PO8–9),submerged,23,7.379349444724887,283
+Helgeland to Lofoten (PO8–9),submerged,24,7.884199528769841,288
+Helgeland to Lofoten (PO8–9),submerged,25,8.37951464409293,289
+Helgeland to Lofoten (PO8–9),submerged,26,9.1263342555332,284
+Helgeland to Lofoten (PO8–9),submerged,27,9.545355570925553,284
+Helgeland to Lofoten (PO8–9),submerged,28,10.144456793206794,286
+Helgeland to Lofoten (PO8–9),submerged,29,10.703528000485909,294
+Helgeland to Lofoten (PO8–9),submerged,30,10.719291237113401,291
+Helgeland to Lofoten (PO8–9),submerged,31,10.810327894088669,290
+Helgeland to Lofoten (PO8–9),submerged,32,11.331000119846596,298
+Helgeland to Lofoten (PO8–9),submerged,33,11.573138736263736,299
+Helgeland to Lofoten (PO8–9),submerged,34,11.79627767857143,300
+Helgeland to Lofoten (PO8–9),submerged,35,11.778481255912961,302
+Helgeland to Lofoten (PO8–9),submerged,36,11.88778187469527,293
+Helgeland to Lofoten (PO8–9),submerged,37,11.747372271825396,288
+Helgeland to Lofoten (PO8–9),submerged,38,11.406890625,280
+Helgeland to Lofoten (PO8–9),submerged,39,11.175444473409803,274
+Helgeland to Lofoten (PO8–9),submerged,40,10.881795671800319,269
+Helgeland to Lofoten (PO8–9),submerged,41,10.536363140676118,262
+Helgeland to Lofoten (PO8–9),submerged,42,10.149313816163916,251
+Helgeland to Lofoten (PO8–9),submerged,43,9.757921282798835,245
+Helgeland to Lofoten (PO8–9),submerged,44,9.386841286307055,241
+Helgeland to Lofoten (PO8–9),submerged,45,8.984298899939722,237
+Helgeland to Lofoten (PO8–9),submerged,46,8.629503881987578,230
+Helgeland to Lofoten (PO8–9),submerged,47,8.349575597860289,227
+Helgeland to Lofoten (PO8–9),submerged,48,7.831468344155844,220
+Helgeland to Lofoten (PO8–9),submerged,49,7.294297377734878,222
+Helgeland to Lofoten (PO8–9),submerged,50,6.899559604247104,222
+Helgeland to Lofoten (PO8–9),submerged,51,6.590153997378768,218
+Helgeland to Lofoten (PO8–9),submerged,52,6.362647720673635,246
+Møre and Mid-Norway (PO5–7),conventional,1,6.920512105178773,297
+Møre and Mid-Norway (PO5–7),conventional,2,6.707686103012634,294
+Møre and Mid-Norway (PO5–7),conventional,3,6.544234507501631,292
+Møre and Mid-Norway (PO5–7),conventional,4,6.4206237931598755,291
+Møre and Mid-Norway (PO5–7),conventional,5,6.116499338624339,288
+Møre and Mid-Norway (PO5–7),conventional,6,5.844576388888889,288
+Møre and Mid-Norway (PO5–7),conventional,7,5.753820105820106,288
+Møre and Mid-Norway (PO5–7),conventional,8,5.693799236767878,287
+Møre and Mid-Norway (PO5–7),conventional,9,5.794226521164021,288
+Møre and Mid-Norway (PO5–7),conventional,10,5.725636124794746,290
+Møre and Mid-Norway (PO5–7),conventional,11,5.711006239737274,290
+Møre and Mid-Norway (PO5–7),conventional,12,5.804841215667155,293
+Møre and Mid-Norway (PO5–7),conventional,13,5.872368725868726,296
+Møre and Mid-Norway (PO5–7),conventional,14,5.967808593144098,307
+Møre and Mid-Norway (PO5–7),conventional,15,6.22761994047619,320
+Møre and Mid-Norway (PO5–7),conventional,16,6.624681385281386,330
+Møre and Mid-Norway (PO5–7),conventional,17,6.825897820352631,343
+Møre and Mid-Norway (PO5–7),conventional,18,7.131195887445887,352
+Møre and Mid-Norway (PO5–7),conventional,19,7.571112160566707,363
+Møre and Mid-Norway (PO5–7),conventional,20,8.163068870523416,363
+Møre and Mid-Norway (PO5–7),conventional,21,8.669218264840183,365
+Møre and Mid-Norway (PO5–7),conventional,22,9.155317938682323,365
+Møre and Mid-Norway (PO5–7),conventional,23,9.741687773487774,370
+Møre and Mid-Norway (PO5–7),conventional,24,10.17642426545086,376
+Møre and Mid-Norway (PO5–7),conventional,25,10.705222685360617,377
+Møre and Mid-Norway (PO5–7),conventional,26,11.200016040100252,380
+Møre and Mid-Norway (PO5–7),conventional,27,11.51650501253133,380
+Møre and Mid-Norway (PO5–7),conventional,28,12.018471594535939,373
+Møre and Mid-Norway (PO5–7),conventional,29,12.582690797073548,371
+Møre and Mid-Norway (PO5–7),conventional,30,12.820676554774915,366
+Møre and Mid-Norway (PO5–7),conventional,31,12.94024531024531,363
+Møre and Mid-Norway (PO5–7),conventional,32,13.136645292207794,352
+Møre and Mid-Norway (PO5–7),conventional,33,13.112771566597653,345
+Møre and Mid-Norway (PO5–7),conventional,34,13.012497478991596,340
+Møre and Mid-Norway (PO5–7),conventional,35,12.86406106442577,340
+Møre and Mid-Norway (PO5–7),conventional,36,12.880537334460412,338
+Møre and Mid-Norway (PO5–7),conventional,37,12.744990476190477,335
+Møre and Mid-Norway (PO5–7),conventional,38,12.400728156728158,333
+Møre and Mid-Norway (PO5–7),conventional,39,12.160158536585365,328
+Møre and Mid-Norway (PO5–7),conventional,40,11.801506440874222,329
+Møre and Mid-Norway (PO5–7),conventional,41,11.392990183150182,325
+Møre and Mid-Norway (PO5–7),conventional,42,10.790635416666666,320
+Møre and Mid-Norway (PO5–7),conventional,43,10.374202193180112,317
+Møre and Mid-Norway (PO5–7),conventional,44,9.987463064713065,312
+Møre and Mid-Norway (PO5–7),conventional,45,9.774678765317201,307
+Møre and Mid-Norway (PO5–7),conventional,46,9.443757174392935,302
+Møre and Mid-Norway (PO5–7),conventional,47,8.94414077280744,297
+Møre and Mid-Norway (PO5–7),conventional,48,8.498014627011214,293
+Møre and Mid-Norway (PO5–7),conventional,49,8.048972789115647,294
+Møre and Mid-Norway (PO5–7),conventional,50,7.74048426150121,295
+Møre and Mid-Norway (PO5–7),conventional,51,7.520581830001626,293
+Møre and Mid-Norway (PO5–7),conventional,52,7.3249046254604995,349
+Møre and Mid-Norway (PO5–7),semi_closed,1,7.580276497695852,279
+Møre and Mid-Norway (PO5–7),semi_closed,2,7.344121863799284,279
+Møre and Mid-Norway (PO5–7),semi_closed,3,7.1401728520589725,281
+Møre and Mid-Norway (PO5–7),semi_closed,4,6.949167087329632,283
+Møre and Mid-Norway (PO5–7),semi_closed,5,6.811211509338718,283
+Møre and Mid-Norway (PO5–7),semi_closed,6,6.591413373860182,282
+Møre and Mid-Norway (PO5–7),semi_closed,7,6.431962379257753,281
+Møre and Mid-Norway (PO5–7),semi_closed,8,6.303724489795918,280
+Møre and Mid-Norway (PO5–7),semi_closed,9,6.246244897959184,280
+Møre and Mid-Norway (PO5–7),semi_closed,10,6.224812563323201,282
+Møre and Mid-Norway (PO5–7),semi_closed,11,6.204423963133641,279
+Møre and Mid-Norway (PO5–7),semi_closed,12,6.183062656641604,285
+Møre and Mid-Norway (PO5–7),semi_closed,13,6.2537400793650795,288
+Møre and Mid-Norway (PO5–7),semi_closed,14,6.356019047619047,300
+Møre and Mid-Norway (PO5–7),semi_closed,15,6.5000544217687075,315
+Møre and Mid-Norway (PO5–7),semi_closed,16,6.647591208791209,325
+Møre and Mid-Norway (PO5–7),semi_closed,17,6.813873299319728,336
+Møre and Mid-Norway (PO5–7),semi_closed,18,6.95953216374269,342
+Møre and Mid-Norway (PO5–7),semi_closed,19,7.138980761358985,349
+Møre and Mid-Norway (PO5–7),semi_closed,20,7.389526554137506,347
+Møre and Mid-Norway (PO5–7),semi_closed,21,7.603920454545454,352
+Møre and Mid-Norway (PO5–7),semi_closed,22,7.86138418079096,354
+Møre and Mid-Norway (PO5–7),semi_closed,23,8.336293650793651,360
+Møre and Mid-Norway (PO5–7),semi_closed,24,8.799756671899528,364
+Møre and Mid-Norway (PO5–7),semi_closed,25,9.197262225644975,371
+Møre and Mid-Norway (PO5–7),semi_closed,26,9.454562211981568,372
+Møre and Mid-Norway (PO5–7),semi_closed,27,9.770677901187284,373
+Møre and Mid-Norway (PO5–7),semi_closed,28,10.1620313111546,365
+Møre and Mid-Norway (PO5–7),semi_closed,29,10.63124449779912,357
+Møre and Mid-Norway (PO5–7),semi_closed,30,10.42841224489796,350
+Møre and Mid-Norway (PO5–7),semi_closed,31,10.520075187969924,342
+Møre and Mid-Norway (PO5–7),semi_closed,32,11.064044750430293,332
+Møre and Mid-Norway (PO5–7),semi_closed,33,11.439373897707231,324
+Møre and Mid-Norway (PO5–7),semi_closed,34,11.551665205959685,326
+Møre and Mid-Norway (PO5–7),semi_closed,35,11.652445820433435,323
+Møre and Mid-Norway (PO5–7),semi_closed,36,11.772253086419752,324
+Møre and Mid-Norway (PO5–7),semi_closed,37,12.011160145586897,314
+Møre and Mid-Norway (PO5–7),semi_closed,38,11.906338155515371,316
+Møre and Mid-Norway (PO5–7),semi_closed,39,11.833365384615384,312
+Møre and Mid-Norway (PO5–7),semi_closed,40,11.58847619047619,315
+Møre and Mid-Norway (PO5–7),semi_closed,41,11.414179723502304,310
+Møre and Mid-Norway (PO5–7),semi_closed,42,11.053216619981326,306
+Møre and Mid-Norway (PO5–7),semi_closed,43,10.699897959183673,294
+Møre and Mid-Norway (PO5–7),semi_closed,44,10.383623693379791,287
+Møre and Mid-Norway (PO5–7),semi_closed,45,10.137213279678068,284
+Møre and Mid-Norway (PO5–7),semi_closed,46,9.900400202634247,282
+Møre and Mid-Norway (PO5–7),semi_closed,47,9.521952723535456,278
+Møre and Mid-Norway (PO5–7),semi_closed,48,9.163234989648034,276
+Møre and Mid-Norway (PO5–7),semi_closed,49,8.718040226921094,277
+Møre and Mid-Norway (PO5–7),semi_closed,50,8.347007792207792,275
+Møre and Mid-Norway (PO5–7),semi_closed,51,8.098223376623377,275
+Møre and Mid-Norway (PO5–7),semi_closed,52,7.961967493584259,334
+Møre and Mid-Norway (PO5–7),submerged,1,7.392865945674044,284
+Møre and Mid-Norway (PO5–7),submerged,2,7.153024081991951,284
+Møre and Mid-Norway (PO5–7),submerged,3,6.927302183240788,283
+Møre and Mid-Norway (PO5–7),submerged,4,6.777506287726358,284
+Møre and Mid-Norway (PO5–7),submerged,5,6.611180451127819,285
+Møre and Mid-Norway (PO5–7),submerged,6,6.3544514860139865,286
+Møre and Mid-Norway (PO5–7),submerged,7,6.2352540241448695,284
+Møre and Mid-Norway (PO5–7),submerged,8,6.11617081019687,283
+Møre and Mid-Norway (PO5–7),submerged,9,6.0805792450432135,281
+Møre and Mid-Norway (PO5–7),submerged,10,6.059610045431601,283
+Møre and Mid-Norway (PO5–7),submerged,11,6.071485045431601,283
+Møre and Mid-Norway (PO5–7),submerged,12,6.061101916376307,287
+Møre and Mid-Norway (PO5–7),submerged,13,6.132652798232695,291
+Møre and Mid-Norway (PO5–7),submerged,14,6.239420681063123,301
+Møre and Mid-Norway (PO5–7),submerged,15,6.42442698915009,316
+Møre and Mid-Norway (PO5–7),submerged,16,6.632777686762779,327
+Møre and Mid-Norway (PO5–7),submerged,17,6.817085253456221,341
+Møre and Mid-Norway (PO5–7),submerged,18,6.991360580870278,348
+Møre and Mid-Norway (PO5–7),submerged,19,7.243348713088587,358
+Møre and Mid-Norway (PO5–7),submerged,20,7.574455231388329,355
+Møre and Mid-Norway (PO5–7),submerged,21,7.839907462985194,357
+Møre and Mid-Norway (PO5–7),submerged,22,8.16546788674033,362
+Møre and Mid-Norway (PO5–7),submerged,23,8.78039114481409,365
+Møre and Mid-Norway (PO5–7),submerged,24,9.25883108108108,370
+Møre and Mid-Norway (PO5–7),submerged,25,9.719858095238095,375
+Møre and Mid-Norway (PO5–7),submerged,26,10.021294524441076,377
+Møre and Mid-Norway (PO5–7),submerged,27,10.336956904761903,375
+Møre and Mid-Norway (PO5–7),submerged,28,10.826350963409887,367
+Møre and Mid-Norway (PO5–7),submerged,29,11.38310298102981,369
+Møre and Mid-Norway (PO5–7),submerged,30,11.293628246753247,363
+Møre and Mid-Norway (PO5–7),submerged,31,11.470011414366882,352
+Møre and Mid-Norway (PO5–7),submerged,32,11.946238077575243,337
+Møre and Mid-Norway (PO5–7),submerged,33,12.2329547906776,331
+Møre and Mid-Norway (PO5–7),submerged,34,12.241889699477353,328
+Møre and Mid-Norway (PO5–7),submerged,35,12.235502333912288,329
+Møre and Mid-Norway (PO5–7),submerged,36,12.332036263736263,325
+Møre and Mid-Norway (PO5–7),submerged,37,12.461287317558602,323
+Møre and Mid-Norway (PO5–7),submerged,38,12.237106075920936,318
+Møre and Mid-Norway (PO5–7),submerged,39,12.104638378862516,319
+Møre and Mid-Norway (PO5–7),submerged,40,11.79143334456424,318
+Møre and Mid-Norway (PO5–7),submerged,41,11.537154441681736,316
+Møre and Mid-Norway (PO5–7),submerged,42,11.117814068918301,313
+Møre and Mid-Norway (PO5–7),submerged,43,10.746983543417368,306
+Møre and Mid-Norway (PO5–7),submerged,44,10.344029055690072,295
+Møre and Mid-Norway (PO5–7),submerged,45,10.079900658215504,293
+Møre and Mid-Norway (PO5–7),submerged,46,9.79147476438492,288
+Møre and Mid-Norway (PO5–7),submerged,47,9.373318295739349,285
+Møre and Mid-Norway (PO5–7),submerged,48,9.015056903923542,284
+Møre and Mid-Norway (PO5–7),submerged,49,8.534812375124876,286
+Møre and Mid-Norway (PO5–7),submerged,50,8.148777448258455,283
+Møre and Mid-Norway (PO5–7),submerged,51,7.91884280593958,279
+Møre and Mid-Norway (PO5–7),submerged,52,7.788127914370496,337
+North (PO10–13),conventional,1,5.2623463819691585,281
+North (PO10–13),conventional,2,5.031387755102041,280
+North (PO10–13),conventional,3,4.79205427547363,279
+North (PO10–13),conventional,4,4.544172813852814,275
+North (PO10–13),conventional,5,4.313732707681613,274
+North (PO10–13),conventional,6,4.127803837953091,268
+North (PO10–13),conventional,7,3.94496176046176,264
+North (PO10–13),conventional,8,3.9125880398671096,258
+North (PO10–13),conventional,9,3.936718954248366,255
+North (PO10–13),conventional,10,3.8131489280971356,251
+North (PO10–13),conventional,11,3.750958857142857,250
+North (PO10–13),conventional,12,3.7540917957544466,249
+North (PO10–13),conventional,13,3.68931490015361,248
+North (PO10–13),conventional,14,3.7231109831029183,248
+North (PO10–13),conventional,15,3.8717921390778534,252
+North (PO10–13),conventional,16,4.129883720930232,258
+North (PO10–13),conventional,17,4.178897491821155,262
+North (PO10–13),conventional,18,4.393054175293305,276
+North (PO10–13),conventional,19,4.705311480756687,292
+North (PO10–13),conventional,20,5.188660769570987,323
+North (PO10–13),conventional,21,5.7375434844596525,334
+North (PO10–13),conventional,22,6.490744205646861,339
+North (PO10–13),conventional,23,7.203982281284607,344
+North (PO10–13),conventional,24,7.764128435374149,350
+North (PO10–13),conventional,25,8.451250241545894,345
+North (PO10–13),conventional,26,9.16904679089027,345
+North (PO10–13),conventional,27,9.626673906989696,342
+North (PO10–13),conventional,28,10.163446619464112,343
+North (PO10–13),conventional,29,10.606581612992018,346
+North (PO10–13),conventional,30,11.01047508945775,346
+North (PO10–13),conventional,31,11.219615458937199,345
+North (PO10–13),conventional,32,11.574595988538682,349
+North (PO10–13),conventional,33,11.689177660866047,353
+North (PO10–13),conventional,34,11.496200544217686,350
+North (PO10–13),conventional,35,11.216113906926408,352
+North (PO10–13),conventional,36,10.922342040816327,350
+North (PO10–13),conventional,37,10.73063899063899,351
+North (PO10–13),conventional,38,10.280244235229908,349
+North (PO10–13),conventional,39,9.907395894428152,341
+North (PO10–13),conventional,40,9.497806934254063,331
+North (PO10–13),conventional,41,9.074448729184926,326
+North (PO10–13),conventional,42,8.62453781512605,323
+North (PO10–13),conventional,43,8.23417101577473,323
+North (PO10–13),conventional,44,7.900617857142858,320
+North (PO10–13),conventional,45,7.596896447467876,315
+North (PO10–13),conventional,46,7.296421950113379,315
+North (PO10–13),conventional,47,6.946967009025832,306
+North (PO10–13),conventional,48,6.653085965739431,303
+North (PO10–13),conventional,49,6.36436502627807,299
+North (PO10–13),conventional,50,6.091379164635137,293
+North (PO10–13),conventional,51,5.736268965517241,290
+North (PO10–13),conventional,52,5.441470833333334,320
+North (PO10–13),semi_closed,1,5.41289825282631,278
+North (PO10–13),semi_closed,2,5.1723638232271325,278
+North (PO10–13),semi_closed,3,4.958472727272727,275
+North (PO10–13),semi_closed,4,4.738167016806722,272
+North (PO10–13),semi_closed,5,4.60898566117897,269
+North (PO10–13),semi_closed,6,4.3925993555316865,266
+North (PO10–13),semi_closed,7,4.243814935064935,264
+North (PO10–13),semi_closed,8,4.16431842966194,262
+North (PO10–13),semi_closed,9,4.097010479867623,259
+North (PO10–13),semi_closed,10,4.0828904947192886,257
+North (PO10–13),semi_closed,11,4.023528742174161,251
+North (PO10–13),semi_closed,12,3.972537142857143,250
+North (PO10–13),semi_closed,13,3.986414112203586,247
+North (PO10–13),semi_closed,14,4.034413472706156,246
+North (PO10–13),semi_closed,15,4.124707923655293,247
+North (PO10–13),semi_closed,16,4.27429140580535,251
+North (PO10–13),semi_closed,17,4.369960784313725,255
+North (PO10–13),semi_closed,18,4.501826872012745,269
+North (PO10–13),semi_closed,19,4.648591549295775,284
+North (PO10–13),semi_closed,20,4.894981916817359,316
+North (PO10–13),semi_closed,21,5.214708188153311,328
+North (PO10–13),semi_closed,22,5.54021879021879,333
+North (PO10–13),semi_closed,23,5.96288672865596,338
+North (PO10–13),semi_closed,24,6.3787416943521595,344
+North (PO10–13),semi_closed,25,6.702869601328904,344
+North (PO10–13),semi_closed,26,7.242006702974445,341
+North (PO10–13),semi_closed,27,7.590298319327731,340
+North (PO10–13),semi_closed,28,8.127263993316625,342
+North (PO10–13),semi_closed,29,8.664552545155994,348
+North (PO10–13),semi_closed,30,8.913833943833945,351
+North (PO10–13),semi_closed,31,9.194362173038229,355
+North (PO10–13),semi_closed,32,9.661300520208083,357
+North (PO10–13),semi_closed,33,10.012091269841271,360
+North (PO10–13),semi_closed,34,10.347752808988764,356
+North (PO10–13),semi_closed,35,10.483826815642459,358
+North (PO10–13),semi_closed,36,10.506276083467094,356
+North (PO10–13),semi_closed,37,10.453732849071832,354
+North (PO10–13),semi_closed,38,10.228942695722358,354
+North (PO10–13),semi_closed,39,10.030941558441558,352
+North (PO10–13),semi_closed,40,9.733295128939828,349
+North (PO10–13),semi_closed,41,9.430996677740865,344
+North (PO10–13),semi_closed,42,9.018892645815722,338
+North (PO10–13),semi_closed,43,8.621722943722943,330
+North (PO10–13),semi_closed,44,8.249692307692309,325
+North (PO10–13),semi_closed,45,7.908198757763976,322
+North (PO10–13),semi_closed,46,7.6192987012987015,319
+North (PO10–13),semi_closed,47,7.328950251026929,313
+North (PO10–13),semi_closed,48,6.950874825500232,307
+North (PO10–13),semi_closed,49,6.533688909774436,304
+North (PO10–13),semi_closed,50,6.228624697336562,295
+North (PO10–13),semi_closed,51,5.979310176125245,292
+North (PO10–13),semi_closed,52,5.676639964396974,321
+North (PO10–13),submerged,1,5.358251488095238,288
+North (PO10–13),submerged,2,5.119752122877123,286
+North (PO10–13),submerged,3,4.896112127713276,283
+North (PO10–13),submerged,4,4.661349675324675,275
+North (PO10–13),submerged,5,4.482990419708029,274
+North (PO10–13),submerged,6,4.266606479022836,269
+North (PO10–13),submerged,7,4.124585435475305,269
+North (PO10–13),submerged,8,4.057963676948052,264
+North (PO10–13),submerged,9,4.021976600985221,261
+North (PO10–13),submerged,10,3.9699191176470587,255
+North (PO10–13),submerged,11,3.9109807142857145,250
+North (PO10–13),submerged,12,3.8723559334092204,251
+North (PO10–13),submerged,13,3.8607430875576036,248
+North (PO10–13),submerged,14,3.8971360167050695,248
+North (PO10–13),submerged,15,4.006919109277177,251
+North (PO10–13),submerged,16,4.200692222835079,259
+North (PO10–13),submerged,17,4.2879708718088,263
+North (PO10–13),submerged,18,4.440320263975155,276
+North (PO10–13),submerged,19,4.64110664854177,289
+North (PO10–13),submerged,20,4.955314746181491,318
+North (PO10–13),submerged,21,5.33769696969697,330
+North (PO10–13),submerged,22,5.7555499249249245,333
+North (PO10–13),submerged,23,6.290766961651918,339
+North (PO10–13),submerged,24,6.765030020703934,345
+North (PO10–13),submerged,25,7.183930641821946,345
+North (PO10–13),submerged,26,7.813225739275302,343
+North (PO10–13),submerged,27,8.19357823627985,341
+North (PO10–13),submerged,28,8.758775510204082,343
+North (PO10–13),submerged,29,9.254942181743758,349
+North (PO10–13),submerged,30,9.556089437905843,352
+North (PO10–13),submerged,31,9.89275492086039,352
+North (PO10–13),submerged,32,10.31732820024077,356
+North (PO10–13),submerged,33,10.664295997191012,356
+North (PO10–13),submerged,34,10.917469985875707,354
+North (PO10–13),submerged,35,10.909475070224719,356
+North (PO10–13),submerged,36,10.784525653923541,355
+North (PO10–13),submerged,37,10.680029761904763,354
+North (PO10–13),submerged,38,10.344313710653752,354
+North (PO10–13),submerged,39,10.046637244897958,350
+North (PO10–13),submerged,40,9.7107916320598,344
+North (PO10–13),submerged,41,9.354897399749374,342
+North (PO10–13),submerged,42,8.9076171875,336
+North (PO10–13),submerged,43,8.482134392747925,327
+North (PO10–13),submerged,44,8.117465490797546,326
+North (PO10–13),submerged,45,7.795838340008901,321
+North (PO10–13),submerged,46,7.511170797656602,317
+North (PO10–13),submerged,47,7.197731744767971,314
+North (PO10–13),submerged,48,6.833734209921912,311
+North (PO10–13),submerged,49,6.467300733207191,302
+North (PO10–13),submerged,50,6.179448797376093,294
+North (PO10–13),submerged,51,5.8908283390410965,292
+North (PO10–13),submerged,52,5.5898659340659345,325
+South (PO1–2),conventional,1,7.00676479076479,99
+South (PO1–2),conventional,2,6.707488824101069,98
+South (PO1–2),conventional,3,6.671354933726067,97
+South (PO1–2),conventional,4,6.643586967418546,95
+South (PO1–2),conventional,5,6.466609523809524,95
+South (PO1–2),conventional,6,5.774703759398497,95
+South (PO1–2),conventional,7,5.705950877192983,95
+South (PO1–2),conventional,8,5.903068895643364,94
+South (PO1–2),conventional,9,6.258188405797101,92
+South (PO1–2),conventional,10,6.373026915113871,92
+South (PO1–2),conventional,11,6.279582010582011,90
+South (PO1–2),conventional,12,6.292007407407407,90
+South (PO1–2),conventional,13,6.3516486772486775,90
+South (PO1–2),conventional,14,6.394815279958137,91
+South (PO1–2),conventional,15,6.705933435739888,93
+South (PO1–2),conventional,16,7.053751773049646,94
+South (PO1–2),conventional,17,7.449532738095239,96
+South (PO1–2),conventional,18,7.922027777777778,96
+South (PO1–2),conventional,19,8.34800892857143,96
+South (PO1–2),conventional,20,9.151950396825397,96
+South (PO1–2),conventional,21,10.028167152575316,98
+South (PO1–2),conventional,22,10.730061568061567,99
+South (PO1–2),conventional,23,11.025436041083099,102
+South (PO1–2),conventional,24,11.412133333333335,105
+South (PO1–2),conventional,25,12.313795918367347,112
+South (PO1–2),conventional,26,13.308966108966109,111
+South (PO1–2),conventional,27,13.693708279708279,111
+South (PO1–2),conventional,28,13.831257653061225,112
+South (PO1–2),conventional,29,14.11592706992707,111
+South (PO1–2),conventional,30,14.629052111410601,106
+South (PO1–2),conventional,31,14.658612372051625,107
+South (PO1–2),conventional,32,14.84385534591195,106
+South (PO1–2),conventional,33,15.289414718614719,110
+South (PO1–2),conventional,34,15.380789360789361,111
+South (PO1–2),conventional,35,15.233235588972432,114
+South (PO1–2),conventional,36,15.212466364323507,126
+South (PO1–2),conventional,37,14.979215238095238,125
+South (PO1–2),conventional,38,14.613138321995466,126
+South (PO1–2),conventional,39,14.223264341957256,127
+South (PO1–2),conventional,40,13.749773242630384,126
+South (PO1–2),conventional,41,13.202338285714285,125
+South (PO1–2),conventional,42,12.54876035617499,123
+South (PO1–2),conventional,43,12.101403019744483,123
+South (PO1–2),conventional,44,11.519817733990147,116
+South (PO1–2),conventional,45,11.151630641821946,115
+South (PO1–2),conventional,46,10.778884228920926,109
+South (PO1–2),conventional,47,10.229546271338725,106
+South (PO1–2),conventional,48,9.702173405211141,106
+South (PO1–2),conventional,49,9.217520146520146,104
+South (PO1–2),conventional,50,8.893115117891817,103
+South (PO1–2),conventional,51,8.483449523809524,100
+South (PO1–2),conventional,52,7.777932539682539,120
+South (PO1–2),semi_closed,1,8.501534954407296,94
+South (PO1–2),semi_closed,2,8.393041474654378,93
+South (PO1–2),semi_closed,3,8.390829493087558,93
+South (PO1–2),semi_closed,4,8.220279503105589,92
+South (PO1–2),semi_closed,5,8.096288819875776,92
+South (PO1–2),semi_closed,6,7.666878881987578,92
+South (PO1–2),semi_closed,7,7.543857142857144,90
+South (PO1–2),semi_closed,8,7.6689365079365075,90
+South (PO1–2),semi_closed,9,7.5698412698412705,90
+South (PO1–2),semi_closed,10,7.276285714285714,90
+South (PO1–2),semi_closed,11,7.191936507936508,90
+South (PO1–2),semi_closed,12,6.985095238095239,90
+South (PO1–2),semi_closed,13,7.012492063492064,90
+South (PO1–2),semi_closed,14,7.024018838304553,91
+South (PO1–2),semi_closed,15,7.049447004608295,93
+South (PO1–2),semi_closed,16,6.823145896656535,94
+South (PO1–2),semi_closed,17,6.985372023809524,96
+South (PO1–2),semi_closed,18,7.342752976190476,96
+South (PO1–2),semi_closed,19,7.361770833333334,96
+South (PO1–2),semi_closed,20,7.650461309523809,96
+South (PO1–2),semi_closed,21,8.038630338733432,97
+South (PO1–2),semi_closed,22,8.113935860058309,98
+South (PO1–2),semi_closed,23,8.157850070721357,101
+South (PO1–2),semi_closed,24,8.380425824175823,104
+South (PO1–2),semi_closed,25,9.095650510204083,112
+South (PO1–2),semi_closed,26,9.369132653061225,112
+South (PO1–2),semi_closed,27,9.512895069532236,113
+South (PO1–2),semi_closed,28,9.799591836734693,112
+South (PO1–2),semi_closed,29,10.449652509652509,111
+South (PO1–2),semi_closed,30,10.634613368283093,109
+South (PO1–2),semi_closed,31,10.685649935649936,111
+South (PO1–2),semi_closed,32,11.530810810810811,111
+South (PO1–2),semi_closed,33,12.100847029077118,113
+South (PO1–2),semi_closed,34,12.47125,112
+South (PO1–2),semi_closed,35,12.608583638583639,117
+South (PO1–2),semi_closed,36,12.847096399535424,123
+South (PO1–2),semi_closed,37,12.593333333333334,123
+South (PO1–2),semi_closed,38,12.410396825396825,126
+South (PO1–2),semi_closed,39,12.781866359447005,124
+South (PO1–2),semi_closed,40,13.049016393442622,122
+South (PO1–2),semi_closed,41,12.784406779661017,118
+South (PO1–2),semi_closed,42,12.218620689655172,116
+South (PO1–2),semi_closed,43,12.333075933075932,111
+South (PO1–2),semi_closed,44,12.191361185983828,106
+South (PO1–2),semi_closed,45,11.836625850340134,105
+South (PO1–2),semi_closed,46,11.602500000000001,104
+South (PO1–2),semi_closed,47,11.295873015873015,99
+South (PO1–2),semi_closed,48,11.062671428571429,100
+South (PO1–2),semi_closed,49,10.65648688046647,98
+South (PO1–2),semi_closed,50,10.241693667157584,97
+South (PO1–2),semi_closed,51,10.113431516936672,97
+South (PO1–2),semi_closed,52,9.630270935960592,116
+South (PO1–2),submerged,1,8.093238467261905,96
+South (PO1–2),submerged,2,8.041106950844854,93
+South (PO1–2),submerged,3,8.108638392857143,92
+South (PO1–2),submerged,4,7.932603843167701,92
+South (PO1–2),submerged,5,7.7828222049689435,92
+South (PO1–2),submerged,6,7.184859277950311,92
+South (PO1–2),submerged,7,7.114153726708075,92
+South (PO1–2),submerged,8,7.292483134920635,90
+South (PO1–2),submerged,9,7.327805555555555,90
+South (PO1–2),submerged,10,7.12956746031746,90
+South (PO1–2),submerged,11,6.968910714285714,90
+South (PO1–2),submerged,12,6.7415079365079364,90
+South (PO1–2),submerged,13,6.808118055555556,90
+South (PO1–2),submerged,14,6.838179945054945,91
+South (PO1–2),submerged,15,6.949324116743472,93
+South (PO1–2),submerged,16,6.712545592705168,94
+South (PO1–2),submerged,17,6.946135602678571,96
+South (PO1–2),submerged,18,7.361279761904762,96
+South (PO1–2),submerged,19,7.497328869047618,96
+South (PO1–2),submerged,20,7.882122395833334,96
+South (PO1–2),submerged,21,8.50093796023564,97
+South (PO1–2),submerged,22,8.770079263848396,98
+South (PO1–2),submerged,23,8.795616246498598,102
+South (PO1–2),submerged,24,9.09219007554945,104
+South (PO1–2),submerged,25,10.089662786989795,112
+South (PO1–2),submerged,26,10.59245012870013,111
+South (PO1–2),submerged,27,10.887676977040815,112
+South (PO1–2),submerged,28,11.084272727272728,110
+South (PO1–2),submerged,29,11.666180740987983,107
+South (PO1–2),submerged,30,12.057328869047618,108
+South (PO1–2),submerged,31,12.094475649350649,110
+South (PO1–2),submerged,32,12.89401207010582,108
+South (PO1–2),submerged,33,13.58173906048906,111
+South (PO1–2),submerged,34,13.779036989795918,112
+South (PO1–2),submerged,35,13.885181704260651,114
+South (PO1–2),submerged,36,13.996838105076742,121
+South (PO1–2),submerged,37,13.928657055035128,122
+South (PO1–2),submerged,38,13.6212606292517,126
+South (PO1–2),submerged,39,13.668561347926266,124
+South (PO1–2),submerged,40,13.654704061059908,124
+South (PO1–2),submerged,41,13.412491071428573,120
+South (PO1–2),submerged,42,12.828113650121066,118
+South (PO1–2),submerged,43,12.575814633375472,113
+South (PO1–2),submerged,44,12.23039504716981,106
+South (PO1–2),submerged,45,11.900494826435247,107
+South (PO1–2),submerged,46,11.678980307076102,107
+South (PO1–2),submerged,47,11.275212378640775,103
+South (PO1–2),submerged,48,11.093505127298444,101
+South (PO1–2),submerged,49,10.6149875,100
+South (PO1–2),submerged,50,10.151964285714286,98
+South (PO1–2),submerged,51,9.945891936671575,97
+South (PO1–2),submerged,52,9.178745460048427,118
+West (PO3–4),conventional,1,7.617619047619048,465
+West (PO3–4),conventional,2,7.106813740615037,463
+West (PO3–4),conventional,3,6.684358169129721,464
+West (PO3–4),conventional,4,6.499206075533662,464
+West (PO3–4),conventional,5,6.273351680065965,462
+West (PO3–4),conventional,6,5.906993520518359,463
+West (PO3–4),conventional,7,5.691369408369408,462
+West (PO3–4),conventional,8,5.769608579638752,464
+West (PO3–4),conventional,9,6.048811220924429,477
+West (PO3–4),conventional,10,6.165567630733275,489
+West (PO3–4),conventional,11,6.21492898590771,517
+West (PO3–4),conventional,12,6.414154411764706,544
+West (PO3–4),conventional,13,6.5720366941873065,571
+West (PO3–4),conventional,14,6.782863135730483,588
+West (PO3–4),conventional,15,7.141026685842122,596
+West (PO3–4),conventional,16,7.569488174077578,604
+West (PO3–4),conventional,17,7.960771136241249,619
+West (PO3–4),conventional,18,8.358085349155637,626
+West (PO3–4),conventional,19,8.739637822696645,629
+West (PO3–4),conventional,20,9.281826895238096,625
+West (PO3–4),conventional,21,9.806104994192799,615
+West (PO3–4),conventional,22,10.424522539682538,600
+West (PO3–4),conventional,23,10.944342205942206,585
+West (PO3–4),conventional,24,11.328380952380952,560
+West (PO3–4),conventional,25,11.887467715159458,545
+West (PO3–4),conventional,26,13.09141514739229,525
+West (PO3–4),conventional,27,13.786678665166853,508
+West (PO3–4),conventional,28,13.978705949985628,497
+West (PO3–4),conventional,29,14.143064065786957,498
+West (PO3–4),conventional,30,14.39447811059908,496
+West (PO3–4),conventional,31,14.240333523809523,500
+West (PO3–4),conventional,32,14.455588185174665,503
+West (PO3–4),conventional,33,14.657320622272813,502
+West (PO3–4),conventional,34,14.762531683539557,508
+West (PO3–4),conventional,35,14.418356959706959,520
+West (PO3–4),conventional,36,14.461617260787992,533
+West (PO3–4),conventional,37,14.19860199004975,536
+West (PO3–4),conventional,38,13.83218336369156,549
+West (PO3–4),conventional,39,13.576710281966095,559
+West (PO3–4),conventional,40,13.170659327530295,558
+West (PO3–4),conventional,41,12.66664678178964,546
+West (PO3–4),conventional,42,12.093092602354595,542
+West (PO3–4),conventional,43,11.575518834399432,536
+West (PO3–4),conventional,44,11.066030170846965,524
+West (PO3–4),conventional,45,10.765125876707272,516
+West (PO3–4),conventional,46,10.382572369659325,506
+West (PO3–4),conventional,47,9.961957693422196,493
+West (PO3–4),conventional,48,9.491771507771508,481
+West (PO3–4),conventional,49,8.908671814671814,481
+West (PO3–4),conventional,50,8.716299661287108,478
+West (PO3–4),conventional,51,8.476420968387355,476
+West (PO3–4),conventional,52,8.200725379757637,558
+West (PO3–4),semi_closed,1,8.89771879021879,444
+West (PO3–4),semi_closed,2,8.359475870885268,447
+West (PO3–4),semi_closed,3,8.054957047406935,449
+West (PO3–4),semi_closed,4,7.843885714285714,450
+West (PO3–4),semi_closed,5,7.8355210643015525,451
+West (PO3–4),semi_closed,6,7.596333333333333,450
+West (PO3–4),semi_closed,7,7.299629394995248,451
+West (PO3–4),semi_closed,8,7.320900758533502,452
+West (PO3–4),semi_closed,9,7.520354848577547,467
+West (PO3–4),semi_closed,10,7.548541542139869,478
+West (PO3–4),semi_closed,11,7.480082036775107,505
+West (PO3–4),semi_closed,12,7.440201018493701,533
+West (PO3–4),semi_closed,13,7.399190647482014,556
+West (PO3–4),semi_closed,14,7.514627872127871,572
+West (PO3–4),semi_closed,15,7.505706740442656,568
+West (PO3–4),semi_closed,16,7.576072699542451,562
+West (PO3–4),semi_closed,17,7.682364273204904,571
+West (PO3–4),semi_closed,18,7.747218576476526,566
+West (PO3–4),semi_closed,19,7.840146718146718,555
+West (PO3–4),semi_closed,20,7.927531512605041,544
+West (PO3–4),semi_closed,21,8.12748085555849,541
+West (PO3–4),semi_closed,22,8.221777597402598,528
+West (PO3–4),semi_closed,23,8.509766990291261,515
+West (PO3–4),semi_closed,24,8.764152229480262,503
+West (PO3–4),semi_closed,25,9.038481962481962,495
+West (PO3–4),semi_closed,26,9.510506255455338,491
+West (PO3–4),semi_closed,27,9.927851288056207,488
+West (PO3–4),semi_closed,28,9.90775887356996,487
+West (PO3–4),semi_closed,29,10.593331369661266,485
+West (PO3–4),semi_closed,30,10.568794826572605,486
+West (PO3–4),semi_closed,31,10.57626127436718,491
+West (PO3–4),semi_closed,32,11.162381924198252,490
+West (PO3–4),semi_closed,33,11.667952961672475,492
+West (PO3–4),semi_closed,34,12.31,501
+West (PO3–4),semi_closed,35,12.094090019569471,511
+West (PO3–4),semi_closed,36,12.352173193601764,518
+West (PO3–4),semi_closed,37,12.365829228243022,522
+West (PO3–4),semi_closed,38,12.230994849552724,527
+West (PO3–4),semi_closed,39,12.469121293800539,530
+West (PO3–4),semi_closed,40,12.741071428571429,524
+West (PO3–4),semi_closed,41,12.784960088081474,519
+West (PO3–4),semi_closed,42,12.15334742180896,507
+West (PO3–4),semi_closed,43,12.097058309037902,490
+West (PO3–4),semi_closed,44,11.949261704681874,476
+West (PO3–4),semi_closed,45,11.708831446925666,467
+West (PO3–4),semi_closed,46,11.488798136645963,460
+West (PO3–4),semi_closed,47,11.075770925110131,454
+West (PO3–4),semi_closed,48,10.718666878778237,449
+West (PO3–4),semi_closed,49,10.290267857142856,448
+West (PO3–4),semi_closed,50,9.913797831632653,448
+West (PO3–4),semi_closed,51,9.64838202247191,445
+West (PO3–4),semi_closed,52,9.538718842133477,533
+West (PO3–4),submerged,1,8.705622827117573,452
+West (PO3–4),submerged,2,8.068260406811731,453
+West (PO3–4),submerged,3,7.658968406593407,455
+West (PO3–4),submerged,4,7.489902864992151,455
+West (PO3–4),submerged,5,7.494947329260651,456
+West (PO3–4),submerged,6,7.17268604468219,454
+West (PO3–4),submerged,7,6.865865520767779,454
+West (PO3–4),submerged,8,6.898163683963739,457
+West (PO3–4),submerged,9,7.157411475784343,469
+West (PO3–4),submerged,10,7.248474177534084,482
+West (PO3–4),submerged,11,7.134376052483862,509
+West (PO3–4),submerged,12,7.166401188263409,538
+West (PO3–4),submerged,13,7.18484856133266,566
+West (PO3–4),submerged,14,7.384524779465818,583
+West (PO3–4),submerged,15,7.4959703705968685,584
+West (PO3–4),submerged,16,7.588734458800585,586
+West (PO3–4),submerged,17,7.712386295541706,596
+West (PO3–4),submerged,18,7.894252795815295,594
+West (PO3–4),submerged,19,8.020567396313364,589
+West (PO3–4),submerged,20,8.153941391941391,585
+West (PO3–4),submerged,21,8.387469611528822,570
+West (PO3–4),submerged,22,8.611878507653062,560
+West (PO3–4),submerged,23,9.090650232919254,552
+West (PO3–4),submerged,24,9.4139669792498,537
+West (PO3–4),submerged,25,9.756727900930487,522
+West (PO3–4),submerged,26,10.622995051218162,516
+West (PO3–4),submerged,27,11.332073823612285,507
+West (PO3–4),submerged,28,11.413822886297375,490
+West (PO3–4),submerged,29,11.923265098722416,492
+West (PO3–4),submerged,30,11.970707193773642,491
+West (PO3–4),submerged,31,11.972157618087559,496
+West (PO3–4),submerged,32,12.58926131434355,494
+West (PO3–4),submerged,33,13.134469707923657,494
+West (PO3–4),submerged,34,13.507241905708606,503
+West (PO3–4),submerged,35,13.209987840466926,514
+West (PO3–4),submerged,36,13.419544083762537,527
+West (PO3–4),submerged,37,13.447013663419913,528
+West (PO3–4),submerged,38,13.269336165693042,538
+West (PO3–4),submerged,39,13.253319597069597,546
+West (PO3–4),submerged,40,13.193773313492063,540
+West (PO3–4),submerged,41,13.119407223415681,532
+West (PO3–4),submerged,42,12.706159338012661,519
+West (PO3–4),submerged,43,12.280962997772209,513
+West (PO3–4),submerged,44,11.968418544501134,504
+West (PO3–4),submerged,45,11.738333088882369,487
+West (PO3–4),submerged,46,11.440947802197801,481
+West (PO3–4),submerged,47,11.041570634079903,472
+West (PO3–4),submerged,48,10.692698924731184,465
+West (PO3–4),submerged,49,10.198061417748919,462
+West (PO3–4),submerged,50,9.783775093370682,459
+West (PO3–4),submerged,51,9.525382849293562,455
+West (PO3–4),submerged,52,9.408128624143384,542

@@ -5,12 +5,13 @@ All numbers here are synthetic test values, not proposed parameters.
 from pathlib import Path
 import json
 import math
+import numpy as np
 import pandas as pd
 import pytest
 from economics.parameters import load_parameters, value, Parameter
 from economics.metrics import annuity_factor, weekly_from_annual, discount, equivalent_annual, weekly_rate
 from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_site_costs, annual_labour, CATEGORIES
-from economics.sensitivity import load_cases, apply_case, run_cases
+from economics.sensitivity import load_spec, apply_level, cases, costs, scaled, run_cycle, linear_switch, grid_switch
 from economics.regulation import unntak_eligibility
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -171,37 +172,81 @@ def test_project_parameter_files_are_valid():
         assert param.status == "missing" or param.source.strip(), name
 
 
-def test_sensitivity_cases_override_one_thing_at_a_time(tmp_path):
-    params = write_params(tmp_path)
-    (tmp_path / "s.json").write_text(json.dumps({"cases": [
-        {"id": "r", "label": "rate", "parameters": {"discount_rate_real_annual": .1}},
-        {"id": "f", "label": "fallow", "parameters": {"fallow_weeks": 2}},
-        {"id": "c", "label": "units", "units": {"conventional": 4}},
-        {"id": "red", "label": "red-area cut", "parameters": {"red_area_capacity_cut_share.po3": .2}}]}))
+def _sensitivity_params(tmp_path, r=.05):
+    params = write_params(tmp_path, r=r)
     params["fallow_weeks"] = Parameter("fallow_weeks", 4, "weeks", "test", "data")
     params["red_area_capacity_cut_share.po3"] = Parameter("red_area_capacity_cut_share.po3", 0, "share", "test", "data")
-    cases = load_cases(tmp_path / "s.json")
-    assert cases[1]["parameters"] == {"fallow_weeks": 2}
-    (tmp_path / "bad.json").write_text(json.dumps({"cases": [{"id": "x", "label": "", "units": {"open": 2}}]}))
-    with pytest.raises(KeyError, match="unknown technology"):
-        load_cases(tmp_path / "bad.json")
-    changed = apply_case(params, cases[0])
-    assert changed["discount_rate_real_annual"].value == .1 and params["discount_rate_real_annual"].value == 0
-    data = rows(treated_kg=200_000).assign(scenario_id="a")
-    out = run_cases(data, {"a": [("conventional", 2)]}, params, cases, 3).set_index("case_id")
-    # The red-area cut is a production-area parameter: only the qualifying closed unit uses it.
-    area = {k: params[k] for k in ("fallow_weeks", "red_area_capacity_cut_share.po3")}
-    charged = {**write_params(tmp_path, r=.05), **area}
-    closed = run_cases(data, {"a": [("semi_closed", 1)]}, charged, cases, 3).set_index("case_id")
-    open_ = run_cases(data, {"a": [("conventional", 2)]}, charged, cases, 3).set_index("case_id")
-    assert closed.loc["base", "lcop_licence"] > 0
-    assert closed.loc["red", "lcop_licence"] == pytest.approx(closed.loc["base", "lcop_licence"] * (1 - .2 / .8))
-    assert open_.loc["red", "lcop_licence"] == pytest.approx(open_.loc["base", "lcop_licence"])
-    assert out.loc["f", "cycle_weeks"] == 12 and out.loc["base", "cycle_weeks"] == 14
-    assert out.loc["c", "lcop_treatments"] == pytest.approx(out.loc["base", "lcop_treatments"])  # per kg treated
-    assert out.loc["c", "lcop_infrastructure_capital"] > out.loc["base", "lcop_infrastructure_capital"]
-    with pytest.raises(KeyError):
-        apply_case(params, {"id": "bad", "label": "", "parameters": {"nope": 1}})
+    return params
+
+
+SPEC = {"factors": [
+    {"id": "rate", "label": "rate", "parameters": ["discount_rate_real_annual"], "reference": "discount_rate_real_annual",
+     "low": {"label": "", "value": .02}, "high": {"label": "", "value": .1}, "switching": {"grid": [0, .3, .01]}},
+    {"id": "sc", "label": "SC investment", "parameters": ["semi_closed.per_cage.*.investment_nok"],
+     "reference": "semi_closed.per_cage.cage.investment_nok", "low": {"label": "", "multiplier": .5},
+     "high": {"label": "", "value": 66_000_000, "set": {"semi_closed.maintenance_share_of_investment_per_year": .06}}},
+    {"id": "treat", "label": "treatment price", "parameters": ["treatment_cost_nok_per_kg_treated.*"],
+     "reference": "treatment_cost_nok_per_kg_treated.thermal", "high": {"label": "", "multiplier": 2}}],
+    "scenarios": [{"id": "both", "label": "both", "levels": {"sc": "low", "treat": "high"}}]}
+
+
+def test_sensitivity_factors_scale_groups_and_combine(tmp_path):
+    params = _sensitivity_params(tmp_path)
+    (tmp_path / "s.json").write_text(json.dumps(SPEC))
+    spec = load_spec(tmp_path / "s.json")
+    high = apply_level(params, spec["factors"][1], "high")
+    assert high["semi_closed.per_cage.cage.investment_nok"].value == pytest.approx(66_000_000)
+    assert high["semi_closed.maintenance_share_of_investment_per_year"].value == .06
+    assert params["semi_closed.per_cage.cage.investment_nok"].value == 60_000_000  # the base is not changed
+    treat = apply_level(params, spec["factors"][2], "high")
+    assert all(treat[n].value == pytest.approx(2 * params[n].value) for n in params
+               if n.startswith("treatment_cost_nok_per_kg_treated."))
+    ids = [c for c, _ in cases(params, spec)]
+    assert ids == ["base", "rate_low", "rate_high", "sc_low", "sc_high", "treat_high", "both"]
+    both = dict(cases(params, spec))["both"]
+    assert both["semi_closed.per_cage.cage.investment_nok"].value == 30_000_000
+    assert both["treatment_cost_nok_per_kg_treated.thermal"].value == pytest.approx(.8)
+    for bad in ({"factors": [{**SPEC["factors"][2], "high": {"label": "", "multiplier": 2, "value": 1}}]},
+                {"factors": SPEC["factors"], "scenarios": [{"id": "x", "label": "", "levels": {"treat": "low"}}]}):
+        (tmp_path / "bad.json").write_text(json.dumps(bad))
+        with pytest.raises((ValueError, KeyError)):
+            load_spec(tmp_path / "bad.json")
+    with pytest.raises(KeyError, match="matches no parameter"):
+        scaled(params, ["nope.*"], 2, "")
+
+
+def test_switching_values_make_the_gap_zero(tmp_path):
+    params = _sensitivity_params(tmp_path)
+    data = pd.concat([rows(treated_kg=400_000).assign(scenario_id="conventional"),
+                      rows().assign(scenario_id="semi_closed")], ignore_index=True)
+    plants = {"conventional": [("conventional", 2)], "semi_closed": [("semi_closed", 1)]}
+    out, switching = run_cycle(data, plants, params, SPEC, 3)
+    base = out[out.case_id.eq("base")].set_index("scenario_id").lcop_nok_per_kg_round
+    assert base["semi_closed"] > base["conventional"]
+    sw = switching.set_index("factor")
+    for factor in ("sc", "treat"):
+        k = sw.loc[factor, "switching_multiplier"]
+        assert 0 < k < math.inf
+        f = next(f for f in SPEC["factors"] if f["id"] == factor)
+        at = costs(data, plants, scaled(params, f["parameters"], k, ""), 3)
+        assert at["semi_closed"]["lcop_nok_per_kg_round"] == pytest.approx(at["conventional"]["lcop_nok_per_kg_round"])
+    assert sw.loc["sc", "switching_multiplier"] < 1 and sw.loc["treat", "switching_multiplier"] > 1
+    # The discount rate is not linear: the grid crossing is interpolated, so the gap there is close to zero.
+    r = sw.loc["rate", "switching_value"]
+    if math.isfinite(r):
+        at = costs(data, plants, scaled(params, ["discount_rate_real_annual"], r / .05, ""), 3)
+        assert abs(at["semi_closed"]["lcop_nok_per_kg_round"] - at["conventional"]["lcop_nok_per_kg_round"]) < .05
+    assert linear_switch(1.0, 0.0) == math.inf and linear_switch(1.0, -.5) == 3.0 and linear_switch(1.0, 2.0) == .5
+    assert linear_switch(1.0, .5) == math.inf  # would need a negative multiplier
+    assert grid_switch([0, 1, 2, 3], [2, 1, -1, -2], 0) == pytest.approx(1.5)
+    assert grid_switch([0, 1], [1, 2], 0) == math.inf
+
+
+def test_project_sensitivity_file_is_valid():
+    params = load_parameters(*[ROOT / f"config/economics/{n}.json" for n in ("shared", "technologies", "production_areas")])
+    spec = load_spec(ROOT / "config/economics/sensitivity.json")
+    for case_id, p in cases(params, spec):
+        assert all(np.isfinite(v.value) for v in p.values() if not isinstance(v.value, list)), case_id
 
 
 def test_licence_charged_on_standing_biomass_in_production_weeks_only(tmp_path):
@@ -299,23 +344,6 @@ def test_consecutive_lice_counts_do_not_run_across_years():
     within_one_year = rows.assign(date=pd.date_range("2024-03-25", periods=5, freq="7D"),
                                   adult_female_lice_proxy=[0.05, 0.12, 0.12, 0.12, 0.12])
     assert not unntak_eligibility(within_one_year)["unntak_lice_ok"]
-
-
-def test_units_case_applies_to_every_plant_of_the_technology(tmp_path):
-    params = write_params(tmp_path)
-    params["site_cost_share_per_cohort"] = Parameter("site_cost_share_per_cohort", 0, "share", "test", "assumption")
-    params["fallow_weeks"] = Parameter("fallow_weeks", 4, "weeks", "test", "data")
-    params["red_area_capacity_cut_share.po3"] = Parameter("red_area_capacity_cut_share.po3", 0, "share", "test", "data")
-    case = {"id": "two", "label": "two semi-closed units", "parameters": {}, "units": {"semi_closed": 2}}
-    staged = rows().assign(stage=["nursery"] * 4 + ["growout"] * 6)
-    staged.loc[3, "moved_biomass_kg"] = 520_000
-    data = pd.concat([rows().assign(scenario_id="full"), staged.assign(scenario_id="staged")], ignore_index=True)
-    plant = {"full": [("semi_closed", 1)], "staged": [("semi_closed", 1), ("conventional", 2)]}
-    out = run_cases(data, plant, params, [case], 3).set_index(["case_id", "scenario_id"]).lcop_infrastructure_capital
-    assert out["two", "full"] == pytest.approx(2 * out["base", "full"])
-    # Nursery: 4 production weeks + 2 fallow weeks between batches; 800 t round.
-    nursery = annual_plant_costs([("semi_closed", 1)], params)[0] * 6 / 52 / 800_000
-    assert out["two", "staged"] == pytest.approx(out["base", "staged"] + nursery)
 
 
 def test_average_treatment_prices_match_treatment_averages_json():

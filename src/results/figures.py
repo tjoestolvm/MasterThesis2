@@ -12,7 +12,7 @@ import matplotlib.dates as mdates
 from matplotlib.colors import ListedColormap, TwoSlopeNorm
 from aquaculture_model import ModelConfig
 from production_strategies.staged import lice_free_weeks
-from .style import STYLE, STRATEGIES, GROUPS, ALTERNATIVES, WIDTH, INK, MUTED, DASHED, OPEN, SUBMERGED, CLOSED, line
+from .style import STYLE, STRATEGIES, GROUPS, ALTERNATIVES, WIDTH, INK, MUTED, DASHED, OPEN, SUBMERGED, CLOSED, REFERENCE, line
 from .sites import SINGLE
 
 SYSTEM_COLOUR = {"conventional": "#b9b7b1", "submerged": SUBMERGED, "semi_closed": CLOSED}
@@ -309,5 +309,413 @@ def breakeven_example(runs, key, path):
             ax.set_xlabel("Treatment weeks per year")
             ax.legend(loc="upper left", fontsize=6.5)
         axes[0].set_ylabel("Production cost\n(NOK per kg round weight)")
+        fig.tight_layout()
+        save(fig, path)
+
+
+def tornado(frame, spec, path, strategies):
+    """Median cost gap to conventional when one factor moves to its low or high value: one full-width
+    panel per strategy, stacked.
+
+    Factors that do not move a panel's gap are left out of it. Bars start at the base median; the light
+    bar is the low value, the dark bar the high value, each labelled with the gap it gives.
+    """
+    labels = {f["id"]: f["label"] for f in spec["factors"]}
+    frame = frame.assign(swing=(frame.high - frame.low).abs())
+    order = frame.groupby("factor").swing.mean().sort_values().index  # same order in every panel, largest on top
+    panels = {sid: frame[frame.scenario_id.eq(sid)].set_index("factor").loc[order].query("swing > 1e-6")
+              for sid in strategies}
+    shown = frame[frame.scenario_id.isin(strategies)]
+    lo, hi = min(shown[["base", "low", "high"]].min().min(), 0), max(shown[["base", "low", "high"]].max().max(), 0)
+    pad = .12 * (hi - lo)
+    with plt.rc_context(STYLE):
+        heights = [len(d) + 1.2 for d in panels.values()]
+        fig, axes = plt.subplots(len(strategies), 1, figsize=(WIDTH, .27 * sum(heights) + .6), sharex=True,
+                                 gridspec_kw=dict(height_ratios=heights))
+        for ax, (sid, d) in zip(np.atleast_1d(axes), panels.items()):
+            colour = STRATEGIES[sid][1]
+            y = np.arange(len(d))
+            base = d.base.iloc[0] if len(d) else 0.0
+            ax.barh(y, d.low - base, left=base, color=colour, alpha=.3, height=.7, label="Low value")
+            ax.barh(y, d.high - base, left=base, color=colour, alpha=.85, height=.7, label="High value")
+            for yi, (a, b) in enumerate(zip(d.low, d.high)):
+                for v in {a, b}:
+                    if abs(v - base) > .02:
+                        ax.text(v + (.03 if v > base else -.03) * (hi - lo), yi, f"{v:+.2f}", va="center",
+                                ha="left" if v > base else "right", fontsize=6.5, color=MUTED)
+            ax.axvline(base, color=INK, lw=.8)
+            ax.axvline(0, color=MUTED, lw=.8, ls=DASHED, label="Equal cost")
+            ax.set_yticks(y, [labels[f] for f in d.index], fontsize=7.5)
+            ax.set_ylim(-.6, len(d) - .4)
+            ax.grid(axis="y", visible=False)
+            ax.set_title(f"{STRATEGIES[sid][0]} (base {base:+.2f} NOK/kg)", loc="left", fontsize=8.5, color=INK)
+        first = np.atleast_1d(axes)[0]
+        first.set_xlim(lo - pad, hi + pad)
+        first.legend(loc="lower right", fontsize=7)
+        np.atleast_1d(axes)[-1].set_xlabel("Cost gap to conventional (NOK/kg, median across sites)")
+        fig.tight_layout()
+        save(fig, path)
+
+
+def investment_burden_map(frame, national, path):
+    """Share of sites where a semi-closed strategy is cheaper than conventional, by treatment burden
+    (synthetic schedules) and semi-closed investment (multiple of the base unit price)."""
+    from .sensitivity import SC_STRATEGIES
+    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("closed", ["#ffffff", CLOSED])
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(3, 2, figsize=(WIDTH, 7.4), sharex=True, sharey=True)
+        for ax, sid in zip(axes.flat, SC_STRATEGIES):
+            d = frame[frame.scenario_id.eq(sid)].pivot(index="multiplier", columns="burden", values="share_cheaper")
+            mesh = ax.pcolormesh(d.columns, d.index, 100 * d.to_numpy(), cmap=cmap, vmin=0, vmax=100, shading="nearest")
+            cs = ax.contour(d.columns, d.index, 100 * d.to_numpy(), levels=[50], colors=INK, linewidths=1)
+            ax.clabel(cs, fmt="50%%", fontsize=6.5)
+            ax.axhline(1, color=MUTED, lw=.8, ls=DASHED)
+            ax.axvline(national.median(), color=MUTED, lw=.8, ls=":")
+            ax.set_title(STRATEGIES[sid][0], loc="left", fontsize=8.5, color=INK)
+            ax.grid(False)
+        axes.flat[-1].axis("off")
+        for ax in axes[:, 0]:
+            ax.set_ylabel("Semi-closed investment (× base)")
+        for ax in axes[-1, :1].tolist() + [axes[-2, 1]]:
+            ax.set_xlabel("Treatment weeks per year")
+        axes[-2, 1].tick_params(labelbottom=True)
+        cbar = fig.colorbar(mesh, ax=axes.flat[-1], orientation="horizontal", fraction=.5, pad=0)
+        cbar.set_label("Sites where cheaper than conventional (%)")
+        axes.flat[-1].text(.0, .95, "Dashed: base investment (60 MNOK).\nDotted: national median burden 2024–25.",
+                           transform=axes.flat[-1].transAxes, va="top", fontsize=7, color=MUTED)
+        fig.tight_layout()
+        save(fig, path)
+
+
+def site_ranking(ranking, path, n=20, price=80):
+    """The n most and n least profitable sites: result per kg at `price` with the site's cheapest strategy
+    (bar, coloured by strategy) and with conventional production (tick)."""
+    colours = {"conventional": SYSTEM_COLOUR["conventional"], "submerged": SUBMERGED, "semi_closed": CLOSED}
+    hatch = {s: "////" for s in ALTERNATIVES if s not in colours}
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 5.6), sharex=True)
+        parts = [("Top", ranking.head(n)), ("Bottom", ranking.tail(n))]
+        for ax, (title, d) in zip(axes, parts):
+            y = np.arange(len(d))
+            for yi, r in zip(y, d.itertuples()):
+                staged = r.best_strategy in hatch
+                colour = STRATEGIES[r.best_strategy][1] if staged else colours[r.best_strategy]
+                ax.barh(yi, r.result_best, color="white" if staged else colour, edgecolor=colour,
+                        hatch=hatch.get(r.best_strategy), height=.72, lw=.8)
+                ax.plot([r.result_conventional] * 2, [yi - .36, yi + .36], color=INK, lw=1.2)
+            ax.set_yticks(y, [f"{r.rank}. {r.locality_name} (PO{r.production_area})" for r in d.itertuples()],
+                          fontsize=6.5)
+            ax.set_ylim(len(d) - .5, -.5)
+            ax.axvline(0, color=MUTED, lw=.8)
+            ax.grid(axis="y", visible=False)
+            ax.set_title(f"{title} {n} of {len(ranking)} sites", loc="left", fontsize=8.5, color=INK)
+        handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in colours.values()]
+        labels = ["Conventional", "Submerged", "Semi-closed"]
+        used = [s for s in ranking.best_strategy.unique() if s in hatch]
+        handles += [plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=STRATEGIES[s][1], hatch="////") for s in used]
+        labels += [STRATEGIES[s][0] for s in used]
+        handles.append(plt.Line2D([], [], color=INK, lw=1.2))
+        labels.append("Conventional production at the site")
+        fig.supxlabel(f"Result at {price} NOK/kg (NOK per kg round weight)", fontsize=8.5, y=.08)
+        fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=7, frameon=False, bbox_to_anchor=(.5, -.01))
+        fig.tight_layout(rect=(0, .09, 1, 1))
+        save(fig, path)
+
+
+def switching_gain(gain, path, n=50):
+    """The n sites that gain most per kg by replacing conventional production with their best
+    alternative (bar coloured by that alternative, labelled with the gain)."""
+    colours = {"submerged": SUBMERGED, "semi_closed": CLOSED}
+    d = gain.head(n)
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(WIDTH, .155 * n + 1.3))
+        y = np.arange(len(d))
+        for yi, r in zip(y, d.itertuples()):
+            staged = r.best_alternative not in colours
+            colour = STRATEGIES[r.best_alternative][1] if staged else colours[r.best_alternative]
+            ax.barh(yi, r.gain_nok_per_kg, color="white" if staged else colour, edgecolor=colour,
+                    hatch="////" if staged else None, height=.72, lw=.8)
+            ax.text(r.gain_nok_per_kg + .06, yi, f"{r.gain_nok_per_kg:+.2f}", va="center", ha="left", fontsize=6,
+                    color=MUTED)
+        ax.set_yticks(y, [f"{r.rank}. {r.locality_name} (PO{r.production_area})" for r in d.itertuples()], fontsize=6.5)
+        ax.set_ylim(len(d) - .5, -.5)
+        ax.set_xlim(0, d.gain_nok_per_kg.max() * 1.12)
+        ax.grid(axis="y", visible=False)
+        ax.xaxis.set_ticks_position("both")
+        ax.tick_params(axis="x", labeltop=True)
+        ax.set_title(f"The {n} of {len(gain)} sites that gain most from leaving conventional production",
+                     loc="left", fontsize=8.5, color=INK, pad=18)
+        ax.set_xlabel("Cost saving of the best alternative (NOK/kg round weight)")
+        used = [s for s in ALTERNATIVES if s in set(d.best_alternative)]
+        handles = [plt.Rectangle((0, 0), 1, 1, color=colours[s]) if s in colours else
+                   plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=STRATEGIES[s][1], hatch="////") for s in used]
+        ax.legend(handles, [STRATEGIES[s][0] for s in used], loc="lower right", fontsize=7)
+        fig.tight_layout()
+        save(fig, path)
+
+
+SWITCH, STAY = "#2e9e4f", "#d0453a"
+REGION_AREAS = {"South (PO1–2)": [1, 2], "West (PO3–4)": [3, 4], "Møre and Mid-Norway (PO5–7)": [5, 6, 7],
+                "Helgeland to Lofoten (PO8–9)": [8, 9], "North (PO10–13)": [10, 11, 12, 13]}
+
+
+def switch_or_stay(site, gain, path):
+    """Where a site gains from leaving conventional production (any of the six alternatives is cheaper:
+    green) and where it does not (red): on the coast and as shares by region."""
+    d = site[["lat", "lon", "production_area"]].join(gain.gain_nok_per_kg).assign(switch=lambda x: x.gain_nok_per_kg > 0)
+    with plt.rc_context(STYLE):
+        fig, (ax, bars) = plt.subplots(1, 2, figsize=(WIDTH, 6.6), gridspec_kw=dict(width_ratios=[1.35, 1]))
+        m = d.dropna(subset=["lat", "lon"])
+        for flag, colour in ((False, STAY), (True, SWITCH)):
+            g = m[m.switch.eq(flag)]
+            ax.scatter(g.lon, g.lat, s=5, color=colour, edgecolors="none", alpha=.8)
+        ax.set_aspect(1 / np.cos(np.deg2rad(65)))
+        ax.set_xlabel("°E")
+        ax.set_ylabel("°N")
+        ax.set_title("Sites", loc="left", fontsize=8.5, color=INK)
+        rows = [(name, d[d.production_area.isin(areas)]) for name, areas in REGION_AREAS.items()] + [("All sites", d)]
+        y = np.arange(len(rows))[::-1].astype(float)
+        y[-1] -= .4  # gap before the total
+        for yi, (name, g) in zip(y, rows):
+            share = g.switch.mean()
+            bars.barh(yi, share, color=SWITCH, height=.65)
+            bars.barh(yi, 1 - share, left=share, color=STAY, height=.65)
+            bars.text(.02, yi, f"{100 * share:.0f}% ({g.switch.sum()})", va="center", ha="left", fontsize=7, color="white")
+            bars.text(.98, yi, f"{100 * (1 - share):.0f}% ({(~g.switch).sum()})", va="center", ha="right", fontsize=7,
+                      color="white")
+        labels = [name.replace(" (", "\n(") + f"\n{len(g)} sites" for name, g in rows]
+        bars.set_yticks(y, labels, fontsize=7)
+        bars.set_xlim(0, 1)
+        bars.set_xticks([0, .25, .5, .75, 1], ["0", "25", "50", "75", "100"])
+        bars.set_xlabel("Share of sites (%)")
+        bars.grid(axis="y", visible=False)
+        bars.set_title("Share of sites by region", loc="left", fontsize=8.5, color=INK)
+        handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (SWITCH, STAY)]
+        fig.legend(handles, ["Gains from switching technology (an alternative is cheaper)",
+                             "Stays with conventional (conventional is cheapest)"],
+                   loc="lower center", ncol=1, fontsize=7, frameon=False, bbox_to_anchor=(.5, -.01))
+        fig.tight_layout(rect=(0, .08, 1, 1))
+        save(fig, path)
+
+
+REGION_COLOUR = {"South (PO1–2)": "#e08a00", "West (PO3–4)": "#2a78d6", "Møre and Mid-Norway (PO5–7)": "#1baf7a",
+                 "Helgeland to Lofoten (PO8–9)": "#8a5cc2", "North (PO10–13)": "#52514e"}
+
+
+def area_gaps(site, variance, path, strategies=("submerged", "semi_closed")):
+    """Cost gap to conventional by production area (box: quartiles, whiskers: 10th-90th percentile, dots: sites
+    outside), with the share of the variance that lies between the areas. Two panels per row; panels in a
+    figure share both axes."""
+    areas = sorted(site.production_area.unique())
+    share = variance.set_index("scenario_id").between_share
+    rows = int(np.ceil(len(strategies) / 2))
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(rows, 2, figsize=(WIDTH, 4.9 if rows == 1 else 4.0 * rows), sharey=True, sharex=True, squeeze=False)
+        for ax, sid in zip(axes.flat, strategies):
+            data = [site.loc[site.production_area.eq(a), f"gap_{sid}"].dropna().to_numpy() for a in areas]
+            colour = STRATEGIES[sid][1]
+            ax.boxplot(data, vert=False, positions=range(len(areas)), whis=(10, 90), widths=.6, patch_artist=True,
+                       boxprops=dict(facecolor=colour, alpha=.35, edgecolor=colour), medianprops=dict(color=INK, lw=1.2),
+                       whiskerprops=dict(color=colour), capprops=dict(color=colour),
+                       flierprops=dict(marker="o", ms=2, mfc=colour, mec="none", alpha=.5))
+            ax.axvline(0, color=MUTED, lw=.8, ls=DASHED)
+            ax.set_title(f"{STRATEGIES[sid][0]}" + "\n" + f"{100 * share[sid]:.0f}% of the variance between areas",
+                         loc="left", fontsize=8.5, color=INK)
+            ax.grid(axis="y", visible=False)
+        for ax in axes[-1]:
+            ax.set_xlabel("Cost gap to conventional (NOK/kg)")
+        counts = site.production_area.value_counts()
+        axes[0, 0].set_yticks(range(len(areas)), [f"PO{a} ({counts[a]})" for a in areas])
+        axes[0, 0].set_ylim(len(areas) - .5, -.5)
+        fig.tight_layout()
+        save(fig, path)
+
+
+def temperature_by_depth(frame, path):
+    """Mean temperature over the year by depth band, one panel per region (weeks with fish of the compared cycles)."""
+    from .context import DEPTH_BANDS
+    colours = {"conventional": OPEN, "submerged": SUBMERGED, "semi_closed": CLOSED}
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(3, 2, figsize=(WIDTH, 6.6), sharex=True, sharey=True)
+        for ax, region in zip(axes.flat, REGION_COLOUR):
+            d = frame[frame.region.eq(region)]
+            for sid, label in DEPTH_BANDS.items():
+                g = d[d.scenario_id.eq(sid)].sort_values("week")
+                ax.plot(g.week, g.temperature_c, color=colours[sid], lw=1.6, label=label)
+            ax.set_title(region, loc="left", fontsize=8.5, color=INK)
+        last = axes.flat[-1]
+        last.axis("off")
+        handles, labels = axes.flat[0].get_legend_handles_labels()
+        last.legend(handles, labels, loc="center", fontsize=8, title="Depth band")
+        for ax in axes[:, 0]:
+            ax.set_ylabel("°C")
+        for ax in [axes[-1, 0], axes[-2, 1]]:
+            ax.set_xlabel("Week of the year")
+            ax.tick_params(labelbottom=True)
+        fig.tight_layout()
+        save(fig, path)
+
+
+def treatment_season(frame, path, smooth=3):
+    """Share of active site-weeks with a reported treatment over the year, by region (centred moving average)."""
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(WIDTH, 3.4))
+        for region, colour in REGION_COLOUR.items():
+            g = frame[frame.region.eq(region)].sort_values("week")
+            y = g.share_treated.rolling(smooth, center=True, min_periods=1).mean()
+            ax.plot(g.week, 100 * y, color=colour, lw=1.8, label=region)
+        ax.set_xlabel("Week of the year")
+        ax.set_ylabel("Site-weeks with a treatment (%)")
+        ax.set_xlim(1, 52)
+        ax.set_ylim(bottom=0)
+        ax.legend(loc="upper left", fontsize=7, ncol=2)
+        fig.tight_layout()
+        save(fig, path)
+
+
+def cycle_validation(frame, path, plausible_weeks=10):
+    """Modelled weeks to harvest (conventional) against observed weeks from stocking to fallowing, per cycle."""
+    used, other = frame[frame.used], frame[~frame.used]
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(WIDTH * .72, WIDTH * .72))
+        ax.scatter(other.observed_weeks, other.modelled_weeks, s=10, facecolors="none", edgecolors=REFERENCE, lw=.6,
+                   label=f"Not used ({len(other)})")
+        for region, colour in REGION_COLOUR.items():
+            g = used[used.region.eq(region)]
+            ax.scatter(g.observed_weeks, g.modelled_weeks, s=9, color=colour, alpha=.6, edgecolors="none",
+                       label=f"{region} ({len(g)})")
+        lo = float(np.floor(min(frame.observed_weeks.min(), frame.modelled_weeks.min()) / 10) * 10)
+        hi = float(np.ceil(max(frame.observed_weeks.max(), frame.modelled_weeks.max()) / 10) * 10)
+        ax.plot([lo, hi], [lo, hi], color=INK, lw=1, label="Modelled = observed")
+        ax.plot([lo, hi], [lo + plausible_weeks, hi + plausible_weeks], color=MUTED, lw=.9, ls=DASHED,
+                label=f"Plausibility limit (+{plausible_weeks} weeks)")
+        ax.set_xlim(lo, hi)
+        ax.set_ylim(lo, hi)
+        ax.set_aspect("equal")
+        diff = used.modelled_weeks - used.observed_weeks
+        r = np.corrcoef(used.observed_weeks, used.modelled_weeks)[0, 1]
+        ax.text(.98, .03, f"Used cycles: median difference {diff.median():+.1f} weeks\n"
+                f"within ±{plausible_weeks} weeks: {100 * diff.abs().le(plausible_weeks).mean():.0f}%, r = {r:.2f}",
+                transform=ax.transAxes, ha="right", va="bottom", fontsize=7, color=MUTED)
+        ax.set_xlabel("Observed weeks from stocking to fallowing")
+        ax.set_ylabel("Modelled weeks to harvest (conventional)")
+        ax.legend(loc="upper left", fontsize=6.5)
+        fig.tight_layout()
+        save(fig, path)
+
+
+STABLE, CHANGES = "#4a4945", "#d6d4ce"
+FLOW_ORDER = ["conventional", "submerged", "semi_closed"]
+
+
+def _transitions(ax, pairs, block=.07, gap=.05):
+    """Flow diagram: the cheapest system in a cycle (left) to the cheapest in the site's next cycle (right),
+    band width = pairs of consecutive cycles, coloured by the earlier system; labels = share of the earlier."""
+    n = len(pairs)
+    flows = pd.crosstab(pairs.winner, pairs.next_winner).reindex(index=FLOW_ORDER, columns=FLOW_ORDER, fill_value=0) / n
+    def stacks(totals):
+        top, out = 1 + gap * (len(totals) - 1), {}
+        for sid, h in totals.items():
+            out[sid] = (top, top - h)
+            top -= h + gap
+        return out
+    left, right = stacks(flows.sum(axis=1)), stacks(flows.sum(axis=0))
+    lcur = {s: left[s][0] for s in FLOW_ORDER}
+    rcur = {s: right[s][0] for s in FLOW_ORDER}
+    x = np.linspace(block, 1 - block, 80)
+    t = (x - block) / (1 - 2 * block)
+    ease = t * t * (3 - 2 * t)
+    for a in FLOW_ORDER:          # earlier cycle
+        for b in FLOW_ORDER:      # next cycle
+            h = flows.loc[a, b]
+            if h <= 0:
+                continue
+            l0, r0 = lcur[a], rcur[b]
+            lcur[a] -= h
+            rcur[b] -= h
+            upper = l0 + (r0 - l0) * ease
+            ax.fill_between(x, upper, upper - h, color=SYSTEM_COLOUR[a], alpha=.75 if a == b else .35, lw=0)
+            share = h / flows.loc[a].sum()
+            if h > .025:
+                ax.text(block + .02, l0 - h / 2, f"{100 * share:.0f}%", va="center", ha="left", fontsize=7, color=INK)
+    for side, stack, x0, ha, xt in (("left", left, 0, "right", -.02), ("right", right, 1 - block, "left", 1.02)):
+        totals = flows.sum(axis=1 if side == "left" else 0)
+        for sid, (top, bottom) in stack.items():
+            ax.add_patch(plt.Rectangle((x0, bottom), block, top - bottom, color=SYSTEM_COLOUR[sid], lw=0))
+            ax.text(xt, (top + bottom) / 2, f"{SYSTEM_LABEL[sid]}\n{round(totals[sid] * n)} ({100 * totals[sid]:.0f}%)",
+                    va="center", ha=ha, fontsize=7, color=INK)
+    top = 1 + gap * 2
+    ax.text(block / 2, top + .03, "Cheapest in\na cycle", ha="center", va="bottom", fontsize=7, color=MUTED)
+    ax.text(1 - block / 2, top + .03, "Cheapest in the\nnext cycle", ha="center", va="bottom", fontsize=7, color=MUTED)
+    ax.set_xlim(-.32, 1.32)
+    ax.set_ylim(-.02, top + .16)
+    ax.axis("off")
+
+
+def winner_stability(site, pairs, path):
+    """(a) Which system is cheapest in the next cycle at the same site, given the cheapest in a cycle
+    (conventional, submerged or semi-closed; pairs of consecutive cycles). (b) Share of sites with two or more
+    cycles whose cheapest system is the same in every cycle, by region."""
+    multi = site[site.cycles > 1].assign(stable=lambda x: ~x.cheapest_changes.astype(bool))
+    with plt.rc_context(STYLE):
+        fig, (flow, bars) = plt.subplots(1, 2, figsize=(WIDTH, 4.0), gridspec_kw=dict(width_ratios=[1.15, 1]))
+        _transitions(flow, pairs)
+        flow.set_title(f"(a) From one cycle to the next\n{len(pairs)} pairs of consecutive cycles at {pairs.locality_id.nunique()} sites",
+                       loc="left", fontsize=8.5, color=INK)
+        rows = [(name, multi[multi.production_area.isin(a)]) for name, a in REGION_AREAS.items()] + [("All sites", multi)]
+        y = np.arange(len(rows))[::-1].astype(float)
+        y[-1] -= .4
+        for yi, (name, g) in zip(y, rows):
+            share = g.stable.mean()
+            bars.barh(yi, share, color=STABLE, height=.65)
+            bars.barh(yi, 1 - share, left=share, color=CHANGES, height=.65)
+            bars.text(.02, yi, f"{100 * share:.0f}%", va="center", ha="left", fontsize=7, color="white")
+            bars.text(.98, yi, f"{100 * (1 - share):.0f}%", va="center", ha="right", fontsize=7, color=INK)
+        bars.set_yticks(y, [name.replace(" (", "\n(") + f"\n{len(g)} sites" for name, g in rows], fontsize=7)
+        bars.set_xlim(0, 1)
+        bars.set_xticks([0, .25, .5, .75, 1], ["0", "25", "50", "75", "100"])
+        bars.set_xlabel("Share of sites with two or more cycles (%)", fontsize=8)
+        bars.grid(axis="y", visible=False)
+        bars.set_title("(b) Same cheapest system in every cycle?\nby region", loc="left", fontsize=8.5, color=INK)
+        handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (STABLE, CHANGES)]
+        bars.legend(handles, ["Same in every cycle", "Changes"], loc="upper center", bbox_to_anchor=(.5, -.13),
+                    ncol=2, fontsize=7, frameon=False)
+        fig.text(.01, .01, "Bands in (a): darker = the same system is cheapest again; % = share of the cycles where "
+                 "the left-hand system was cheapest.", fontsize=6.5, color=MUTED)
+        fig.tight_layout(rect=(0, .04, 1, 1))
+        save(fig, path)
+
+
+def treatment_season_by_area(frame, national, path, smooth=3):
+    """Share of active site-weeks with a reported treatment over the year, one panel per production area
+    (coloured by region), with all areas together in grey for reference (centred moving average)."""
+    from .context import REGION_OF
+    areas = sorted(frame.production_area.unique())
+    ref = national.sort_values("week")
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(5, 3, figsize=(WIDTH, 8.4), sharex=True, sharey=True)
+        for ax, po in zip(axes.flat, areas):
+            g = frame[frame.production_area.eq(po)].sort_values("week")
+            ax.plot(ref.week, 100 * ref.share_treated.rolling(smooth, center=True, min_periods=1).mean(),
+                    color=REFERENCE, lw=1, label="All areas")
+            ax.plot(g.week, 100 * g.share_treated.rolling(smooth, center=True, min_periods=1).mean(),
+                    color=REGION_COLOUR[REGION_OF[int(po)]], lw=1.6, label="This area")
+            n = int(g.sites.iloc[0])
+            ax.set_title(f"PO{po} ({n} site{'s' if n != 1 else ''})", loc="left", fontsize=8, color=INK)
+            ax.set_xlim(1, 52)
+        top = 100 * frame.groupby("production_area").share_treated.apply(
+            lambda x: x.rolling(smooth, center=True, min_periods=1).mean().max()).max()
+        axes[0, 0].set_ylim(0, float(np.ceil(top / 5) * 5))
+        for ax in axes.flat[len(areas):]:
+            ax.axis("off")
+        legend_ax = axes.flat[len(areas)]
+        handles = [plt.Line2D([], [], color=REFERENCE, lw=1)] + [plt.Line2D([], [], color=c, lw=1.6)
+                                                                  for c in REGION_COLOUR.values()]
+        legend_ax.legend(handles, ["All areas"] + list(REGION_COLOUR), loc="center", fontsize=6.5, frameon=False)
+        for ax in axes[:, 0]:
+            ax.set_ylabel("Treated (%)")
+        for ax in axes.flat[len(areas) - 3:len(areas)]:
+            ax.set_xlabel("Week of the year")
+            ax.tick_params(labelbottom=True)
         fig.tight_layout()
         save(fig, path)

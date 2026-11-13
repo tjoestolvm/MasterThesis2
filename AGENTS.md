@@ -203,7 +203,7 @@ Keep calibration and validation conceptually separate.
 - docs/Naveide_mathematical_model.docx: current mathematical specification
 - src/scenarios/economic_input.py: the only biology → economics interface file
 - src/economics/, config/economics/: economic evaluation (separate layer; every parameter needs unit, source and status)
-- results/: all generated results (see results/README.md): regression/ (Chapter 5, stage1/simple/regression.R), simulation/ (Chapter 6: runs/ from run_all.py, run_breakeven.py, run_removal_sensitivity.py, run_averages_check.py; site_results.csv, tables/ and figures/ from run_results.py), background/ (Chapter 2)
+- results/: all generated results (see results/README.md): regression/ (Chapter 5, stage1/simple/regression.R), simulation/ (Chapter 6: runs/ from run_all.py, run_breakeven.py, run_sensitivity.py, run_removal_sensitivity.py, run_averages_check.py; site_results.csv, tables/ and figures/ from run_results.py), background/ (Chapter 2)
 
 ## Mathematical specification (mandatory)
 

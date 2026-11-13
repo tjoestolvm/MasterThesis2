@@ -8,6 +8,8 @@ import statsmodels.api as sm
 from .style import STRATEGIES as STYLE, ALTERNATIVES
 from .sites import SINGLE, ITEMS, PRICES, cheapest, temperature_at
 from . import decisions
+from economics.parameters import value
+from economics.sensitivity import multiplier
 
 LABEL = {sid: label.replace("→", r"$\to$") for sid, (label, _, _) in STYLE.items()}
 ITEM_LABEL = {"feed": "Feed", "smolts": "Smolts", "treatments": "Treatments", "lice_prevention": "Lice prevention",
@@ -15,12 +17,6 @@ ITEM_LABEL = {"feed": "Feed", "smolts": "Smolts", "treatments": "Treatments", "l
               "infrastructure_capital": "Capital", "infrastructure_operation": "Maintenance and energy"}
 ITEM_GROUPS = {"Operating items": ["feed", "smolts", "treatments", "lice_prevention", "licence", "well_boat"],
                "Installation and labour": ["infrastructure_capital", "infrastructure_operation", "labour"]}
-CASES = {"discount_4": r"Discount rate 4\%", "discount_10": r"Discount rate 10\%",
-         "semi_closed_realised_cost": "Semi-closed unit at the realised cost (68.4 MNOK + mooring, net)",
-         "semi_closed_200k": "Semi-closed 200,000 fish per unit",
-         "semi_closed_maintenance_2": r"Semi-closed maintenance 2\%",
-         "submerged_high": "Submerged extra 3.4 MNOK per cage",
-         "red_cut_accumulated": r"Red-area cut 16.94\% (PO3, PO4)"}
 SYSTEM = {"conventional": "Conv", "submerged": "Sub", "semi_closed": "SC"}
 REGIONS = {"South (PO1--2)": [1, 2], "West (PO3--4)": [3, 4], r"M{\o}re and Mid-Norway (PO5--7)": [5, 6, 7],
            "Helgeland to Lofoten (PO8--9)": [8, 9], "North (PO10--13)": [10, 11, 12, 13]}
@@ -69,6 +65,47 @@ def cheapest_by_region(site, path):
     write(path, "Cheapest system by region: share of sites where conventional, submerged or semi-closed production "
           "has the lowest levelised cost (%; site mean over its cycles). Regions group the production areas.",
           "lcccc", ["Region & Sites & " + " & ".join(SYSTEM.values()) + r" \\"], body)
+
+
+def winner_stability(site, pairs, path):
+    """By region: share of sites whose cheapest system (of conventional, submerged and semi-closed) is the same
+    in every cycle, and the extra cost in the next cycle of repeating the last cycle's cheapest system, against
+    always choosing conventional."""
+    def row(name, s, p):
+        multi = s[s.cycles > 1]
+        cells = [str(len(multi)), pct((~multi.cheapest_changes.astype(bool)).mean()),
+                 f"{p.cost_previous.mean():.2f}", f"{p.cost_conventional.mean():.2f}"]
+        return f"{name} & " + " & ".join(cells) + r" \\"
+    body = [row(name, site[site.production_area.isin(a)], pairs[pairs.production_area.isin(a)])
+            for name, a in REGIONS.items()]
+    body += [r"\midrule", row("All", site, pairs)]
+    write(path, "Is the cheapest system the same from cycle to cycle? Sites with two or more compared cycles; the "
+          "cheapest of conventional, submerged and semi-closed production in each cycle. Extra cost: NOK per kg round "
+          "weight above the cheapest system of the next cycle at the same site, mean over pairs of consecutive cycles, "
+          "if the system that was cheapest in the last cycle is chosen again, or if conventional is always chosen.",
+          "lrrrr",
+          [r" & & & \multicolumn{2}{c}{Extra cost in the next cycle (NOK/kg)} \\ \cmidrule(l){4-5}",
+           r"Region & Sites & Same cheapest system in every cycle (\%) & Repeat last cycle's cheapest & "
+           r"Always conventional \\"], body)
+
+
+def winner_transitions(pairs, path):
+    """Which system is cheapest in the next cycle at the same site, given the cheapest in a cycle (row shares of
+    the pairs of consecutive cycles), and the extra cost of choosing the same system again."""
+    order = list(SYSTEM)
+    counts = pd.crosstab(pairs.winner, pairs.next_winner).reindex(index=order, columns=order, fill_value=0)
+    def row(name, p, c):
+        cells = [f"{100 * v / c.sum():.0f}\\% ({v})" for v in c]
+        return f"{name} & {len(p)} & " + " & ".join(cells) + f" & {p.cost_previous.mean():.2f} \\\\"
+    body = [row(SYSTEM[s], pairs[pairs.winner.eq(s)], counts.loc[s]) for s in order]
+    body += [r"\midrule", row("All", pairs, counts.sum())]
+    write(path, "From one cycle to the next: given the system that is cheapest in a cycle (rows), the share of cases "
+          "where each system is cheapest in the next cycle at the same site (% of the row, number of pairs of "
+          "consecutive cycles in brackets). The diagonal is the share where the same system wins again. Extra cost: "
+          "NOK per kg round weight above the next cycle's cheapest system if the row's system is chosen again (mean).",
+          "lrrrrr",
+          [r" & & \multicolumn{3}{c}{Cheapest in the next cycle} & \\ \cmidrule(lr){3-5}",
+           r"Cheapest in a cycle & Pairs & " + " & ".join(SYSTEM.values()) + r" & Extra cost if repeated \\"], body)
 
 
 def cycle_accounts(summary, key, path, strategies=("conventional", "submerged", "semi_closed", "sc_1kg_submerged")):
@@ -202,27 +239,202 @@ def breakeven_table(site, national, parameters, path):
                        r"Above, predicted (\%) & \textdegree C & National (\%) \\"], body)
 
 
-def sensitivity(site, cycles, sensitivity_runs, removal_runs, path):
-    """Cost gap medians and the cheapest-system shares under each sensitivity case."""
-    site_of = cycles.locality_id
-    def shares(frame):
-        c = cheapest(frame)
-        return " & ".join(pct(c.eq(s).mean()) for s in ["conventional", *SINGLE])
-    def row(name, g):
-        return f"{name} & {g.gap_submerged.median():+.2f} & {g.gap_semi_closed.median():+.2f} & {shares(g)} \\\\"
-    body = [row("Base case", site)]
-    for case, name in CASES.items():
-        d = sensitivity_runs[sensitivity_runs.case_id.eq(case) & sensitivity_runs.key.isin(cycles.index)]
-        wide = d.pivot_table(index="key", columns="scenario_id", values="lcop_nok_per_kg_round")
-        g = wide[SINGLE].sub(wide.conventional, axis=0).add_prefix("gap_").join(site_of).groupby("locality_id").mean()
-        body.append(row(name, g))
+def _show(factor, k, params):
+    """A factor's value in its display unit: a multiplier of the base, or the reference parameter's value."""
+    if not np.isfinite(k):
+        return "never"
+    if factor.get("show") == "value":
+        return factor["format"].format(k * value(params, factor["reference"])).replace("%", r"\%")
+    return rf"$\times${k:.2f}"
+
+
+def _level(factor, level, params):
+    return _show(factor, multiplier(params, factor, level), params) if level in factor else "base"
+
+
+def sensitivity(gaps, spec, params, cycles, removal_runs, path):
+    """Median cost gap to conventional per alternative: base, each factor level one at a time, the scenarios
+    and the submerged removal exponent (biology rerun)."""
+    median = gaps.groupby(level="case_id").median()
+    def row(name, values):
+        return f"{name} & " + " & ".join(f"{v:+.2f}" for v in values) + r" \\"
+    body = [row("Base case", median.loc["base", ALTERNATIVES]), r"\midrule"]
+    for f in spec["factors"]:
+        for level in ("low", "high"):
+            if level in f:
+                body.append(row(f"{f['label']}: {_level(f, level, params)}", median.loc[f"{f['id']}_{level}", ALTERNATIVES]))
+    body.append(r"\midrule")
+    body += [row(s["label"], median.loc[s["id"], ALTERNATIVES]) for s in spec.get("scenarios", [])]
+    body.append(r"\midrule")
+    base = median.loc["base", ALTERNATIVES]
     for beta in (0.25, 1.0):
         d = removal_runs[removal_runs.beta.eq(beta) & removal_runs.key.isin(cycles.index)]
         wide = d.pivot_table(index="key", columns="scenario_id", values="lcop_nok_per_kg_round")
-        g = (wide[["submerged"]].sub(wide.conventional, axis=0).add_prefix("gap_").join(site_of).groupby("locality_id").mean()
-             .join(site.gap_semi_closed))
-        body.append(row(rf"Submerged keeps $R^{{{beta:g}}}$ of the treatment weeks", g))
-    write(path, "Sensitivity of the comparison to one assumption at a time: median cost gap to conventional across "
-          "sites (NOK per kg round weight) and the share of sites where each of conventional, submerged and "
-          "semi-closed production is cheapest (%).",
-          "lccccc", [r"Case & Sub gap & SC gap & Conv & Sub & SC \\"], body)
+        rerun = [c for c in ALTERNATIVES if c in wide]
+        g = wide[rerun].sub(wide.conventional, axis=0).join(cycles.locality_id).groupby("locality_id").mean().median()
+        body.append(row(rf"Submerged keeps $R^{{{beta:g}}}$ of the treatment weeks", [g.get(a, base[a]) for a in ALTERNATIVES]))
+    write(path, "Sensitivity of the cost gap to conventional production (median across sites, NOK per kg round "
+          "weight; negative = cheaper than conventional): base case, each factor at its low and high value one at a "
+          "time, the two combined scenarios, and the submerged removal exponent (biology rerun; strategies without "
+          "submerged cages keep their base gap).",
+          "l" + "c" * len(ALTERNATIVES), ["Case & " + " & ".join(LABEL[a] for a in ALTERNATIVES) + r" \\"], body)
+
+
+def switching_values(summary, spec, params, path):
+    """Per factor and alternative: share of sites dearer than conventional, the value they need to break even,
+    and the share of sites whose ranking changes within the factor's range."""
+    factors = {f["id"]: f for f in spec["factors"]}
+    body, last = [], None
+    for r in summary.itertuples():
+        f = factors[r.factor]
+        if last is not None and r.factor != last:
+            body.append(r"\midrule")
+        name = f"{f['label']} ({_level(f, 'low', params)} -- {_level(f, 'high', params)})" if r.factor != last else ""
+        last = r.factor
+        needed = ("--" if pd.isna(r.needed_median) else
+                  f"{_show(f, r.needed_median, params)} [{_show(f, r.needed_q25, params)}, {_show(f, r.needed_q75, params)}]")
+        never = "--" if pd.isna(r.never_share) else pct(r.never_share)
+        body.append(f"{name} & {LABEL[r.scenario_id]} & {pct(r.dearer_share)} & {needed} & {never} & "
+                    f"{pct(r.flips_in_range)} \\\\")
+    write(path, "Switching values: the value of each factor at which an alternative costs the same as conventional "
+          "production, all else at the base. Share of sites where the alternative is dearer at the base (%); the value "
+          "those sites need (median [25th, 75th percentile] across them; never = no value reaches it); share of them "
+          "that never break even (%); share of all sites whose ranking against conventional changes within the "
+          "factor's range (%).",
+          "llcccc", [r"Factor (range) & Strategy & Dearer & Needed value & Never & Flips in range \\"], body)
+
+
+def scenarios_by_region(cheapest_by_case, site, spec, path):
+    """Share of sites where each of the seven strategies is cheapest, by region, in the base case and the scenarios."""
+    cases = {"base": "Base", **{s["id"]: s["label"] for s in spec.get("scenarios", [])}}
+    strategies = ["conventional", *ALTERNATIVES]
+    body = []
+    for name, areas in [*REGIONS.items(), ("All", None)]:
+        ids = site.index if areas is None else site.index[site.production_area.isin(areas)]
+        if body:
+            body.append(r"\midrule")
+        for i, (case, label) in enumerate(cases.items()):
+            c = cheapest_by_case.loc[case].reindex(ids)
+            first = f"{name} ({len(ids)})" if i == 0 else ""
+            body.append(f"{first} & {label} & " + " & ".join(pct(c.eq(s).mean()) for s in strategies) + r" \\")
+    write(path, "Cheapest of the seven strategies by region in the base case and the two combined scenarios: share of "
+          "sites (%; site mean over its cycles). Sites per region in brackets.",
+          "ll" + "c" * len(strategies), ["Region & Case & " + " & ".join(LABEL[s] for s in strategies) + r" \\"], body)
+
+
+def switching_by_region(site_sw, site, spec, params, path, factors=("sc_investment", "treatment_price", "mtb_price")):
+    """Median switching value by region for sites where the alternative is dearer than conventional at the base."""
+    spec_f = {f["id"]: f for f in spec["factors"]}
+    body = []
+    for fid in factors:
+        f = spec_f[fid]
+        d = site_sw[site_sw.factor.eq(fid)]
+        affected = [a for a in ALTERNATIVES if d[d.scenario_id.eq(a)].slope_nok_per_kg.abs().max() > 1e-9]
+        body += ([r"\midrule"] if body else []) + [rf"\multicolumn{{{1 + len(ALTERNATIVES)}}}{{l}}{{\textit{{{f['label']}}}}} \\"]
+        for name, areas in [*REGIONS.items(), ("All", None)]:
+            ids = site.index if areas is None else site.index[site.production_area.isin(areas)]
+            cells = []
+            for a in ALTERNATIVES:
+                x = d[d.scenario_id.eq(a) & d.locality_id.isin(ids) & d.gap_base.gt(0)].switching_multiplier
+                cells.append(_show(f, x.median(), params) if a in affected and len(x) else "--")
+            body.append(rf"\quad {name} & " + " & ".join(cells) + r" \\")
+    write(path, "Switching values by region: median value at which an alternative costs the same as conventional "
+          "production, across the sites where it is dearer at the base (never = most of them do not break even; "
+          "-- = not affected or no such sites).",
+          "l" + "c" * len(ALTERNATIVES), ["Region & " + " & ".join(LABEL[a] for a in ALTERNATIVES) + r" \\"], body)
+
+
+def _tex(text):
+    """Plain text from the config made safe for LaTeX."""
+    for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("_", r"\_"), ("#", r"\#"), ("$", r"\$")):
+        text = text.replace(a, b)
+    return text
+
+
+def sensitivity_factors(spec, params, path):
+    """The factors of the sensitivity analysis: base value, low and high value, and the basis for each."""
+    body = []
+    for f in spec["factors"]:
+        t = f.get("table", {})
+        base = t["base_note"] if "base_note" in t else t["format"].format(value(params, f["reference"]) * t["scale"])
+        cells = []
+        for lv in ("low", "high"):
+            if lv not in f:
+                cells.append("--")
+                continue
+            text = _tex(f[lv]["label"])
+            if f.get("show") == "multiplier" and "value" in f[lv]:  # a value given in NOK: show it as a multiple too
+                text += f" ({_level(f, lv, params)})"
+            cells.append(text)
+        basis = "; ".join(f"{lv.capitalize()}: {_tex(f[lv]['source'])}" for lv in ("low", "high") if lv in f)
+        body.append(f"{f['label']} & {_tex(base)} & {cells[0]} & {cells[1]} & {basis} \\\\")
+    write(path, "Factors of the sensitivity analysis: base value, the low and high value evaluated one at a time "
+          "(multiple of the base in brackets where the factor scales a group of parameters), and the basis for "
+          "each value (2025 NOK).",
+          r"p{3.2cm}p{3.6cm}p{3.4cm}p{3.6cm}p{9.5cm}", [r"Factor & Base & Low & High & Basis \\"], body)
+
+
+ACCOUNT_GROUPS = {
+    "Operating costs": [("feed", "Feed"), ("smolts", "Smolts"), ("treatments", "Lice treatments"),
+                        ("lice_prevention", "Preventive lice measures (cleaner fish, skirts)"),
+                        ("well_boat", "Well-boat (split, transfer)"), ("harvest", "Harvest and freight"),
+                        ("other_operating", "Other operating costs"), ("insurance", "Insurance")],
+    "Labour": [("labour_base", "Base staffing (output-based)"), ("labour_extra_staff", "Extra staff, semi-closed unit")],
+    "Capital charge (depreciation and interest)": [
+        ("capital_site", "Feed barge and workboats"), ("capital_cages", "Open-net cages (ring, mooring, net, equipment)"),
+        ("capital_submergence", "Submergence equipment"), ("capital_semi_closed_unit", "Semi-closed unit")],
+    "Maintenance and energy": [
+        ("maintenance_site", "Maintenance, feed barge and workboats"), ("maintenance_cages", "Maintenance, open-net cages"),
+        ("maintenance_submergence", "Maintenance, submergence equipment"),
+        ("maintenance_semi_closed_unit", "Maintenance, semi-closed unit"), ("energy", "Energy (pumping)")],
+    "Licence": [("licence", "Licence (MTB): price x discount rate per tonne-year")],
+}
+
+
+def strategy_accounts(components, summary, path, price=80):
+    """Accounts of the seven strategies side by side: revenue at `price`, every cost component and the
+    result, each in NOK per kg round weight with the cycle's present value in MNOK in brackets, and the
+    output and equivalent annual value per year of site use.
+
+    Values are means across sites (each site the mean over its compared cycles), so the components add
+    up to the group subtotals and the total; per kg values are levelised (present value of cost over
+    present value of kg).
+    """
+    strategies = ["conventional", *ALTERNATIVES]
+    items = [i for group in ACCOUNT_GROUPS.values() for i, _ in group]
+    def means(frame, columns):
+        site = frame.groupby(["scenario_id", "locality_id"])[columns].mean()
+        return site.groupby(level="scenario_id").mean().loc[strategies]
+    pv = means(components, [*items, "pv_round_kg"])
+    m = means(summary, ["round_t_per_cycle", "round_t_per_year", "cycle_weeks", f"eav_mnok_per_year_at_{price}"])
+    kg = pv.pop("pv_round_kg")
+    def cells(values_pv, fmt="{:.2f}", sign=False):
+        f = "{:+.2f}" if sign else fmt
+        return " & ".join(f"{f.format(v / k)} ({v / 1e6:{'+' if sign else ''}.1f})" for v, k in zip(values_pv, kg))
+    def line(name, values_pv, bold=False, sign=False):
+        name = rf"\textbf{{{name}}}" if bold else name
+        return f"{name} & {cells(values_pv, sign=sign)} \\\\"
+    n = len(strategies) + 1
+    revenue = price * kg
+    body = [line(f"Revenue ({price} NOK/kg)", revenue, bold=True), r"\midrule"]
+    for group, rows in ACCOUNT_GROUPS.items():
+        body.append(rf"\multicolumn{{{n}}}{{l}}{{\textit{{{group}}}}} \\")
+        body += [line(rf"\quad {label}", pv[i]) for i, label in rows]
+        if len(rows) > 1:
+            body.append(line(rf"\quad Sum {group.split(' (')[0].lower()}", pv[[i for i, _ in rows]].sum(axis=1)))
+    total = pv[items].sum(axis=1)
+    body += [r"\midrule", line("Total cost (LCOP)", total, bold=True),
+             line("Result", revenue - total, bold=True, sign=True), r"\midrule",
+             rf"\multicolumn{{{n}}}{{l}}{{\textit{{Output and value}}}} \\",
+             r"\quad Harvest per cycle (t round weight) & " + " & ".join(f"{v:,.0f}" for v in m.round_t_per_cycle) + r" \\",
+             r"\quad Weeks of site use per cycle & " + " & ".join(f"{v:.0f}" for v in m.cycle_weeks) + r" \\",
+             r"\quad Harvest per year of site use (t) & " + " & ".join(f"{v:,.0f}" for v in m.round_t_per_year) + r" \\",
+             rf"\quad \textbf{{Equivalent annual value at {price} NOK/kg (MNOK/yr)}} & "
+             + " & ".join(f"{v:+.1f}" for v in m[f"eav_mnok_per_year_at_{price}"]) + r" \\"]
+    write(path, f"Accounts of the strategies side by side at a salmon price of {price} NOK per kg round weight (2025 NOK). "
+          "Each cell is NOK per kg round weight (levelised: present value of the cost over the present value of the "
+          "output), with the cycle's present value at stocking in MNOK in brackets. Means across sites (each site the "
+          "mean over its compared cycles), so the components add up to the subtotals and the total. Capital, "
+          "maintenance and labour are split by removing one group of parameters at a time in the ledger (exact, since "
+          "the ledger is linear in them). Staged strategies count site use as the grow-out site's occupancy.",
+          "l" + "r" * len(strategies), ["Item & " + " & ".join(LABEL[x] for x in strategies) + r" \\"], body)

@@ -1,4 +1,4 @@
-"""Run every selected production cycle: biology, economics and sensitivity cases.
+"""Run every selected production cycle: biology and economics.
 
 Reads data/sites/cycles.csv and data/sites/site_weeks.csv (build_site_inputs.py) and the PreventLice
 site files (fetch_preventlice.py). Each cycle is run with the seven strategies in
@@ -7,10 +7,10 @@ site's own number of production-unit positions (the denominator of reported trea
 
 Writes:
   results/simulation/runs/summary.csv       one row per cycle and strategy: biology, LCOP and its items
-  results/simulation/runs/sensitivity.csv   LCOP per cycle, strategy and sensitivity case
   results/simulation/runs/excluded.csv      cycles that could not be run, and why
   results/simulation/runs/implausible.csv   run, but not used: conventional harvest > PLAUSIBLE_EXTENSION_WEEKS past fallowing
-  results/simulation/runs/cycles/<key>/     per-cycle weekly results and economic input (not committed)
+  results/simulation/runs/cycles/<key>/     per-cycle weekly results and economic input (not committed; read by
+                                            run_sensitivity.py, which writes the sensitivity analysis)
 
     python run_all.py [--workers N] [--limit N]
 """
@@ -33,7 +33,6 @@ from scenarios.economic_input import economic_input
 from scenarios.cycle_report import comparison_table
 from economics.parameters import load_parameters, value
 from economics.cashflows import ledger, evaluate
-from economics.sensitivity import load_cases, run_cases
 from economics.regulation import unntak_eligibility
 
 SITE_WEEKS = ROOT / "data/sites/site_weeks.csv"
@@ -42,7 +41,6 @@ PREVENTLICE = ROOT / "data/PreventLice"
 SCENARIOS = ROOT / "config/scenarios"
 PARAMETER_FILES = [ROOT / "config/economics/shared.json", ROOT / "config/economics/technologies.json",
                    ROOT / "config/economics/production_areas.json"]
-SENSITIVITY = ROOT / "config/economics/sensitivity.json"
 RUNS = ROOT / "results/simulation/runs"
 EXAMPLE_CYCLE = "11611_2022-09-05"  # Naveide, the case site: the cycle in the accounts table and the break-even example
 # Cycles shown week by week (figure name: cycle key); the second is a site in production area 6 with many treatments
@@ -114,7 +112,7 @@ def simulate(inputs, params, po, schedule=None):
 
 
 def run_cycle(row):
-    """Biology, economics and sensitivity cases for one cycle; returns (summary, sensitivity) frames."""
+    """Biology and economics for one cycle; returns the summary frame (one row per strategy)."""
     row = pd.Series(row)
     cfg, strategies, site, profile, cycle_id = model_inputs(row)
     summary, weekly = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
@@ -124,7 +122,6 @@ def run_cycle(row):
     rows = economic_input(weekly, summary, strategies, site_lice=lice)
     params = load_parameters(*PARAMETER_FILES)
     po = int(row.production_area_code)
-    plants = {s.scenario_id: plant(s, cfg) for s in strategies}
     results = [dict(scenario_id=s.scenario_id, **table.loc[s.scenario_id].to_dict(), **costs(rows, s, cfg, params, po),
                     **unntak_eligibility(rows.loc[rows.scenario_id.eq(s.scenario_id)])) for s in strategies]
     ident = dict(key=row.key, locality_id=int(row.locality_id), locality_name=row.locality_name,
@@ -132,12 +129,11 @@ def run_cycle(row):
                  observed_fallow_start=pd.Timestamp(row.observed_fallow_start).date(),
                  mean_temperature_c=float(weekly.loc[weekly.scenario_id.eq("conventional"), "temperature_c"].mean()))
     out = pd.DataFrame(results).assign(**ident)
-    sens = run_cases(rows, plants, params, load_cases(SENSITIVITY), po).assign(key=row.key)
     detail = RUNS / "cycles" / row.key
     detail.mkdir(parents=True, exist_ok=True)
     weekly.to_csv(detail / "weekly_results.csv", index=False)
     rows.to_csv(detail / "economic_input.csv", index=False)
-    return out, sens
+    return out
 
 
 def main(workers, limit=None):
@@ -145,15 +141,14 @@ def main(workers, limit=None):
     cycles = load_cycles()
     if limit:
         cycles = cycles.head(limit)
-    summaries, sensitivities, excluded = [], [], []
+    summaries, excluded = [], []
     with ProcessPoolExecutor(max_workers=workers) as pool:
         jobs = {pool.submit(run_cycle, row._asdict()): row for row in cycles.itertuples(index=False)}
         for i, job in enumerate(as_completed(jobs), 1):
             row = jobs[job]
             try:
-                out, sens = job.result()
+                out = job.result()
                 summaries.append(out)
-                sensitivities.append(sens)
                 if not out.policy_status.eq("harvested").all():
                     failed = out.loc[out.policy_status.ne("harvested")]
                     excluded.append(dict(key=row.key, reason="not every strategy reached harvest: " + ", ".join(
@@ -167,8 +162,6 @@ def main(workers, limit=None):
     first = ["key", "locality_id", "locality_name", "production_area_code", "stocked", "scenario_id"]
     summary = summary[first + [c for c in summary.columns if c not in first]].sort_values(["production_area_code", "key", "scenario_id"])
     summary.to_csv(RUNS / "summary.csv", index=False)
-    (pd.concat(sensitivities, ignore_index=True).sort_values(["key", "case_id", "scenario_id"], kind="stable")
-     .to_csv(RUNS / "sensitivity.csv", index=False))
     pd.DataFrame(excluded, columns=["key", "reason"]).sort_values("key").to_csv(RUNS / "excluded.csv", index=False)
     print(f"Cycles run: {summary.key.nunique()} of {len(cycles)}; excluded or incomplete: {len(excluded)}")
     conv = summary[summary.scenario_id.eq("conventional")]

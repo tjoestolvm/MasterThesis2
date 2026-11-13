@@ -61,6 +61,23 @@ def test_site_is_the_mean_over_its_cycles(summary):
     assert site.loc[2, "lat"] == 65.0 and site.loc[2, "predicted_treatment_weeks_per_year"] == 3.0
 
 
+def test_winner_stability_costs_the_earlier_choice_in_the_later_cycle():
+    keys = ["a1", "a2", "a3", "b1"]
+    cycles = pd.DataFrame(dict(locality_id=[1, 1, 1, 2], production_area=[3, 3, 3, 6],
+                               stocked=pd.to_datetime(["2020-03-01", "2022-03-01", "2024-03-01", "2021-03-01"]),
+                               gap_submerged=[-1.0, 0.5, -2.0, -1.0], gap_semi_closed=[1.0, -0.5, 1.0, 1.0]),
+                          index=pd.Index(keys, name="key")).iloc[::-1]  # order must not matter
+    p = sites.winner_stability(cycles).set_index("key")
+    assert list(p.index) == ["a1", "a2"]  # site 2 has one cycle: no pair
+    assert p.loc["a1", "next_key"] == "a2" and p.loc["a1", "winner"] == "submerged"
+    assert p.loc["a1", "next_winner"] == "semi_closed" and p.loc["a1", "changed"]
+    assert p.loc["a1", "cost_previous"] == pytest.approx(1.0)  # submerged at +0.5 against semi-closed at -0.5
+    assert p.loc["a2", "cost_previous"] == pytest.approx(3.0)  # semi-closed at +1 against submerged at -2
+    # fixed choice: submerged (mean -0.83); conventional at 0 against the cheapest
+    assert p.loc["a1", "cost_fixed"] == pytest.approx(1.0) and p.loc["a2", "cost_fixed"] == pytest.approx(0.0)
+    assert p.cost_conventional.tolist() == pytest.approx([0.5, 2.0])
+
+
 def site_frame():
     """Six sites in two areas; burden decides the cheapest system by construction."""
     burden = pd.Series([1.0, 3.0, 5.0, 7.0, 9.0, 11.0])

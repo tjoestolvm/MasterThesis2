@@ -25,6 +25,7 @@ python -m pip install -r requirements.txt
 python build_site_inputs.py --preventlice-cache <folder>   # or --download
 python run_all.py --workers 6
 python run_breakeven.py --workers 6
+python run_sensitivity.py --workers 6
 python run_removal_sensitivity.py --workers 6
 python run_averages_check.py --workers 6
 python run_results.py
@@ -37,8 +38,9 @@ All generated results are under [results/](results/README.md): `regression/` (Ch
 | Script | Reads | Writes |
 |---|---|---|
 | `build_site_inputs.py` | BarentsWatch lice and treatment files 2019-2025 (2019 only for the fallow before 2020 stockings), NYTEK certificates and the aquaculture register (MTB) (`stage1/data/raw/`), the Chapter 5 site population (`stage1/simple/site_year.csv`), PreventLice site files (fetched by `fetch_preventlice.py` into `data/PreventLice/`) | `data/sites/site_weeks.csv` (weekly rows per site), `data/sites/cycles.csv` (1,589 complete cycles stocked from 2020 at 737 conventional sites, with the source of each site's cage positions: NYTEK, MTB estimate or unknown), `data/sites/treatment_averages.json` (2024-25 averages used to fill pre-2024 records) |
-| `run_all.py [--workers N] [--limit N]` | `data/sites/`, `data/PreventLice/`, `config/scenarios/`, `config/economics/` | `results/simulation/runs/summary.csv` (one row per cycle and strategy: biology, LCOP and cost items, EAV, unntaksvekst check), `sensitivity.csv` (LCOP per sensitivity case), `excluded.csv` (cycles that failed or where a strategy did not reach harvest), `cycles/<site>_<date>/` (weekly results and economic input; not committed) |
+| `run_all.py [--workers N] [--limit N]` | `data/sites/`, `data/PreventLice/`, `config/scenarios/`, `config/economics/` | `results/simulation/runs/summary.csv` (one row per cycle and strategy: biology, LCOP and cost items, EAV, unntaksvekst check), `excluded.csv` (cycles that failed or where a strategy did not reach harvest), `cycles/<site>_<date>/` (weekly results and economic input; not committed) |
 | `run_breakeven.py [--workers N]` | as `run_all.py`, plus `excluded.csv` and `summary.csv` | `results/simulation/runs/breakeven_runs.csv` (LCOP per cycle, strategy and burden 0-30 treatment weeks per year), `breakeven_summary.csv` (break-even burden per cycle and strategy) |
+| `run_sensitivity.py [--workers N]` | `results/simulation/runs/cycles/<key>/economic_input.csv` (from `run_all.py`), `config/economics/` | `results/simulation/economics/runs/sensitivity.csv` (LCOP per cycle, strategy and case: base, each factor's low and high value, the combined scenarios) and `sensitivity_switching.csv` (per cycle, factor and alternative: base gap, slope and switching value); economics only, biology unchanged. `run_results.py` writes its tables, figures and site-level data to `results/simulation/economics/` |
 | `run_removal_sensitivity.py [--workers N]` | as `run_breakeven.py` | `results/simulation/runs/removal_rule.csv` and `removal_rule_summary.csv` (submerged exponent 0.25, 0.5, 1) |
 | `run_averages_check.py [--workers N]` | as `run_breakeven.py` | `results/simulation/runs/averages_check.csv` and `averages_check_summary.csv` (cycles stocked from 2024: detailed records against the same records in the pre-2024 format) |
 | `run_results.py` | `results/simulation/runs/`, `results/regression/data/site_predictions.csv`, `stage1/simple/site_year.csv` | `results/simulation/cycle_results.csv`, `site_results.csv` (one row per site: the unit of analysis), the LaTeX tables in `tables/` and the figures in `figures/` (`src/results/`) |
@@ -52,7 +54,7 @@ Other scripts: `fetch_preventlice.py` (PreventLice site files and `data/PreventL
 - [Mathematical specification](docs/Naveide_mathematical_model.docx) (the reference; generated from `docs/build_supervisor_model.py`).
 - [Growth and feed](docs/SKRETTING_GROWTH.md), [treatments](docs/TREATMENT_MORTALITY.md).
 - [Assumptions by topic](docs/assumptions/): harvesting, submerged, semi-closed, staged, economics.
-- Economic parameters with unit, source and status: `config/economics/*.json`. Sensitivity cases: `config/economics/sensitivity.json`.
+- Economic parameters with unit, source and status: `config/economics/*.json`. Sensitivity factors and scenarios: `config/economics/sensitivity.json`.
 
 ## Structure
 
