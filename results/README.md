@@ -51,7 +51,8 @@ Tables (`tables/`, bare `tabular`; the suggested caption is the comment on the f
 
 | Result | File | Shows |
 |---|---|---|
-| Sample | `sample_by_area.tex` | Sites, cycles, conditions and conventional results by production area; share of sites above the area's break-even |
+| Sample | `sample_by_area.tex` | Sites, cycles, stocking period and conditions by production area (Chapter 6) |
+| Results by area | `results_by_area.tex` | Conventional days to harvest and cost by production area; share of sites above the area's break-even (Chapter 7) |
 | One cycle | `cycle_accounts.tex`, `example_cycle`, `example_cycle_2` | Naveide 2022: cost per kg by item, profit at the price scenarios, biology; the cycle week by week (transfer and lice-free period marked for the staged strategies); `example_cycle_2` is a second site (Reirøklakken 2022, area 6), `EXAMPLE_CYCLES` in run_all.py |
 | Comparison | `main_results.tex`, `gap_distribution` | A: cost gap, share of sites cheaper, treatment weeks, days, mortality; B: partial budget by item. Cumulative distribution of the site gap (Sub, SC) |
 | Cheapest by region | `cheapest_by_region.tex` | Share of sites where conventional, submerged or semi-closed is cheapest, by region (groups of production areas) |
