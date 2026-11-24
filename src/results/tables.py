@@ -363,9 +363,11 @@ def _tex(text):
     return text
 
 
-def sensitivity_factors(spec, params, path):
-    """The factors of the sensitivity analysis: base value, low and high value, and the basis for each."""
-    body = []
+def sensitivity_factors(spec, params, path, basis_path=None):
+    """The factors of the sensitivity analysis: base, low and high value (`path`, Chapter 6) and, if
+    `basis_path` is given, the basis for each low and high value as a separate table (appendix)."""
+    body, basis = [], []
+    rag = r">{\raggedright\arraybackslash}"
     for f in spec["factors"]:
         t = f.get("table", {})
         base = t["base_note"] if "base_note" in t else t["format"].format(value(params, f["reference"]) * t["scale"])
@@ -378,12 +380,25 @@ def sensitivity_factors(spec, params, path):
             if f.get("show") == "multiplier" and "value" in f[lv]:  # a value given in NOK: show it as a multiple too
                 text += f" ({_level(f, lv, params)})"
             cells.append(text)
-        basis = "; ".join(f"{lv.capitalize()}: {_tex(f[lv]['source'])}" for lv in ("low", "high") if lv in f)
-        body.append(f"{f['label']} & {_tex(base)} & {cells[0]} & {cells[1]} & {basis} \\\\")
-    write(path, "Factors of the sensitivity analysis: base value, the low and high value evaluated one at a time "
-          "(multiple of the base in brackets where the factor scales a group of parameters), and the basis for "
-          "each value (2025 NOK).",
-          r"p{3.2cm}p{3.6cm}p{3.4cm}p{3.6cm}p{9.5cm}", [r"Factor & Base & Low & High & Basis \\"], body)
+        body.append(f"{f['label']} & {_tex(base)} & {cells[0]} & {cells[1]} \\\\")
+        sources = [_tex(f[lv]["source"]) if lv in f else "--" for lv in ("low", "high")]
+        basis.append(f"{f['label']} & {sources[0]} & {sources[1]} \\\\")
+    write(path, "Factors of the sensitivity analysis: base value and the low and high value evaluated one at a time "
+          "(multiple of the base in brackets where the factor scales a group of parameters), 2025 NOK.",
+          f"{rag}p{{3.6cm}}{rag}p{{3.7cm}}{rag}p{{3.4cm}}{rag}p{{3.6cm}}", [r"Factor & Base & Low & High \\"],
+          _spaced(body))
+    if basis_path is not None:
+        write(basis_path, "Basis for the low and high value of each factor of the sensitivity analysis.",
+              f"{rag}p{{3.0cm}}{rag}p{{5.9cm}}{rag}p{{5.9cm}}", [r"Factor & Low value & High value \\"],
+              _spaced(basis))
+
+
+def _spaced(rows):
+    """Table rows with a little space between them (\\addlinespace)."""
+    out = []
+    for i, row in enumerate(rows):
+        out += [r"\addlinespace"] * (i > 0) + [row]
+    return out
 
 
 ACCOUNT_GROUPS = {

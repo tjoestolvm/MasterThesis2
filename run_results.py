@@ -141,7 +141,7 @@ def sensitivity_results(site, cycles, national):
     components = pd.read_csv(ECONOMICS_RUNS / "cost_components.csv")
     tables.strategy_accounts(components[components.key.isin(cycles.index)], sites.load_summary(RUNS, set(cycles.index)),
                              tables_dir / "strategy_accounts.tex")
-    tables.sensitivity_factors(spec, params, tables_dir / "sensitivity_factors.tex")
+    tables.sensitivity_factors(spec, params, tables_dir / "sensitivity_factors.tex", tables_dir / "sensitivity_basis.tex")
     tables.sensitivity(gaps, spec, params, cycles, pd.read_csv(RUNS / "removal_rule.csv"), tables_dir / "sensitivity.tex")
     tables.switching_values(summary, spec, params, tables_dir / "switching_values.tex")
     tables.scenarios_by_region(sensitivity.site_cheapest(gaps), site, spec, tables_dir / "scenarios_by_region.tex")
@@ -157,7 +157,7 @@ def sensitivity_results(site, cycles, national):
     gain.to_csv(ECONOMICS / "switching_gain.csv")
     figures.switching_gain(gain, figures_dir / "switching_gain")
     figures.switch_or_stay(site, gain, figures_dir / "switch_or_stay")
-    order = ["strategy_accounts", "sensitivity_factors", "sensitivity", "switching_values", "switching_by_region", "scenarios_by_region"]
+    order = ["strategy_accounts", "sensitivity_factors", "sensitivity_basis", "sensitivity", "switching_values", "switching_by_region", "scenarios_by_region"]
     report.build("Economic results: strategy accounts and sensitivity analysis", [tables_dir / f"{n}.tex" for n in order],
                  [figures_dir / f"{n}.png" for n in ("site_ranking", "switching_gain", "switch_or_stay", "tornado_one_system", "tornado_post_smolt", "investment_burden_map")],
                  ECONOMICS / "sensitivity_report.pdf")
