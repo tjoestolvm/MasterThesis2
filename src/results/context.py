@@ -53,10 +53,11 @@ def treatment_season(site_weeks_path, site, years=range(2020, 2026)):
             .reset_index())
 
 
-def cycle_validation(summary_all, cycles, used_keys):
-    """Per cycle: observed weeks from stocking to fallowing against modelled weeks to harvest under conventional
-    production, and whether the cycle is used in the results (plausibility criterion and every strategy harvested)."""
-    conv = summary_all[summary_all.scenario_id.eq("conventional") & summary_all.policy_status.eq("harvested")]
+def cycle_validation(summary_all, cycles, used_keys, strategy="conventional"):
+    """Per cycle: observed weeks from stocking to fallowing against modelled weeks from stocking to harvest under
+    `strategy` (conventional by default), and whether the cycle is used in the results (plausibility criterion on
+    conventional production and every strategy harvested)."""
+    conv = summary_all[summary_all.scenario_id.eq(strategy) & summary_all.policy_status.eq("harvested")]
     c = cycles.set_index("key")
     out = pd.DataFrame({"key": conv.key.to_numpy(), "production_area": conv.production_area_code.to_numpy(),
                         "modelled_weeks": conv.days_to_harvest.to_numpy() / 7,
@@ -65,7 +66,7 @@ def cycle_validation(summary_all, cycles, used_keys):
     out["observed_weeks"] = ((fallow - stocked).dt.days / 7).to_numpy()
     out["region"] = out.production_area.astype(int).map(REGION_OF)
     out["used"] = out.key.isin(used_keys)
-    return out
+    return out.assign(scenario_id=strategy)
 
 
 def treatment_season_by_area(site_weeks_path, site, years=range(2020, 2026)):

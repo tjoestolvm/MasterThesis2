@@ -13,7 +13,7 @@ from matplotlib.colors import ListedColormap, TwoSlopeNorm
 from aquaculture_model import ModelConfig
 from production_strategies.staged import lice_free_weeks
 from .style import STYLE, STRATEGIES, GROUPS, ALTERNATIVES, WIDTH, INK, MUTED, DASHED, OPEN, SUBMERGED, CLOSED, REFERENCE, line
-from .sites import SINGLE
+from .sites import SINGLE, cheapest
 
 SYSTEM_COLOUR = {"conventional": "#b9b7b1", "submerged": SUBMERGED, "semi_closed": CLOSED}
 SYSTEM_LABEL = {"conventional": "Conventional", "submerged": "Submerged", "semi_closed": "Semi-closed"}
@@ -683,6 +683,94 @@ def winner_stability(site, pairs, path):
         fig.text(.01, .01, "Bands in (a): darker = the same system is cheapest again; % = share of the cycles where "
                  "the left-hand system was cheapest.", fontsize=6.5, color=MUTED)
         fig.tight_layout(rect=(0, .04, 1, 1))
+        save(fig, path)
+
+
+VALIDATION_PAIRS = {"cycle_validation_sub_sc": ("submerged", "semi_closed"),
+                    "cycle_validation_post_smolt_open": ("sc_1kg_open", "sc_2kg_open"),
+                    "cycle_validation_post_smolt_sub": ("sc_1kg_submerged", "sc_2kg_submerged")}
+
+
+def cycle_validation_pair(frame, strategies, path, plausible_weeks=10):
+    """As cycle_validation for two strategies side by side: modelled weeks from stocking to harvest against
+    observed weeks from stocking to fallowing. The plausibility limit is applied to conventional production
+    only (the system observed); it is drawn for reference."""
+    lo = float(np.floor(min(frame.observed_weeks.min(), frame.modelled_weeks.min()) / 10) * 10)
+    hi = float(np.ceil(max(frame.observed_weeks.max(), frame.modelled_weeks.max()) / 10) * 10)
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, 2, figsize=(WIDTH, WIDTH * .62), sharex=True, sharey=True)
+        for ax, sid in zip(axes, strategies):
+            f = frame[frame.scenario_id.eq(sid)]
+            used, other = f[f.used], f[~f.used]
+            ax.scatter(other.observed_weeks, other.modelled_weeks, s=8, facecolors="none", edgecolors=REFERENCE, lw=.5)
+            for region, colour in REGION_COLOUR.items():
+                g = used[used.region.eq(region)]
+                ax.scatter(g.observed_weeks, g.modelled_weeks, s=7, color=colour, alpha=.6, edgecolors="none")
+            ax.plot([lo, hi], [lo, hi], color=INK, lw=1)
+            ax.plot([lo, hi], [lo + plausible_weeks, hi + plausible_weeks], color=MUTED, lw=.9, ls=DASHED)
+            diff = used.modelled_weeks - used.observed_weeks
+            r = np.corrcoef(used.observed_weeks, used.modelled_weeks)[0, 1]
+            ax.text(.98, .03, f"Used cycles: median difference {diff.median():+.1f} weeks\n"
+                    f"within ±{plausible_weeks} weeks: {100 * diff.abs().le(plausible_weeks).mean():.0f}%, r = {r:.2f}",
+                    transform=ax.transAxes, ha="right", va="bottom", fontsize=6.5, color=MUTED,
+                    bbox=dict(facecolor="white", edgecolor="none", alpha=.8, pad=1.5))
+            ax.set_title(STRATEGIES[sid][0], loc="left", fontsize=8.5, color=INK)
+            ax.set_xlim(lo, hi)
+            ax.set_ylim(lo, hi)
+            ax.set_aspect("equal")
+            ax.set_xlabel("Observed weeks from stocking to fallowing")
+        axes[0].set_ylabel("Modelled weeks from stocking to harvest")
+        handles = [plt.Line2D([], [], ls="", marker="o", ms=4, color=c, alpha=.8) for c in REGION_COLOUR.values()]
+        handles += [plt.Line2D([], [], ls="", marker="o", ms=4, mfc="none", mec=REFERENCE),
+                    plt.Line2D([], [], color=INK, lw=1), plt.Line2D([], [], color=MUTED, lw=.9, ls=DASHED)]
+        labels = [*REGION_COLOUR, "Not used", "Modelled = observed",
+                  f"+{plausible_weeks} weeks (plausibility limit, applied to conventional only)"]
+        fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=6.5, frameon=False, bbox_to_anchor=(.5, 0))
+        fig.tight_layout(rect=(0, .13, 1, 1))
+        save(fig, path)
+
+
+CHEAPEST_GROUPS = {"conventional": ("Conventional", "#52514e"), "submerged": ("Submerged", SUBMERGED),
+                   "semi_closed": ("Semi-closed", CLOSED), "post_smolt_open": ("SC 1 or 2 kg → Open", "#e08a00"),
+                   "post_smolt_sub": ("SC 1 or 2 kg → Sub", "#8a5cc2")}
+
+
+def cycle_validation_cheapest(frame, cycles, path, plausible_weeks=10, price=80):
+    """As cycle_validation (conventional), coloured by the most profitable of the seven strategies in the cycle:
+    (a) lowest cost per kg (= highest result per kg at any price), (b) highest equivalent annual value at `price`
+    (per year of site use). Staged strategies are grouped by grow-out system."""
+    staged = {"sc_1kg_open": "post_smolt_open", "sc_2kg_open": "post_smolt_open",
+              "sc_1kg_submerged": "post_smolt_sub", "sc_2kg_submerged": "post_smolt_sub"}
+    eav = cycles[[f"eav{price}_{s}" for s in ["conventional", *ALTERNATIVES]]].idxmax(axis=1).str[len(f"eav{price}_"):]
+    used, other = frame[frame.used].set_index("key"), frame[~frame.used]
+    winners = {"(a) Lowest cost per kg": cheapest(cycles, ALTERNATIVES).replace(staged),
+               f"(b) Highest value per year of site use (EAV, {price} NOK/kg)": eav.replace(staged)}
+    lo = float(np.floor(min(frame.observed_weeks.min(), frame.modelled_weeks.min()) / 10) * 10)
+    hi = float(np.ceil(max(frame.observed_weeks.max(), frame.modelled_weeks.max()) / 10) * 10)
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, 2, figsize=(WIDTH, WIDTH * .62), sharex=True, sharey=True)
+        for ax, (title, winner) in zip(axes, winners.items()):
+            ax.scatter(other.observed_weeks, other.modelled_weeks, s=8, facecolors="none", edgecolors=REFERENCE, lw=.5)
+            w = winner.reindex(used.index)
+            for sid, (label, colour) in CHEAPEST_GROUPS.items():
+                g = used[w.eq(sid)]
+                if len(g):
+                    ax.scatter(g.observed_weeks, g.modelled_weeks, s=7, color=colour, alpha=.65, edgecolors="none")
+            ax.plot([lo, hi], [lo, hi], color=INK, lw=1)
+            ax.plot([lo, hi], [lo + plausible_weeks, hi + plausible_weeks], color=MUTED, lw=.9, ls=DASHED)
+            ax.set_title(title, loc="left", fontsize=8, color=INK)
+            ax.set_xlim(lo, hi)
+            ax.set_ylim(lo, hi)
+            ax.set_aspect("equal")
+            ax.set_xlabel("Observed weeks from stocking to fallowing")
+        axes[0].set_ylabel("Modelled weeks to harvest (conventional)")
+        handles = [plt.Line2D([], [], ls="", marker="o", ms=4, color=c, alpha=.8) for _, c in CHEAPEST_GROUPS.values()]
+        handles += [plt.Line2D([], [], ls="", marker="o", ms=4, mfc="none", mec=REFERENCE),
+                    plt.Line2D([], [], color=INK, lw=1), plt.Line2D([], [], color=MUTED, lw=.9, ls=DASHED)]
+        labels = [label for label, _ in CHEAPEST_GROUPS.values()] + [
+            "Not used (no comparison)", "Modelled = observed", f"Plausibility limit (+{plausible_weeks} weeks)"]
+        fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=6.5, frameon=False, bbox_to_anchor=(.5, 0))
+        fig.tight_layout(rect=(0, .1, 1, 1))
         save(fig, path)
 
 

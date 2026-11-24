@@ -1,0 +1,10 @@
+file,key,site,area,stocked,not_harvested,lowest_final_weight_kg,conventional_harvest_weeks_after_fallowing,weeks_available_after_fallowing,full_26_weeks_available,treatment_weeks,medicinal_treatments,nonmedicinal_treatments,mean_temperature_c
+PO02_2024_Hestholmen_Ø_14136_2024-11-04.png,14136_2024-11-04,Hestholmen Ø,2,2024-11-04,"sc_2kg_open,sc_2kg_submerged,semi_closed,submerged",5.03,2,2.0,False,0,0,0,10.3
+PO11_2023_Rakkenes_10806_2023-05-22.png,10806_2023-05-22,Rakkenes,11,2023-05-22,"sc_1kg_open,sc_1kg_submerged,sc_2kg_open,sc_2kg_submerged,semi_closed,submerged",4.6,6,6.0,False,6,2,4,8.0
+PO11_2023_Russelva_16015_2023-05-15.png,16015_2023-05-15,Russelva,11,2023-05-15,"sc_1kg_submerged,sc_2kg_submerged,semi_closed,submerged",4.78,3,5.0,False,3,3,0,8.0
+PO11_2023_Skarvestein_31457_2023-06-12.png,31457_2023-06-12,Skarvestein,11,2023-06-12,"sc_1kg_open,sc_1kg_submerged,sc_2kg_open,sc_2kg_submerged,semi_closed,submerged",4.75,9,9.0,False,6,3,3,8.3
+PO11_2023_Vorterøyskagen_45083_2023-06-05.png,45083_2023-06-05,Vorterøyskagen,11,2023-06-05,"sc_1kg_submerged,sc_2kg_submerged,semi_closed,submerged",4.97,6,7.0,False,5,3,2,8.2
+PO12_2024_Kvitelv_13813_2024-05-13.png,13813_2024-05-13,Kvitelv,12,2024-05-13,semi_closed,5.05,8,19.0,False,1,1,0,8.1
+PO12_2024_Jernelva_33197_2024-06-03.png,33197_2024-06-03,Jernelva,12,2024-06-03,submerged,5.07,3,5.0,False,15,8,8,7.8
+PO12_2020_Øyra_34697_2020-05-25.png,34697_2020-05-25,Øyra,12,2020-05-25,semi_closed,5.01,10,26.0,True,2,2,0,6.9
+PO13_2024_Oterfjorden_13691_2024-06-10.png,13691_2024-06-10,Oterfjorden,13,2024-06-10,"sc_1kg_submerged,sc_2kg_open,sc_2kg_submerged,semi_closed,submerged",4.58,7,13.0,False,0,0,0,7.8

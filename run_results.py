@@ -95,12 +95,16 @@ def context_results(site, cycles):
     temperature = context.temperature_by_week(RUNS, cycles)
     season = context.treatment_season(SITE_WEEKS, site)
     season_area = context.treatment_season_by_area(SITE_WEEKS, site)
-    validation = context.cycle_validation(pd.read_csv(RUNS / "summary.csv"), load_cycles(), set(cycles.index))
+    summary_all, observed = pd.read_csv(RUNS / "summary.csv"), load_cycles()
+    validation = context.cycle_validation(summary_all, observed, set(cycles.index))
+    by_strategy = pd.concat([context.cycle_validation(summary_all, observed, set(cycles.index), s) for s in sites.STRATEGIES],
+                            ignore_index=True)
     variance.to_csv(OUT / "area_variance.csv", index=False)
     temperature.to_csv(OUT / "temperature_by_week.csv", index=False)
     season.to_csv(OUT / "treatment_season.csv", index=False)
     season_area.to_csv(OUT / "treatment_season_by_area.csv", index=False)
     validation.to_csv(OUT / "cycle_validation.csv", index=False)
+    by_strategy.to_csv(OUT / "cycle_validation_by_strategy.csv", index=False)
     figures.area_gaps(site, variance, FIGURES / "area_gaps")
     figures.area_gaps(site, variance, FIGURES / "area_gaps_post_smolt",
                       ["sc_1kg_open", "sc_2kg_open", "sc_1kg_submerged", "sc_2kg_submerged"])
@@ -110,6 +114,9 @@ def context_results(site, cycles):
                                                  include_groups=False).reset_index()
     figures.treatment_season_by_area(season_area, national, FIGURES / "treatment_season_by_area")
     figures.cycle_validation(validation, FIGURES / "cycle_validation")
+    figures.cycle_validation_cheapest(validation, cycles, FIGURES / "cycle_validation_cheapest")
+    for name, pair in figures.VALIDATION_PAIRS.items():
+        figures.cycle_validation_pair(by_strategy, pair, FIGURES / name)
     print("Variance of the cost gap between production areas:",
           variance.set_index("scenario_id").between_share.round(2).to_dict())
 

@@ -110,6 +110,26 @@ desc <- do.call(rbind, lapply(names(desc_vars), function(v) {
 desc[-1] <- round(desc[-1], 3)
 write.csv(desc, file.path(out, "descriptives.csv"), row.names = FALSE)
 
+# Rank (Spearman) correlations between outcomes and characteristics in the estimation sample (appendix).
+# Rank correlations are unchanged by the log of current speed and robust to its skewed distribution.
+cor_vars <- c(treat_rate = "Treatment weeks per week with fish", lice_mean = "Adult female lice per fish",
+              temp = "Temperature", sal = "Salinity", current = "Current speed",
+              nbr_density = "Neighbour density", lat = "Latitude")
+rho <- cor(dd[names(cor_vars)], method = "spearman", use = "pairwise.complete.obs")
+cor_rows <- sapply(seq_along(cor_vars), function(i) {
+  cells <- ifelse(seq_along(cor_vars) < i, sprintf("%.2f", rho[i, ]), "")
+  cells[i] <- "1"
+  paste0(paste(c(sprintf("(%d) %s", i, cor_vars[[i]]), cells), collapse = " & "), " \\\\")
+})
+writeLines(c(sprintf("%% Rank (Spearman) correlations between lice burden and site characteristics in the estimation sample, %s site-years.",
+                     format(nrow(dd), big.mark = ",")),
+             sprintf("\\begin{tabular}{l%s}", strrep("r", length(cor_vars))), "\\toprule",
+             paste0(paste(c("", sprintf("(%d)", seq_along(cor_vars))), collapse = " & "), " \\\\"), "\\midrule",
+             cor_rows, "\\bottomrule", "\\end{tabular}"), file.path(tables, "correlations.tex"))
+write.csv(round(rho, 3), file.path(out, "correlations.csv"))
+cat("Rank correlations: temperature-latitude", round(rho["temp", "lat"], 2),
+    " temperature-salinity", round(rho["temp", "sal"], 2), "\n")
+
 # ---------------------------------------------------------------------------
 # 3. Predictions in outcome units: treatment weeks per year, adult female lice per fish
 # ---------------------------------------------------------------------------
