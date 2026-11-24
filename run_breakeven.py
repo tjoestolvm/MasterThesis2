@@ -8,12 +8,14 @@ and price in ModelConfig and config/economics, from data/sites/treatment_average
 else (temperature, growth, stocking, splitting) is site-specific, and the removal rules are those of
 the historical runs: submerged keeps s + (1 - s) f of the weeks, f the freshwater share of the average
 treatment; semi-closed keeps none. The break-even burden is where a strategy's LCOP equals the
-conventional LCOP.
+conventional LCOP, measured as the treatment weeks per year with fish that the conventional cohort
+actually receives (treatments lengthen the cycle, so this rate is below the scheduled N; it is the
+measure of Chapter 5 and of the sites' reported burden).
 
 Writes results/simulation/runs/breakeven_runs.csv and breakeven_summary.csv (the figures are drawn by
-run_results.py).
+run_results.py). --summarise recomputes the summary from an existing breakeven_runs.csv.
 
-    python run_breakeven.py [--workers N]
+    python run_breakeven.py [--workers N] [--summarise]
 """
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -68,14 +70,15 @@ def sweep(row):
 def breakeven(g):
     """(break-even burden, censored from) for one cycle and strategy, rows sorted by burden.
 
-    The break-even burden is the smallest burden where the cost gap to conventional reaches zero
-    (linear interpolation between burdens; 0 if the strategy is cheaper without treatments).
-    The comparison stops at the first burden where the strategy or conventional does not reach
-    harvest within the input; if no break-even was found before, it is censored from that burden.
-    Neither found nor censored: no break-even within 30 weeks per year.
+    Burdens are the conventional cohort's realised treatment weeks per year with fish
+    (`treatment_weeks_per_year`). The break-even burden is the smallest burden where the cost gap to
+    conventional reaches zero (linear interpolation between sweep levels; 0 if the strategy is cheaper
+    without treatments). The comparison stops at the first level where the strategy or conventional
+    does not reach harvest within the input; if no break-even was found before, it is censored from
+    that burden. Neither found nor censored: no break-even within the sweep.
     """
     previous = None
-    for burden, gap, harvested in zip(g.burden, g.gap_nok_per_kg, g.both_harvested):
+    for burden, gap, harvested in zip(g.treatment_weeks_per_year, g.gap_nok_per_kg, g.both_harvested):
         if not harvested:
             return float("nan"), burden
         if gap <= 0:
@@ -88,10 +91,15 @@ def breakeven(g):
 
 
 def summarise(data):
-    """Break-even burden per cycle and alternative strategy."""
+    """Break-even burden per cycle and alternative strategy.
+
+    Every row gets the conventional cohort's realised treatment weeks per year with fish at the same
+    cycle and sweep level, the burden axis of the break-even."""
     conv = data[data.scenario_id.eq("conventional")].set_index(["key", "burden"])
     index = data.set_index(["key", "burden"]).index
-    data = data.assign(gap_nok_per_kg=data.lcop_nok_per_kg_round - index.map(conv.lcop_nok_per_kg_round),
+    rate = conv.treatment_weeks / conv.production_weeks * 52
+    data = data.assign(treatment_weeks_per_year=index.map(rate),
+                       gap_nok_per_kg=data.lcop_nok_per_kg_round - index.map(conv.lcop_nok_per_kg_round),
                        both_harvested=data.policy_status.eq("harvested") & (index.map(conv.policy_status) == "harvested"))
     table = []
     for (key, sid), g in data[data.scenario_id.ne("conventional")].groupby(["key", "scenario_id"], sort=False):
@@ -103,9 +111,12 @@ def summarise(data):
     return data, pd.DataFrame(table)
 
 
-def main(workers):
-    with ProcessPoolExecutor(workers) as pool:
-        data = pd.concat(pool.map(sweep, complete_cycles()), ignore_index=True)
+def main(workers, summarise_only=False):
+    if summarise_only:
+        data = pd.read_csv(RUNS / "breakeven_runs.csv")
+    else:
+        with ProcessPoolExecutor(workers) as pool:
+            data = pd.concat(pool.map(sweep, complete_cycles()), ignore_index=True)
     data, table = summarise(data)
     data.to_csv(RUNS / "breakeven_runs.csv", index=False)
     table.to_csv(RUNS / "breakeven_summary.csv", index=False)
@@ -117,4 +128,6 @@ def main(workers):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Break-even treatment burden for every complete cycle.")
     parser.add_argument("--workers", type=int, default=6)
-    main(parser.parse_args().workers)
+    parser.add_argument("--summarise", action="store_true", help="recompute the summary from breakeven_runs.csv")
+    args = parser.parse_args()
+    main(args.workers, args.summarise)

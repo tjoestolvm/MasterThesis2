@@ -282,7 +282,7 @@ def breakeven(site, national, path):
             if np.isfinite(mid):
                 bottom.plot([mid], [y], "o", ms=5, **_marker(sid))
             else:
-                bottom.text(29.7, y, "median above 30", color=MUTED, ha="right", va="center", fontsize=7)
+                bottom.text(29.7, y, "median: none within the sweep", color=MUTED, ha="right", va="center", fontsize=7)
         bottom.set_yticks(list(rows.values()), [STRATEGIES[s][0] for s in rows])
         bottom.set_ylim(max(rows.values()) + .5, -.5)
         bottom.grid(axis="y", visible=False)
@@ -294,16 +294,17 @@ def breakeven(site, national, path):
 
 
 def breakeven_example(runs, key, path):
-    """Cost per kg against synthetic treatment weeks per year for one cycle, one panel per group."""
+    """Cost per kg against treatment weeks per year for one cycle, one panel per group. The burden axis
+    is the conventional cohort's realised treatment weeks per year with fish at each sweep level."""
     g = runs[runs.key.eq(key)].sort_values("burden")
     conv = g[g.scenario_id.eq("conventional")]
     with plt.rc_context(STYLE):
         fig, axes = plt.subplots(1, len(GROUPS), figsize=(WIDTH, 2.6), sharey=True)
         for ax, (title, ids) in zip(axes, GROUPS.items()):
-            ax.plot(conv.burden, conv.lcop_nok_per_kg_round, **line("conventional"))
+            ax.plot(conv.treatment_weeks_per_year, conv.lcop_nok_per_kg_round, **line("conventional"))
             for sid in ids:
                 s = g[g.scenario_id.eq(sid)]
-                ax.plot(s.burden, s.lcop_nok_per_kg_round, **line(sid))
+                ax.plot(s.treatment_weeks_per_year, s.lcop_nok_per_kg_round, **line(sid))
             ax.set_title(title, fontsize=8)
             ax.set_xlim(0, 30)
             ax.set_xlabel("Treatment weeks per year")

@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def gaps(values, harvested=None):
     """One strategy's rows at burdens 0, 2, 4, ...; NaN marks a burden that is not harvested."""
-    return pd.DataFrame(dict(burden=range(0, 2 * len(values), 2), gap_nok_per_kg=values,
+    burden = list(range(0, 2 * len(values), 2))
+    return pd.DataFrame(dict(burden=burden, treatment_weeks_per_year=burden, gap_nok_per_kg=values,
                              both_harvested=[not math.isnan(v) for v in values]))
 
 
@@ -32,13 +33,21 @@ def test_cheaper_without_treatments_breaks_even_at_zero():
     assert all(math.isnan(x) for x in breakeven(gaps([5, 4, 3])))  # none within the sweep
 
 
+def test_break_even_on_realised_rate_not_scheduled_burden():
+    """Treatments lengthen the cycle: the crossing is read on the realised weeks per year with fish."""
+    g = gaps([5, 3, -1]).assign(treatment_weeks_per_year=[0, 1.8, 3.6])
+    assert breakeven(g)[0] == pytest.approx(1.8 + 1.8 * 3 / 4)
+
+
 def test_summarise_builds_gap_and_harvest_flags():
-    rows = [("conventional", 0, 50., "harvested"), ("conventional", 2, 52., "harvested"),
-            ("semi_closed", 0, 54., "harvested"), ("semi_closed", 2, 54., "harvested")]
-    data = pd.DataFrame(rows, columns=["scenario_id", "burden", "lcop_nok_per_kg_round", "policy_status"]).assign(
+    rows = [("conventional", 0, 50., "harvested", 0, 52), ("conventional", 2, 52., "harvested", 2, 52),
+            ("semi_closed", 0, 54., "harvested", 0, 50), ("semi_closed", 2, 54., "harvested", 0, 50)]
+    data = pd.DataFrame(rows, columns=["scenario_id", "burden", "lcop_nok_per_kg_round", "policy_status",
+                                       "treatment_weeks", "production_weeks"]).assign(
         key="cycle", locality_id=1, production_area_code=3)
     data, table = summarise(data)
     assert data.gap_nok_per_kg.tolist() == [0, 0, 4, 2] and data.both_harvested.all()
+    assert data.treatment_weeks_per_year.tolist() == [0, 2, 0, 2]  # the conventional rate on every row
     row = table.iloc[0]
     assert row.scenario_id == "semi_closed" and row.gap_at_0 == 4 and math.isnan(row.breakeven_weeks_per_year)
 

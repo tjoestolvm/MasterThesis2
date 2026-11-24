@@ -16,6 +16,7 @@ from .sites import STRATEGIES
 
 MAP_FACTOR = "sc_investment"
 MAP_MULTIPLIERS = np.round(np.arange(0.25, 1.501, 0.05), 2)
+MAP_BURDENS = np.arange(0, 20.01, 1.0)  # realised treatment weeks per year with fish
 SC_STRATEGIES = [s for s in ALTERNATIVES if s != "submerged"]
 
 
@@ -103,6 +104,8 @@ def investment_burden_map(breakeven_runs, switching, base_runs, cycles, multipli
     present value of the costs that scale with the semi-closed investment (capital and maintenance; the
     slope of the gap in run_sensitivity.py times the base PV of output). PV_inv does not depend on the
     burden, because the semi-closed unit keeps no treatments and so its occupancy is the same in every run.
+    The burden is the conventional cohort's realised treatment weeks per year with fish; each cycle's gap
+    is interpolated onto MAP_BURDENS, which every cycle's sweep reaches (at least 20.7 weeks per year).
     """
     sw = switching[switching.factor.eq(MAP_FACTOR) & switching.key.isin(cycles.index)].set_index(["key", "scenario_id"])
     base = base_runs[base_runs.case_id.eq("base")].set_index(["key", "scenario_id"]).pv_round_kg
@@ -117,9 +120,20 @@ def investment_burden_map(breakeven_runs, switching, base_runs, cycles, multipli
         inv = pv_inv.xs(sid, level="scenario_id").reindex(a.index.get_level_values("key")).to_numpy()
         conv_lcop = conv.lcop_nok_per_kg_round.reindex(a.index).to_numpy()
         site = a.index.get_level_values("key").map(cycles.locality_id)
+        # The gap is linear in m, so its two parts are interpolated onto the burden grid once per cycle.
+        frame = pd.DataFrame(dict(key=a.index.get_level_values("key"), site=site,
+                                  rate=a.treatment_weeks_per_year.to_numpy(),
+                                  gap=a.lcop_nok_per_kg_round.to_numpy() - conv_lcop,
+                                  per_m=inv / a.pv_round_kg.to_numpy()))
+        on_grid = []
+        for (key, s), c in frame.groupby(["key", "site"], sort=False):
+            c = c.sort_values("rate")
+            inside = MAP_BURDENS[MAP_BURDENS <= c.rate.max()]
+            on_grid.append(pd.DataFrame(dict(site=s, burden=inside, gap=np.interp(inside, c.rate, c.gap),
+                                             per_m=np.interp(inside, c.rate, c.per_m))))
+        on_grid = pd.concat(on_grid, ignore_index=True)
         for m in multipliers:
-            gap = a.lcop_nok_per_kg_round.to_numpy() + (m - 1) * inv / a.pv_round_kg.to_numpy() - conv_lcop
-            g = pd.Series(gap, index=a.index).groupby([site, a.index.get_level_values("burden")]).mean()
+            g = (on_grid.gap + (m - 1) * on_grid.per_m).groupby([on_grid.site, on_grid.burden]).mean()
             by = g.groupby(level=1)
             rows += [dict(scenario_id=sid, burden=n, multiplier=m, sites=len(v), share_cheaper=(v < 0).mean(),
                           median_gap=v.median()) for n, v in by]

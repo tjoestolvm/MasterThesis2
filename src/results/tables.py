@@ -232,8 +232,8 @@ def breakeven_table(site, national, parameters, path):
     for a in ALTERNATIVES:
         b = site[f"breakeven_{a}"].dropna()
         med = b.quantile(.5, interpolation="nearest")  # 'nearest': quantiles stay finite or inf, never a mix
-        median = f"{med:.1f}" if np.isfinite(med) else "$>$30"
-        p10, p90 = (f"{q:.1f}" if np.isfinite(q) else "$>$30" for q in (b.quantile(.1, interpolation="nearest"), b.quantile(.9, interpolation="nearest")))
+        median = f"{med:.1f}" if np.isfinite(med) else "none"
+        p10, p90 = (f"{q:.1f}" if np.isfinite(q) else "none" for q in (b.quantile(.1, interpolation="nearest"), b.quantile(.9, interpolation="nearest")))
         own = pct((site.treatment_weeks_per_year.reindex(b.index) > b).mean())
         predicted = pct((site.predicted_treatment_weeks_per_year.reindex(b.index) > b).mean())
         temp = f"{temperature_at(med, parameters):.1f}" if np.isfinite(med) else ""
@@ -241,8 +241,9 @@ def breakeven_table(site, national, parameters, path):
         body.append(f"{LABEL[a]} & {median} [{p10}, {p90}] & {pct(np.isinf(b).mean())} & "
                     f"{site[f'gap_at_zero_burden_{a}'].median():+.1f} & {own} & {predicted} & {temp} & {above} \\\\")
     write(path, "Break-even treatment burden: the treatment weeks per year at which a strategy costs the same as "
-          "conventional production, per site (median over its cycles; a sweep from 0 to 30 weeks; median [10th, "
-          "90th percentile] across sites). None: share of sites with no break-even within 30 weeks. Gap at 0: cost "
+          "conventional production, per site (median over its cycles; the realised weeks per year with fish of the "
+          "conventional cohort in a sweep of 0 to 30 scheduled weeks, which reaches 21-28 weeks; median [10th, "
+          "90th percentile] across sites). None: share of sites with no break-even within the sweep. Gap at 0: cost "
           "gap without any treatment. Above: share of sites whose reported burden, or whose burden predicted from "
           "site characteristics (Chapter 5), exceeds the site's own break-even. Temperature: the temperature of a "
           "typical Chapter 5 site whose expected burden equals the median break-even; national: share of "
