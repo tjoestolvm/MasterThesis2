@@ -54,13 +54,12 @@ def annual_site_costs(params):
     return capital, maintenance
 
 
-def annual_plant_costs(plant, params, site=True):
+def annual_plant_costs(plant, params):
     """Annual capital charge, maintenance and energy (full-year operation) for one cohort's plant,
-    with the cohort's share of the site components unless site=False.
+    without the site components (annual_site_costs).
     """
     r = value(params, "discount_rate_real_annual")
-    capital, maintenance = annual_site_costs(params) if site else (0.0, 0.0)
-    energy = 0.0
+    capital, maintenance, energy = 0.0, 0.0, 0.0
     for technology, cages in plant:
         items = cage_components(params, technology)
         capital += cages * sum(i * annuity_factor(r, n) for i, n in items.values())
@@ -160,7 +159,7 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
     book["infrastructure_capital"][1:cycle + 1] += weekly_from_annual(site_capital, r)
     book["infrastructure_operation"][1:cycle + 1] += weekly_from_annual(site_maintenance, r)
     for site_plant, occupied, site_production in sites:
-        capital, maintenance, energy = annual_plant_costs(site_plant, params, site=False)
+        capital, maintenance, energy = annual_plant_costs(site_plant, params)
         book["labour"][occupied] += weekly_from_annual(annual_labour(site_plant, params), r)
         book["infrastructure_capital"][occupied] += weekly_from_annual(capital, r)
         book["infrastructure_operation"][occupied] += weekly_from_annual(maintenance, r)

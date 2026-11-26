@@ -5,7 +5,6 @@ Several records in one week may concern the same cages, so a week's effect is th
 coverage, the longest fasting and the strongest growth loss of its records (no double counting).
 """
 import re
-import numpy as np
 import pandas as pd
 from .mortality import baseline_weekly_mortality, treatment_mortality_probability
 

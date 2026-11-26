@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 from .style import STRATEGIES as STYLE, ALTERNATIVES
-from .sites import SINGLE, ITEMS, PRICES, cheapest, temperature_at
+from .sites import SINGLE, PRICES, temperature_at
 from . import decisions
 from economics.parameters import value
 from economics.sensitivity import multiplier

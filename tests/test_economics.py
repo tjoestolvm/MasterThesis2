@@ -130,6 +130,7 @@ def test_technology_specific_plant_costs(tmp_path):
     # Submerged = conventional components + its own extra investment.
     assert sub_capital - conv_capital == pytest.approx(6 * 1_000_000 / 10)
     _, maintenance, energy = annual_plant_costs([("semi_closed", 1)], params)
+    maintenance += annual_site_costs(params)[1]
     assert maintenance == pytest.approx(.05 * 20_000_000 + .05 * 60_000_000)
     assert energy == pytest.approx(520_000 * 1)
     # Pumps run only while fish are in the sea: no energy in fallow weeks.
@@ -143,9 +144,9 @@ def test_technology_specific_plant_costs(tmp_path):
 
 def test_site_costs_are_shared_between_units(tmp_path):
     params = write_params(tmp_path)
-    whole, whole_maint, _ = annual_plant_costs([("conventional", 1)], params)
+    whole, whole_maint = annual_site_costs(params)
     params["site_cost_share_per_cohort"] = Parameter("site_cost_share_per_cohort", 1 / 3, "share", "test", "assumption")
-    shared, shared_maint, _ = annual_plant_costs([("conventional", 1)], params)
+    shared, shared_maint = annual_site_costs(params)
     assert whole - shared == pytest.approx(2 / 3 * 20_000_000 / 10)
     assert whole_maint - shared_maint == pytest.approx(2 / 3 * .05 * 20_000_000)
     assert annual_labour([("semi_closed", 1)], params) == pytest.approx(1_040_000 / 3)
@@ -268,8 +269,8 @@ def test_staged_cohort_charges_each_site_only_while_occupied(tmp_path):
     staged.loc[3, "moved_biomass_kg"] = 520_000
     plant = [("semi_closed", 1), ("conventional", 2)]
     book = ledger(staged, plant, params, fallow_weeks=3)
-    nursery_capital, nursery_maint, _ = annual_plant_costs([plant[0]], params, site=False)
-    growout_capital, growout_maint, _ = annual_plant_costs([plant[1]], params, site=False)
+    nursery_capital, nursery_maint, _ = annual_plant_costs([plant[0]], params)
+    growout_capital, growout_maint, _ = annual_plant_costs([plant[1]], params)
     site_capital, site_maint = annual_site_costs(params)
     # Nursery: weeks 1-6 (4 production + 2 weeks between batches); grow-out cage: weeks 5-13;
     # the shared feed barge and workboats once, weeks 1-13 (not twice in the overlap, weeks 5-6).
