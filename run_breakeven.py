@@ -31,9 +31,9 @@ from run_all import PARAMETER_FILES, RUNS, complete_cycles, model_inputs, simula
 BURDENS = range(0, 31, 2)
 
 
-def weekly_density(profile, dates):
-    """Mean copepodid density at 1-15 m over the seven days of each week."""
-    band = profile.loc[profile.depth.between(1, 15)].groupby("date").meanCopDensity.mean()
+def weekly_density(profile, dates, low, high):
+    """Mean copepodid density at low..high m over the seven days of each week."""
+    band = profile.loc[profile.depth.between(low, high)].groupby("date").meanCopDensity.mean()
     return pd.Series([band.loc[d:d + pd.Timedelta(days=6)].mean() for d in dates], index=dates)
 
 
@@ -54,10 +54,12 @@ def sweep(row):
     row = pd.Series(row)
     inputs = model_inputs(row)
     profile = inputs[3]
+    conventional = next(s for s in inputs[1] if s.scenario_id == "conventional")
     params, po = load_parameters(*PARAMETER_FILES), int(row.production_area_code)
     base, weekly = simulate(inputs, params, po, synthetic([]))
     window = weekly.loc[weekly.scenario_id.eq("conventional"), "date"]
-    density = weekly_density(profile, pd.DatetimeIndex(window)).sort_values(ascending=False, kind="stable")
+    density = weekly_density(profile, pd.DatetimeIndex(window), conventional.depth_min_m,
+                             conventional.depth_max_m).sort_values(ascending=False, kind="stable")
     out = []
     for n in BURDENS:
         k = round(n * len(window) / 52)

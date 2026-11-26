@@ -38,6 +38,7 @@ def old_format(active):
 
 
 def check(row):
+    """All strategies of one cycle with the records as reported and in the pre-2024 format."""
     row = pd.Series(row)
     inputs, params, po = model_inputs(row), load_parameters(*PARAMETER_FILES), int(row.production_area_code)
     out = []

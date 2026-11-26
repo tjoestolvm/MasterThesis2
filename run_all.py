@@ -30,8 +30,8 @@ from production_strategies.staged import load_staged_strategies
 from scenarios.runner import compare
 from scenarios.economic_input import economic_input
 from scenarios.cycle_report import comparison_table
-from economics.parameters import load_parameters, value
-from economics.cashflows import ledger, evaluate
+from economics.parameters import load_parameters
+from economics.sensitivity import costs as economic_costs
 from economics.regulation import unntak_eligibility
 
 SITE_WEEKS = ROOT / "data/sites/site_weeks.csv"
@@ -69,12 +69,22 @@ def complete_cycles():
             if r.key not in excluded and r.key not in implausible]
 
 
+def load_all_strategies():
+    """The seven strategies: config/scenarios/strategies.json and the staged strategies of staged.json."""
+    strategies = load_strategies(SCENARIOS / "strategies.json")
+    return strategies + load_staged_strategies(SCENARIOS / "staged.json", strategies)
+
+
+def cycle_config(row):
+    """ModelConfig of one cycle: its site and the site's number of cage positions."""
+    positions = None if pd.isna(row.site_cages) else int(row.site_cages)
+    return replace(ModelConfig(), locality_id=int(row.locality_id), site_cages=positions)
+
+
 def model_inputs(row):
     """Configuration, strategies, site weeks, PreventLice profile and cycle number for one cycle."""
-    positions = None if pd.isna(row.site_cages) else int(row.site_cages)
-    cfg = replace(ModelConfig(), locality_id=int(row.locality_id), site_cages=positions)
-    strategies = load_strategies(SCENARIOS / "strategies.json")
-    strategies += load_staged_strategies(SCENARIOS / "staged.json", strategies)
+    cfg = cycle_config(row)
+    strategies = load_all_strategies()
     site = load_site_data(SITE_WEEKS, int(row.locality_id))
     profile = pd.read_csv(PREVENTLICE / f"site_{int(row.locality_id)}_raw.csv", parse_dates=["date"])
     cycles = detect_cycles(site)
@@ -90,38 +100,41 @@ def plant(strategy, cfg):
     return [(strategy.technology, strategy.model_config(cfg).cages)]
 
 
-def costs(rows, strategy, cfg, params, po):
-    """LCOP, its items and EAV for one strategy's economic input rows (production area po)."""
-    book = ledger(rows.loc[rows.scenario_id.eq(strategy.scenario_id)], plant(strategy, cfg), params,
-                  value(params, "fallow_weeks"), value(params, f"red_area_capacity_cut_share.po{po}"))
-    return evaluate(book, params)
+def costs(rows, strategies, cfg, params, po):
+    """{scenario_id: LCOP, its items and EAV} for one cycle's economic input rows (production area po)."""
+    return economic_costs(rows, {s.scenario_id: plant(s, cfg) for s in strategies}, params, po)
+
+
+def _run(inputs, params, po, schedule=None, site_lice=None):
+    """Biology, economic input rows and costs per strategy for one cycle: (summary, weekly, rows, costs)."""
+    cfg, strategies, site, profile, cycle_id = inputs
+    summary, weekly = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
+                              max_extension_weeks=MAX_EXTENSION_WEEKS, schedule=schedule)
+    rows = economic_input(weekly, summary, strategies, site_lice=site_lice)
+    return summary, weekly, rows, costs(rows, strategies, cfg, params, po)
 
 
 def simulate(inputs, params, po, schedule=None):
     """Biology and costs per strategy for one cycle, with the treatment records set by `schedule`."""
-    cfg, strategies, site, profile, cycle_id = inputs
-    summary, weekly = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
-                                    max_extension_weeks=MAX_EXTENSION_WEEKS, schedule=schedule)
-    rows = economic_input(weekly, summary, strategies)
+    summary, weekly, _, cost = _run(inputs, params, po, schedule)
     status = summary.set_index("scenario_id").policy_status
     result = pd.DataFrame([dict(scenario_id=s.scenario_id, policy_status=status[s.scenario_id],
                                 treatment_weeks=int(weekly.loc[weekly.scenario_id.eq(s.scenario_id)].treatment_count.gt(0).sum()),
-                                **costs(rows, s, cfg, params, po)) for s in strategies])
+                                **cost[s.scenario_id]) for s in inputs[1]])
     return result, weekly
 
 
 def run_cycle(row):
     """Biology and economics for one cycle; returns the summary frame (one row per strategy)."""
     row = pd.Series(row)
-    cfg, strategies, site, profile, cycle_id = model_inputs(row)
-    summary, weekly = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
-                                    max_extension_weeks=MAX_EXTENSION_WEEKS)
-    table = comparison_table(weekly, summary).set_index("scenario_id")
+    inputs = model_inputs(row)
+    strategies, site = inputs[1], inputs[2]
     lice = pd.to_numeric(site.set_index("date")["adult_female_lice"], errors="coerce")
-    rows = economic_input(weekly, summary, strategies, site_lice=lice)
     params = load_parameters(*PARAMETER_FILES)
     po = int(row.production_area_code)
-    results = [dict(scenario_id=s.scenario_id, **table.loc[s.scenario_id].to_dict(), **costs(rows, s, cfg, params, po),
+    summary, weekly, rows, cost = _run(inputs, params, po, site_lice=lice)
+    table = comparison_table(weekly, summary).set_index("scenario_id")
+    results = [dict(scenario_id=s.scenario_id, **table.loc[s.scenario_id].to_dict(), **cost[s.scenario_id],
                     **unntak_eligibility(rows.loc[rows.scenario_id.eq(s.scenario_id)])) for s in strategies]
     ident = dict(key=row.key, locality_id=int(row.locality_id), locality_name=row.locality_name,
                  production_area_code=po, site_cages=row.site_cages, site_cages_source=row.site_cages_source, stocked=pd.Timestamp(row.stocked).date(),

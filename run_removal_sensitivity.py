@@ -7,6 +7,8 @@ cycle in results/simulation/runs with beta = 0.25 (more treatments kept), 0.5 an
 and prices them with the base economic parameters.
 
 Writes results/simulation/runs/removal_rule.csv (per cycle and beta) and removal_rule_summary.csv.
+
+    python run_removal_sensitivity.py [--workers N]
 """
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
@@ -29,10 +31,12 @@ def with_beta(strategy, beta):
 
 
 def uses_submerged(strategy):
+    """Whether the strategy holds the fish in submerged cages (full cycle or grow-out)."""
     return "submerged" in (strategy.technology, getattr(strategy, "growout", strategy).technology)
 
 
 def cycle(row):
+    """Conventional and the submerged strategies of one cycle at every beta."""
     row = pd.Series(row)
     cfg, strategies, site, profile, cycle_id = model_inputs(row)
     params, po = load_parameters(*PARAMETER_FILES), int(row.production_area_code)

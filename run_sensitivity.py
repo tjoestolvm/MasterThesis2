@@ -17,53 +17,47 @@ run_results.py turns these into the site-level tables, figures and data in resul
     python run_sensitivity.py [--workers N] [--components-only]
 """
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
 from pathlib import Path
 import argparse
-import json
 import sys
 import pandas as pd
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from aquaculture_model import ModelConfig
-from production_strategies.base import StrategyConfig
-from production_strategies.staged import load_staged_strategies
 from economics.parameters import load_parameters
 from economics.sensitivity import load_spec, run_cycle
 from economics.components import detailed
-from run_all import PARAMETER_FILES, RUNS, SCENARIOS, complete_cycles, plant
+from run_all import PARAMETER_FILES, RUNS, complete_cycles, cycle_config, load_all_strategies, plant
 
 SENSITIVITY = ROOT / "config/economics/sensitivity.json"
 ECONOMICS = ROOT / "results/simulation/economics"  # everything from the economic sensitivity analysis
 ECONOMICS_RUNS = ECONOMICS / "runs"
 
 
-def strategies():
-    out = [StrategyConfig(**r) for r in json.loads((SCENARIOS / "strategies.json").read_text(encoding="utf-8"))]
-    return out + load_staged_strategies(SCENARIOS / "staged.json", out)
-
-
 def _inputs(row):
-    positions = None if pd.isna(row.site_cages) else int(row.site_cages)
-    cfg = replace(ModelConfig(), locality_id=int(row.locality_id), site_cages=positions)
-    plants = {s.scenario_id: plant(s, cfg) for s in strategies()}
+    """Economic input rows, plants by strategy, parameters and production area of one cycle."""
+    cfg = cycle_config(row)
+    plants = {s.scenario_id: plant(s, cfg) for s in load_all_strategies()}
     rows = pd.read_csv(RUNS / "cycles" / row.key / "economic_input.csv")
     return rows, plants, load_parameters(*PARAMETER_FILES), int(row.production_area_code)
+
+
+def _components(row, rows, plants, params, po):
+    return pd.DataFrame([dict(key=row.key, locality_id=int(row.locality_id), scenario_id=sid, **c)
+                         for sid, c in detailed(rows, plants, params, po).items()])
 
 
 def components(row):
     """Detailed cost components (present values) per strategy for one cycle."""
     row = pd.Series(row)
-    rows, plants, params, po = _inputs(row)
-    return pd.DataFrame([dict(key=row.key, locality_id=int(row.locality_id), scenario_id=sid, **c)
-                         for sid, c in detailed(rows, plants, params, po).items()])
+    return _components(row, *_inputs(row))
 
 
 def one(row):
     """Cases, switching values and cost components for one cycle (a dict from complete_cycles)."""
-    rows, plants, params, po = _inputs(pd.Series(row))
-    cases, switching = run_cycle(rows, plants, params, load_spec(SENSITIVITY), po)
-    return cases.assign(key=row["key"]), switching.assign(key=row["key"]), components(row)
+    row = pd.Series(row)
+    inputs = _inputs(row)
+    cases, switching = run_cycle(*inputs[:3], load_spec(SENSITIVITY), inputs[3])
+    return cases.assign(key=row.key), switching.assign(key=row.key), _components(row, *inputs)
 
 
 def write_components(frames):
