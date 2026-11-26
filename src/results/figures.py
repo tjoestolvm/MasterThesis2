@@ -5,15 +5,15 @@ Strategy colours and labels come from style.py: open net black, submerged blue, 
 """
 import numpy as np
 import pandas as pd
+from .style import STYLE, STRATEGIES, GROUPS, ALTERNATIVES, WIDTH, INK, MUTED, DASHED, OPEN, SUBMERGED, CLOSED, REFERENCE, line
 import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from matplotlib.colors import ListedColormap, TwoSlopeNorm
 from aquaculture_model import ModelConfig
 from production_strategies.staged import lice_free_weeks
-from .style import STYLE, STRATEGIES, GROUPS, ALTERNATIVES, WIDTH, INK, MUTED, DASHED, OPEN, SUBMERGED, CLOSED, REFERENCE, line
-from .sites import SINGLE, cheapest
+from .sites import SINGLE, STRATEGIES as ALL_STRATEGIES, cheapest
+from .context import REGIONS
 
 SYSTEM_COLOUR = {"conventional": "#b9b7b1", "submerged": SUBMERGED, "semi_closed": CLOSED}
 SYSTEM_LABEL = {"conventional": "Conventional", "submerged": "Submerged", "semi_closed": "Semi-closed"}
@@ -22,6 +22,7 @@ TEMP_BINS, TEMP_LABELS = [0, 8.5, 10, np.inf], ["< 8.5", "8.5–10", "> 10"]
 
 
 def save(fig, path):
+    """Write the figure as PDF and PNG (200 dpi) and close it."""
     fig.savefig(path.with_suffix(".pdf"))
     fig.savefig(path.with_suffix(".png"), dpi=200)
     plt.close(fig)
@@ -44,7 +45,7 @@ def _marker(sid):
 
 
 def _transfer(g):
-    """Transfer date and the lice-free period of a staged run: (date, period start, period end) or None.
+    """Transfer date and the end of the lice-free period that starts there, for a staged run: (date, end) or None.
 
     The transfer is the week with moved fish; the fish are in the grow-out cages from that week's
     state date. The lice-free weeks are the model's own rule (production_strategies.staged)."""
@@ -56,7 +57,7 @@ def _transfer(g):
     dates = pd.to_datetime(growout.date[free.to_numpy()])
     start = pd.Timestamp(moved.state_date.iloc[0])
     end = dates.max() + pd.Timedelta(days=7) if len(dates) else start
-    return start, start, end
+    return start, end
 
 
 def example_cycle(weekly, path, title=None, observed_fallow=None):
@@ -93,9 +94,9 @@ def example_cycle(weekly, path, title=None, observed_fallow=None):
             d, g = series(sid)
             y = len(rows) - 1 - rows.index(sid)
             if sid in transfers:
-                date, start, end = transfers[sid]
+                start, end = transfers[sid]
                 bottom.plot([start, end], [y, y], color=STRATEGIES[sid][1], lw=7, alpha=.18, solid_capstyle="butt")
-                bottom.plot([date], [y], "^", ms=5, color=STRATEGIES[sid][1], mfc="white", mew=1, zorder=5)
+                bottom.plot([start], [y], "^", ms=5, color=STRATEGIES[sid][1], mfc="white", mew=1, zorder=5)
             treated = d[g.treatment_count.gt(0).to_numpy()]
             bottom.plot(treated, [y] * len(treated), "|", color=STRATEGIES[sid][1], ms=8, mew=1.5)
         bottom.set_yticks(range(len(rows)), [STRATEGIES[s][0] for s in reversed(rows)])
@@ -391,7 +392,7 @@ def investment_burden_map(frame, national, path):
 def site_ranking(ranking, path, n=20, price=80):
     """The n most and n least profitable sites: result per kg at `price` with the site's cheapest strategy
     (bar, coloured by strategy) and with conventional production (tick)."""
-    colours = {"conventional": SYSTEM_COLOUR["conventional"], "submerged": SUBMERGED, "semi_closed": CLOSED}
+    colours = dict(SYSTEM_COLOUR)
     hatch = {s: "////" for s in ALTERNATIVES if s not in colours}
     with plt.rc_context(STYLE):
         fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 5.6), sharex=True)
@@ -426,7 +427,7 @@ def site_ranking(ranking, path, n=20, price=80):
 def switching_gain(gain, path, n=50):
     """The n sites that gain most per kg by replacing conventional production with their best
     alternative (bar coloured by that alternative, labelled with the gain)."""
-    colours = {"submerged": SUBMERGED, "semi_closed": CLOSED}
+    colours = {s: SYSTEM_COLOUR[s] for s in SINGLE}
     d = gain.head(n)
     with plt.rc_context(STYLE):
         fig, ax = plt.subplots(figsize=(WIDTH, .155 * n + 1.3))
@@ -456,10 +457,6 @@ def switching_gain(gain, path, n=50):
 
 
 SWITCH, STAY = "#2e9e4f", "#d0453a"
-REGION_AREAS = {"South (PO1–2)": [1, 2], "West (PO3–4)": [3, 4], "Møre and Mid-Norway (PO5–7)": [5, 6, 7],
-                "Helgeland to Lofoten (PO8–9)": [8, 9], "North (PO10–13)": [10, 11, 12, 13]}
-
-
 def switch_or_stay(site, gain, path):
     """Where a site gains from leaving conventional production (any of the six alternatives is cheaper:
     green) and where it does not (red): on the coast and as shares by region."""
@@ -474,7 +471,7 @@ def switch_or_stay(site, gain, path):
         ax.set_xlabel("°E")
         ax.set_ylabel("°N")
         ax.set_title("Sites", loc="left", fontsize=8.5, color=INK)
-        rows = [(name, d[d.production_area.isin(areas)]) for name, areas in REGION_AREAS.items()] + [("All sites", d)]
+        rows = [(name, d[d.production_area.isin(areas)]) for name, areas in REGIONS.items()] + [("All sites", d)]
         y = np.arange(len(rows))[::-1].astype(float)
         y[-1] -= .4  # gap before the total
         for yi, (name, g) in zip(y, rows):
@@ -499,8 +496,7 @@ def switch_or_stay(site, gain, path):
         save(fig, path)
 
 
-REGION_COLOUR = {"South (PO1–2)": "#e08a00", "West (PO3–4)": "#2a78d6", "Møre and Mid-Norway (PO5–7)": "#1baf7a",
-                 "Helgeland to Lofoten (PO8–9)": "#8a5cc2", "North (PO10–13)": "#52514e"}
+REGION_COLOUR = dict(zip(REGIONS, ["#e08a00", "#2a78d6", "#1baf7a", "#8a5cc2", "#52514e"]))
 
 
 def area_gaps(site, variance, path, strategies=("submerged", "semi_closed")):
@@ -574,7 +570,24 @@ def treatment_season(frame, path, smooth=3):
         save(fig, path)
 
 
-def cycle_validation(frame, path, plausible_weeks=10):
+def _validation_limits(frame):
+    """Shared axis range of the cycle-validation figures, in weeks rounded out to tens."""
+    lo = float(np.floor(min(frame.observed_weeks.min(), frame.modelled_weeks.min()) / 10) * 10)
+    hi = float(np.ceil(max(frame.observed_weeks.max(), frame.modelled_weeks.max()) / 10) * 10)
+    return lo, hi
+
+
+def _validation_lines(ax, lo, hi, plausible_weeks, labels=False):
+    """The line modelled = observed and the plausibility limit, on square axes lo..hi."""
+    ax.plot([lo, hi], [lo, hi], color=INK, lw=1, **({"label": "Modelled = observed"} if labels else {}))
+    ax.plot([lo, hi], [lo + plausible_weeks, hi + plausible_weeks], color=MUTED, lw=.9, ls=DASHED,
+            **({"label": f"Plausibility limit (+{plausible_weeks} weeks)"} if labels else {}))
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(lo, hi)
+    ax.set_aspect("equal")
+
+
+def cycle_validation(frame, path, plausible_weeks):
     """Modelled weeks to harvest (conventional) against observed weeks from stocking to fallowing, per cycle."""
     used, other = frame[frame.used], frame[~frame.used]
     with plt.rc_context(STYLE):
@@ -585,14 +598,7 @@ def cycle_validation(frame, path, plausible_weeks=10):
             g = used[used.region.eq(region)]
             ax.scatter(g.observed_weeks, g.modelled_weeks, s=9, color=colour, alpha=.6, edgecolors="none",
                        label=f"{region} ({len(g)})")
-        lo = float(np.floor(min(frame.observed_weeks.min(), frame.modelled_weeks.min()) / 10) * 10)
-        hi = float(np.ceil(max(frame.observed_weeks.max(), frame.modelled_weeks.max()) / 10) * 10)
-        ax.plot([lo, hi], [lo, hi], color=INK, lw=1, label="Modelled = observed")
-        ax.plot([lo, hi], [lo + plausible_weeks, hi + plausible_weeks], color=MUTED, lw=.9, ls=DASHED,
-                label=f"Plausibility limit (+{plausible_weeks} weeks)")
-        ax.set_xlim(lo, hi)
-        ax.set_ylim(lo, hi)
-        ax.set_aspect("equal")
+        _validation_lines(ax, *_validation_limits(frame), plausible_weeks, labels=True)
         diff = used.modelled_weeks - used.observed_weeks
         r = np.corrcoef(used.observed_weeks, used.modelled_weeks)[0, 1]
         ax.text(.98, .03, f"Used cycles: median difference {diff.median():+.1f} weeks\n"
@@ -663,7 +669,7 @@ def winner_stability(site, pairs, path):
         _transitions(flow, pairs)
         flow.set_title(f"(a) From one cycle to the next\n{len(pairs)} pairs of consecutive cycles at {pairs.locality_id.nunique()} sites",
                        loc="left", fontsize=8.5, color=INK)
-        rows = [(name, multi[multi.production_area.isin(a)]) for name, a in REGION_AREAS.items()] + [("All sites", multi)]
+        rows = [(name, multi[multi.production_area.isin(a)]) for name, a in REGIONS.items()] + [("All sites", multi)]
         y = np.arange(len(rows))[::-1].astype(float)
         y[-1] -= .4
         for yi, (name, g) in zip(y, rows):
@@ -692,12 +698,11 @@ VALIDATION_PAIRS = {"cycle_validation_sub_sc": ("submerged", "semi_closed"),
                     "cycle_validation_post_smolt_sub": ("sc_1kg_submerged", "sc_2kg_submerged")}
 
 
-def cycle_validation_pair(frame, strategies, path, plausible_weeks=10):
+def cycle_validation_pair(frame, strategies, path, plausible_weeks):
     """As cycle_validation for two strategies side by side: modelled weeks from stocking to harvest against
     observed weeks from stocking to fallowing. The plausibility limit is applied to conventional production
     only (the system observed); it is drawn for reference."""
-    lo = float(np.floor(min(frame.observed_weeks.min(), frame.modelled_weeks.min()) / 10) * 10)
-    hi = float(np.ceil(max(frame.observed_weeks.max(), frame.modelled_weeks.max()) / 10) * 10)
+    lo, hi = _validation_limits(frame)
     with plt.rc_context(STYLE):
         fig, axes = plt.subplots(1, 2, figsize=(WIDTH, WIDTH * .62), sharex=True, sharey=True)
         for ax, sid in zip(axes, strategies):
@@ -707,8 +712,7 @@ def cycle_validation_pair(frame, strategies, path, plausible_weeks=10):
             for region, colour in REGION_COLOUR.items():
                 g = used[used.region.eq(region)]
                 ax.scatter(g.observed_weeks, g.modelled_weeks, s=7, color=colour, alpha=.6, edgecolors="none")
-            ax.plot([lo, hi], [lo, hi], color=INK, lw=1)
-            ax.plot([lo, hi], [lo + plausible_weeks, hi + plausible_weeks], color=MUTED, lw=.9, ls=DASHED)
+            _validation_lines(ax, lo, hi, plausible_weeks)
             diff = used.modelled_weeks - used.observed_weeks
             r = np.corrcoef(used.observed_weeks, used.modelled_weeks)[0, 1]
             ax.text(.98, .03, f"Used cycles: median difference {diff.median():+.1f} weeks\n"
@@ -716,9 +720,6 @@ def cycle_validation_pair(frame, strategies, path, plausible_weeks=10):
                     transform=ax.transAxes, ha="right", va="bottom", fontsize=6.5, color=MUTED,
                     bbox=dict(facecolor="white", edgecolor="none", alpha=.8, pad=1.5))
             ax.set_title(STRATEGIES[sid][0], loc="left", fontsize=8.5, color=INK)
-            ax.set_xlim(lo, hi)
-            ax.set_ylim(lo, hi)
-            ax.set_aspect("equal")
             ax.set_xlabel("Observed weeks from stocking to fallowing")
         axes[0].set_ylabel("Modelled weeks from stocking to harvest")
         handles = [plt.Line2D([], [], ls="", marker="o", ms=4, color=c, alpha=.8) for c in REGION_COLOUR.values()]
@@ -736,18 +737,17 @@ CHEAPEST_GROUPS = {"conventional": ("Conventional", "#52514e"), "submerged": ("S
                    "post_smolt_sub": ("SC 1 or 2 kg → Sub", "#8a5cc2")}
 
 
-def cycle_validation_cheapest(frame, cycles, path, plausible_weeks=10, price=80):
+def cycle_validation_cheapest(frame, cycles, path, plausible_weeks, price=80):
     """As cycle_validation (conventional), coloured by the most profitable of the seven strategies in the cycle:
     (a) lowest cost per kg (= highest result per kg at any price), (b) highest equivalent annual value at `price`
     (per year of site use). Staged strategies are grouped by grow-out system."""
     staged = {"sc_1kg_open": "post_smolt_open", "sc_2kg_open": "post_smolt_open",
               "sc_1kg_submerged": "post_smolt_sub", "sc_2kg_submerged": "post_smolt_sub"}
-    eav = cycles[[f"eav{price}_{s}" for s in ["conventional", *ALTERNATIVES]]].idxmax(axis=1).str[len(f"eav{price}_"):]
+    eav = cycles[[f"eav{price}_{s}" for s in ALL_STRATEGIES]].idxmax(axis=1).str[len(f"eav{price}_"):]
     used, other = frame[frame.used].set_index("key"), frame[~frame.used]
     winners = {"(a) Lowest cost per kg": cheapest(cycles, ALTERNATIVES).replace(staged),
                f"(b) Highest value per year of site use (EAV, {price} NOK/kg)": eav.replace(staged)}
-    lo = float(np.floor(min(frame.observed_weeks.min(), frame.modelled_weeks.min()) / 10) * 10)
-    hi = float(np.ceil(max(frame.observed_weeks.max(), frame.modelled_weeks.max()) / 10) * 10)
+    lo, hi = _validation_limits(frame)
     with plt.rc_context(STYLE):
         fig, axes = plt.subplots(1, 2, figsize=(WIDTH, WIDTH * .62), sharex=True, sharey=True)
         for ax, (title, winner) in zip(axes, winners.items()):
@@ -757,12 +757,8 @@ def cycle_validation_cheapest(frame, cycles, path, plausible_weeks=10, price=80)
                 g = used[w.eq(sid)]
                 if len(g):
                     ax.scatter(g.observed_weeks, g.modelled_weeks, s=7, color=colour, alpha=.65, edgecolors="none")
-            ax.plot([lo, hi], [lo, hi], color=INK, lw=1)
-            ax.plot([lo, hi], [lo + plausible_weeks, hi + plausible_weeks], color=MUTED, lw=.9, ls=DASHED)
+            _validation_lines(ax, lo, hi, plausible_weeks)
             ax.set_title(title, loc="left", fontsize=8, color=INK)
-            ax.set_xlim(lo, hi)
-            ax.set_ylim(lo, hi)
-            ax.set_aspect("equal")
             ax.set_xlabel("Observed weeks from stocking to fallowing")
         axes[0].set_ylabel("Modelled weeks to harvest (conventional)")
         handles = [plt.Line2D([], [], ls="", marker="o", ms=4, color=c, alpha=.8) for _, c in CHEAPEST_GROUPS.values()]

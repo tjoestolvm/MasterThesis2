@@ -105,7 +105,7 @@ def investment_burden_map(breakeven_runs, switching, base_runs, cycles, multipli
     slope of the gap in run_sensitivity.py times the base PV of output). PV_inv does not depend on the
     burden, because the semi-closed unit keeps no treatments and so its occupancy is the same in every run.
     The burden is the conventional cohort's realised treatment weeks per year with fish; each cycle's gap
-    is interpolated onto MAP_BURDENS, which every cycle's sweep reaches (at least 20.7 weeks per year).
+    is interpolated onto MAP_BURDENS, which every cycle's sweep reaches (sites.sweep_reach).
     """
     sw = switching[switching.factor.eq(MAP_FACTOR) & switching.key.isin(cycles.index)].set_index(["key", "scenario_id"])
     base = base_runs[base_runs.case_id.eq("base")].set_index(["key", "scenario_id"]).pv_round_kg

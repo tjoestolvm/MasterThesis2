@@ -42,11 +42,16 @@ def temperature_by_week(runs, cycles):
             .rename(columns={"mean": "temperature_c", "count": "site_weeks"}))
 
 
+def _active_site_weeks(site_weeks_path, site, years):
+    """Site-weeks with fish at the compared sites in `years`, with their number of reported treatments."""
+    w = pd.read_csv(site_weeks_path, sep=";", usecols=["locality_id", "year", "week", "is_fallow", "intervention_count"])
+    return w[w.locality_id.isin(site.index) & w.year.isin(years) & ~w.is_fallow.astype(str).str.lower().eq("true")]
+
+
 def treatment_season(site_weeks_path, site, years=range(2020, 2026)):
     """Share of active site-weeks with at least one reported treatment, by region and week of the year, at the
     compared sites (BarentsWatch records as used by the model; all reported methods, including in-feed)."""
-    w = pd.read_csv(site_weeks_path, sep=";", usecols=["locality_id", "year", "week", "is_fallow", "intervention_count"])
-    w = w[w.locality_id.isin(site.index) & w.year.isin(years) & ~w.is_fallow.astype(str).str.lower().eq("true")]
+    w = _active_site_weeks(site_weeks_path, site, years)
     w = w.assign(region=w.locality_id.map(site.production_area).map(REGION_OF), week=w.week.clip(upper=52),
                  treated=w.intervention_count.fillna(0).gt(0))
     return (w.groupby(["region", "week"]).agg(share_treated=("treated", "mean"), site_weeks=("treated", "size"))
@@ -71,8 +76,7 @@ def cycle_validation(summary_all, cycles, used_keys, strategy="conventional"):
 
 def treatment_season_by_area(site_weeks_path, site, years=range(2020, 2026)):
     """As treatment_season, by production area: share of active site-weeks with a treatment per week of the year."""
-    w = pd.read_csv(site_weeks_path, sep=";", usecols=["locality_id", "year", "week", "is_fallow", "intervention_count"])
-    w = w[w.locality_id.isin(site.index) & w.year.isin(years) & ~w.is_fallow.astype(str).str.lower().eq("true")]
+    w = _active_site_weeks(site_weeks_path, site, years)
     w = w.assign(production_area=w.locality_id.map(site.production_area).astype(int), week=w.week.clip(upper=52),
                  treated=w.intervention_count.fillna(0).gt(0))
     out = (w.groupby(["production_area", "week"]).agg(share_treated=("treated", "mean"), site_weeks=("treated", "size"))

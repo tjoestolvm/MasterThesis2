@@ -6,8 +6,10 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 from .style import STRATEGIES as STYLE, ALTERNATIVES
-from .sites import SINGLE, PRICES, temperature_at
+from .sites import SINGLE, PRICES, STRATEGIES as ALL_STRATEGIES, temperature_at
+from .context import REGIONS as CONTEXT_REGIONS
 from . import decisions
+from economics.cashflows import CATEGORIES
 from economics.parameters import value
 from economics.sensitivity import multiplier
 
@@ -18,8 +20,8 @@ ITEM_LABEL = {"feed": "Feed", "smolts": "Smolts", "treatments": "Treatments", "l
 ITEM_GROUPS = {"Operating items": ["feed", "smolts", "treatments", "lice_prevention", "licence", "well_boat"],
                "Installation and labour": ["infrastructure_capital", "infrastructure_operation", "labour"]}
 SYSTEM = {"conventional": "Conv", "submerged": "Sub", "semi_closed": "SC"}
-REGIONS = {"South (PO1--2)": [1, 2], "West (PO3--4)": [3, 4], r"M{\o}re and Mid-Norway (PO5--7)": [5, 6, 7],
-           "Helgeland to Lofoten (PO8--9)": [8, 9], "North (PO10--13)": [10, 11, 12, 13]}
+# context.REGIONS with LaTeX dashes and letters
+REGIONS = {name.replace("–", "--").replace("ø", r"{\o}"): areas for name, areas in CONTEXT_REGIONS.items()}
 
 
 def spread(values, digits=1):
@@ -123,8 +125,7 @@ def winner_transitions(pairs, path):
 def cycle_accounts(summary, key, path, strategies=("conventional", "submerged", "semi_closed", "sc_1kg_submerged")):
     """Cost per kg by item for one cycle, profit at the price scenarios, and the biology behind it."""
     s = summary[summary.key.eq(key)].set_index("scenario_id").loc[list(strategies)]
-    items = ["feed", "smolts", "treatments", "harvest", "other_operating", "labour", "infrastructure_capital",
-             "infrastructure_operation", "licence", "well_boat", "lice_prevention"]
+    items = CATEGORIES
     names = {**ITEM_LABEL, "harvest": "Harvest and freight", "other_operating": "Other operating costs and insurance"}
     def line(name, values, fmt="{:.2f}"):
         return f"{name} & " + " & ".join(fmt.format(v) for v in values) + r" \\"
@@ -213,7 +214,7 @@ def decision_rules(site, breakeven_thresholds, path):
 
 def eav_by_price(site, path):
     """Equivalent annual value per strategy at the price scenarios, with the share of sites in profit."""
-    strategies = ["conventional", *ALTERNATIVES]
+    strategies = ALL_STRATEGIES
     body = []
     for s in strategies:
         cells = [f"{site[f'eav{p}_{s}'].median():+.1f} & {pct((site[f'eav{p}_{s}'] > 0).mean())}" for p in PRICES]
@@ -226,8 +227,10 @@ def eav_by_price(site, path):
                       r"Strategy & Median & Positive & Median & Positive & Median & Positive \\"], body)
 
 
-def breakeven_table(site, national, parameters, path):
-    """Break-even treatment burden per strategy across sites, and the link to Chapter 5."""
+def breakeven_table(site, national, parameters, sweep_reach, path):
+    """Break-even treatment burden per strategy across sites, and the link to Chapter 5.
+
+    sweep_reach: (lowest, highest) realised burden of the conventional cohort at the top of the sweep."""
     body = []
     for a in ALTERNATIVES:
         b = site[f"breakeven_{a}"].dropna()
@@ -242,7 +245,7 @@ def breakeven_table(site, national, parameters, path):
                     f"{site[f'gap_at_zero_burden_{a}'].median():+.1f} & {own} & {predicted} & {temp} & {above} \\\\")
     write(path, "Break-even treatment burden: the treatment weeks per year at which a strategy costs the same as "
           "conventional production, per site (median over its cycles; the realised weeks per year with fish of the "
-          "conventional cohort in a sweep of 0 to 30 scheduled weeks, which reaches 21-28 weeks; median [10th, "
+          f"conventional cohort in a sweep of 0 to 30 scheduled weeks, which reaches {sweep_reach[0]:.0f}-{sweep_reach[1]:.0f} weeks; median [10th, "
           "90th percentile] across sites). None: share of sites with no break-even within the sweep. Gap at 0: cost "
           "gap without any treatment. Above: share of sites whose reported burden, or whose burden predicted from "
           "site characteristics (Chapter 5), exceeds the site's own break-even. Temperature: the temperature of a "
@@ -320,7 +323,7 @@ def switching_values(summary, spec, params, path):
 def scenarios_by_region(cheapest_by_case, site, spec, path):
     """Share of sites where each of the seven strategies is cheapest, by region, in the base case and the scenarios."""
     cases = {"base": "Base", **{s["id"]: s["label"] for s in spec.get("scenarios", [])}}
-    strategies = ["conventional", *ALTERNATIVES]
+    strategies = ALL_STRATEGIES
     body = []
     for name, areas in [*REGIONS.items(), ("All", None)]:
         ids = site.index if areas is None else site.index[site.production_area.isin(areas)]
@@ -428,7 +431,7 @@ def strategy_accounts(components, summary, path, price=80):
     up to the group subtotals and the total; per kg values are levelised (present value of cost over
     present value of kg).
     """
-    strategies = ["conventional", *ALTERNATIVES]
+    strategies = ALL_STRATEGIES
     items = [i for group in ACCOUNT_GROUPS.values() for i, _ in group]
     def means(frame, columns):
         site = frame.groupby(["scenario_id", "locality_id"])[columns].mean()

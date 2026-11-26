@@ -5,16 +5,27 @@ is included only when every strategy reached harvest (matched comparison). Every
 alternative's value minus the conventional value in the same cycle; a site's gap is the mean over its
 cycles, so every site has the same weight whether it has one cycle or four.
 """
+from pathlib import Path
 import numpy as np
 import pandas as pd
+from economics.parameters import load_parameters, value
 from .style import ALTERNATIVES
 
 SINGLE = ["submerged", "semi_closed"]  # one system for the whole cycle: the choice conventional / Sub / SC
 STRATEGIES = ["conventional", *ALTERNATIVES]
 ITEMS = ["feed", "smolts", "treatments", "labour", "infrastructure_capital", "infrastructure_operation",
          "licence", "well_boat", "lice_prevention"]
-PRICES = [60, 80, 100]
+PRICES = value(load_parameters(Path(__file__).resolve().parents[2] / "config/economics/shared.json"),
+               "price_scenarios_nok_per_kg_round")
 WEEKS_PER_YEAR = 52
+
+
+def sweep_reach(breakeven_runs):
+    """(lowest, highest) realised treatment weeks per year of the conventional cohort at the top of the
+    break-even sweep (run_breakeven.py)."""
+    conv = breakeven_runs[breakeven_runs.scenario_id.eq("conventional")]
+    top = conv.loc[conv.burden.eq(conv.burden.max()), "treatment_weeks_per_year"]
+    return top.min(), top.max()
 
 
 def load_summary(runs, complete_keys):
