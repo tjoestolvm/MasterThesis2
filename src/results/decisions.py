@@ -58,24 +58,29 @@ def area_majority(site):
 
 
 def evaluate(site, rules):
-    """Score each rule: share of sites picked right, mean saving (NOK/kg) and the share choosing each system."""
+    """Score each rule over the sites it picks for (n): share picked right, mean saving (NOK/kg) against
+    always conventional and the share choosing each system. A site without a pick is left out."""
     rows = []
     for name, choice in rules.items():
-        choice = choice.reindex(site.index)
-        rows.append(dict(rule=name, right=(choice == site.cheapest).mean(), saving=-cost_of(choice, site).mean(),
+        choice = choice.reindex(site.index).dropna()
+        scored = site.loc[choice.index]
+        rows.append(dict(rule=name, n=len(choice), right=(choice == scored.cheapest).mean(),
+                         saving=-cost_of(choice, scored).mean(),
                          **{f"share_{s}": choice.eq(s).mean() for s in ["conventional", *SINGLE]}))
     return pd.DataFrame(rows).set_index("rule")
 
 
 def rules(site, breakeven_thresholds):
-    """The rules reported in the thesis, from least to most informed."""
-    predicted, burden = site.predicted_treatment_weeks_per_year.fillna(0), site.treatment_weeks_per_year
+    """The rules reported in the thesis, from least to most informed.
+
+    A site without a Chapter 5 prediction is left out of the predicted-burden rules (no pick)."""
+    predicted, burden = site.predicted_treatment_weeks_per_year.dropna(), site.treatment_weeks_per_year
     t_sub, t_sc = breakeven_thresholds["submerged"], breakeven_thresholds["semi_closed"]
     return {
         "Always conventional": pd.Series("conventional", index=site.index),
         "Majority of the other sites in the production area": area_majority(site),
         "Predicted burden (Chapter 5) against the break-even burdens": threshold_rule(predicted, t_sub, t_sc),
-        "Predicted burden, thresholds tuned on the other areas": tuned_rule(predicted, site),
+        "Predicted burden, thresholds tuned on the other areas": tuned_rule(predicted, site.loc[predicted.index]),
         "Reported burden against the break-even burdens": threshold_rule(burden, t_sub, t_sc),
         "Reported burden, thresholds tuned on the other areas": tuned_rule(burden, site),
         "Cheapest system in the model (hindsight)": site.cheapest,

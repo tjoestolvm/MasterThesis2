@@ -102,6 +102,18 @@ def test_rules_are_scored_against_hindsight():
     assert scores.loc["hindsight", "saving"] > 0
 
 
+def test_site_without_prediction_is_left_out_of_the_predicted_rules():
+    site = site_frame()
+    site.loc[5, "predicted_treatment_weeks_per_year"] = float("nan")  # a semi-closed site; 0 would pick conventional
+    scores = decisions.evaluate(site, decisions.rules(site, {"submerged": 4.0, "semi_closed": 6.0}))
+    for rule in ("Predicted burden (Chapter 5) against the break-even burdens", "Predicted burden, thresholds tuned on the other areas"):
+        assert scores.loc[rule, "n"] == 5
+    pick = decisions.threshold_rule(site.predicted_treatment_weeks_per_year.iloc[:5], 4.0, 6.0)
+    assert scores.loc["Predicted burden (Chapter 5) against the break-even burdens", "saving"] == pytest.approx(
+        -decisions.cost_of(pick, site.iloc[:5]).mean())
+    assert scores.loc["Reported burden against the break-even burdens", "n"] == 6
+
+
 def test_tuned_rule_leaves_the_area_out():
     site = site_frame()
     choice = decisions.tuned_rule(site.treatment_weeks_per_year, site)
