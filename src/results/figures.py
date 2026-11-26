@@ -457,6 +457,8 @@ def switching_gain(gain, path, n=50):
 
 
 SWITCH, STAY = "#2e9e4f", "#d0453a"
+
+
 def switch_or_stay(site, gain, path):
     """Where a site gains from leaving conventional production (any of the six alternatives is cheaper:
     green) and where it does not (red): on the coast and as shares by region."""
