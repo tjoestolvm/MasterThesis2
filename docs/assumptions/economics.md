@@ -1,6 +1,6 @@
 # Economic evaluation
 
-Economics is a separate layer and never changes the biology. Equations: Section 9 of the [Word specification](../Naveide_mathematical_model.docx). Code: `src/economics/` (`cashflows.py`, `metrics.py`, `parameters.py`, `sensitivity.py`, `regulation.py`).
+Economics is a separate layer and never changes the biology. Equations: Section 9 of the [Word specification](../Naveide_mathematical_model.docx). Code: `src/economics/` (`cashflows.py`, `metrics.py`, `parameters.py`, `sensitivity.py`).
 
 ## Workflow
 
@@ -10,7 +10,7 @@ Economics is a separate layer and never changes the biology. Equations: Section 
 
 - **Levelised production cost (LCOP), NOK per kg round weight** (whole-fish equivalent, NS 9417:2023: 1 kg live = 1/1.067 kg round; the unit of Fiskeridirektoratet's profitability survey): present value of all costs over present value of round-weight kilograms for one repeating cycle (stocking, production, fallow). Price-free; equals the break-even price. Reported in total and by cost category (`lcop_nok_per_kg_round`, `lcop_<item>`), with `round_t_per_cycle`, `round_t_per_year` and `pv_round_kg`.
 - **Equivalent annual value (EAV), MNOK per year**, at 60, 80 and 100 NOK/kg round (scenarios, not forecasts; the realised survey price 2021-25 was 57.4-73.5 in 2025 NOK, mean 66.8): one cycle's NPV as an annual amount over the site occupancy.
-- MTB productivity (live tonnes harvested per tonne-year of standing biomass) and an unntaksvekst eligibility check (produksjonsområdeforskriften § 12) are reported alongside; neither is a cash flow.
+- MTB productivity (live tonnes harvested per tonne-year of standing biomass) is reported alongside; it is not a cash flow.
 
 ## Parameters
 
@@ -47,7 +47,6 @@ Every value is `{"value", "unit", "source", "status"}` with status `literature`,
 - Staged cohorts use two units at the same site (decision 2026-11-09: the nursery stands at the grow-out site, whose 35 m temperature it uses, and shares its feed barge and workboats): the nursery unit from stocking through its 4-week fallow (its remaining time serves other cohorts) and the grow-out cages from transfer through harvest and the 10-week fallow. Output per year and EAV are per year of grow-out occupancy.
 - Licensed capacity (MTB) is an opportunity cost: start-of-week standing biomass in production weeks x MTB price x discount rate. Fallow weeks are free, since the cap is shared across a holder's sites. In a red area, a qualifying closed unit (semi-closed, by assumption) uses the cut capacity of the licences behind its biomass, φ/(1-φ) of it, without MTB charge (lower bound).
 - Preventive lice cost applies to open nets and submerged cages, not to semi-closed units; for staged cohorts, to the share of biomass gain made after transfer.
-- Unntaksvekst: at most one medicinal and six non-medicinal treatment weeks per cohort, and adult female lice below 0.1 in weeks 13-39 with the regulation's tolerance. Lice proxy: observed counts for open nets, x s for submerged cages, 0 for semi-closed units. Unresolved methods count as medicinal (conservative). No value is attached.
 - Unharvested strategies have no LCOP or EAV.
 - Benchmark: in round weight and 2025 NOK the conventional strategy can be compared item by item with the profitability survey 2025. Approximately, for a median conventional cycle: smolts 6.6 NOK/kg round (survey 6.63), labour 3.0 (3.01), feed about 27 (25.23; the model's feed covers the growth of fish that later die, and FCR 1.25 on live gain is 1.33 per kg round against the survey's economic feed factor 1.31), total without the licence opportunity cost about 59 (61.79). Exact values come from the run outputs.
 

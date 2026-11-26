@@ -32,7 +32,6 @@ from scenarios.economic_input import economic_input
 from scenarios.cycle_report import comparison_table
 from economics.parameters import load_parameters
 from economics.sensitivity import costs as economic_costs
-from economics.regulation import unntak_eligibility
 
 SITE_WEEKS = ROOT / "data/sites/site_weeks.csv"
 CYCLES = ROOT / "data/sites/cycles.csv"
@@ -105,12 +104,12 @@ def costs(rows, strategies, cfg, params, po):
     return economic_costs(rows, {s.scenario_id: plant(s, cfg) for s in strategies}, params, po)
 
 
-def _run(inputs, params, po, schedule=None, site_lice=None):
+def _run(inputs, params, po, schedule=None):
     """Biology, economic input rows and costs per strategy for one cycle: (summary, weekly, rows, costs)."""
     cfg, strategies, site, profile, cycle_id = inputs
     summary, weekly = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
                               max_extension_weeks=MAX_EXTENSION_WEEKS, schedule=schedule)
-    rows = economic_input(weekly, summary, strategies, site_lice=site_lice)
+    rows = economic_input(weekly, summary, strategies)
     return summary, weekly, rows, costs(rows, strategies, cfg, params, po)
 
 
@@ -128,14 +127,13 @@ def run_cycle(row):
     """Biology and economics for one cycle; returns the summary frame (one row per strategy)."""
     row = pd.Series(row)
     inputs = model_inputs(row)
-    strategies, site = inputs[1], inputs[2]
-    lice = pd.to_numeric(site.set_index("date")["adult_female_lice"], errors="coerce")
+    strategies = inputs[1]
     params = load_parameters(*PARAMETER_FILES)
     po = int(row.production_area_code)
-    summary, weekly, rows, cost = _run(inputs, params, po, site_lice=lice)
+    summary, weekly, rows, cost = _run(inputs, params, po)
     table = comparison_table(weekly, summary).set_index("scenario_id")
-    results = [dict(scenario_id=s.scenario_id, **table.loc[s.scenario_id].to_dict(), **cost[s.scenario_id],
-                    **unntak_eligibility(rows.loc[rows.scenario_id.eq(s.scenario_id)])) for s in strategies]
+    results = [dict(scenario_id=s.scenario_id, **table.loc[s.scenario_id].to_dict(), **cost[s.scenario_id])
+               for s in strategies]
     ident = dict(key=row.key, locality_id=int(row.locality_id), locality_name=row.locality_name,
                  production_area_code=po, site_cages=row.site_cages, site_cages_source=row.site_cages_source, stocked=pd.Timestamp(row.stocked).date(),
                  observed_fallow_start=pd.Timestamp(row.observed_fallow_start).date(),

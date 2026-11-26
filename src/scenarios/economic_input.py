@@ -11,40 +11,19 @@ COLUMNS = [
     "feed_kg", "baseline_deaths", "treatment_deaths", "mortality_biomass_kg",
     "treatment_count", "treatment_methods", "treatment_categories", "treatment_coverage", "treated_biomass_kg",
     "moved_biomass_kg", "harvested_fish", "harvested_live_biomass_kg",
-    "medicinal_treatment", "nonmedicinal_treatment", "adult_female_lice_proxy",
 ]
-# Treatment categories from the biology's mortality classification (§ 12 of the
-# production-area regulation distinguishes medicinal from physical treatments).
-# Unresolved methods count as medicinal: the conservative reading. The synthetic
-# national average (break-even schedules) is a mix and counts as neither.
-MEDICINAL = {"medicinal", "hydrogen_peroxide", "feed", "unresolved"}
-NONMEDICINAL = {"mechanical", "thermal", "freshwater", "nonmedicinal_average"}
 
 
-def _flag(categories, kinds):
-    return categories.fillna("").map(lambda text: float(bool({c.strip() for c in text.split("|")} & kinds)))
-
-
-def _lice_factor(technology, share):
-    """Proxy scaling of observed adult female lice: open cages as observed,
-    submerged by the kept treatment share s, closed units none (assumption)."""
-    return {"conventional": 1.0, "submerged": share, "semi_closed": 0.0}[technology]
-
-
-def economic_input(weekly, summary, strategies, site_lice=None):
+def economic_input(weekly, summary, strategies):
     """Extract the quantities that costs and revenues scale with.
 
     Treated biomass = weekly site coverage (the max-overlap rule used by the
     biology) x start-of-week biomass. Moved biomass is the live weight moved by
     well-boat (transfer, split). Smolts are stocked once, in each scenario's
-    first week. Stage is 'full_cycle' for single-stage strategies. `site_lice` (observed adult female
-    lice per fish, indexed by week date) gives the lice proxy for observed weeks;
-    extension weeks have none.
+    first week. Stage is 'full_cycle' for single-stage strategies.
     """
     technology = {s.scenario_id: s.technology for s in strategies}
     initial = summary.set_index("scenario_id")["initial_fish"]
-    shares = summary.set_index("scenario_id").get("retained_lice_share")
-    by_id = {s.scenario_id: s for s in strategies}
     frames = []
     for scenario_id, g in weekly.groupby("scenario_id", sort=False):
         g = g.sort_values("date").reset_index(drop=True)
@@ -69,17 +48,5 @@ def economic_input(weekly, summary, strategies, site_lice=None):
             "harvested_fish": g.harvested_fish, "harvested_live_biomass_kg": g.harvested_biomass_kg,
         })
         out.loc[0, "smolts_stocked"] = float(initial[scenario_id])
-        out["medicinal_treatment"] = _flag(out.treatment_categories, MEDICINAL)
-        out["nonmedicinal_treatment"] = _flag(out.treatment_categories, NONMEDICINAL)
-        strategy = by_id[scenario_id]
-        share = shares.get(scenario_id) if shares is not None else None
-        share = 1.0 if share is None or pd.isna(share) else float(share)
-        stage_tech = ({"nursery": strategy.nursery.technology, "growout": strategy.growout.technology}
-                      if strategy.technology == "staged" else {})
-        factor = stage.map(lambda st: _lice_factor(stage_tech.get(st, strategy.technology), share))
-        observed = (pd.Series(g.date.map(site_lice).to_numpy(), index=g.index, dtype=float)
-                    if site_lice is not None else pd.Series(float("nan"), index=g.index))
-        observed[g.beyond_observed_fallow.astype(bool)] = float("nan")
-        out["adult_female_lice_proxy"] = observed * factor
         frames.append(out[COLUMNS])
     return pd.concat(frames, ignore_index=True)

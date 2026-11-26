@@ -12,7 +12,6 @@ from economics.parameters import load_parameters, value, Parameter
 from economics.metrics import annuity_factor, weekly_from_annual, discount, equivalent_annual, weekly_rate
 from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_site_costs, annual_labour, CATEGORIES, PRICED_AS
 from economics.sensitivity import load_spec, apply_level, cases, costs, scaled, run_cycle, linear_switch, grid_switch
-from economics.regulation import unntak_eligibility
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -316,33 +315,6 @@ def test_red_area_capacity_is_free_only_in_qualifying_units(tmp_path):
     staged = rows().assign(stage=["nursery"] * 4 + ["growout"] * 6)
     book = ledger(staged, [("semi_closed", 1), ("conventional", 2)], params, fallow_weeks=0, red_cut_share=.06)
     assert book.protected_mtb_t.iloc[1:11].tolist() == pytest.approx([free] * 4 + [0] * 6)
-
-
-def test_unntak_criteria():
-    dates = pd.date_range("2023-03-27", periods=12, freq="7D")  # ISO weeks 13-24
-    base = pd.DataFrame(dict(date=dates, medicinal_treatment=0.0, nonmedicinal_treatment=0.0,
-                             adult_female_lice_proxy=0.05))
-    assert unntak_eligibility(base)["unntak_eligible"]
-    assert not unntak_eligibility(base.assign(nonmedicinal_treatment=[1.0] * 7 + [0.0] * 5))["unntak_eligible"]
-    assert not unntak_eligibility(base.assign(medicinal_treatment=[1.0] * 2 + [0.0] * 10))["unntak_eligible"]
-    one_high = base.copy(); one_high.loc[3, "adult_female_lice_proxy"] = 0.2
-    assert unntak_eligibility(one_high)["unntak_lice_ok"]  # tolerated: one count >= 0.17
-    run = base.copy(); run.loc[2:5, "adult_female_lice_proxy"] = 0.12
-    assert not unntak_eligibility(run)["unntak_lice_ok"]  # four consecutive counts >= 0.10
-    winter = base.assign(date=pd.date_range("2023-10-09", periods=12, freq="7D"), adult_female_lice_proxy=0.5)
-    assert unntak_eligibility(winter)["unntak_lice_ok"]  # only weeks 13-39 count
-
-
-def test_consecutive_lice_counts_do_not_run_across_years():
-    # Weeks 37-39 of 2023 and week 13 of 2024 above 0.10: not four consecutive counts.
-    dates = pd.to_datetime(["2023-09-11", "2023-09-18", "2023-09-25", "2024-03-25", "2024-04-01"])
-    rows = pd.DataFrame(dict(date=dates, medicinal_treatment=0.0, nonmedicinal_treatment=0.0,
-                             adult_female_lice_proxy=[0.12, 0.12, 0.12, 0.12, 0.05]))
-    assert dates.isocalendar().week.tolist() == [37, 38, 39, 13, 14]
-    assert unntak_eligibility(rows)["unntak_lice_ok"]
-    within_one_year = rows.assign(date=pd.date_range("2024-03-25", periods=5, freq="7D"),
-                                  adult_female_lice_proxy=[0.05, 0.12, 0.12, 0.12, 0.12])
-    assert not unntak_eligibility(within_one_year)["unntak_lice_ok"]
 
 
 def test_average_treatment_prices_match_treatment_averages_json():
