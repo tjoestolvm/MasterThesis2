@@ -50,6 +50,20 @@ def test_multiple_treatments_keep_records_and_max_overlap():
     assert weeks.post_delta_tgc.iloc[1] == cfg.delta_tgc_thermal and weeks.post_coverage.iloc[1] == 1
 
 
+def test_records_without_effect_add_no_coverage():
+    """A whole-site in-feed record and an unrecognised record do not lift a 2-cage thermal week to the whole cohort."""
+    cfg = ModelConfig()
+    data = weekly([False] * 3)
+    data["intervention_methods"] = ["fôrbehandling | termisk behandling | medikamentell", "fôrbehandling", ""]
+    data["intervention_notes"] = ["hele lokaliteten | Antall merder: 2 | hele lokaliteten", "hele lokaliteten", ""]
+    data["intervention_count"] = [3, 1, 0]
+    weeks = weekly_treatments(data, cfg)
+    assert weeks.treatment_coverage.tolist() == [2 / cfg.site_cages, 0, 0]
+    assert weeks.fasting_days.tolist() == [cfg.fasting_days_thermal, 0, 0]
+    assert weeks.post_coverage.iloc[1] == 2 / cfg.site_cages and weeks.post_delta_tgc.iloc[1] == cfg.delta_tgc_thermal
+    assert weeks.treatment_count.tolist() == [3, 1, 0]  # the records are kept, only their coverage is ignored
+
+
 @pytest.mark.parametrize("method,effect", [
     ("termisk behandling", "thermal"), ("mekanisk behandling", "mechanical"),
     ("ferskvannsbehandling", "freshwater"), ("badebehandling", "bath"),

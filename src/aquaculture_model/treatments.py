@@ -2,7 +2,8 @@
 
 Effects per method are in ModelConfig (Walde et al. 2023, Table 2, and the 2024-25 averages).
 Several records in one week may concern the same cages, so a week's effect is the largest
-coverage, the longest fasting and the strongest growth loss of its records (no double counting).
+coverage, the longest fasting and the strongest growth loss of its records with a biological effect
+(no double counting); records without fasting or growth loss (in-feed, unresolved methods) add no coverage.
 """
 import re
 import pandas as pd
@@ -109,21 +110,32 @@ def keep_records(data, index, methods):
     data.loc[index, "intervention_count"] = len(kept)
 
 
+def has_effect(event):
+    """True if a record changes growth: it has fasting days or a growth loss (not in-feed or unresolved)."""
+    return event["fasting_days"] > 0 or event["delta_tgc"] != 0
+
+
 def weekly_treatments(data, cfg):
-    """One row per week: temperature, treatment effect, the previous week's effect, mortality rates."""
+    """One row per week: temperature, treatment effect, the previous week's effect, mortality rates.
+
+    Coverage, fasting and TGC change are the weekly maximum (minimum for the TGC change) over the
+    records with a biological effect (has_effect); treatment mortality pairs each record's coverage
+    with its own loss (mortality.treatment_mortality_probability).
+    """
     rows, post_coverage, post_delta = [], 0.0, 0.0
     for _, obs in data.iterrows():
         if pd.isna(obs["temperature_celsius"]):
             raise ValueError(f"Missing temperature at {obs['date']:%Y-%m-%d}")
         events = treatment_events(obs, cfg)
-        coverage = max((e["coverage"] for e in events), default=0.0)
-        delta = min((e["delta_tgc"] for e in events), default=0.0)
+        effective = [e for e in events if has_effect(e)]
+        coverage = max((e["coverage"] for e in effective), default=0.0)
+        delta = min((e["delta_tgc"] for e in effective), default=0.0)
         rows.append(dict(date=obs["date"], state_date=obs["date"] + pd.Timedelta(days=7),
                          temperature_c=float(obs["temperature_celsius"]), treatment_count=len(events),
                          treatment_methods=" | ".join(e["method"] for e in events),
                          treatment_categories=" | ".join(e["category"] for e in events),
                          treatment_coverage=coverage,
-                         fasting_days=max((e["fasting_days"] for e in events), default=0.0),
+                         fasting_days=max((e["fasting_days"] for e in effective), default=0.0),
                          post_coverage=post_coverage, post_delta_tgc=post_delta,
                          treatment_mortality_rate=treatment_mortality_probability(events, cfg)))
         post_coverage, post_delta = coverage, delta  # this week's treatment slows next week's growth

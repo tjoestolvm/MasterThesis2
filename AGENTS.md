@@ -138,7 +138,8 @@ explicit, configurable parameter.
 
 Multiple treatment methods reported in the same week must not automatically
 be assumed to apply to different cages. Avoid double counting exposure
-(weekly maximum of coverage, fasting and growth loss).
+(weekly maximum of coverage, fasting and growth loss, taken over the records with
+a biological effect; in-feed and unresolved records add no coverage).
 
 Current treatment model includes, per method (Walde et al. 2023, Table 2):
 
