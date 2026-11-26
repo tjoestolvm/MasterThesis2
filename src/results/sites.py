@@ -54,8 +54,9 @@ def cycle_results(summary):
         "production_area": conv.production_area_code, "stocked": conv.stocked,
         "site_cages_source": conv.site_cages_source,
         "temperature_c": conv.mean_temperature_c,
-        # treatment burden: weeks with a reported treatment per year of the conventional cycle
-        "treatment_weeks_per_year": conv.treatment_weeks / conv.days_to_harvest * 365,
+        # treatment burden: weeks with a reported treatment per 52 weeks of the conventional cycle,
+        # the basis of the break-even and national burdens
+        "treatment_weeks_per_year": conv.treatment_weeks / (conv.days_to_harvest / 7) * WEEKS_PER_YEAR,
         "lice_exposure_ratio": sub.lice_exposure_ratio,  # R: copepodids at 15-19 m relative to 1-15 m
         "lcop_conventional": conv.lcop_nok_per_kg_round,
         "days_to_harvest_conventional": conv.days_to_harvest,

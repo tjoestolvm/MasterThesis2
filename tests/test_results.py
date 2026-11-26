@@ -13,7 +13,7 @@ def summary_rows(key, site, po, lcop, stocked="2021-03-01"):
         cost = lcop + (0 if sid == "conventional" else lcop_gap(sid))
         row = dict(key=key, locality_id=site, locality_name=f"site {site}", production_area_code=po,
                    stocked=pd.Timestamp(stocked), scenario_id=sid, site_cages_source="nytek",
-                   mean_temperature_c=9.0, treatment_weeks=8 if sid == "conventional" else 2, days_to_harvest=365,
+                   mean_temperature_c=9.0, treatment_weeks=8 if sid == "conventional" else 2, days_to_harvest=364,
                    background_deaths_percent=7.0, treatment_deaths_percent=1.0, round_t_per_year=1000.0,
                    lice_exposure_ratio=0.1 if sid == "submerged" else np.nan, lcop_nok_per_kg_round=cost)
         for item in sites.ITEMS:
@@ -50,7 +50,7 @@ def test_site_is_the_mean_over_its_cycles(summary):
     site = sites.site_results(cycles, breakeven, positions, predictions)
     assert site.loc[1, "cycles"] == 2 and site.loc[2, "cycles"] == 1
     assert site.loc[1, "lcop_conventional"] == pytest.approx(71.0)
-    assert site.loc[1, "treatment_weeks_per_year"] == pytest.approx(8.0)
+    assert site.loc[1, "treatment_weeks_per_year"] == pytest.approx(8.0)  # 8 weeks in 52 weeks (364 days)
     assert np.isinf(site.loc[1, "breakeven_submerged"])  # median of 4 and no crossing (inf) is inf
     assert site.loc[2, "breakeven_submerged"] == pytest.approx(6.0)
     assert site.loc[1, "gap_at_zero_burden_submerged"] == pytest.approx(1.5)
