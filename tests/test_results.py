@@ -2,10 +2,8 @@
 import numpy as np
 import pandas as pd
 import pytest
-from results import sites, decisions
-from results.style import ALTERNATIVES
-
-STRATEGIES = ["conventional", *ALTERNATIVES]
+from results import sites, decisions, context
+from results.sites import STRATEGIES
 
 
 def summary_rows(key, site, po, lcop, stocked="2021-03-01"):
@@ -109,3 +107,17 @@ def test_tuned_rule_leaves_the_area_out():
     choice = decisions.tuned_rule(site.treatment_weeks_per_year, site)
     assert set(choice) <= {"conventional", "submerged", "semi_closed"}
     assert len(choice) == len(site)
+
+
+def test_area_variance_splits_the_variance_between_and_within_areas():
+    site = pd.DataFrame({"production_area": [1, 1, 2, 2], "gap_submerged": [0.0, 2.0, 4.0, 6.0]})
+    v = context.area_variance(site, ["submerged"]).iloc[0]
+    # Area means 1 and 5 around the overall mean 3: between 2 x 4 + 2 x 4 = 16 of the total 20.
+    assert v.between_share == pytest.approx(16 / 20) and v.within_share == pytest.approx(4 / 20)
+    assert v.sites == 4 and v.between_sd == pytest.approx(2.0) and v.within_sd == pytest.approx(1.0)
+
+
+def test_sweep_reach_is_the_conventional_range_at_the_top_burden():
+    runs = pd.DataFrame({"scenario_id": ["conventional", "conventional", "conventional", "submerged"],
+                         "burden": [30, 30, 28, 30], "treatment_weeks_per_year": [21.0, 27.5, 30.0, 99.0]})
+    assert sites.sweep_reach(runs) == (21.0, 27.5)

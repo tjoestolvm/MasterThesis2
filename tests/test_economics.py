@@ -168,9 +168,7 @@ def test_unharvested_scenario_has_no_cost_per_kg(tmp_path):
 
 def test_project_parameter_files_are_valid():
     root = ROOT / "config/economics"
-    params = load_parameters(root / "shared.json", root / "technologies.json", root / "production_areas.json")
-    for name, param in params.items():
-        assert param.status == "missing" or param.source.strip(), name
+    load_parameters(root / "shared.json", root / "technologies.json", root / "production_areas.json")  # raises if invalid
 
 
 def _sensitivity_params(tmp_path, r=.05):

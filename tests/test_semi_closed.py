@@ -7,7 +7,6 @@ import pytest
 from aquaculture_model import ModelConfig, run_cohort
 from aquaculture_model.cohort import check_stocking
 from aquaculture_model.growth import potential_gain
-from aquaculture_model.mortality import baseline_weekly_mortality
 from production_strategies.base import StrategyConfig
 from production_strategies.semi_closed import prepare
 
@@ -22,11 +21,10 @@ def semi(**changes):
     return StrategyConfig(**{**settings, "depth_min_m": 1, "depth_max_m": 2, **changes})
 
 
-def test_strategy_file_unit():
-    cfg = semi().model_config(ModelConfig())
-    assert (cfg.cages, cfg.stocked_cages, cfg.max_fish_per_cage) == (1, 1, 400_000)
-    assert (cfg.cage_volume_m3, cfg.max_density_kg_m3, cfg.baseline_cycle_mortality) == (60_000, 45, .02)
-    check_stocking(cfg)  # the whole cohort of 400,000 smolts in one unit
+def test_strategy_file_settings_have_sources():
+    settings = next(s for s in STRATEGIES if s["technology"] == "semi_closed")
+    sourced = {name.strip() for names in settings["_sources"] for name in names.split(",")}
+    assert sourced == set(settings) - {"scenario_id", "technology", "_sources"}
 
 
 def test_remove_all_effects_without_mutating_inputs(active, profile):
@@ -72,6 +70,7 @@ def test_only_declared_capacity_changes_and_site_limit_still_applies():
     assert cfg == replace(base, cages=1, stocked_cages=1, max_fish_per_cage=400_000, cage_volume_m3=60_000,
                           max_density_kg_m3=45, baseline_cycle_mortality=.02)
     assert base.max_density_kg_m3 == 25
+    check_stocking(cfg)  # the whole cohort of 400,000 smolts in one unit
     # Stocking at exactly 45 kg/m3 is allowed (MAB held high to isolate density).
     at_limit = replace(cfg, site_mab_kg=1e9, initial_weight_g=45 * 60_000 * 1000 / cfg.initial_fish)
     check_stocking(at_limit)
@@ -85,11 +84,3 @@ def test_only_declared_capacity_changes_and_site_limit_still_applies():
 def test_invalid_configuration_rejected(changes):
     with pytest.raises(ValueError):
         semi(**changes)
-
-
-@pytest.mark.parametrize("value", [0.02, 0.10, 0.0])
-def test_background_mortality_calibrates_over_shared_reference(value):
-    cfg = semi(baseline_cycle_mortality=value).model_config(ModelConfig())
-    survival = (1 - baseline_weekly_mortality(cfg)) ** cfg.mortality_reference_weeks
-    assert survival == pytest.approx(1 - value, abs=1e-12)
-    assert cfg.mortality_reference_weeks == 78

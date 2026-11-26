@@ -52,6 +52,7 @@ def test_summarise_builds_gap_and_harvest_flags():
     assert row.scenario_id == "semi_closed" and row.gap_at_0 == 4 and math.isnan(row.breakeven_weeks_per_year)
 
 
+@pytest.mark.skipif(not (ROOT / "data/sites/treatment_averages.json").exists(), reason="run build_site_inputs.py first")
 def test_average_treatments_recomputed_from_their_weights():
     cfg = ModelConfig()
     averages = json.loads((ROOT / "data/sites/treatment_averages.json").read_text(encoding="utf-8"))

@@ -107,11 +107,25 @@ def test_treatment_fasting_overlaps_and_short_horizon_stays_incomplete():
     assert r.treatment_deaths.iloc[0] == pytest.approx(expected)
 
 
+def test_harvest_at_default_degree_day_fasting():
+    # At 10 C the default harvest fasting is 50 / 10 = 5 days for every fish.
+    cfg = config(harvest_fasting_degree_days=ModelConfig().harvest_fasting_degree_days)
+    r, s = run(inputs(), cfg)
+    assert s.policy_status.iloc[0] == "harvested"
+    last = r.iloc[-1]
+    assert last.weight_end_g - last.weight_start_g == pytest.approx(gain(last.weight_start_g, cfg, operation_fasting_days=5))
+    assert last.weight_end_g >= cfg.harvest_weight_g
+    earlier = r.iloc[:-1]
+    assert (earlier.weight_start_g + [gain(w, cfg, operation_fasting_days=5) for w in earlier.weight_start_g]
+            < cfg.harvest_weight_g).all()
+    assert_conserved(r)
+
+
 def test_harvest_fasting_is_fifty_degree_days_capped_at_a_week():
     cfg = ModelConfig()
     assert harvest_fasting(cfg, 10) == pytest.approx(5)
     assert harvest_fasting(cfg, 14) == pytest.approx(50 / 14)
-    assert harvest_fasting(cfg, 5) == 7
+    assert harvest_fasting(cfg, 5) == cfg.harvest_fasting_max_days == 7
     assert harvest_fasting(replace(cfg, harvest_fasting_degree_days=None), 10) == cfg.harvest_fasting_days
 
 

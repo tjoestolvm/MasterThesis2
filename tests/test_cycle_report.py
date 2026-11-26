@@ -56,7 +56,7 @@ def test_selected_cycle_and_cohort_accounting(comparison):
 def test_incomplete_report_does_not_invent_harvest(comparison):
     *_, summary, weekly = comparison
     summary = summary.copy()
-    summary.loc[0, "policy_status"] = "target_not_reached_within_input"
+    summary.loc[0, ["policy_status", "harvest_date"]] = ["target_not_reached_within_input", pd.NaT]
     table = comparison_table(weekly, summary)
     assert pd.isna(table.harvest_date.iloc[0])
     assert pd.isna(table.days_to_harvest.iloc[0])

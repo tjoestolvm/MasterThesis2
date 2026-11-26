@@ -82,7 +82,7 @@ def test_historical_growth_unchanged_and_death_balance():
                             "nonmedicinal_average")})
     unresolved = 0
     for c in detect_cycles(data).query("complete_cycle").itertuples():
-        # The site"s own treatment records at a fixed temperature (temperatures come from PreventLice).
+        # The site's own treatment records at a fixed temperature (temperatures come from PreventLice).
         active = data.loc[data.date.between(c.cycle_start, c.cycle_last_active_week)].assign(temperature_celsius=10.)
         result, _ = run_cohort(active, cfg)
         control, _ = run_cohort(active, no_mortality)

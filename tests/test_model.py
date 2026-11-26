@@ -70,6 +70,11 @@ def test_treatment_growth_penalty_and_one_week_carryover(method, effect):
     assert gain[2] == pytest.approx(potential[2])
 
 
+def test_unidentified_bath_takes_the_medicinal_growth_loss():
+    cfg = ModelConfig()
+    assert cfg.delta_tgc_bath == cfg.delta_tgc_medicinal
+
+
 def test_baseline_mortality_calibration():
     cfg = ModelConfig()
     assert (1 - baseline_weekly_mortality(cfg)) ** 78 == pytest.approx(1 - cfg.baseline_cycle_mortality, abs=1e-12)
@@ -156,6 +161,7 @@ def test_loader_keeps_most_informative_duplicate(tmp_path):
     assert data.intervention_methods.eq("").all()
 
 
+@pytest.mark.skipif(not (ROOT / "data/sites/treatment_averages.json").exists(), reason="run build_site_inputs.py first")
 def test_average_treatments_match_treatment_averages_json():
     averages = json.loads((ROOT / "data/sites/treatment_averages.json").read_text(encoding="utf-8"))
     cfg = ModelConfig()
