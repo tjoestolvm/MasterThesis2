@@ -99,8 +99,10 @@ Set in src/aquaculture_model/config.py (ModelConfig) and config/scenarios/.
   positions, no added mortality; nursery fallow 4 weeks (economics only); after the
   transfer the fish are lice-free for one louse generation at the grow-out temperature
   (Hamre et al. 2019 molt rate; 36 days at 10 C) and treatment records in those weeks are removed
-- Runs may continue up to 26 weeks past observed fallowing; extension weeks
-  carry no treatments. A cycle is used only if the conventional cohort harvests
+- Runs may continue up to 26 weeks past observed fallowing; in the historical replay
+  extension weeks carry no treatments (no records exist for them); the synthetic
+  break-even schedules (run_breakeven.py) may place treatments in them, because the
+  modelled fish are at the site. A cycle is used only if the conventional cohort harvests
   within 10 weeks of the observed fallowing (plausibility criterion, run_all.py)
 - Disease effects are currently excluded
 
