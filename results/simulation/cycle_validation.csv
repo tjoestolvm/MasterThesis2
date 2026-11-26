@@ -938,7 +938,7 @@ key,production_area,modelled_weeks,weeks_after_observed_fallowing,observed_weeks
 22035_2022-10-03,8,80.0,7,73.0,Helgeland to Lofoten (PO8–9),True,conventional
 22035_2024-04-22,8,71.0,8,63.0,Helgeland to Lofoten (PO8–9),True,conventional
 22796_2021-07-19,8,73.0,0,82.0,Helgeland to Lofoten (PO8–9),True,conventional
-22796_2023-09-04,8,83.0,9,74.0,Helgeland to Lofoten (PO8–9),True,conventional
+22796_2023-09-04,8,82.0,8,74.0,Helgeland to Lofoten (PO8–9),True,conventional
 23816_2020-01-13,8,82.0,0,85.0,Helgeland to Lofoten (PO8–9),True,conventional
 23816_2021-12-13,8,83.0,0,92.0,Helgeland to Lofoten (PO8–9),True,conventional
 23816_2023-12-11,8,78.0,10,68.0,Helgeland to Lofoten (PO8–9),True,conventional
@@ -1070,7 +1070,7 @@ key,production_area,modelled_weeks,weeks_after_observed_fallowing,observed_weeks
 26495_2022-10-10,9,86.0,0,87.0,Helgeland to Lofoten (PO8–9),True,conventional
 27996_2022-05-09,9,75.0,12,63.0,Helgeland to Lofoten (PO8–9),False,conventional
 28196_2021-05-10,9,77.0,0,95.0,Helgeland to Lofoten (PO8–9),True,conventional
-28196_2023-08-28,9,77.0,0,83.0,Helgeland to Lofoten (PO8–9),True,conventional
+28196_2023-08-28,9,76.0,0,83.0,Helgeland to Lofoten (PO8–9),True,conventional
 29576_2020-04-13,9,76.0,5,71.0,Helgeland to Lofoten (PO8–9),True,conventional
 29576_2022-04-11,9,72.0,4,68.0,Helgeland to Lofoten (PO8–9),True,conventional
 29576_2024-06-17,9,70.0,19,51.0,Helgeland to Lofoten (PO8–9),False,conventional
@@ -1226,7 +1226,7 @@ key,production_area,modelled_weeks,weeks_after_observed_fallowing,observed_weeks
 37217_2022-09-12,10,84.0,21,63.0,North (PO10–13),False,conventional
 37217_2024-04-22,10,69.0,0,72.0,North (PO10–13),True,conventional
 37357_2020-09-07,10,93.0,8,85.0,North (PO10–13),True,conventional
-37357_2022-07-25,10,87.0,0,96.0,North (PO10–13),True,conventional
+37357_2022-07-25,10,86.0,0,96.0,North (PO10–13),True,conventional
 10724_2020-08-10,11,100.0,17,83.0,North (PO10–13),False,conventional
 10724_2023-07-24,11,80.0,0,83.0,North (PO10–13),True,conventional
 10726_2020-05-11,11,80.0,0,94.0,North (PO10–13),True,conventional
@@ -1268,7 +1268,7 @@ key,production_area,modelled_weeks,weeks_after_observed_fallowing,observed_weeks
 31457_2023-06-12,11,74.0,9,65.0,North (PO10–13),False,conventional
 33097_2021-05-17,11,84.0,0,88.0,North (PO10–13),True,conventional
 34457_2022-04-25,11,78.0,12,66.0,North (PO10–13),False,conventional
-34457_2024-04-08,11,75.0,6,69.0,North (PO10–13),True,conventional
+34457_2024-04-08,11,74.0,5,69.0,North (PO10–13),True,conventional
 35337_2021-11-08,11,91.0,2,89.0,North (PO10–13),True,conventional
 35337_2023-10-23,11,88.0,0,93.0,North (PO10–13),True,conventional
 35838_2020-12-28,11,89.0,23,66.0,North (PO10–13),False,conventional
@@ -1351,7 +1351,7 @@ key,production_area,modelled_weeks,weeks_after_observed_fallowing,observed_weeks
 32617_2020-08-03,12,89.0,0,92.0,North (PO10–13),True,conventional
 32617_2022-10-31,12,91.0,0,92.0,North (PO10–13),True,conventional
 33197_2021-12-06,12,97.0,0,97.0,North (PO10–13),True,conventional
-33197_2024-06-03,12,80.0,3,77.0,North (PO10–13),False,conventional
+33197_2024-06-03,12,79.0,2,77.0,North (PO10–13),False,conventional
 33997_2021-07-12,12,85.0,8,77.0,North (PO10–13),True,conventional
 33997_2023-05-15,12,79.0,2,77.0,North (PO10–13),True,conventional
 33998_2021-07-12,12,86.0,9,77.0,North (PO10–13),True,conventional
