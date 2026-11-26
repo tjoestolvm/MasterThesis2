@@ -101,6 +101,17 @@ def site_capacity():
                       if f["properties"].get("kapasitet_unittype") == "TN" and f["properties"].get("kapasitet_lok")})
 
 
+def positions_per_tonne(nytek, mtb):
+    """Positions per tonne of MTB at the NYTEK sites with an MTB: median and quartiles, and the median
+    relative error of the estimate round(MTB x median) against the NYTEK count at those sites."""
+    both = nytek.index.intersection(mtb.index)
+    ratio = nytek[both] / mtb[both]
+    median = float(ratio.median())
+    estimate = (mtb[both] * median).round().clip(lower=1)
+    error = float(((estimate - nytek[both]).abs() / nytek[both]).median())
+    return dict(median=median, q25=float(ratio.quantile(.25)), q75=float(ratio.quantile(.75)), median_error=error)
+
+
 def site_positions(sites, treatments):
     """(positions, source, positions per tonne MTB) per site: NYTEK, else estimated from MTB.
 
@@ -109,8 +120,7 @@ def site_positions(sites, treatments):
     positions; their 'k cages' records then count as 'parts of the site'.
     """
     nytek, mtb = production_units(), site_capacity()
-    both = nytek.index.intersection(mtb.index)
-    per_tonne = float((nytek[both] / mtb[both]).median())
+    per_tonne = positions_per_tonne(nytek, mtb)["median"]
     reported = treatments.loc[treatments["Antall merder"].gt(0)].groupby("Lokalitetsnummer")["Antall merder"].max()
     rows = {}
     for site in sites:
