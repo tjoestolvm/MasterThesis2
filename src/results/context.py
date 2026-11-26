@@ -4,6 +4,7 @@ cycle length. Reads only existing inputs and model output; no model runs.
 """
 import numpy as np
 import pandas as pd
+from production_strategies.staged import louse_generations
 from .style import ALTERNATIVES
 
 REGIONS = {"South (PO1–2)": [1, 2], "West (PO3–4)": [3, 4], "Møre and Mid-Norway (PO5–7)": [5, 6, 7],
@@ -56,6 +57,29 @@ def treatment_season(site_weeks_path, site, years=range(2020, 2026)):
                  treated=w.intervention_count.fillna(0).gt(0))
     return (w.groupby(["region", "week"]).agg(share_treated=("treated", "mean"), site_weeks=("treated", "size"))
             .reset_index())
+
+
+def generations_to_first_treatment(runs, cycles, cfg):
+    """Per cycle: louse generations from stocking to the first week with a reported treatment.
+
+    Uses the conventional strategy's weekly results (results/simulation/runs/cycles/<key>/
+    weekly_results.csv), i.e. the replayed (observed) treatment records at the conventional 1-15 m
+    temperature. The first treatment week is the first week with at least one reported record of any
+    method (treatment_count > 0). Generations are summed over the weeks from the stocking week up to,
+    not including, that week, at louse_generations per week (Hamre et al. 2019 female molt rate, as for
+    the lice-free period after transfer in staged.py). A cycle without a reported treatment has NaN.
+    """
+    rows = []
+    for key in cycles.index:
+        w = pd.read_csv(runs / "cycles" / key / "weekly_results.csv",
+                        usecols=["scenario_id", "date", "temperature_c", "treatment_count"])
+        w = w[w.scenario_id.eq("conventional")].sort_values("date").reset_index(drop=True)
+        treated = np.flatnonzero(w.treatment_count.fillna(0).to_numpy() > 0)
+        per_week = louse_generations(w.temperature_c, cfg)
+        first = int(treated[0]) if len(treated) else None
+        rows.append(dict(key=key, weeks_to_first_treatment=first if first is not None else np.nan,
+                         generations_to_first_treatment=float(per_week[:first].sum()) if first is not None else np.nan))
+    return pd.DataFrame(rows)
 
 
 def cycle_validation(summary_all, cycles, used_keys, strategy="conventional"):

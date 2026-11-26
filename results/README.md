@@ -45,7 +45,9 @@ python run_examples.py                        # gallery of cycle figures by area
 weeks per year, R), the cost gap to conventional and the biological differences per strategy, the cost
 gap by item, and EAV per strategy and price. `site_results.csv` is the same per site (mean over its
 cycles) plus position, the Chapter 5 prediction, the break-even burden per strategy and the cheapest
-system.
+system. `first_treatment_generations.csv` gives, per complete cycle, the louse generations (Hamre et al.
+2019 molt rate at the conventional 1-15 m temperature) and weeks from stocking to the first week with a
+reported treatment under conventional production; run_results.py prints the median.
 
 Tables (`tables/`, bare `tabular`; the suggested caption is the comment on the first line) and figures
 (`figures/`, PDF and PNG), in the order they answer the research questions:

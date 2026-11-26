@@ -7,6 +7,8 @@ site predictions (results/regression/data/, stage1/simple/regression.R) and the 
   site_results.csv    one row per site (mean over its cycles): the unit of analysis in the thesis
   winner_stability.csv one row per pair of consecutive cycles at a site: cheapest system in each and the cost of
                       choosing from the earlier cycle
+  first_treatment_generations.csv  one row per complete cycle: louse generations (and weeks) from stocking to the
+                      first reported treatment under conventional production (context.generations_to_first_treatment)
   results_report.pdf  the tables and figures above in one PDF, for reading without LaTeX (needs pdflatex)
   economics/          the economic sensitivity analysis (run_sensitivity.py): tables/, figures/, the site-level
                       data (gaps per case, switching values, investment x burden map) and sensitivity_report.pdf
@@ -26,6 +28,7 @@ from run_all import (RUNS, EXAMPLE_CYCLE, EXAMPLE_CYCLES, PARAMETER_FILES, PLAUS
                      complete_cycles, load_cycles)
 from run_sensitivity import SENSITIVITY, ECONOMICS, ECONOMICS_RUNS
 from economics.parameters import load_parameters
+from aquaculture_model import ModelConfig
 from economics.sensitivity import load_spec
 
 OUT = ROOT / "results/simulation"
@@ -106,6 +109,11 @@ def context_results(site, cycles):
     season.to_csv(OUT / "treatment_season.csv", index=False)
     season_area.to_csv(OUT / "treatment_season_by_area.csv", index=False)
     validation.to_csv(OUT / "cycle_validation.csv", index=False)
+    generations = context.generations_to_first_treatment(RUNS, cycles, ModelConfig())
+    generations.to_csv(OUT / "first_treatment_generations.csv", index=False)
+    print(f"Louse generations from stocking to the first reported treatment (conventional): median "
+          f"{generations.generations_to_first_treatment.median():.2f} over {generations.generations_to_first_treatment.notna().sum()} "
+          f"of {len(generations)} cycles (the others have no reported treatment)")
     by_strategy.to_csv(OUT / "cycle_validation_by_strategy.csv", index=False)
     figures.area_gaps(site, variance, FIGURES / "area_gaps")
     figures.area_gaps(site, variance, FIGURES / "area_gaps_post_smolt",

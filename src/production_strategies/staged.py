@@ -96,12 +96,17 @@ def run(prepared, strategy, cfg):
     return result, summary
 
 
+def louse_generations(temperature, cfg):
+    """Louse generations per week at weekly temperature T: r(T) x 7 / stages, with the female molt rate
+    r(T) = b T^2 + c T + d stages per day (Hamre et al. 2019; ModelConfig)."""
+    t = np.asarray(temperature, dtype=float)
+    rate = cfg.lice_molt_rate_b * t ** 2 + cfg.lice_molt_rate_c * t + cfg.lice_molt_rate_d  # stages per day
+    return rate * 7 / cfg.lice_stages_to_adult
+
+
 def lice_free_weeks(growout, cfg):
     """Grow-out weeks (from the transfer) that end before the transferred, lice-free fish can carry
-    adult female lice: the cohort accumulates r(T) x 7 / stages generations of louse development per
-    week at its depth temperature (Hamre et al. 2019; ModelConfig), and a week is lice-free while the
-    total at its end is below transfer_lice_free_generations."""
-    t = growout.temperature_celsius.to_numpy(dtype=float)
-    rate = cfg.lice_molt_rate_b * t ** 2 + cfg.lice_molt_rate_c * t + cfg.lice_molt_rate_d  # stages per day
-    generations = np.cumsum(rate * 7 / cfg.lice_stages_to_adult)
+    adult female lice: the cohort accumulates louse_generations per week at its depth temperature, and
+    a week is lice-free while the total at its end is below transfer_lice_free_generations."""
+    generations = np.cumsum(louse_generations(growout.temperature_celsius, cfg))
     return pd.Series(generations < cfg.transfer_lice_free_generations, index=growout.index)

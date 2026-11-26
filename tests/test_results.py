@@ -121,6 +121,23 @@ def test_tuned_rule_leaves_the_area_out():
     assert len(choice) == len(site)
 
 
+def test_generations_to_first_treatment(tmp_path):
+    from aquaculture_model import ModelConfig
+    from production_strategies.staged import louse_generations
+    cfg = ModelConfig()
+    for key, counts in {"a": [0, 0, 0, 2, 0, 1], "b": [0] * 6}.items():
+        (tmp_path / "cycles" / key).mkdir(parents=True)
+        rows = pd.DataFrame(dict(scenario_id="conventional", date=pd.date_range("2022-01-03", periods=6, freq="7D"),
+                                 temperature_c=10.0, treatment_count=counts))
+        other = rows.assign(scenario_id="semi_closed", temperature_c=5.0, treatment_count=1)
+        pd.concat([other, rows]).to_csv(tmp_path / "cycles" / key / "weekly_results.csv", index=False)
+    out = context.generations_to_first_treatment(tmp_path, pd.DataFrame(index=["a", "b"]), cfg).set_index("key")
+    # three weeks at 10 C before the first treatment week (a 36-day generation: 0.19 per week)
+    assert out.loc["a", "weeks_to_first_treatment"] == 3
+    assert out.loc["a", "generations_to_first_treatment"] == pytest.approx(3 * louse_generations([10.0], cfg)[0])
+    assert np.isnan(out.loc["b", "generations_to_first_treatment"])
+
+
 def test_area_variance_splits_the_variance_between_and_within_areas():
     site = pd.DataFrame({"production_area": [1, 1, 2, 2], "gap_submerged": [0.0, 2.0, 4.0, 6.0]})
     v = context.area_variance(site, ["submerged"]).iloc[0]
