@@ -18,6 +18,7 @@ STRATEGIES = json.loads((ROOT / "config/scenarios/strategies.json").read_text())
 def semi(**changes):
     """The semi-closed strategy of config/scenarios/strategies.json, at the fixture's depths (1-2 m)."""
     settings = next(s for s in STRATEGIES if s["technology"] == "semi_closed")
+    settings = {k: v for k, v in settings.items() if not k.startswith("_")}
     return StrategyConfig(**{**settings, "depth_min_m": 1, "depth_max_m": 2, **changes})
 
 

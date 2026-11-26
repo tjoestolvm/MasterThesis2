@@ -15,10 +15,11 @@ CROWDING = {"thermal", "mechanical", "freshwater", "nonmedicinal_average", "nati
 
 
 def harvest_fasting(cfg, temperature_c):
-    """Days without feed before harvest: degree-days / temperature, at most 7 (fixed days if no degree-days)."""
+    """Days without feed before harvest: degree-days / temperature, at most harvest_fasting_max_days
+    (fixed days if no degree-days)."""
     if cfg.harvest_fasting_degree_days is None:
         return cfg.harvest_fasting_days
-    return min(7.0, cfg.harvest_fasting_degree_days / max(float(temperature_c), 1e-9))
+    return min(cfg.harvest_fasting_max_days, cfg.harvest_fasting_degree_days / max(float(temperature_c), 1e-9))
 
 
 def split_week(weeks, t, cfg):

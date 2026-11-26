@@ -1,5 +1,7 @@
 """Strategy settings alter inputs, never the shared biological equations."""
 from dataclasses import dataclass, replace
+from pathlib import Path
+import json
 import numpy as np
 import pandas as pd
 
@@ -10,6 +12,8 @@ OVERRIDES = ("cages", "stocked_cages", "cage_volume_m3", "max_density_kg_m3", "m
 
 @dataclass(frozen=True)
 class StrategyConfig:
+    """One production technology: its depth band, the ModelConfig settings it overrides and, for
+    submerged cages, the lice-exposure rule."""
     scenario_id: str
     technology: str
     depth_min_m: int = 1
@@ -38,6 +42,12 @@ class StrategyConfig:
             raise ValueError(f"Unknown technology {self.technology}")
         if (self.technology == "submerged") != (self.lice_exposure_power is not None):
             raise ValueError("lice_exposure_power is required for, and only for, submerged strategies")
+
+
+def load_strategies(path):
+    """Strategies from a JSON list; keys starting with '_' (sources) are not settings."""
+    return [StrategyConfig(**{k: v for k, v in settings.items() if not k.startswith("_")})
+            for settings in json.loads(Path(path).read_text(encoding="utf-8"))]
 
 
 MAX_MISSING_DAYS = 2  # days per week a PreventLice profile may lack

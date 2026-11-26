@@ -1,12 +1,11 @@
 """Check report accounting and explicit cycle selection on the real scenario."""
-import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
 from aquaculture_model import ModelConfig
 from aquaculture_model.io import load_site_data
-from production_strategies.base import StrategyConfig
+from production_strategies.base import load_strategies
 from production_strategies.staged import load_staged_strategies
 from scenarios.runner import compare
 from scenarios.cycle_report import comparison_table
@@ -19,7 +18,7 @@ STAGED = ["sc_1kg_open", "sc_2kg_open", "sc_1kg_submerged", "sc_2kg_submerged"]
 @pytest.fixture(scope="module")
 def comparison():
     cfg = ModelConfig()
-    strategies = [StrategyConfig(**r) for r in json.loads((ROOT / "config/scenarios/strategies.json").read_text())]
+    strategies = load_strategies(ROOT / "config/scenarios/strategies.json")
     strategies += load_staged_strategies(ROOT / "config/scenarios/staged.json", strategies)
     site = load_site_data(ROOT / "tests/fixtures/naveide/naveide_timeseries.csv", cfg.locality_id)
     profile = pd.read_csv(ROOT / "tests/fixtures/naveide/site_11611_raw.csv", parse_dates=["date"])

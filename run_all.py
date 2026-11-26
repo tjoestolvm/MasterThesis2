@@ -18,7 +18,6 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import replace
 from pathlib import Path
 import argparse
-import json
 import sys
 import pandas as pd
 ROOT = Path(__file__).resolve().parent
@@ -26,7 +25,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from aquaculture_model import ModelConfig
 from aquaculture_model.io import load_site_data
 from aquaculture_model.cycles import detect_cycles
-from production_strategies.base import StrategyConfig
+from production_strategies.base import load_strategies
 from production_strategies.staged import load_staged_strategies
 from scenarios.runner import compare
 from scenarios.economic_input import economic_input
@@ -45,8 +44,8 @@ RUNS = ROOT / "results/simulation/runs"
 EXAMPLE_CYCLE = "11611_2022-09-05"  # Naveide, the case site: the cycle in the accounts table and the break-even example
 # Cycles shown week by week (figure name: cycle key); the second is a site in production area 6 with many treatments
 EXAMPLE_CYCLES = {"example_cycle": EXAMPLE_CYCLE, "example_cycle_2": "29116_2022-04-04"}
-MAX_EXTENSION_WEEKS = 26  # run horizon: weeks past observed fallowing allowed for every strategy to reach harvest (was 52)
-# Plausibility criterion (decision 2026-11-05): a cycle is used only if the conventional cohort reaches harvest
+MAX_EXTENSION_WEEKS = 26  # run horizon: weeks past observed fallowing allowed for every strategy to reach harvest
+# Plausibility criterion: a cycle is used only if the conventional cohort reaches harvest
 # within this many weeks of the observed fallowing. A site is harvested over several weeks, so a longer gap
 # means the observed cohort started from a different smolt size or ended for reasons outside the model.
 PLAUSIBLE_EXTENSION_WEEKS = 10
@@ -74,7 +73,7 @@ def model_inputs(row):
     """Configuration, strategies, site weeks, PreventLice profile and cycle number for one cycle."""
     positions = None if pd.isna(row.site_cages) else int(row.site_cages)
     cfg = replace(ModelConfig(), locality_id=int(row.locality_id), site_cages=positions)
-    strategies = [StrategyConfig(**r) for r in json.loads((SCENARIOS / "strategies.json").read_text(encoding="utf-8"))]
+    strategies = load_strategies(SCENARIOS / "strategies.json")
     strategies += load_staged_strategies(SCENARIOS / "staged.json", strategies)
     site = load_site_data(SITE_WEEKS, int(row.locality_id))
     profile = pd.read_csv(PREVENTLICE / f"site_{int(row.locality_id)}_raw.csv", parse_dates=["date"])

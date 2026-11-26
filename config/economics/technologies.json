@@ -122,7 +122,7 @@
     "uses_preventive_lice_measures": {
       "value": 1,
       "unit": "1 = uses preventive lice measures, 0 = does not",
-      "source": "Open net pen: cleaner fish and lice skirts in normal use",
+      "source": "Open net pen: cleaner fish and lice skirts in normal use; salmon and trout farms stocked 33.4 million cleaner fish in 2022 (Fiskeridirektoratet, akvakulturstatistikk rensefisk, sta-laks-mat-10; see preventive_lice_cost_nok_per_kg_round)",
       "status": "literature"
     }
   },

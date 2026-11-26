@@ -1,5 +1,5 @@
 {
-  "_comment": "Parameters by production area and shared site parameters, replacing the per-site entries in sites.json for the 2024-25 cycles.",
+  "_comment": "Parameters by production area (capacity cut in red areas) and the fallow period shared by all sites.",
   "fallow_weeks": {
     "value": 10,
     "unit": "weeks",

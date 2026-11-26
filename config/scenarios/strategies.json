@@ -22,6 +22,12 @@
     "cage_volume_m3": 60000,
     "max_density_kg_m3": 45,
     "max_fish_per_cage": 400000,
-    "baseline_cycle_mortality": 0.02
+    "baseline_cycle_mortality": 0.02,
+    "_sources": {
+      "cages, stocked_cages, cage_volume_m3": "One Aquatraz C2 unit, 60,000 m3 farming volume: Seafarming Systems C2 specification",
+      "max_fish_per_cage, max_density_kg_m3": "Dispensation for Aquatraz G1-G4 (Fiskeridirektoratet 17/11183 and Mattilsynet: one cycle per unit, at most 400,000 fish and 45 kg/m3)",
+      "depth_min_m, depth_max_m": "PreventLice at 35 m: pumped intake 30-40 m in the C2 specification",
+      "baseline_cycle_mortality": "2% over 78 weeks, constant weekly rate: assumption informed by the Aquatraz trials"
+    }
   }
 ]

@@ -1,5 +1,4 @@
 from pathlib import Path
-import json
 import math
 import numpy as np
 import pandas as pd
@@ -8,7 +7,7 @@ from aquaculture_model import ModelConfig, run_cohort
 from aquaculture_model.growth import potential_gain
 from aquaculture_model.io import load_site_data
 from aquaculture_model.treatments import treatment_events
-from production_strategies.base import StrategyConfig, weekly_depth_temperature
+from production_strategies.base import StrategyConfig, load_strategies, weekly_depth_temperature
 from production_strategies.submerged import prepare
 from scenarios.runner import compare
 
@@ -103,7 +102,7 @@ def test_average_method_weeks_keep_their_freshwater_part(profile):
 def historical():
     site = load_site_data(ROOT / "tests/fixtures/naveide/naveide_timeseries.csv", 11611)
     profile = pd.read_csv(ROOT / "tests/fixtures/naveide/site_11611_raw.csv", parse_dates=["date"])
-    strategies = [StrategyConfig(**x) for x in json.loads((ROOT / "config/scenarios/strategies.json").read_text())]
+    strategies = load_strategies(ROOT / "config/scenarios/strategies.json")
     return site, profile, strategies, compare(site, profile, ModelConfig(), strategies)
 
 

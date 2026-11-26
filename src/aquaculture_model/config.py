@@ -12,7 +12,8 @@ class ModelConfig:
     stocked_cages: int = 2
     # Positions at the site (NYTEK, else estimated from MTB), the denominator for reported 'k cages'
     # treatment coverage; independent of the number of positions the cohort uses. Each run sets the
-    # site's own count; None (unknown) counts such records as 'parts of the site'.
+    # site's own count; None (unknown) counts such records as 'parts of the site'. The default 8 is
+    # the NYTEK count of the default site (Naveide, 11611), used by the tests.
     site_cages: int | None = 8
     cage_volume_m3: float = 60_806.0
     max_fish_per_cage: int = 200_000
@@ -31,18 +32,20 @@ class ModelConfig:
     # Stocking / harvest
     # 200 g: Norwegian mean weight at release in the FHF/Nofima survey of large-smolt production
     # (Ytrestøyl et al., Nofima 15.06.2023: 200 g spring, 180 g autumn releases; no national register).
-    # Was 150 g until 2026-11-05.
     initial_weight_g: float = 200.0
     initial_fish: int = 400_000
     # 5.0 kg live = 4.69 kg round weight; mean harvest weight 4.60-4.94 kg round in 2021-2025
     # (Fiskeridirektoratet biomass statistics, harvested kg / harvested fish, own calculation).
     harvest_weight_g: float = 5_000.0
 
-    # Fasting before the whole-cohort harvest, shared across technologies.
-    harvest_fasting_days: float = 3.0  # used only when harvest_fasting_degree_days is None
-    # Fasting before harvest in degree-days: most slaughterhouses want at least 50 degree-days
-    # (Sjømat Norge 2020, Tiltaksveileder, section 6.5); days = 50 / weekly temperature, at most 7.
+    # Fasting before the whole-cohort harvest in degree-days: most slaughterhouses want at least
+    # 50 degree-days (Sjømat Norge 2020, Tiltaksveileder, section 6.5); days = 50 / weekly
+    # temperature, at most harvest_fasting_max_days.
     harvest_fasting_degree_days: float | None = 50.0
+    harvest_fasting_max_days: float = 7.0
+    # Fixed fasting days, used only when harvest_fasting_degree_days is None: the nursery transfer
+    # (staged.py sets it to the strategy's transfer_fasting_days).
+    harvest_fasting_days: float = 3.0
 
     # Growth: Skretting (2012) table; outside the table the nearest edge is used
     growth_table_path: str = "data/growth/skretting_2012_sgr.csv"
@@ -92,7 +95,7 @@ class ModelConfig:
     # Table 3, females, fitted 6-21 C; one generation 5 / r(T) days: 68 at 6 C, 36 at 10 C, 21 at 15 C;
     # Stien et al. 2005 agree within days). The grow-out accumulates r(T) x 7 / 5 generations per week
     # at its own depth temperature; treatment records in weeks that end before
-    # transfer_lice_free_generations generations have passed are removed (decision 2026-11-05).
+    # transfer_lice_free_generations generations have passed are removed.
     lice_molt_rate_b: float = 0.000485
     lice_molt_rate_c: float = 0.008667
     lice_molt_rate_d: float = 0.003750
