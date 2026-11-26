@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from aquaculture_model import ModelConfig
 from aquaculture_model.io import load_site_data
 from aquaculture_model.cycles import detect_cycles
+from aquaculture_model.treatments import treatment_events
 from fetch_preventlice import ensure
 
 RAW = ROOT / "stage1/data/raw"
@@ -46,6 +47,8 @@ MIN_DEPTH_M = 35
 MIN_CYCLE_WEEKS = 30                # shorter active runs are not grow-out cycles (e.g. transfers)
 KNOWN_NONMEDICINAL = {"mekanisk behandling": "mechanical", "termisk behandling": "thermal",
                       "ferskvannsbehandling": "freshwater"}
+# Engine categories with their own effects in the averages (nonmedicinal_average is derived from the first three)
+AVERAGED_CATEGORIES = ("thermal", "mechanical", "freshwater", "hydrogen_peroxide", "medicinal", "feed", "unresolved")
 
 
 def iso_monday(year, week):
@@ -140,10 +143,37 @@ def preventlice_depth(site):
 
 
 def method_effects(name, cfg):
-    """(fasting days, TGC change, seven-day excess mortality) of one category; baths fast as baths."""
+    """(fasting days, TGC change, seven-day excess mortality) of one category; baths fast as baths.
+
+    'unresolved' is a bath whose product is not identified: bath fasting, the bath (medicinal)
+    growth loss and no treatment mortality, as in the engine (treatments.treatment_events).
+    """
+    if name == "unresolved":
+        return (cfg.fasting_days_bath, cfg.delta_tgc_bath, 0.0)
     fasting = cfg.fasting_days_bath if name in ("hydrogen_peroxide", "medicinal") else getattr(cfg, f"fasting_days_{name}")
     return (fasting, getattr(cfg, f"delta_tgc_{name}"),
             -math.expm1(-cfg.treatment_mortality_days * getattr(cfg, f"mortality_daily_{name}")))
+
+
+def record_categories(t, cfg):
+    """The engine's category of each treatment record (treatments.treatment_events on its site-week).
+
+    Records are grouped by site and ISO week as in weekly_treatments, so a bath takes its product's
+    category only in a week with one bath, no in-feed treatment and one kind of product; other baths
+    ('Annet virkestoff', no product, several baths or products, a bath with in-feed) are 'unresolved'.
+    A record without a type takes its action ('ikke-medikamentell' -> nonmedicinal_average). Records
+    whose method the engine does not recognise get NaN (no effect in the engine).
+    """
+    method = t["Type behandling"].fillna(t.Tiltak)
+    product = t.Virkestoff.fillna("")
+    category = pd.Series(float("nan"), index=t.index, dtype=object)
+    for _, g in t.groupby(["Lokalitetsnummer", "År", "Uke"], sort=False):
+        row = pd.Series({"intervention_count": len(g), "intervention_methods": " | ".join(method[g.index]),
+                         "intervention_products": " | ".join(x for x in product[g.index] if x),
+                         "intervention_notes": ""})
+        events = treatment_events(row, cfg)
+        category[g.index] = [e["category"] if e["method"] != "other" else float("nan") for e in events]
+    return category
 
 
 def average(weights, effects, cfg):
@@ -165,26 +195,22 @@ def treatment_averages(cfg=None):
       of records.
     - national_average: the average reported treatment of any kind, weighted by coverage, for the
       break-even schedules; its coverage is the mean coverage of the records.
-    Effects per method are the model's (Walde et al. 2023, Table 2): fasting days, TGC change and
-    seven-day excess mortality. Weights by category are kept so economics can price the averages.
+    Records are classified with the engine's rule (record_categories). Effects per category are the
+    model's (Walde et al. 2023, Table 2): fasting days, TGC change and seven-day excess mortality; an
+    unresolved bath has bath fasting, the medicinal growth loss and no mortality. Weights by category
+    are kept so economics can price the averages (in-feed and unresolved at the medicinal price).
     """
     cfg = cfg or ModelConfig()
     t = pd.concat(pd.read_csv(RAW / f"barentswatch_treatments_{y}.csv", encoding="utf-8-sig")
-                  for y in DETAILED_YEARS).drop_duplicates()
+                  for y in DETAILED_YEARS).drop_duplicates().reset_index(drop=True)
     units = t.Lokalitetsnummer.map(production_units())
     share = (t["Antall merder"] / units).clip(upper=1)
     partial = t.Omfang.eq("deler av lokaliteten")
     partial_coverage = float(share[partial & share.gt(0)].mean())
 
-    category = t["Type behandling"].map(KNOWN_NONMEDICINAL)
-    category[t["Type behandling"].eq("annen behandling")] = "nonmedicinal_average"
-    category[t["Type behandling"].eq("fôrbehandling")] = "feed"
-    bath = t["Type behandling"].eq("badebehandling")
-    category[bath] = t.loc[bath, "Virkestoff"].map(
-        lambda p: "hydrogen_peroxide" if p == "Hydrogenperoksid" else "medicinal")
+    category = record_categories(t, cfg)
 
-    effects = {name: method_effects(name, cfg) for name in
-               ("thermal", "mechanical", "freshwater", "hydrogen_peroxide", "medicinal", "feed")}
+    effects = {name: method_effects(name, cfg) for name in AVERAGED_CATEGORIES}
     known = category[category.isin(KNOWN_NONMEDICINAL.values())]
     nonmedicinal = average(known.value_counts().astype(float), effects, cfg)
     nonmedicinal["freshwater_share"] = nonmedicinal["weights"].get("freshwater", 0.0)

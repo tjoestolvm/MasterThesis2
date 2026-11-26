@@ -5,7 +5,7 @@ import math
 import pandas as pd
 import pytest
 from aquaculture_model import ModelConfig
-from build_site_inputs import method_effects, average
+from build_site_inputs import method_effects, average, record_categories, AVERAGED_CATEGORIES
 from run_breakeven import breakeven, summarise
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,9 +56,26 @@ def test_summarise_builds_gap_and_harvest_flags():
 def test_average_treatments_recomputed_from_their_weights():
     cfg = ModelConfig()
     averages = json.loads((ROOT / "data/sites/treatment_averages.json").read_text(encoding="utf-8"))
-    methods = ("thermal", "mechanical", "freshwater", "hydrogen_peroxide", "medicinal", "feed", "nonmedicinal_average")
-    effects = {name: method_effects(name, cfg) for name in methods}
+    effects = {name: method_effects(name, cfg) for name in (*AVERAGED_CATEGORIES, "nonmedicinal_average")}
     for name in ("nonmedicinal_average", "national_average"):
         result = average(pd.Series(averages[name]["weights"]), effects, cfg)
         for field in ("fasting_days", "delta_tgc", "mortality_daily"):
             assert result[field] == pytest.approx(averages[name][field], rel=1e-4)
+
+
+def test_average_records_classified_as_in_the_engine():
+    """Baths as treatment_events: product category only for a lone identified bath; no type -> its action."""
+    nan = float("nan")
+    t = pd.DataFrame({"Lokalitetsnummer": [1, 1, 2, 3, 4, 4, 5],
+                      "År": 2024, "Uke": 10,
+                      "Type behandling": ["badebehandling", "fôrbehandling", "badebehandling", "badebehandling",
+                                          "badebehandling", "badebehandling", nan],
+                      "Tiltak": ["medikamentell", "medikamentell", "medikamentell", "medikamentell",
+                                 "medikamentell", "medikamentell", "ikke-medikamentell"],
+                      "Virkestoff": ["Azamethiphos", "Emamectin benzoat", "Annet virkestoff", nan,
+                                     "Hydrogenperoksid", "Hydrogenperoksid", nan]})
+    assert record_categories(t, ModelConfig()).tolist() == [
+        "unresolved", "feed", "unresolved", "unresolved", "unresolved", "unresolved", "nonmedicinal_average"]
+    lone = t.iloc[[2]].assign(Virkestoff="Hydrogenperoksid")
+    assert record_categories(lone, ModelConfig()).tolist() == ["hydrogen_peroxide"]
+    assert method_effects("unresolved", ModelConfig())[2] == 0

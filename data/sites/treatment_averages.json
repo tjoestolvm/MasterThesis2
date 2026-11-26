@@ -15,20 +15,21 @@
     "freshwater_share": 0.152133
   },
   "national_average": {
-    "fasting_days": 4.282933562897372,
-    "delta_tgc": -0.7688945476742656,
-    "mortality_7d": 0.003480873676592489,
-    "mortality_daily": 0.0004981351446886712,
+    "fasting_days": 4.282981155862847,
+    "delta_tgc": -0.7688643717957214,
+    "mortality_7d": 0.0034795148339819733,
+    "mortality_daily": 0.000497940346379785,
     "weights": {
-      "feed": 0.143413,
-      "freshwater": 0.099336,
-      "hydrogen_peroxide": 0.001343,
-      "mechanical": 0.267317,
-      "medicinal": 0.05172,
-      "nonmedicinal_average": 0.124528,
-      "thermal": 0.312343
+      "feed": 0.143404,
+      "freshwater": 0.099329,
+      "hydrogen_peroxide": 0.001136,
+      "mechanical": 0.267299,
+      "medicinal": 0.046828,
+      "nonmedicinal_average": 0.124586,
+      "thermal": 0.312322,
+      "unresolved": 0.005095
     },
-    "coverage": 0.4671541171396556,
-    "freshwater_share": 0.118280818224
+    "coverage": 0.467137535642764,
+    "freshwater_share": 0.118282641938
   }
 }

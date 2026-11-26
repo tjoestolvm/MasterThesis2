@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 from economics.parameters import load_parameters, value, Parameter
 from economics.metrics import annuity_factor, weekly_from_annual, discount, equivalent_annual, weekly_rate
-from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_site_costs, annual_labour, CATEGORIES
+from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_site_costs, annual_labour, CATEGORIES, PRICED_AS
 from economics.sensitivity import load_spec, apply_level, cases, costs, scaled, run_cycle, linear_switch, grid_switch
 from economics.regulation import unntak_eligibility
 
@@ -350,6 +350,6 @@ def test_average_treatment_prices_match_treatment_averages_json():
     averages = json.loads((ROOT / "data/sites/treatment_averages.json").read_text(encoding="utf-8"))
     price = lambda method: params[f"treatment_cost_nok_per_kg_treated.{method}"].value
     def weighted(weights):
-        return sum(w * price("medicinal" if m == "feed" else m) for m, w in weights.items())
+        return sum(w * price(PRICED_AS.get(m, m)) for m, w in weights.items())
     for name in ("nonmedicinal_average", "national_average"):
         assert price(name) == pytest.approx(weighted(averages[name]["weights"]), abs=.001)

@@ -123,10 +123,11 @@ class ModelConfig:
     delta_tgc_nonmedicinal_average: float = -0.93061
     mortality_daily_nonmedicinal_average: float = 0.00061042
     nonmedicinal_average_freshwater_share: float = 0.15213
-    # Average reported treatment of any kind, weighted by coverage, for the break-even schedules.
-    fasting_days_national_average: float = 4.28294
-    delta_tgc_national_average: float = -0.76889
-    mortality_daily_national_average: float = 0.00049814
-    national_average_coverage: float = 0.46715
+    # Average reported treatment of any kind, weighted by coverage, for the break-even schedules;
+    # records classified as in the engine (unresolved baths: bath fasting and growth loss, no mortality).
+    fasting_days_national_average: float = 4.28298
+    delta_tgc_national_average: float = -0.76886
+    mortality_daily_national_average: float = 0.00049794
+    national_average_coverage: float = 0.46714
     national_average_freshwater_share: float = 0.11828
 

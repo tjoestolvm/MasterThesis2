@@ -86,7 +86,7 @@
     "national_average": {
       "value": 0.503,
       "unit": "NOK per kg live weight treated (2025)",
-      "source": "User-approved 2026-11-03 (D14). Average reported treatment for the break-even schedules: the prices above weighted by the coverage-weighted shares of all 2024-25 treatment records (data/sites/treatment_averages.json); in-feed treatments at the medicinal price",
+      "source": "User-approved 2026-11-03 (D14). Average reported treatment for the break-even schedules: the prices above weighted by the coverage-weighted shares of all 2024-25 treatment records (data/sites/treatment_averages.json, records classified as in the model); in-feed treatments and unresolved baths at the medicinal price",
       "status": "data"
     }
   },
