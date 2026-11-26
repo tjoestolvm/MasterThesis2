@@ -25,15 +25,18 @@ REGIONS = {name.replace("–", "--").replace("ø", r"{\o}"): areas for name, are
 
 
 def spread(values, digits=1):
+    """Median [10th, 90th percentile] of the values, signed."""
     v = values.dropna()
     return f"{v.median():+.{digits}f} [{v.quantile(.1):+.{digits}f}, {v.quantile(.9):+.{digits}f}]"
 
 
 def pct(share):
+    """A share as a whole percentage, without the sign."""
     return f"{100 * share:.0f}"
 
 
 def write(path, caption, columns, header, body):
+    """A booktabs tabular with the suggested caption as a comment on the first line."""
     lines = [f"% {caption}", rf"\begin{{tabular}}{{{columns}}}", r"\toprule", *header, *([r"\midrule"] if header else []),
              *body, r"\bottomrule", r"\end{tabular}"]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

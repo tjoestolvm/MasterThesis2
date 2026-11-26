@@ -21,6 +21,7 @@ def load_growth_table(path):
 
 
 def daily_growth_percent(weight_g, temperature_c, cfg):
+    """Daily growth (% per day) from the growth table, interpolated in weight and temperature (edges outside)."""
     weights, temps, rates = load_growth_table(cfg.growth_table_path)
     i = min(max(int(np.searchsorted(weights, weight_g, side="right")) - 1, 0), len(weights) - 2)
     f = min(max((weight_g - weights[i]) / (weights[i + 1] - weights[i]), 0.), 1.)

@@ -6,6 +6,7 @@ weekly rate r_w = (1+r)^(1/52) - 1.
 
 
 def weekly_rate(r):
+    """Weekly rate equivalent to the annual rate r."""
     return (1.0 + r) ** (1.0 / 52.0) - 1.0
 
 

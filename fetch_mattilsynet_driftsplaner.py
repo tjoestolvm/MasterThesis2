@@ -21,6 +21,7 @@ PAGE = 200
 
 
 def fetch_all():
+    """Every active plan from the open API, page by page."""
     plans, offset = [], 0
     while True:
         request = urllib.request.Request(f"{URL}?limit={PAGE}&offset={offset}",
@@ -34,6 +35,7 @@ def fetch_all():
 
 
 def tables(plans):
+    """The plans as tables: one row per plan, fallow period, stocking, move and technology."""
     rows = {k: [] for k in ("plans", "fallow", "stocking", "moves", "technology")}
     for p in plans:
         s = p["søknad"]
@@ -86,6 +88,7 @@ SHEETS = {"plans": "Plans", "fallow": "Fallow periods", "stocking": "Stocking",
 
 
 def write_workbook(frames, path, retrieved, raw_name):
+    """The tables as sheets of one Excel workbook, with a read-me sheet first."""
     with pd.ExcelWriter(path, engine="openpyxl") as writer:
         pd.DataFrame().to_excel(writer, sheet_name="Read me", index=False)
         for key, sheet in SHEETS.items():
@@ -153,7 +156,7 @@ def main():
     path = raw_dir / f"driftsplaner_{retrieved}.xlsx"
     frames = tables(plans)
     write_workbook(frames, path, retrieved, raw_name)
-    print(f"{len(plans)} plans; {sum(f['in_operation'].eq('Yes').sum() for f in [frames['plans']])} in operation")
+    print(f"{len(plans)} plans; {frames['plans'].in_operation.eq('Yes').sum()} in operation")
     print(f"Raw: {raw_dir / raw_name}\nWorkbook: {path}")
 
 

@@ -1,8 +1,8 @@
 """A gallery of week-by-week cycle figures across production areas and years, for inspection.
 
 Draws the same figure as the thesis example (results.figures.example_cycle) for a sample of complete
-cycles: in every production area, one cycle per stocking year (at most YEARS_PER_AREA), drawn at
-random with a fixed seed from the cycles where every strategy reached harvest. The gallery is for
+cycles: in every production area, one cycle per stocking year (at most --years-per-area), drawn at
+random with a fixed seed from the cycles used in the results (every strategy reached harvest). The gallery is for
 inspection, not a thesis output; the thesis examples are EXAMPLE_CYCLES in run_all.py.
 
 Output: results/simulation/examples/area_<nn>/<year>_<site name>_<cycle key>.png (and a listing,
@@ -24,9 +24,8 @@ OUT = ROOT / "results/simulation/examples"
 
 
 def sample(summary, years_per_area, seed):
-    """One cycle per area and stocking year among cycles where every strategy harvested."""
-    harvested = summary.groupby("key").policy_status.transform(lambda x: x.eq("harvested").all())
-    conv = summary[harvested & summary.scenario_id.eq("conventional")].copy()
+    """One cycle per area and stocking year among the cycles of `summary` (the cycles used in the results)."""
+    conv = summary[summary.scenario_id.eq("conventional")].copy()
     conv["year"] = conv.stocked.dt.year
     picked = conv.groupby(["production_area_code", "year"]).sample(1, random_state=seed)
     return picked.groupby("production_area_code").head(years_per_area).sort_values(["production_area_code", "year"])

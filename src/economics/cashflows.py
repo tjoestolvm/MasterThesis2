@@ -35,6 +35,7 @@ def components(params, prefix):
 
 
 def cage_components(params, technology):
+    """{component: (investment NOK, life years)} per cage of a technology, with those of its base technology."""
     own = components(params, f"{technology}.per_cage.")
     base = BASE.get(technology)
     return {**components(params, f"{base}.per_cage."), **own} if base else own

@@ -49,10 +49,12 @@ KNOWN_NONMEDICINAL = {"mekanisk behandling": "mechanical", "termisk behandling":
 
 
 def iso_monday(year, week):
+    """Monday of each ISO year and week."""
     return pd.to_datetime(year.astype(str) + "-W" + week.astype(str).str.zfill(2) + "-1", format="%G-W%V-%u")
 
 
 def weekly_lice():
+    """The BarentsWatch weekly lice reports of all years, one row per site and week."""
     cols = {"Lokalitetsnummer": "locality_id", "Lokalitetsnavn": "locality_name", "År": "year", "Uke": "week",
             "Voksne hunnlus": "adult_female_lice", "Sjøtemperatur": "temperature_celsius",
             "Trolig uten fisk": "empty", "ProduksjonsområdeId": "production_area_code"}
@@ -122,6 +124,7 @@ def site_positions(sites, treatments):
 
 
 def preventlice_depth(site):
+    """Deepest depth in the site's PreventLice profile (NaN without a profile file)."""
     path = PREVENTLICE / f"site_{site}_raw.csv"
     return pd.read_csv(path, usecols=["depth"]).depth.max() if path.exists() else float("nan")
 

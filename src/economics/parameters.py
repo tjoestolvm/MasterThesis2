@@ -67,6 +67,7 @@ def load_parameters(*paths):
 
 
 def value(params, name):
+    """The value of parameter `name`; refuses a missing one."""
     p = params[name]
     if p.status == "missing":
         raise ValueError(f"Parameter {name} is missing")
