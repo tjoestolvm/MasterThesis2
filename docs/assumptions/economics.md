@@ -27,7 +27,7 @@ Every value is `{"value", "unit", "source", "status"}` with status `literature`,
 | Well-boat | 0.98 NOK per kg live moved, at the split (half the fish) and at the transfer (all fish) (Iversen et al. 2017) | literature |
 | Preventive lice measures | 0.87 NOK/kg round from open-net production (cleaner fish and lice skirts, industry average, recomputed from its components) | literature |
 | Labour | 1,047,727 NOK per FTE (survey 2025, C.4.5); base staffing 348 t round weight per FTE (E.1.5) | data |
-| Electricity | 1.185 NOK/kWh incl. grid rent and tax | data |
+| Electricity | 1.183 NOK/kWh incl. grid rent and tax | data |
 | MTB price | 270,000 NOK/t (2026 fixed price, taken as 2025 NOK without deflation) | data |
 | Fallow; nursery fallow | 10 weeks; 4 weeks | assumption / data |
 | Site cost share per cohort of 400,000 fish | 2/3 (feed barge, workboats, site maintenance, semi-closed extra staff) | assumption |

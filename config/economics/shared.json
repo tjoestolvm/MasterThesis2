@@ -127,9 +127,9 @@
     "status": "data"
   },
   "electricity_price_nok_per_kwh": {
-    "value": 1.185,
+    "value": 1.183,
     "unit": "NOK per kWh incl. grid rent and electricity tax (2025)",
-    "source": "User-approved 2026-10-28 after source audit. Energy: SSB table 09364, 2024 quarterly prices excl. taxes, manufacturing excl. energy-intensive (73.4, 51.0, 34.2, 51.7 øre/kWh; mean 52.6). Grid rent: RME average for a large business customer in the distribution grid (400 kW, 1 GWh/yr), 47.42 øre/kWh in 2024 (Energiministeren, answer to Storting question no. 1228, 24 Feb 2025, Table 2). Electricity tax: general rate 9.51 øre (Jan-Mar) and 16.44 øre (Apr-Dec) 2024, about 14.7 øre on average; fish farming (NACE 03) does not qualify for the reduced industry rate (særavgiftsforskriften § 3-12-4, NACE 05-33). Total about 115 øre/kWh. Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7).",
+    "source": "User-approved 2026-10-28 after source audit. Energy: SSB table 09364, 2024 quarterly prices excl. taxes, manufacturing excl. energy-intensive (73.4, 51.0, 34.2, 51.7 øre/kWh; mean 52.6). Grid rent: RME average for a large business customer in the distribution grid (400 kW, 1 GWh/yr), 47.42 øre/kWh in 2024 (Energiministeren, answer to Storting question no. 1228, 24 Feb 2025, Table 2). Electricity tax: general rate 9.51 øre (Jan-Mar) and 16.44 øre (Apr-Dec) 2024, (9.51 x 3 + 16.44 x 9) / 12 = 14.71 øre on average; fish farming (NACE 03) does not qualify for the reduced industry rate (særavgiftsforskriften § 3-12-4, NACE 05-33). Total 52.6 + 47.42 + 14.71 = 114.73 øre/kWh in 2024. Converted to 2025 NOK x 137.7/133.6 (SSB CPI table 03014 annual averages: 2024 133.6, 2025 137.7): 1.1825, rounded to 1.183 NOK/kWh.",
     "status": "data"
   },
   "mtb_price_nok_per_tonne": {
