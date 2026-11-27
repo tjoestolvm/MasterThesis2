@@ -5,7 +5,7 @@ Sources (fetched once into data/maps/, then reused):
     Production areas, with the colour decided for 2026 in the field 'status':
         Fiskeridirektoratet, map layer "Produksjonsområder" (Yggdrasil), data owner
         Nærings- og fiskeridepartementet, Norwegian Licence for Open Government Data (NLOD).
-    Country outlines: Natural Earth 1:50m admin-0 countries (public domain).
+    Country outline of Norway: Natural Earth 1:10m admin-0 countries (public domain).
 The colours were checked against the ministry's decision of 19 June 2026 (green PO1, PO12,
 PO13; red PO3; yellow the rest).
 
@@ -20,7 +20,6 @@ import urllib.request
 from pathlib import Path
 
 import geopandas as gpd
-from shapely.geometry import box as bbox
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 
@@ -28,20 +27,18 @@ ROOT = Path(__file__).resolve().parent
 MAPS = ROOT / "data" / "maps"
 OUT = ROOT / "results" / "background"
 AREAS = MAPS / "produksjonsomrader.geojson"
-COUNTRIES = MAPS / "ne_50m_admin_0_countries.zip"
+COUNTRIES = MAPS / "ne_10m_admin_0_countries.zip"
 AREAS_URL = ("https://gis.fiskeridir.no/server/rest/services/Yggdrasil/"
              + urllib.parse.quote("Produksjonsområder") + "/FeatureServer/0/query?"
              + urllib.parse.urlencode(dict(where="1=1", outFields="id,name,status", outSR=25833,
                                            maxAllowableOffset=250, f="geojson")))
-COUNTRIES_URL = "https://naciscdn.org/naturalearth/50m/cultural/ne_50m_admin_0_countries.zip"
-CRS = "EPSG:25833"  # UTM zone 33N, the national map projection
-WIDTH, HEIGHT = 3.9, 4.7  # inches, printed at this size
-INK, MUTED, SEA, NORWAY, ABROAD = "#0b0b0b", "#52514e", "#ffffff", "#e6e5e1", "#f1f0ed"
-COLOUR = {"grønn": "#8cc98f", "gul": "#f3d76b", "rød": "#e07a6f"}
-LEGEND = [("grønn", "Green: capacity may grow by 6%"), ("gul", "Yellow: capacity unchanged"),
+COUNTRIES_URL = "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip"
+CRS = "EPSG:3035"  # Lambert azimuthal equal-area, Europe
+WIDTH = 2.85  # inches: the printed width, set beside the text in Chapter 2
+SEA, LAND, COAST = "#e4ecf1", "#ffffff", "#7a7f85"
+COLOUR = {"grønn": "#6fae7b", "gul": "#e8c95a", "rød": "#d36b6b"}
+LEGEND = [("grønn", "Green: may be offered growth"), ("gul", "Yellow: capacity unchanged"),
           ("rød", "Red: capacity cut by 6%")]
-# Label position as a shift from the area's representative point (metres), where needed.
-NUDGE = {2: (-30_000, -10_000), 1: (0, -25_000), 10: (-15_000, 10_000), 13: (10_000, -10_000)}
 
 
 def fetch(refresh: bool = False) -> None:
@@ -53,40 +50,42 @@ def fetch(refresh: bool = False) -> None:
 
 
 def figure() -> None:
-    """Draw the production areas coloured by their 2026 status, numbered, with a key."""
+    """Production areas in the colour of their 2026 status, land shaded over them, numbered."""
     areas = gpd.read_file(AREAS).to_crs(CRS).sort_values("id")
     areas["id"] = areas["id"].astype(int)
     assert len(areas) == 13 and set(areas.status) <= set(COLOUR), areas[["id", "status"]]
+    world = gpd.read_file(f"zip://{COUNTRIES}")
+    norway = world[world.ADMIN.eq("Norway")].to_crs(CRS)
     x0, y0, x1, y1 = areas.total_bounds
-    pad = 40_000
-    box = (x0 - pad, y0 - pad, x1 + pad, y1 + pad)
-    # clip in degrees before projecting, so that large countries do not fold over the map
-    land = gpd.read_file(f"zip://{COUNTRIES}").clip(bbox(0, 55, 40, 73)).to_crs(CRS)
+    xlim, ylim = (x0 - 120_000, x1 + 80_000), (y0 - 80_000, y1 + 80_000)
+    height = WIDTH * (ylim[1] - ylim[0]) / (xlim[1] - xlim[0])
 
-    fig, ax = plt.subplots(figsize=(WIDTH, HEIGHT))
-    fig.patch.set_facecolor(SEA)
-    land[land.ADM0_A3 != "NOR"].plot(ax=ax, color=ABROAD, edgecolor="#d3d2cc", linewidth=.4)
-    land[land.ADM0_A3 == "NOR"].plot(ax=ax, color=NORWAY, edgecolor="#bdbcb5", linewidth=.4)
-    areas.plot(ax=ax, color=areas.status.map(COLOUR), edgecolor="white", linewidth=.8, alpha=.95)
-    for row in areas.itertuples():
-        p = row.geometry.representative_point()
-        dx, dy = NUDGE.get(row.id, (0, 0))
-        ax.text(p.x + dx, p.y + dy, str(row.id), ha="center", va="center", fontsize=8,
-                fontweight="bold", color=INK)
-    style = dict(transform=ax.transAxes, va="bottom", fontsize=6.8, color=INK, linespacing=1.35)
-    ax.text(.585, .015, "\n".join(str(i) for i in areas.id), ha="right", fontweight="bold", **style)
-    ax.text(.605, .015, "\n".join(areas.name), ha="left", **style)
-    ax.legend(handles=[Patch(facecolor=COLOUR[s], edgecolor="none", label=t) for s, t in LEGEND],
-              loc="upper left", fontsize=6.8, frameon=False, handlelength=1.2, borderaxespad=.2)
-    ax.set_xlim(box[0], box[2])
-    ax.set_ylim(box[1], box[3])
-    ax.set_aspect("equal")
-    ax.set_axis_off()
-    fig.subplots_adjust(0, 0, 1, 1)
-    OUT.mkdir(parents=True, exist_ok=True)
-    for ext in ("pdf", "png"):
-        fig.savefig(OUT / f"traffic_light_2026.{ext}", dpi=300, facecolor=SEA)
-    plt.close(fig)
+    with plt.rc_context({"font.family": "serif", "font.size": 7}):
+        fig, ax = plt.subplots(figsize=(WIDTH, height))
+        ax.set_facecolor(SEA)
+        areas.plot(ax=ax, color=areas.status.map(COLOUR), edgecolor="none")
+        norway.plot(ax=ax, color=LAND, alpha=.55, edgecolor="none")  # land paler than the sea
+        norway.boundary.plot(ax=ax, color=COAST, linewidth=.2)
+        areas.boundary.plot(ax=ax, color="white", linewidth=.7)
+        for row in areas.itertuples():
+            p = row.geometry.representative_point()
+            ax.text(p.x, p.y, str(row.id), ha="center", va="center", fontsize=7.5, fontweight="bold")
+        ax.legend(handles=[Patch(color=COLOUR[s], label=label) for s, label in LEGEND],
+                  loc="upper left", frameon=True, facecolor="white", edgecolor="#cccccc",
+                  fontsize=6, title="Traffic light 2026", title_fontsize=6.5, handlelength=1.2)
+        ax.set_xlim(*xlim)
+        ax.set_ylim(*ylim)
+        ax.set_aspect("equal")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for spine in ax.spines.values():
+            spine.set_edgecolor("#bbbbbb")
+            spine.set_linewidth(.6)
+        fig.subplots_adjust(0, 0, 1, 1)
+        OUT.mkdir(parents=True, exist_ok=True)
+        for ext in ("pdf", "png"):
+            fig.savefig(OUT / f"traffic_light_2026.{ext}", dpi=300)
+        plt.close(fig)
 
 
 def main() -> None:
