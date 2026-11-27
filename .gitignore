@@ -223,3 +223,6 @@ __marimo__/
 # Large regenerable data (see fetch_preventlice.py, data/PreventLice/MANIFEST.csv) and per-cycle details
 data/PreventLice/site_*_raw.csv
 results/simulation/runs/cycles/
+
+# Natural Earth country outlines, fetched by run_traffic_light_map.py
+data/maps/*.zip
