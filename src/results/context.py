@@ -10,7 +10,7 @@ from .style import ALTERNATIVES
 REGIONS = {"South (PO1–2)": [1, 2], "West (PO3–4)": [3, 4], "Møre and Mid-Norway (PO5–7)": [5, 6, 7],
            "Helgeland to Lofoten (PO8–9)": [8, 9], "North (PO10–13)": [10, 11, 12, 13]}
 REGION_OF = {po: name for name, areas in REGIONS.items() for po in areas}
-DEPTH_BANDS = {"conventional": "1–15 m (open net)", "submerged": "15–30 m (submerged)", "semi_closed": "35 m (semi-closed intake)"}
+DEPTH_BANDS = {"conventional": "1–15 m (open net)", "submerged": "15–30 m (submerged)", "semi_closed": "35 m (closed-unit intake)"}
 
 
 def area_variance(site, strategies=ALTERNATIVES):
@@ -30,7 +30,7 @@ def area_variance(site, strategies=ALTERNATIVES):
 
 def temperature_by_week(runs, cycles):
     """Mean temperature by region, depth band and week of the year over the weeks with fish of the compared
-    cycles (the model's weekly temperature for conventional, submerged and semi-closed production)."""
+    cycles (the model's weekly temperature for conventional, submerged and closed production)."""
     frames = []
     for key, po in cycles.production_area.items():
         w = pd.read_csv(runs / "cycles" / key / "weekly_results.csv", usecols=["scenario_id", "date", "temperature_c"],

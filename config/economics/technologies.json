@@ -178,9 +178,9 @@
     "per_cage": {
       "cage": {
         "investment_nok": {
-          "value": 60000000,
+          "value": 70000000,
           "unit": "NOK per unit (2025)",
-          "source": "User-approved 2026-11-02. Seafarming Systems, Aquatraz C2 budget price NOK 1,000 per m3 (2025) x 60,000 m3 farming volume = 60 MNOK. A supplier budget price, below the realised generation-3 cost (50 MNOK in 2021 for 52,000 m3, about 1,100 NOK per m3 in 2025 NOK; Aunsmo & Aunsmo, FHF lusekonferanse 7 Apr 2022, slide 7), which is a sensitivity case. Assumed to include mooring and the inner net",
+          "source": "User-approved 2026-12-03 (was 60 MNOK, the budget price applied to the 60,000 m3 farming volume). Seafarming Systems, Aquatraz C2 page (retrieved 2026-12-03): 'a budget price of around NOK 1,000/m³, an enclosed volume of 70,000 m³'; 70,000 m3 water volume per unit also in Lerøy's press release of 3 Nov 2025 (SalMar and Lerøy order six C2 units). NOK 1,000 x 70,000 m3 = 70 MNOK. The 60,000 m3 farming volume is unchanged for stocking density. A supplier budget price, below the realised generation-3 cost (50 MNOK in 2021 for 52,000 m3, about 1,140 NOK per m3 in 2025 NOK; Aunsmo & Aunsmo, FHF lusekonferanse 7 Apr 2022, slide 7), which is a sensitivity case. Assumed to include mooring and the inner net",
           "status": "literature"
         },
         "economic_life_years": {

@@ -1,4 +1,4 @@
-"""Decision rules: choosing conventional, submerged or semi-closed at a site from what is known about it.
+"""Decision rules: choosing conventional, submerged or closed at a site from what is known about it.
 
 Each rule picks one system per site; it is scored against the site's cheapest system in the model
 (hindsight) by the share of sites picked right and by the mean saving per kg relative to always
@@ -13,7 +13,7 @@ GRID = np.arange(0, 20.5, 0.5)  # candidate thresholds, treatment weeks per year
 
 
 def threshold_rule(x, submerged_above, semi_closed_above):
-    """Semi-closed above the higher threshold, submerged above the lower one, else conventional."""
+    """Closed above the higher threshold, submerged above the lower one, else conventional."""
     choice = np.where(x > semi_closed_above, "semi_closed", np.where(x > submerged_above, "submerged", "conventional"))
     return pd.Series(choice, index=x.index)
 
@@ -26,7 +26,7 @@ def cost_of(choice, site):
 
 
 def best_thresholds(x, site):
-    """Thresholds with the lowest mean cost on these sites (sub <= semi-closed threshold)."""
+    """Thresholds with the lowest mean cost on these sites (sub <= closed threshold)."""
     best = None
     for t_sub in GRID:
         for t_sc in GRID[GRID >= t_sub]:

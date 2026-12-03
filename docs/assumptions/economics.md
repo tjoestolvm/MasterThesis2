@@ -57,7 +57,7 @@ Every value is `{"value", "unit", "source", "status"}` with status `literature`,
 | Factor | Low | High |
 |---|---|---|
 | Real discount rate | 4% (R-109) | 10% |
-| Semi-closed unit investment | -50% (scenario) | realised Aquatraz cost 68.4 MNOK + mooring 2.94 + net 0.64 |
+| Semi-closed unit investment | -50% (scenario) | realised Aquatraz cost 79.8 MNOK + mooring 2.94 + net 0.64 |
 | Semi-closed maintenance | 2% of investment | – |
 | Submergence extra investment | – (base is a lower bound) | 3.4 MNOK per position |
 | Open-net cage and site investment | -25% | +25% |

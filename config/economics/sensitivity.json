@@ -34,7 +34,7 @@
     },
     {
       "id": "sc_investment",
-      "label": "Semi-closed unit investment",
+      "label": "Closed unit investment",
       "parameters": [
         "semi_closed.per_cage.*.investment_nok"
       ],
@@ -46,13 +46,13 @@
         "source": "Scenario, no published estimate: halved unit cost as more units are built"
       },
       "high": {
-        "label": "Realised Aquatraz cost (68.4 MNOK + mooring 2.9, net 0.6)",
-        "value": 68425760,
+        "label": "Realised Aquatraz cost (79.8 MNOK + mooring 2.9, net 0.6)",
+        "value": 79830053,
         "set": {
           "semi_closed.per_cage.mooring.investment_nok": 2938066,
           "semi_closed.per_cage.net.investment_nok": 641033
         },
-        "source": "50 MNOK (2021) / 52,000 m3 x 137.7/116.1 x 60,000 m3 (Aunsmo & Aunsmo, FHF lusekonferanse 2022), plus mooring and net as the conventional cage"
+        "source": "User-approved 2026-12-03 (was 68.4 MNOK at 60,000 m3). 50 MNOK (2021) / 52,000 m3 x 137.7/116.1 x 70,000 m3 enclosed volume, the volume the base budget price refers to (Aunsmo & Aunsmo, FHF lusekonferanse 2022), plus mooring and net as the conventional cage"
       },
       "switching": "linear",
       "table": {
@@ -62,7 +62,7 @@
     },
     {
       "id": "sc_maintenance",
-      "label": "Semi-closed maintenance share",
+      "label": "Closed unit maintenance share",
       "parameters": [
         "semi_closed.maintenance_share_of_investment_per_year"
       ],
@@ -210,7 +210,7 @@
   "scenarios": [
     {
       "id": "closed_favourable",
-      "label": "Favourable to semi-closed units",
+      "label": "Favourable to closed units",
       "levels": {
         "discount_rate": "low",
         "sc_investment": "low",
@@ -223,7 +223,7 @@
     },
     {
       "id": "closed_unfavourable",
-      "label": "Unfavourable to semi-closed units",
+      "label": "Unfavourable to closed units",
       "levels": {
         "discount_rate": "high",
         "sc_investment": "high",

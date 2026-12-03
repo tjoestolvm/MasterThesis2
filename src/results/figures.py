@@ -1,6 +1,6 @@
 """Figures for the results chapter; plotting only, no model logic. One point = one site unless stated.
 
-Strategy colours and labels come from style.py: open net black, submerged blue, semi-closed green;
+Strategy colours and labels come from style.py: open net black, submerged blue, closed green;
 2 kg transfer dashed or with open markers.
 """
 import numpy as np
@@ -16,7 +16,7 @@ from .sites import SINGLE, STRATEGIES as ALL_STRATEGIES, cheapest
 from .context import REGIONS
 
 SYSTEM_COLOUR = {"conventional": "#b9b7b1", "submerged": SUBMERGED, "semi_closed": CLOSED}
-SYSTEM_LABEL = {"conventional": "Conventional", "submerged": "Submerged", "semi_closed": "Semi-closed"}
+SYSTEM_LABEL = {"conventional": "Conventional", "submerged": "Submerged", "semi_closed": "Closed"}
 BURDEN_BINS, BURDEN_LABELS = [-.1, 4, 8, np.inf], ["< 4", "4–8", "> 8"]
 TEMP_BINS, TEMP_LABELS = [0, 8.5, 10, np.inf], ["< 8.5", "8.5–10", "> 10"]
 
@@ -120,7 +120,7 @@ def example_cycle(weekly, path, title=None, observed_fallow=None):
 
 
 def gap_distribution(site, path):
-    """Cumulative distribution of the site cost gap for submerged and semi-closed production."""
+    """Cumulative distribution of the site cost gap for submerged and closed production."""
     with plt.rc_context(STYLE):
         fig, ax = plt.subplots(figsize=(WIDTH, 2.9))
         for sid in SINGLE:
@@ -233,12 +233,12 @@ def decision_map(site, path):
         for s in ax.spines.values():
             s.set_visible(False)
         ax.tick_params(length=0)
-        ax.set_title("Cheapest system (share of sites: Conv / Sub / SC)", loc="left", fontsize=8.5, color=INK)
+        ax.set_title("Cheapest system (share of sites: Conv / Sub / CCS)", loc="left", fontsize=8.5, color=INK)
         save(fig, path)
 
 
 def maps(site, path):
-    """Sites on the coast: treatment burden, the submerged and semi-closed cost gaps, the cheapest system."""
+    """Sites on the coast: treatment burden, the submerged and closed cost gaps, the cheapest system."""
     d = site.dropna(subset=["lat", "lon"])
     limit = float(np.ceil(d[[f"gap_{s}" for s in SINGLE]].abs().quantile(.98).max()))
     with plt.rc_context(STYLE):
@@ -255,9 +255,9 @@ def maps(site, path):
         codes = d.cheapest.map({s: i for i, s in enumerate(systems)})
         p3 = axes[3].scatter(d.lon, d.lat, c=codes, cmap=ListedColormap([SYSTEM_COLOUR[s] for s in systems]), vmin=-.5, vmax=2.5, **kw)
         key = fig.colorbar(p3, ax=axes[3], ticks=range(3), **bar)
-        key.ax.set_xticklabels(["Conv", "Sub", "SC"], fontsize=7)
+        key.ax.set_xticklabels(["Conv", "Sub", "CCS"], fontsize=7)
         key.set_label("Cheapest of the three", fontsize=7)
-        for ax, title in zip(axes, ["Treatment burden", "Submerged", "Semi-closed", "Cheapest system"]):
+        for ax, title in zip(axes, ["Treatment burden", "Submerged", "Closed", "Cheapest system"]):
             ax.set_aspect(1 / np.cos(np.deg2rad(65)))
             ax.set_title(title, fontsize=8.5)
             ax.tick_params(labelsize=6.5)
@@ -360,8 +360,8 @@ def tornado(frame, spec, path, strategies):
 
 
 def investment_burden_map(frame, national, path):
-    """Share of sites where a semi-closed strategy is cheaper than conventional, by treatment burden
-    (synthetic schedules) and semi-closed investment (multiple of the base unit price)."""
+    """Share of sites where a closed strategy is cheaper than conventional, by treatment burden
+    (synthetic schedules) and closed investment (multiple of the base unit price)."""
     from .sensitivity import SC_STRATEGIES
     cmap = matplotlib.colors.LinearSegmentedColormap.from_list("closed", ["#ffffff", CLOSED])
     with plt.rc_context(STYLE):
@@ -377,13 +377,13 @@ def investment_burden_map(frame, national, path):
             ax.grid(False)
         axes.flat[-1].axis("off")
         for ax in axes[:, 0]:
-            ax.set_ylabel("Semi-closed investment (× base)")
+            ax.set_ylabel("Closed investment (× base)")
         for ax in axes[-1, :1].tolist() + [axes[-2, 1]]:
             ax.set_xlabel("Treatment weeks per year")
         axes[-2, 1].tick_params(labelbottom=True)
         cbar = fig.colorbar(mesh, ax=axes.flat[-1], orientation="horizontal", fraction=.5, pad=0)
         cbar.set_label("Sites where cheaper than conventional (%)")
-        axes.flat[-1].text(.0, .95, "Dashed: base investment (60 MNOK).\nDotted: national median burden 2024–25.",
+        axes.flat[-1].text(.0, .95, "Dashed: base investment (70 MNOK).\nDotted: national median burden 2024–25.",
                            transform=axes.flat[-1].transAxes, va="top", fontsize=7, color=MUTED)
         fig.tight_layout()
         save(fig, path)
@@ -412,7 +412,7 @@ def site_ranking(ranking, path, n=20, price=80):
             ax.grid(axis="y", visible=False)
             ax.set_title(f"{title} {n} of {len(ranking)} sites", loc="left", fontsize=8.5, color=INK)
         handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in colours.values()]
-        labels = ["Conventional", "Submerged", "Semi-closed"]
+        labels = ["Conventional", "Submerged", "Closed"]
         used = [s for s in ranking.best_strategy.unique() if s in hatch]
         handles += [plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=STRATEGIES[s][1], hatch="////") for s in used]
         labels += [STRATEGIES[s][0] for s in used]
@@ -663,7 +663,7 @@ def _transitions(ax, pairs, block=.07, gap=.05):
 
 def winner_stability(site, pairs, path):
     """(a) Which system is cheapest in the next cycle at the same site, given the cheapest in a cycle
-    (conventional, submerged or semi-closed; pairs of consecutive cycles). (b) Share of sites with two or more
+    (conventional, submerged or closed; pairs of consecutive cycles). (b) Share of sites with two or more
     cycles whose cheapest system is the same in every cycle, by region."""
     multi = site[site.cycles > 1].assign(stable=lambda x: ~x.cheapest_changes.astype(bool))
     with plt.rc_context(STYLE):
@@ -735,8 +735,8 @@ def cycle_validation_pair(frame, strategies, path, plausible_weeks):
 
 
 CHEAPEST_GROUPS = {"conventional": ("Conventional", "#52514e"), "submerged": ("Submerged", SUBMERGED),
-                   "semi_closed": ("Semi-closed", CLOSED), "post_smolt_open": ("SC 1 or 2 kg → Open", "#e08a00"),
-                   "post_smolt_sub": ("SC 1 or 2 kg → Sub", "#8a5cc2")}
+                   "semi_closed": ("Closed", CLOSED), "post_smolt_open": ("CCS 1 or 2 kg → Open", "#e08a00"),
+                   "post_smolt_sub": ("CCS 1 or 2 kg → Sub", "#8a5cc2")}
 
 
 def cycle_validation_cheapest(frame, cycles, path, plausible_weeks, price=80):

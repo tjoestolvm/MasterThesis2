@@ -93,7 +93,7 @@ def site_breakeven(breakeven, keys):
 
 def site_results(cycles, breakeven, positions, predictions):
     """One row per site: means over its cycles, position, break-even, Chapter 5 prediction and the
-    cheapest system (of conventional, submerged and semi-closed, and of all seven strategies)."""
+    cheapest system (of conventional, submerged and closed, and of all seven strategies)."""
     numeric = cycles.select_dtypes("number").columns.difference(["locality_id", "production_area"])
     by = cycles.groupby("locality_id")
     site = pd.concat([by[["locality_name", "production_area", "site_cages_source"]].first(),

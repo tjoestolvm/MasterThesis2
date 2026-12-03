@@ -19,7 +19,7 @@ ITEM_LABEL = {"feed": "Feed", "smolts": "Smolts", "treatments": "Treatments", "l
               "infrastructure_capital": "Capital", "infrastructure_operation": "Maintenance and energy"}
 ITEM_GROUPS = {"Operating items": ["feed", "smolts", "treatments", "lice_prevention", "licence", "well_boat"],
                "Installation and labour": ["infrastructure_capital", "infrastructure_operation", "labour"]}
-SYSTEM = {"conventional": "Conv", "submerged": "Sub", "semi_closed": "SC"}
+SYSTEM = {"conventional": "Conv", "submerged": "Sub", "semi_closed": "CCS"}
 # context.REGIONS with LaTeX dashes and letters
 REGIONS = {name.replace("–", "--").replace("ø", r"{\o}"): areas for name, areas in CONTEXT_REGIONS.items()}
 
@@ -67,25 +67,25 @@ def results_by_area(site, path):
     write(path, "Conventional production and the break-even burden by production area. Medians across sites: days "
           "from stocking to harvest and production cost (NOK per kg round weight) under conventional production; "
           "share of sites whose treatment burden exceeds the area's median break-even burden for submerged and "
-          "semi-closed production (%).",
+          "closed production (%).",
           "lccccc",
-          [r"Area & Sites & Days & LCOP & Above Sub & Above SC \\"],
+          [r"Area & Sites & Days & LCOP & Above Sub & Above CCS \\"],
           body)
 
 
 def cheapest_by_region(site, path):
-    """Share of sites where each of conventional, submerged and semi-closed is cheapest, by region."""
+    """Share of sites where each of conventional, submerged and closed is cheapest, by region."""
     def row(name, s):
         return f"{name} & {len(s)} & " + " & ".join(pct(s.cheapest.eq(x).mean()) for x in SYSTEM) + r" \\"
     body = [row(name, site[site.production_area.isin(areas)]) for name, areas in REGIONS.items()]
     body += [r"\midrule", row("All", site)]
-    write(path, "Cheapest system by region: share of sites where conventional, submerged or semi-closed production "
+    write(path, "Cheapest system by region: share of sites where conventional, submerged or closed production "
           "has the lowest levelised cost (%; site mean over its cycles). Regions group the production areas.",
           "lcccc", ["Region & Sites & " + " & ".join(SYSTEM.values()) + r" \\"], body)
 
 
 def winner_stability(site, pairs, path):
-    """By region: share of sites whose cheapest system (of conventional, submerged and semi-closed) is the same
+    """By region: share of sites whose cheapest system (of conventional, submerged and closed) is the same
     in every cycle, and the extra cost in the next cycle of repeating the last cycle's cheapest system, against
     always choosing conventional."""
     def row(name, s, p):
@@ -97,7 +97,7 @@ def winner_stability(site, pairs, path):
             for name, a in REGIONS.items()]
     body += [r"\midrule", row("All", site, pairs)]
     write(path, "Is the cheapest system the same from cycle to cycle? Sites with two or more compared cycles; the "
-          "cheapest of conventional, submerged and semi-closed production in each cycle. Extra cost: NOK per kg round "
+          "cheapest of conventional, submerged and closed production in each cycle. Extra cost: NOK per kg round "
           "weight above the cheapest system of the next cycle at the same site, mean over pairs of consecutive cycles, "
           "if the system that was cheapest in the last cycle is chosen again, or if conventional is always chosen.",
           "lrrrr",
@@ -201,17 +201,17 @@ def site_regression(site, path, outcomes=("submerged", "semi_closed", "sc_1kg_su
 
 
 def decision_rules(site, breakeven_thresholds, path):
-    """How well rules on public information pick the cheapest of conventional, submerged and semi-closed."""
+    """How well rules on public information pick the cheapest of conventional, submerged and closed."""
     scores = decisions.evaluate(site, decisions.rules(site, breakeven_thresholds))
     body = [f"{name} & {pct(r.right)} & {r.saving:+.2f} & {pct(r.share_conventional)} / {pct(r.share_submerged)} / {pct(r.share_semi_closed)} \\\\"
             for name, r in scores.iterrows()]
-    write(path, "Choosing a system from public information. Each rule picks conventional, submerged or semi-closed "
+    write(path, "Choosing a system from public information. Each rule picks conventional, submerged or closed "
           "production at every site; right: share of sites where the pick is the cheapest of the three in the model; "
           "saving: mean levelised cost saved against always choosing conventional (NOK per kg round weight). "
-          f"Break-even thresholds: {breakeven_thresholds['submerged']:.1f} (Sub) and {breakeven_thresholds['semi_closed']:.1f} (SC) "
+          f"Break-even thresholds: {breakeven_thresholds['submerged']:.1f} (Sub) and {breakeven_thresholds['semi_closed']:.1f} (CCS) "
           "treatment weeks per year, the medians across sites. Tuned thresholds are chosen on the other production "
           "areas and applied to the area left out; the area majority leaves the site itself out.",
-          "lccc", [r"Rule & Right (\%) & Saving & Chosen Conv / Sub / SC (\%) \\"], body)
+          "lccc", [r"Rule & Right (\%) & Saving & Chosen Conv / Sub / CCS (\%) \\"], body)
     return scores
 
 
@@ -413,14 +413,14 @@ ACCOUNT_GROUPS = {
                         ("lice_prevention", "Preventive lice measures (cleaner fish, skirts)"),
                         ("well_boat", "Well-boat (split, transfer)"), ("harvest", "Harvest and freight"),
                         ("other_operating", "Other operating costs"), ("insurance", "Insurance")],
-    "Labour": [("labour_base", "Base staffing (output-based)"), ("labour_extra_staff", "Extra staff, semi-closed unit")],
+    "Labour": [("labour_base", "Base staffing (output-based)"), ("labour_extra_staff", "Extra staff, closed unit")],
     "Capital charge (depreciation and interest)": [
         ("capital_site", "Feed barge and workboats"), ("capital_cages", "Open-net cages (ring, mooring, net, equipment)"),
-        ("capital_submergence", "Submergence equipment"), ("capital_semi_closed_unit", "Semi-closed unit")],
+        ("capital_submergence", "Submergence equipment"), ("capital_semi_closed_unit", "Closed unit")],
     "Maintenance and energy": [
         ("maintenance_site", "Maintenance, feed barge and workboats"), ("maintenance_cages", "Maintenance, open-net cages"),
         ("maintenance_submergence", "Maintenance, submergence equipment"),
-        ("maintenance_semi_closed_unit", "Maintenance, semi-closed unit"), ("energy", "Energy (pumping)")],
+        ("maintenance_semi_closed_unit", "Maintenance, closed unit"), ("energy", "Energy (pumping)")],
     "Licence": [("licence", "Licence (MTB): price x discount rate per tonne-year")],
 }
 

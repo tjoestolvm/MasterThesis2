@@ -97,13 +97,13 @@ def switching_summary(site_sw, spec, params):
 
 
 def investment_burden_map(breakeven_runs, switching, base_runs, cycles, multipliers=MAP_MULTIPLIERS):
-    """Share of sites where each semi-closed strategy is cheaper than conventional, by treatment burden
-    (synthetic schedules, run_breakeven.py) and semi-closed investment multiplier.
+    """Share of sites where each closed strategy is cheaper than conventional, by treatment burden
+    (synthetic schedules, run_breakeven.py) and closed investment multiplier.
 
     The investment enters linearly: LCOP(n, m) = LCOP(n) + (m - 1) PV_inv / PV_kg(n), where PV_inv is the
-    present value of the costs that scale with the semi-closed investment (capital and maintenance; the
+    present value of the costs that scale with the closed investment (capital and maintenance; the
     slope of the gap in run_sensitivity.py times the base PV of output). PV_inv does not depend on the
-    burden, because the semi-closed unit keeps no treatments and so its occupancy is the same in every run.
+    burden, because the closed unit keeps no treatments and so its occupancy is the same in every run.
     The burden is the conventional cohort's realised treatment weeks per year with fish; each cycle's gap
     is interpolated onto MAP_BURDENS, which every cycle's sweep reaches (sites.sweep_reach).
     """

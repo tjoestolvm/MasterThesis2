@@ -1,7 +1,7 @@
 """Shared figure style and strategy styles; plotting only, no model logic.
 
 Sized for an A4 text width (6.3 in) at 300 dpi. Colour shows what holds the fish after
-transfer (open net, submerged cage, semi-closed unit); line style shows the transfer weight of
+transfer (open net, submerged cage, closed unit); line style shows the transfer weight of
 the staged strategies (solid 1 kg, dashed 2 kg). Conventional is the baseline and is drawn as a
 thin grey reference where other strategies share its colour.
 """
@@ -16,18 +16,18 @@ DASHED = (0, (4, 2))
 STRATEGIES = {
     'conventional': ('Conventional', OPEN, '-'),
     'submerged': ('Sub', SUBMERGED, '-'),
-    'semi_closed': ('SC', CLOSED, '-'),
-    'sc_1kg_open': ('SC 1 kg → Open', OPEN, '-'),
-    'sc_2kg_open': ('SC 2 kg → Open', OPEN, DASHED),
-    'sc_1kg_submerged': ('SC 1 kg → Sub', SUBMERGED, '-'),
-    'sc_2kg_submerged': ('SC 2 kg → Sub', SUBMERGED, DASHED),
+    'semi_closed': ('CCS', CLOSED, '-'),
+    'sc_1kg_open': ('CCS 1 kg → Open', OPEN, '-'),
+    'sc_2kg_open': ('CCS 2 kg → Open', OPEN, DASHED),
+    'sc_1kg_submerged': ('CCS 1 kg → Sub', SUBMERGED, '-'),
+    'sc_2kg_submerged': ('CCS 2 kg → Sub', SUBMERGED, DASHED),
 }
 # Alternatives to conventional in three groups: one system for the whole cycle, and a
-# semi-closed nursery followed by open or by submerged grow-out.
+# closed nursery followed by open or by submerged grow-out.
 GROUPS = {
     'One system': ['submerged', 'semi_closed'],
-    'SC nursery, then open': ['sc_1kg_open', 'sc_2kg_open'],
-    'SC nursery, then submerged': ['sc_1kg_submerged', 'sc_2kg_submerged'],
+    'CCS nursery, then open': ['sc_1kg_open', 'sc_2kg_open'],
+    'CCS nursery, then submerged': ['sc_1kg_submerged', 'sc_2kg_submerged'],
 }
 ALTERNATIVES = [sid for ids in GROUPS.values() for sid in ids]
 STYLE = {
