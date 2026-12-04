@@ -18,6 +18,9 @@ class ModelConfig:
     cage_volume_m3: float = 60_806.0
     max_fish_per_cage: int = 200_000
     max_density_kg_m3: float = 25.0
+    # Site limit on standing biomass: the site's licensed capacity (MTB) from the aquaculture register,
+    # set per cycle by run_all.cycle_config. The default is the capacity of the default site (Naveide,
+    # 11611), used by the tests.
     site_mab_kg: float = 3_120_000.0
 
     # Splitting: the first week the mean weight is at least split_weight_g, moved to a crowding

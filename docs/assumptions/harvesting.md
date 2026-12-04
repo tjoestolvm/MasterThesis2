@@ -13,7 +13,7 @@ Shared by all strategies; code in `src/aquaculture_model/cohort.py` (the cohort 
 
 ## Capacity
 
-Each week the pre-mortality peak biomass (start fish at the end-of-week weight) is checked per cage in use against the density limit (25 kg/m3 open and submerged, 45 kg/m3 semi-closed) and the fish limit (200,000 per position, 400,000 per semi-closed unit), and in total against 3,120 t (Naveide's MAB, used for every site). A breach stops the run without harvest (`capacity_infeasible`).
+Each week the pre-mortality peak biomass (start fish at the end-of-week weight) is checked per cage in use against the density limit (25 kg/m3 open and submerged, 45 kg/m3 semi-closed) and the fish limit (200,000 per position, 400,000 per semi-closed unit), and in total against the site's own licensed capacity (MTB) from the aquaculture register (`site_mtb_t` in `data/sites/cycles.csv`, snapshot 2026; akvakulturdriftsforskriften § 47, no exception for closed units). A breach stops the run without harvest (`capacity_infeasible`), and `run_all.py` leaves out a cycle in which any strategy fails; a site without a capacity in the register is not run.
 
 ## Harvest
 

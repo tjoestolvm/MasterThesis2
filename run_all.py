@@ -75,9 +75,14 @@ def load_all_strategies():
 
 
 def cycle_config(row):
-    """ModelConfig of one cycle: its site and the site's number of cage positions."""
+    """ModelConfig of one cycle: its site, the site's number of cage positions and its licensed
+    capacity (MTB, akvakulturdriftsforskriften § 47), which limits the standing biomass of every
+    strategy. A site without a capacity in the register cannot be checked and is not run."""
+    if pd.isna(row.site_mtb_t):
+        raise ValueError("no licensed site capacity (MTB) in the aquaculture register")
     positions = None if pd.isna(row.site_cages) else int(row.site_cages)
-    return replace(ModelConfig(), locality_id=int(row.locality_id), site_cages=positions)
+    return replace(ModelConfig(), locality_id=int(row.locality_id), site_cages=positions,
+                   site_mab_kg=float(row.site_mtb_t) * 1000)
 
 
 def model_inputs(row):
@@ -135,7 +140,8 @@ def run_cycle(row):
     results = [dict(scenario_id=s.scenario_id, **table.loc[s.scenario_id].to_dict(), **cost[s.scenario_id])
                for s in strategies]
     ident = dict(key=row.key, locality_id=int(row.locality_id), locality_name=row.locality_name,
-                 production_area_code=po, site_cages=row.site_cages, site_cages_source=row.site_cages_source, stocked=pd.Timestamp(row.stocked).date(),
+                 production_area_code=po, site_cages=row.site_cages, site_cages_source=row.site_cages_source,
+                 site_mtb_t=row.site_mtb_t, stocked=pd.Timestamp(row.stocked).date(),
                  observed_fallow_start=pd.Timestamp(row.observed_fallow_start).date(),
                  mean_temperature_c=float(weekly.loc[weekly.scenario_id.eq("conventional"), "temperature_c"].mean()))
     out = pd.DataFrame(results).assign(**ident)

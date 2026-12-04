@@ -18,8 +18,8 @@ starts) at conventional sites in the Chapter 5 population with a PreventLice pro
 to 35 m and at least 30 active weeks (1,589 cycles at 737 sites; selected by
 build_site_inputs.py into data/sites/cycles.csv). Chapter 5's regression covers
 2021-2025; the cost model includes 2020. Naveide
-(11611) was the first case site; its registered MAB is still the site biomass
-limit for every site.
+(11611) was the first case site. Each site's standing biomass is limited by its
+own licensed capacity (MTB) in the aquaculture register (decision 2026-12-04).
 
 The current priority is a biological and economic comparison of seven strategies:
 conventional (baseline), submerged, semi-closed, and a semi-closed nursery followed
@@ -84,7 +84,9 @@ Set in src/aquaculture_model/config.py (ModelConfig) and config/scenarios/.
   400,000 fish, 45 kg/m3, temperature at the 35 m intake
 - Temperature: PreventLice by depth band (conventional 1-15 m, submerged
   15-30 m, semi-closed 35 m)
-- Site biomass limit: 3,120,000 kg (Naveide) for every site
+- Site biomass limit: the site's own licensed capacity (MTB, register snapshot 2026),
+  for every strategy including the closed unit (akvakulturdriftsforskriften § 47);
+  a cycle in which any strategy breaches it, or at a site without a capacity, is left out
 - Growth model: Skretting 2012 table (user-selected 5 October 2026); outside the
   table the nearest edge is used and the week is flagged, see docs/SKRETTING_GROWTH.md
 - Post-treatment growth loss: -delta TGC / 2.8 of the next week's growth

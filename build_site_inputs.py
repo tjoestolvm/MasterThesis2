@@ -238,6 +238,7 @@ def main(cache=None, download=False, out=OUT):
     conventional = set(population.loc[population.conventional, "site_nr"])
     records = pd.concat(pd.read_csv(RAW / f"barentswatch_treatments_{y}.csv", encoding="utf-8-sig") for y in DETAILED_YEARS)
     positions, per_tonne = site_positions(sorted(conventional), records)
+    capacity = site_capacity()  # licensed site capacity (MTB, t); the site limit in the cohort's capacity check
     weeks = weekly_lice().merge(weekly_treatments(), on=["locality_id", "year", "week"], how="left")
     weeks["intervention_count"] = weeks.intervention_count.fillna(0).astype(int)
     weeks = weeks[weeks.locality_id.isin(conventional)].sort_values(["locality_id", "year", "week"])
@@ -255,7 +256,8 @@ def main(cache=None, download=False, out=OUT):
             cycles.append(dict(locality_id=site, locality_name=g.locality_name.iloc[-1],
                                production_area_code=int(g.production_area_code.dropna().iloc[-1]),
                                site_cages=positions.site_cages[site],
-                               site_cages_source=positions.site_cages_source[site], stocked=r.cycle_start.date(),
+                               site_cages_source=positions.site_cages_source[site],
+                               site_mtb_t=capacity.get(site, float("nan")), stocked=r.cycle_start.date(),
                                last_active_week=r.cycle_last_active_week.date(),
                                observed_fallow_start=r.observed_fallow_start.date(),
                                active_weeks=int(r.active_weeks_observed)))
