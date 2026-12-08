@@ -1,13 +1,14 @@
 """Sensitivity analysis of the economics for every compared cycle (biology unchanged).
 
 Reprices the economic input of each cycle used in the results (results/simulation/runs/cycles/<key>/
-economic_input.csv, written by run_all.py) under the factors and scenarios in
-config/economics/sensitivity.json: each factor's low and high level one at a time (the tornado),
-the combined scenarios, and the switching value of each factor (the value at which an alternative
-costs the same as conventional production).
+economic_input.csv, written by run_all.py) under the factors in config/economics/sensitivity.json:
+each price and investment factor's low and high level one at a time, and the switching value of the
+investment factors (the value at which an alternative costs the same as conventional production).
+The main-assumption cases, and the break-even burden under every case, are run by
+run_assumption_sensitivity.py.
 
 Writes:
-  results/simulation/economics/runs/sensitivity.csv            LCOP per cycle, strategy and case (base, <factor>_low/_high, scenarios)
+  results/simulation/economics/runs/sensitivity.csv            LCOP per cycle, strategy and case (base, <factor>_low/_high)
   results/simulation/economics/runs/sensitivity_switching.csv  per cycle, factor and alternative: base gap, slope, switching value
   results/simulation/economics/runs/cost_components.csv        per cycle and strategy: present value of each detailed cost
                                                                component (for the strategy accounts; economics/components.py)

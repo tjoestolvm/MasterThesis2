@@ -40,7 +40,7 @@ SCENARIOS = ROOT / "config/scenarios"
 PARAMETER_FILES = [ROOT / "config/economics/shared.json", ROOT / "config/economics/technologies.json",
                    ROOT / "config/economics/production_areas.json"]
 RUNS = ROOT / "results/simulation/runs"
-EXAMPLE_CYCLE = "11611_2022-09-05"  # Naveide, the case site: the cycle in the accounts table and the break-even example
+EXAMPLE_CYCLE = "11689_2020-04-27"  # Kjerringneset, production area 4 (user choice 2026-12-07): the cycle in the accounts table and the break-even example
 # Cycles shown week by week (figure name: cycle key); the second is a site in production area 6 with many treatments
 EXAMPLE_CYCLES = {"example_cycle": EXAMPLE_CYCLE, "example_cycle_2": "29116_2022-04-04"}
 MAX_EXTENSION_WEEKS = 26  # run horizon: weeks past observed fallowing allowed for every strategy to reach harvest

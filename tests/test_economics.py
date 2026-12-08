@@ -11,7 +11,8 @@ import pytest
 from economics.parameters import load_parameters, value, Parameter
 from economics.metrics import annuity_factor, weekly_from_annual, discount, equivalent_annual, weekly_rate
 from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_site_costs, annual_labour, CATEGORIES, PRICED_AS
-from economics.sensitivity import load_spec, apply_level, cases, costs, scaled, run_cycle, linear_switch, grid_switch
+from economics.sensitivity import (load_spec, apply_level, cases, case_parameters, costs, scaled, run_cycle,
+                                   linear_switch, grid_switch)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -184,8 +185,12 @@ SPEC = {"factors": [
      "reference": "semi_closed.per_cage.cage.investment_nok", "low": {"label": "", "multiplier": .5},
      "high": {"label": "", "value": 66_000_000, "set": {"semi_closed.maintenance_share_of_investment_per_year": .06}}},
     {"id": "treat", "label": "treatment price", "parameters": ["treatment_cost_nok_per_kg_treated.*"],
-     "reference": "treatment_cost_nok_per_kg_treated.thermal", "high": {"label": "", "multiplier": 2}}],
-    "scenarios": [{"id": "both", "label": "both", "levels": {"sc": "low", "treat": "high"}}]}
+     "reference": "treatment_cost_nok_per_kg_treated.thermal", "high": {"label": "", "multiplier": 2}, "switching": "linear"},
+    {"id": "sc_switch", "label": "SC investment", "parameters": ["semi_closed.per_cage.*.investment_nok"],
+     "reference": "semi_closed.per_cage.cage.investment_nok", "switching": "linear"}],
+    "cases": [{"id": "no_licence", "label": "no licence", "economic": {"set": {"discount_rate_real_annual": .03}}},
+              {"id": "sc_case", "label": "sc", "economic": {"factor": "sc", "level": "low"}},
+              {"id": "deep", "label": "deep", "biology": {"lice_exposure_power": 1.0}}]}
 
 
 def test_sensitivity_factors_scale_groups_and_combine(tmp_path):
@@ -200,12 +205,20 @@ def test_sensitivity_factors_scale_groups_and_combine(tmp_path):
     assert all(treat[n].value == pytest.approx(2 * params[n].value) for n in params
                if n.startswith("treatment_cost_nok_per_kg_treated."))
     ids = [c for c, _ in cases(params, spec)]
-    assert ids == ["base", "rate_low", "rate_high", "sc_low", "sc_high", "treat_high", "both"]
-    both = dict(cases(params, spec))["both"]
-    assert both["semi_closed.per_cage.cage.investment_nok"].value == 30_000_000
-    assert both["treatment_cost_nok_per_kg_treated.thermal"].value == pytest.approx(.8)
-    for bad in ({"factors": [{**SPEC["factors"][2], "high": {"label": "", "multiplier": 2, "value": 1}}]},
-                {"factors": SPEC["factors"], "scenarios": [{"id": "x", "label": "", "levels": {"treat": "low"}}]}):
+    assert ids == ["base", "rate_low", "rate_high", "sc_low", "sc_high", "treat_high"]  # one level at a time
+    by_id = {c["id"]: c for c in spec["cases"]}
+    assert case_parameters(params, spec, by_id["no_licence"])["discount_rate_real_annual"].value == .03
+    assert case_parameters(params, spec, by_id["sc_case"])["semi_closed.per_cage.cage.investment_nok"].value == 30_000_000
+    assert case_parameters(params, spec, by_id["deep"]) is params and case_parameters(params, spec, None) is params
+    factors, good = SPEC["factors"], SPEC["cases"][0]
+    for bad in ({"factors": [{**factors[2], "high": {"label": "", "multiplier": 2, "value": 1}}]},
+                {"factors": [{"id": "x", "label": "", "parameters": [], "reference": "r"}]},  # neither levels nor switching
+                {"factors": factors, "cases": [{"id": "sc", "label": "", "economic": {"set": {}}}]},  # clashes with a factor
+                {"factors": factors, "cases": [good, good]},
+                {"factors": factors, "cases": [{"id": "x", "label": "", "economic": {"factor": "treat", "level": "low"}}]},
+                {"factors": factors, "cases": [{"id": "x", "label": "", "economic": {"set": {}}, "biology": {}}]},
+                {"factors": factors, "cases": [{"id": "x", "label": "", "biology": {"fcr": 1.1}}]},
+                {"factors": factors, "cases": [{"id": "x", "label": "", "biology": {"closed_mortality": None}}]}):
         (tmp_path / "bad.json").write_text(json.dumps(bad))
         with pytest.raises((ValueError, KeyError)):
             load_spec(tmp_path / "bad.json")
@@ -222,14 +235,15 @@ def test_switching_values_make_the_gap_zero(tmp_path):
     base = out[out.case_id.eq("base")].set_index("scenario_id").lcop_nok_per_kg_round
     assert base["semi_closed"] > base["conventional"]
     sw = switching.set_index("factor")
-    for factor in ("sc", "treat"):
+    assert set(sw.index) == {"rate", "treat", "sc_switch"}  # only factors with a switching rule
+    for factor in ("sc_switch", "treat"):
         k = sw.loc[factor, "switching_multiplier"]
         assert 0 < k < math.inf
         f = next(f for f in SPEC["factors"] if f["id"] == factor)
         at = costs(data, plants, scaled(params, f["parameters"], k, ""), 3)
         assert at["semi_closed"]["lcop_nok_per_kg_round"] == pytest.approx(at["conventional"]["lcop_nok_per_kg_round"])
-    assert sw.loc["sc", "switching_multiplier"] < 1 and sw.loc["treat", "switching_multiplier"] > 1
-    # The discount rate is not linear: the grid crossing is interpolated, so the gap there is close to zero.
+    assert sw.loc["sc_switch", "switching_multiplier"] < 1 and sw.loc["treat", "switching_multiplier"] > 1
+    # A non-linear factor: the grid crossing is interpolated, so the gap there is close to zero.
     r = sw.loc["rate", "switching_value"]
     if math.isfinite(r):
         at = costs(data, plants, scaled(params, ["discount_rate_real_annual"], r / .05, ""), 3)
@@ -243,7 +257,7 @@ def test_switching_values_make_the_gap_zero(tmp_path):
 def test_project_sensitivity_file_is_valid():
     params = load_parameters(*[ROOT / f"config/economics/{n}.json" for n in ("shared", "technologies", "production_areas")])
     spec = load_spec(ROOT / "config/economics/sensitivity.json")
-    for case_id, p in cases(params, spec):
+    for case_id, p in cases(params, spec) + [(c["id"], case_parameters(params, spec, c)) for c in spec["cases"]]:
         assert all(np.isfinite(v.value) for v in p.values() if not isinstance(v.value, list)), case_id
 
 

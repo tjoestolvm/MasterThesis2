@@ -1,6 +1,6 @@
 """Results for the thesis from the model runs: site-level dataset, LaTeX tables and figures.
 
-Reads results/simulation/runs/ (run_all.py, run_breakeven.py, run_sensitivity.py, run_removal_sensitivity.py), the Chapter 5
+Reads results/simulation/runs/ (run_all.py, run_breakeven.py, run_sensitivity.py, run_assumption_sensitivity.py), the Chapter 5
 site predictions (results/regression/data/, stage1/simple/regression.R) and the Chapter 5 site panel
 (stage1/simple/site_year.csv). Writes to results/simulation/:
   cycle_results.csv   one row per complete cycle: site conditions, cost gaps and levels by strategy
@@ -132,32 +132,41 @@ def context_results(site, cycles):
 
 
 def sensitivity_results(site, cycles, national, breakeven_runs, cycle_summary):
-    """Tornado, switching values, scenarios by region and the investment x treatment-burden map."""
+    """Main-assumption cases and price factors, switching values and the investment x treatment-burden map."""
     spec, params = load_spec(SENSITIVITY), load_parameters(*PARAMETER_FILES)
     tables_dir, figures_dir = ECONOMICS / "tables", ECONOMICS / "figures"
     tables_dir.mkdir(parents=True, exist_ok=True)
     figures_dir.mkdir(parents=True, exist_ok=True)
     runs = pd.read_csv(ECONOMICS_RUNS / "sensitivity.csv")
     switching = pd.read_csv(ECONOMICS_RUNS / "sensitivity_switching.csv")
-    gaps = sensitivity.site_gaps(runs, cycles)
+    gaps = sensitivity.site_case_gaps(pd.read_csv(RUNS / "assumption_cases.csv"), cycles)
+    be = sensitivity.site_case_breakeven(pd.read_csv(RUNS / "assumption_breakeven.csv"), cycles)
+    cases = sensitivity.case_summary(gaps, be, spec)
     site_sw = sensitivity.site_switching(switching, cycles, spec, params)
     summary = sensitivity.switching_summary(site_sw, spec, params)
-    tornado = sensitivity.tornado(gaps, spec)
     grid = sensitivity.investment_burden_map(breakeven_runs, switching, runs, cycles)
     gaps.to_csv(ECONOMICS / "sensitivity_site_gaps.csv")
+    be.to_csv(ECONOMICS / "sensitivity_site_breakeven.csv")
+    cases.to_csv(ECONOMICS / "sensitivity_cases.csv", index=False)
     site_sw.to_csv(ECONOMICS / "sensitivity_site_switching.csv", index=False)
     summary.to_csv(ECONOMICS / "sensitivity_switching_summary.csv", index=False)
     grid.to_csv(ECONOMICS / "sensitivity_investment_burden.csv", index=False)
     components = pd.read_csv(ECONOMICS_RUNS / "cost_components.csv")
     tables.strategy_accounts(components[components.key.isin(cycles.index)], cycle_summary, tables_dir / "strategy_accounts.tex")
     tables.sensitivity_factors(spec, params, tables_dir / "sensitivity_factors.tex", tables_dir / "sensitivity_basis.tex")
-    tables.sensitivity(gaps, spec, params, cycles, pd.read_csv(RUNS / "removal_rule.csv"), tables_dir / "sensitivity.tex")
+    note = ("Break-even: treatment weeks per year at which the strategy costs the same as conventional production "
+            "(median across sites; none = most sites have no break-even within the sweep). Rank: rank correlation "
+            "(Spearman) of the sites' cost differences with the base case. In a biological case the strategies the "
+            "change does not concern keep their base result.")
+    tables.assumption_cases(cases, ["submerged", "semi_closed"], tables_dir / "sensitivity_cases.tex",
+                            "Sensitivity of the comparison to the main assumptions and to prices, one at a time: share of "
+                            "sites where the strategy is cheaper than conventional production and its break-even burden. " + note)
+    tables.assumption_cases(cases, ["sc_1kg_open", "sc_2kg_open", "sc_1kg_submerged", "sc_2kg_submerged"],
+                            tables_dir / "sensitivity_cases_staged.tex",
+                            "Sensitivity of the comparison for the staged strategies, as for the single systems. " + note)
+    tables.assumption_gaps(cases, tables_dir / "sensitivity_gaps.tex")
     tables.switching_values(summary, spec, params, tables_dir / "switching_values.tex")
-    tables.scenarios_by_region(sensitivity.site_cheapest(gaps), site, spec, tables_dir / "scenarios_by_region.tex")
-    tables.switching_by_region(site_sw, site, spec, params, tables_dir / "switching_by_region.tex")
-    figures.tornado(tornado, spec, figures_dir / "tornado_one_system", ["submerged", "semi_closed"])
-    figures.tornado(tornado, spec, figures_dir / "tornado_post_smolt",
-                    ["sc_1kg_open", "sc_2kg_open", "sc_1kg_submerged", "sc_2kg_submerged"])
+    figures.assumption_cases(cases, figures_dir / "sensitivity_cases")
     figures.investment_burden_map(grid, national, figures_dir / "investment_burden_map")
     ranking = sites.site_ranking(site)
     ranking.to_csv(ECONOMICS / "site_ranking.csv")
@@ -166,9 +175,10 @@ def sensitivity_results(site, cycles, national, breakeven_runs, cycle_summary):
     gain.to_csv(ECONOMICS / "switching_gain.csv")
     figures.switching_gain(gain, figures_dir / "switching_gain")
     figures.switch_or_stay(site, gain, figures_dir / "switch_or_stay")
-    order = ["strategy_accounts", "sensitivity_factors", "sensitivity_basis", "sensitivity", "switching_values", "switching_by_region", "scenarios_by_region"]
+    order = ["strategy_accounts", "sensitivity_factors", "sensitivity_basis", "sensitivity_cases", "sensitivity_cases_staged",
+             "sensitivity_gaps", "switching_values"]
     report.build("Economic results: strategy accounts and sensitivity analysis", [tables_dir / f"{n}.tex" for n in order],
-                 [figures_dir / f"{n}.png" for n in ("site_ranking", "switching_gain", "switch_or_stay", "tornado_one_system", "tornado_post_smolt", "investment_burden_map")],
+                 [figures_dir / f"{n}.png" for n in ("site_ranking", "switching_gain", "switch_or_stay", "sensitivity_cases", "investment_burden_map")],
                  ECONOMICS / "sensitivity_report.pdf")
 
 

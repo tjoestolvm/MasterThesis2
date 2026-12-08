@@ -9,7 +9,7 @@ from .style import STYLE, STRATEGIES, GROUPS, ALTERNATIVES, WIDTH, INK, MUTED, D
 import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-from matplotlib.colors import ListedColormap, TwoSlopeNorm
+from matplotlib.colors import ListedColormap
 from aquaculture_model import ModelConfig
 from production_strategies.staged import lice_free_weeks
 from .sites import SINGLE, STRATEGIES as ALL_STRATEGIES, cheapest
@@ -17,8 +17,6 @@ from .context import REGIONS
 
 SYSTEM_COLOUR = {"conventional": "#b9b7b1", "submerged": SUBMERGED, "semi_closed": CLOSED}
 SYSTEM_LABEL = {"conventional": "Conventional", "submerged": "Submerged", "semi_closed": "Closed"}
-BURDEN_BINS, BURDEN_LABELS = [-.1, 4, 8, np.inf], ["< 4", "4–8", "> 8"]
-TEMP_BINS, TEMP_LABELS = [0, 8.5, 10, np.inf], ["< 8.5", "8.5–10", "> 10"]
 
 
 def save(fig, path):
@@ -207,57 +205,44 @@ def burden_and_exposure(site, path):
 
 
 def decision_map(site, path):
-    """Which system is cheapest, by treatment burden and temperature: one tile per class of site."""
-    b = pd.cut(site.treatment_weeks_per_year, BURDEN_BINS, labels=BURDEN_LABELS)
-    t = pd.cut(site.temperature_c, TEMP_BINS, labels=TEMP_LABELS)
+    """Cheapest of the three single systems at each site, by treatment burden under conventional production
+    and temperature at 1-15 m, with the median break-even burdens of the submerged cage and the closed unit."""
     with plt.rc_context(STYLE):
-        fig, ax = plt.subplots(figsize=(WIDTH * .62, 3.0))
-        for i, bl in enumerate(BURDEN_LABELS):
-            for j, tl in enumerate(TEMP_LABELS):
-                g = site[b.eq(bl) & t.eq(tl)]
-                shares = g.cheapest.value_counts(normalize=True).reindex(SYSTEM_COLOUR, fill_value=0)
-                winner = shares.idxmax()
-                ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor=SYSTEM_COLOUR[winner], alpha=.25 + .5 * shares.max(),
-                                           edgecolor="white", lw=2))
-                ax.text(j + .5, i + .62, SYSTEM_LABEL[winner], ha="center", va="center", fontsize=8.5, color=INK, fontweight="bold")
-                ax.text(j + .5, i + .36, f"{100 * shares.max():.0f}% of {len(g)} sites", ha="center", va="center", fontsize=7, color=INK)
-                ax.text(j + .5, i + .16, " / ".join(f"{100 * shares[s]:.0f}" for s in SYSTEM_COLOUR),
-                        ha="center", va="center", fontsize=6.5, color=MUTED)
-        ax.set_xlim(0, 3)
-        ax.set_ylim(0, 3)
-        ax.set_xticks(np.arange(3) + .5, TEMP_LABELS)
-        ax.set_yticks(np.arange(3) + .5, BURDEN_LABELS)
-        ax.set_xlabel("Mean temperature at 1–15 m (°C)")
-        ax.set_ylabel("Treatment weeks per year")
-        ax.grid(False)
-        for s in ax.spines.values():
-            s.set_visible(False)
-        ax.tick_params(length=0)
-        ax.set_title("Cheapest system (share of sites: Conv / Sub / CCS)", loc="left", fontsize=8.5, color=INK)
+        fig, ax = plt.subplots(figsize=(WIDTH, 3.4))
+        for sid in SYSTEM_COLOUR:  # closed last, so its fewer points stay visible
+            d = site[site.cheapest.eq(sid)]
+            ax.scatter(d.treatment_weeks_per_year, d.temperature_c, s=14, color=SYSTEM_COLOUR[sid], edgecolor="white",
+                       lw=.4, label=f"{SYSTEM_LABEL[sid]} ({len(d)} sites)")
+        top = site.temperature_c.max() + .45
+        for sid in ("submerged", "semi_closed"):
+            x = site[f"breakeven_{sid}"].quantile(.5, interpolation="nearest")
+            ax.axvline(x, color=MUTED, lw=.8, ls=DASHED)
+            ax.text(x + .2, top, f"{SYSTEM_LABEL[sid]}\nbreak-even {x:.1f}", fontsize=6.5, color=MUTED, va="top")
+        ax.set_xlabel("Treatment weeks per year under conventional production")
+        ax.set_ylabel("Mean temperature at 1–15 m (°C)")
+        ax.set_xlim(-.3, np.ceil(site.treatment_weeks_per_year.max()) + .5)
+        ax.set_ylim(site.temperature_c.min() - .25, top + .1)
+        ax.legend(loc="lower right", fontsize=7, title="Cheapest system", title_fontsize=7)
+        fig.tight_layout()
         save(fig, path)
 
 
 def maps(site, path):
-    """Sites on the coast: treatment burden, the submerged and closed cost gaps, the cheapest system."""
+    """Sites on the coast: treatment burden under conventional production and the cheapest of the three single systems."""
     d = site.dropna(subset=["lat", "lon"])
-    limit = float(np.ceil(d[[f"gap_{s}" for s in SINGLE]].abs().quantile(.98).max()))
     with plt.rc_context(STYLE):
-        fig, axes = plt.subplots(1, 4, figsize=(WIDTH, 4.6), sharey=True, layout="constrained")
+        fig, axes = plt.subplots(1, 2, figsize=(WIDTH * .75, 4.6), sharey=True, layout="constrained")
         kw = dict(s=7, edgecolors="none")
         bar = dict(location="bottom", shrink=.9, pad=.03, aspect=25)
         p0 = axes[0].scatter(d.lon, d.lat, c=d.treatment_weeks_per_year.clip(upper=15), cmap="YlOrBr", **kw)
         fig.colorbar(p0, ax=axes[0], **bar).set_label("Treatment weeks/yr", fontsize=7)
-        norm = TwoSlopeNorm(vcenter=0, vmin=-limit, vmax=limit)
-        for ax, sid in zip(axes[1:3], SINGLE):
-            p = ax.scatter(d.lon, d.lat, c=d[f"gap_{sid}"], cmap="RdBu_r", norm=norm, **kw)
-            fig.colorbar(p, ax=ax, **bar).set_label("Minus conventional (NOK/kg)", fontsize=7)
         systems = list(SYSTEM_COLOUR)
         codes = d.cheapest.map({s: i for i, s in enumerate(systems)})
-        p3 = axes[3].scatter(d.lon, d.lat, c=codes, cmap=ListedColormap([SYSTEM_COLOUR[s] for s in systems]), vmin=-.5, vmax=2.5, **kw)
-        key = fig.colorbar(p3, ax=axes[3], ticks=range(3), **bar)
+        p1 = axes[1].scatter(d.lon, d.lat, c=codes, cmap=ListedColormap([SYSTEM_COLOUR[s] for s in systems]), vmin=-.5, vmax=2.5, **kw)
+        key = fig.colorbar(p1, ax=axes[1], ticks=range(3), **bar)
         key.ax.set_xticklabels(["Conv", "Sub", "CCS"], fontsize=7)
         key.set_label("Cheapest of the three", fontsize=7)
-        for ax, title in zip(axes, ["Treatment burden", "Submerged", "Closed", "Cheapest system"]):
+        for ax, title in zip(axes, ["Treatment burden", "Cheapest system"]):
             ax.set_aspect(1 / np.cos(np.deg2rad(65)))
             ax.set_title(title, fontsize=8.5)
             ax.tick_params(labelsize=6.5)
@@ -315,46 +300,36 @@ def breakeven_example(runs, key, path):
         save(fig, path)
 
 
-def tornado(frame, spec, path, strategies):
-    """Median cost gap to conventional when one factor moves to its low or high value: one full-width
-    panel per strategy, stacked.
-
-    Factors that do not move a panel's gap are left out of it. Bars start at the base median; the light
-    bar is the low value, the dark bar the high value, each labelled with the gap it gives.
-    """
-    labels = {f["id"]: f["label"] for f in spec["factors"]}
-    frame = frame.assign(swing=(frame.high - frame.low).abs())
-    order = frame.groupby("factor").swing.mean().sort_values().index  # same order in every panel, largest on top
-    panels = {sid: frame[frame.scenario_id.eq(sid)].set_index("factor").loc[order].query("swing > 1e-6")
-              for sid in strategies}
-    shown = frame[frame.scenario_id.isin(strategies)]
-    lo, hi = min(shown[["base", "low", "high"]].min().min(), 0), max(shown[["base", "low", "high"]].max().max(), 0)
-    pad = .12 * (hi - lo)
+def assumption_cases(summary, path, strategies=("submerged", "semi_closed")):
+    """Share of sites where each strategy is cheaper than conventional (left) and its median break-even burden
+    (right) in the base case and each sensitivity case, one at a time. Dotted lines: the base case."""
+    cases = summary.drop_duplicates("case_id")[["case_id", "label", "group"]].reset_index(drop=True)
+    y = np.arange(len(cases))[::-1].astype(float)
+    y[cases.group.ne("base").to_numpy()] -= .6  # a little space below the base case
+    y[cases.group.eq("price").to_numpy()] -= .6  # and between the assumptions and the prices
+    ypos = dict(zip(cases.case_id, y))
     with plt.rc_context(STYLE):
-        heights = [len(d) + 1.2 for d in panels.values()]
-        fig, axes = plt.subplots(len(strategies), 1, figsize=(WIDTH, .27 * sum(heights) + .6), sharex=True,
-                                 gridspec_kw=dict(height_ratios=heights))
-        for ax, (sid, d) in zip(np.atleast_1d(axes), panels.items()):
+        fig, axes = plt.subplots(1, 2, figsize=(WIDTH, .24 * len(cases) + 1.0), sharey=True,
+                                 gridspec_kw=dict(wspace=.12))
+        for i, sid in enumerate(strategies):
+            d = summary[summary.scenario_id.eq(sid)]
+            offset = (i - (len(strategies) - 1) / 2) * .22
+            yy = d.case_id.map(ypos).to_numpy() + offset
+            base = d[d.case_id.eq("base")].iloc[0]
             colour = STRATEGIES[sid][1]
-            y = np.arange(len(d))
-            base = d.base.iloc[0] if len(d) else 0.0
-            ax.barh(y, d.low - base, left=base, color=colour, alpha=.3, height=.7, label="Low value")
-            ax.barh(y, d.high - base, left=base, color=colour, alpha=.85, height=.7, label="High value")
-            for yi, (a, b) in enumerate(zip(d.low, d.high)):
-                for v in {a, b}:
-                    if abs(v - base) > .02:
-                        ax.text(v + (.03 if v > base else -.03) * (hi - lo), yi, f"{v:+.2f}", va="center",
-                                ha="left" if v > base else "right", fontsize=6.5, color=MUTED)
-            ax.axvline(base, color=INK, lw=.8)
-            ax.axvline(0, color=MUTED, lw=.8, ls=DASHED, label="Equal cost")
-            ax.set_yticks(y, [labels[f] for f in d.index], fontsize=7.5)
-            ax.set_ylim(-.6, len(d) - .4)
+            axes[0].scatter(100 * d.share_cheaper, yy, s=16, color=colour, label=STRATEGIES[sid][0], zorder=3)
+            axes[0].axvline(100 * base.share_cheaper, color=colour, lw=.8, ls=":")
+            be = d.breakeven_median.replace(np.inf, np.nan)
+            axes[1].scatter(be, yy, s=16, color=colour, zorder=3)
+            axes[1].axvline(base.breakeven_median, color=colour, lw=.8, ls=":")
+        axes[0].set_yticks(y, cases.label, fontsize=7)
+        axes[0].set_xlim(0, 100)
+        axes[0].set_xlabel("Sites cheaper than\nconventional (%)")
+        axes[1].set_xlim(left=0)
+        axes[1].set_xlabel("Break-even burden\n(treatment weeks per year)")
+        for ax in axes:
             ax.grid(axis="y", visible=False)
-            ax.set_title(f"{STRATEGIES[sid][0]} (base {base:+.2f} NOK/kg)", loc="left", fontsize=8.5, color=INK)
-        first = np.atleast_1d(axes)[0]
-        first.set_xlim(lo - pad, hi + pad)
-        first.legend(loc="lower right", fontsize=7)
-        np.atleast_1d(axes)[-1].set_xlabel("Cost gap to conventional (NOK/kg, median across sites)")
+        axes[0].legend(loc="lower right", fontsize=7)
         fig.tight_layout()
         save(fig, path)
 

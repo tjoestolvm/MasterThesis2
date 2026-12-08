@@ -11,7 +11,7 @@ from .context import REGIONS as CONTEXT_REGIONS
 from . import decisions
 from economics.cashflows import CATEGORIES
 from economics.parameters import value
-from economics.sensitivity import multiplier
+from economics.sensitivity import LEVELS
 
 LABEL = {sid: label.replace("→", r"$\to$") for sid, (label, _, _) in STYLE.items()}
 ITEM_LABEL = {"feed": "Feed", "smolts": "Smolts", "treatments": "Treatments", "lice_prevention": "Lice prevention",
@@ -267,100 +267,70 @@ def _show(factor, k, params):
     return rf"$\times${k:.2f}"
 
 
-def _level(factor, level, params):
-    return _show(factor, multiplier(params, factor, level), params) if level in factor else "base"
+def _case_rows(summary, strategies, cell):
+    """Table rows per case (base, main assumptions, prices) with one or more cells per strategy."""
+    body, group = [], None
+    for case_id, d in summary.groupby("case_id", sort=False):
+        d = d.set_index("scenario_id")
+        g = d.group.iloc[0]
+        if g != group:
+            if group is not None:
+                body.append(r"\midrule")
+            if g != "base":
+                body.append(rf"\multicolumn{{1}}{{l}}{{\textit{{{'Main assumptions' if g == 'assumption' else 'Prices and investments'}}}}} \\")
+            group = g
+        name = _tex(d.label.iloc[0]) if g == "base" else r"\quad " + _tex(d.label.iloc[0])
+        body.append(f"{name} & " + " & ".join(cell(d.loc[s]) for s in strategies) + r" \\")
+    return body
 
 
-def sensitivity(gaps, spec, params, cycles, removal_runs, path):
-    """Median cost gap to conventional per alternative: base, each factor level one at a time, the scenarios
-    and the submerged removal exponent (biology rerun)."""
-    median = gaps.groupby(level="case_id").median()
-    def row(name, values):
-        return f"{name} & " + " & ".join(f"{v:+.2f}" for v in values) + r" \\"
-    body = [row("Base case", median.loc["base", ALTERNATIVES]), r"\midrule"]
-    for f in spec["factors"]:
-        for level in ("low", "high"):
-            if level in f:
-                body.append(row(f"{f['label']}: {_level(f, level, params)}", median.loc[f"{f['id']}_{level}", ALTERNATIVES]))
-    body.append(r"\midrule")
-    body += [row(s["label"], median.loc[s["id"], ALTERNATIVES]) for s in spec.get("scenarios", [])]
-    body.append(r"\midrule")
-    base = median.loc["base", ALTERNATIVES]
-    for beta in (0.25, 1.0):
-        d = removal_runs[removal_runs.beta.eq(beta) & removal_runs.key.isin(cycles.index)]
-        wide = d.pivot_table(index="key", columns="scenario_id", values="lcop_nok_per_kg_round")
-        rerun = [c for c in ALTERNATIVES if c in wide]
-        g = wide[rerun].sub(wide.conventional, axis=0).join(cycles.locality_id).groupby("locality_id").mean().median()
-        body.append(row(rf"Submerged keeps $R^{{{beta:g}}}$ of the treatment weeks", [g.get(a, base[a]) for a in ALTERNATIVES]))
-    write(path, "Sensitivity of the cost gap to conventional production (median across sites, NOK per kg round "
-          "weight; negative = cheaper than conventional): base case, each factor at its low and high value one at a "
-          "time, the two combined scenarios, and the submerged removal exponent (biology rerun; strategies without "
-          "submerged cages keep their base gap).",
-          "l" + "c" * len(ALTERNATIVES), ["Case & " + " & ".join(LABEL[a] for a in ALTERNATIVES) + r" \\"], body)
+def _breakeven_cell(r):
+    if pd.isna(r.breakeven_median):
+        return "--"
+    return f"{r.breakeven_median:.1f}" if np.isfinite(r.breakeven_median) else "none"
+
+
+def assumption_cases(summary, strategies, path, caption):
+    """Per case: share of sites where each strategy is cheaper than conventional and its median break-even burden."""
+    head = " & ".join(rf"\multicolumn{{3}}{{c}}{{{LABEL[s]}}}" for s in strategies)
+    rules = "".join(rf"\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(len(strategies)))
+    sub = " & ".join(r"Cheaper (\%) & Break-even & Rank" for _ in strategies)
+    write(path, caption, "l" + "ccc" * len(strategies), [rf"Case & {head} \\", rules, rf" & {sub} \\"],
+          _case_rows(summary, strategies,
+                     lambda r: f"{pct(r.share_cheaper)} & {_breakeven_cell(r)} & "
+                               + ("--" if r.case_id == "base" else f"{r.rank_correlation:.2f}")))
+
+
+def assumption_gaps(summary, path):
+    """Median site cost gap to conventional per case and alternative (appendix)."""
+    write(path, "Sensitivity of the cost gap to conventional production: median across sites, NOK per kg round weight "
+          "(negative = cheaper than conventional), in the base case, each main-assumption case and each price at its "
+          "low and high value, one at a time. In a biological case the strategies the change does not concern keep "
+          "their base gap.",
+          "l" + "c" * len(ALTERNATIVES), ["Case & " + " & ".join(LABEL[a] for a in ALTERNATIVES) + r" \\"],
+          _case_rows(summary, ALTERNATIVES, lambda r: f"{r.median_gap:+.2f}"))
 
 
 def switching_values(summary, spec, params, path):
-    """Per factor and alternative: share of sites dearer than conventional, the value they need to break even,
-    and the share of sites whose ranking changes within the factor's range."""
+    """Per factor and alternative: share of sites dearer than conventional and the value they need to break even."""
     factors = {f["id"]: f for f in spec["factors"]}
     body, last = [], None
     for r in summary.itertuples():
         f = factors[r.factor]
         if last is not None and r.factor != last:
             body.append(r"\midrule")
-        name = f"{f['label']} ({_level(f, 'low', params)} -- {_level(f, 'high', params)})" if r.factor != last else ""
+        base = f.get("table", {})
+        name = f"{f['label']} (base {_tex(base['format'].format(value(params, f['reference']) * base['scale']))})" if r.factor != last else ""
         last = r.factor
         needed = ("--" if pd.isna(r.needed_median) else
                   f"{_show(f, r.needed_median, params)} [{_show(f, r.needed_q25, params)}, {_show(f, r.needed_q75, params)}]")
         never = "--" if pd.isna(r.never_share) else pct(r.never_share)
-        body.append(f"{name} & {LABEL[r.scenario_id]} & {pct(r.dearer_share)} & {needed} & {never} & "
-                    f"{pct(r.flips_in_range)} \\\\")
+        body.append(f"{name} & {LABEL[r.scenario_id]} & {pct(r.dearer_share)} & {needed} & {never} \\\\")
     write(path, "Switching values: the value of each factor at which an alternative costs the same as conventional "
           "production, all else at the base. Share of sites where the alternative is dearer at the base (%); the value "
           "those sites need (median [25th, 75th percentile] across them; never = no value reaches it); share of them "
-          "that never break even (%); share of all sites whose ranking against conventional changes within the "
-          "factor's range (%).",
-          "llcccc", [r"Factor (range) & Strategy & Dearer & Needed value & Never & Flips in range \\"], body)
-
-
-def scenarios_by_region(cheapest_by_case, site, spec, path):
-    """Share of sites where each of the seven strategies is cheapest, by region, in the base case and the scenarios."""
-    cases = {"base": "Base", **{s["id"]: s["label"] for s in spec.get("scenarios", [])}}
-    strategies = ALL_STRATEGIES
-    body = []
-    for name, areas in [*REGIONS.items(), ("All", None)]:
-        ids = site.index if areas is None else site.index[site.production_area.isin(areas)]
-        if body:
-            body.append(r"\midrule")
-        for i, (case, label) in enumerate(cases.items()):
-            c = cheapest_by_case.loc[case].reindex(ids)
-            first = f"{name} ({len(ids)})" if i == 0 else ""
-            body.append(f"{first} & {label} & " + " & ".join(pct(c.eq(s).mean()) for s in strategies) + r" \\")
-    write(path, "Cheapest of the seven strategies by region in the base case and the two combined scenarios: share of "
-          "sites (%; site mean over its cycles). Sites per region in brackets.",
-          "ll" + "c" * len(strategies), ["Region & Case & " + " & ".join(LABEL[s] for s in strategies) + r" \\"], body)
-
-
-def switching_by_region(site_sw, site, spec, params, path, factors=("sc_investment", "treatment_price", "mtb_price")):
-    """Median switching value by region for sites where the alternative is dearer than conventional at the base."""
-    spec_f = {f["id"]: f for f in spec["factors"]}
-    body = []
-    for fid in factors:
-        f = spec_f[fid]
-        d = site_sw[site_sw.factor.eq(fid)]
-        affected = [a for a in ALTERNATIVES if d[d.scenario_id.eq(a)].slope_nok_per_kg.abs().max() > 1e-9]
-        body += ([r"\midrule"] if body else []) + [rf"\multicolumn{{{1 + len(ALTERNATIVES)}}}{{l}}{{\textit{{{f['label']}}}}} \\"]
-        for name, areas in [*REGIONS.items(), ("All", None)]:
-            ids = site.index if areas is None else site.index[site.production_area.isin(areas)]
-            cells = []
-            for a in ALTERNATIVES:
-                x = d[d.scenario_id.eq(a) & d.locality_id.isin(ids) & d.gap_base.gt(0)].switching_multiplier
-                cells.append(_show(f, x.median(), params) if a in affected and len(x) else "--")
-            body.append(rf"\quad {name} & " + " & ".join(cells) + r" \\")
-    write(path, "Switching values by region: median value at which an alternative costs the same as conventional "
-          "production, across the sites where it is dearer at the base (never = most of them do not break even; "
-          "-- = not affected or no such sites).",
-          "l" + "c" * len(ALTERNATIVES), ["Region & " + " & ".join(LABEL[a] for a in ALTERNATIVES) + r" \\"], body)
+          "that never break even (%).",
+          "llccc", [r"Factor (base) & Strategy & Dearer (\%) & Needed value & Never (\%) \\"], body)
 
 
 def _tex(text):
@@ -371,33 +341,33 @@ def _tex(text):
 
 
 def sensitivity_factors(spec, params, path, basis_path=None):
-    """The factors of the sensitivity analysis: base, low and high value (`path`, Chapter 6) and, if
-    `basis_path` is given, the basis for each low and high value as a separate table (appendix)."""
-    body, basis = [], []
+    """The cases and price factors of the sensitivity analysis: base and sensitivity value (`path`, Chapter 6)
+    and, if `basis_path` is given, the basis for each sensitivity value (appendix)."""
+    body, basis = [r"\multicolumn{3}{l}{\textit{Main assumptions}} \\"], []
     rag = r">{\raggedright\arraybackslash}"
+    for c in spec["cases"]:
+        tag = f" ({c['assumption']})" if c.get("assumption") else ""
+        body.append(rf"\quad {_tex(c['label'])}{tag} & {_tex(c['base'])} & {_tex(c['alternative'])} \\")
+        basis.append(f"{_tex(c['label'])} & {_tex(c.get('basis', c['source']))} \\\\")
+    body.append(r"\multicolumn{3}{l}{\textit{Prices and investments (low; high)}} \\")
     for f in spec["factors"]:
+        if not any(lv in f for lv in LEVELS):
+            continue
         t = f.get("table", {})
         base = t["base_note"] if "base_note" in t else t["format"].format(value(params, f["reference"]) * t["scale"])
-        cells = []
-        for lv in ("low", "high"):
-            if lv not in f:
-                cells.append("--")
-                continue
-            text = _tex(f[lv]["label"])
-            if f.get("show") == "multiplier" and "value" in f[lv]:  # a value given in NOK: show it as a multiple too
-                text += f" ({_level(f, lv, params)})"
-            cells.append(text)
-        body.append(f"{f['label']} & {_tex(base)} & {cells[0]} & {cells[1]} \\\\")
-        sources = [_tex(f[lv]["source"]) if lv in f else "--" for lv in ("low", "high")]
-        basis.append(f"{f['label']} & {sources[0]} & {sources[1]} \\\\")
-    write(path, "Factors of the sensitivity analysis: base value and the low and high value evaluated one at a time "
-          "(multiple of the base in brackets where the factor scales a group of parameters), 2025 NOK.",
-          f"{rag}p{{3.6cm}}{rag}p{{3.7cm}}{rag}p{{3.4cm}}{rag}p{{3.6cm}}", [r"Factor & Base & Low & High \\"],
-          _spaced(body))
+        levels = "; ".join(_tex(f[lv]["label"]) for lv in LEVELS if lv in f)
+        body.append(rf"\quad {f['label']} & {_tex(base)} & {levels} \\")
+        texts = {lv: f[lv].get("basis", f[lv]["source"]) for lv in LEVELS if lv in f}
+        if len(set(texts.values())) == 1:  # one basis for both levels (the investments): one row
+            basis.append(f"{f['label']}, {' and '.join(texts)} & {_tex(next(iter(texts.values())))} \\\\")
+        else:
+            basis += [f"{f['label']}, {lv} & {_tex(text)} \\\\" for lv, text in texts.items()]
+    write(path, "Sensitivity analysis: one alternative value for each main assumption (Section 6.6) and a low and a "
+          "high value for each market price and investment, evaluated one at a time (2025 NOK).",
+          f"{rag}p{{5.4cm}}{rag}p{{3.8cm}}{rag}p{{5.0cm}}", [r"Case & Base & Sensitivity value \\"], _spaced(body))
     if basis_path is not None:
-        write(basis_path, "Basis for the low and high value of each factor of the sensitivity analysis.",
-              f"{rag}p{{3.0cm}}{rag}p{{5.9cm}}{rag}p{{5.9cm}}", [r"Factor & Low value & High value \\"],
-              _spaced(basis))
+        write(basis_path, "Basis for each sensitivity value.",
+              f"{rag}p{{4.2cm}}{rag}p{{10.6cm}}", [r"Case & Basis \\"], _spaced(basis))
 
 
 def _spaced(rows):

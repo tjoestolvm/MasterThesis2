@@ -13,7 +13,7 @@ python stage1/simple/prepare_data.py; Rscript stage1/simple/regression.R   # fro
 python run_all.py --workers 6                 # every cycle, every strategy      -> simulation/runs/
 python run_breakeven.py --workers 6           # synthetic treatment burdens     -> simulation/runs/
 python run_sensitivity.py --workers 6         # economic sensitivity (needs cycles/ from run_all) -> simulation/economics/runs/
-python run_removal_sensitivity.py --workers 6 # submerged removal exponent      -> simulation/runs/
+python run_assumption_sensitivity.py --workers 6 # main assumptions and prices -> simulation/runs/
 python run_averages_check.py --workers 6      # pre-2024 fill-in check          -> simulation/runs/
 python run_results.py                         # site dataset, tables, figures   -> simulation/
 python run_background_figures.py              # Chapter 2                       -> background/
@@ -37,7 +37,7 @@ python run_examples.py                        # gallery of cycle figures by area
 
 `runs/` holds the raw model output (`run_all.py`: `summary.csv` one row per cycle and strategy,
 `excluded.csv`, `implausible.csv` (run but not used: conventional harvest more than 10 weeks past observed fallowing), `cycles/<key>/` weekly details, not committed; `run_breakeven.py`:
-`breakeven_runs.csv`, `breakeven_summary.csv`; `run_removal_sensitivity.py`: `removal_rule*.csv`;
+`breakeven_runs.csv`, `breakeven_summary.csv`; `run_assumption_sensitivity.py`: `assumption_cases.csv`, `assumption_breakeven.csv`;
 `run_averages_check.py`: `averages_check*.csv`).
 
 `run_results.py` turns the runs into the results (and `results_report.pdf`: every table and figure below in one PDF). `cycle_results.csv` has one row per complete cycle
@@ -56,7 +56,7 @@ Tables (`tables/`, bare `tabular`; the suggested caption is the comment on the f
 |---|---|---|
 | Sample | `sample_by_area.tex` | Sites, cycles, stocking period and conditions by production area (Chapter 6) |
 | Results by area | `results_by_area.tex` | Conventional days to harvest and cost by production area; share of sites above the area's break-even (Chapter 7) |
-| One cycle | `cycle_accounts.tex`, `example_cycle`, `example_cycle_2` | Naveide 2022: cost per kg by item, profit at the price scenarios, biology; the cycle week by week (transfer and lice-free period marked for the staged strategies); `example_cycle_2` is a second site (Reirøklakken 2022, area 6), `EXAMPLE_CYCLES` in run_all.py |
+| One cycle | `cycle_accounts.tex`, `example_cycle`, `example_cycle_2` | Kjerringneset 2020 (area 4): cost per kg by item, profit at the price scenarios, biology; the cycle week by week (transfer and lice-free period marked for the staged strategies); `example_cycle_2` is a second site (Reirøklakken 2022, area 6), `EXAMPLE_CYCLES` in run_all.py |
 | Comparison | `main_results.tex`, `gap_distribution` | A: cost gap, share of sites cheaper, treatment weeks, days, mortality; B: partial budget by item. Cumulative distribution of the site gap (Sub, SC) |
 | Cheapest by region | `cheapest_by_region.tex` | Share of sites where conventional, submerged or semi-closed is cheapest, by region (groups of production areas) |
 | Stability between cycles | `winner_transitions.tex`, `winner_stability.tex`, `winner_stability` (`winner_stability.csv`) | From one cycle to the next at the same site: which of conventional, submerged and semi-closed is cheapest next, given the cheapest now (table and flow diagram); share of sites with the same cheapest system in every cycle by region; extra cost in the next cycle of repeating the last cycle's cheapest system against always conventional (the CSV also has the site's best fixed system in hindsight) |
@@ -72,12 +72,14 @@ Tables (`tables/`, bare `tabular`; the suggested caption is the comment on the f
 
 ### simulation/economics/ (economic sensitivity analysis)
 
-Everything from the economic sensitivity analysis (`config/economics/sensitivity.json`; biology unchanged).
-`runs/` holds the raw output of `run_sensitivity.py` (`sensitivity.csv`: LCOP per cycle, strategy and case;
-`sensitivity_switching.csv`: base gap, slope and switching value per cycle, factor and alternative;
-`cost_components.csv`: present value of each detailed cost component per cycle and strategy).
-`run_results.py` writes the site-level data (`sensitivity_site_gaps.csv`, `sensitivity_site_switching.csv`,
-`sensitivity_switching_summary.csv`, `sensitivity_investment_burden.csv`), `tables/`, `figures/` and
+Everything from the sensitivity analysis (`config/economics/sensitivity.json`). `runs/` holds the raw output
+of `run_sensitivity.py` (`sensitivity.csv`: LCOP per cycle, strategy and price-factor level, biology unchanged;
+`sensitivity_switching.csv`: base gap, slope and switching value per cycle, investment factor and alternative;
+`cost_components.csv`: present value of each detailed cost component per cycle and strategy). The case runs
+are in `simulation/runs/assumption_*.csv` (`run_assumption_sensitivity.py`).
+`run_results.py` writes the site-level data (`sensitivity_site_gaps.csv`, `sensitivity_site_breakeven.csv`,
+`sensitivity_cases.csv`, `sensitivity_site_switching.csv`, `sensitivity_switching_summary.csv`,
+`sensitivity_investment_burden.csv`), `tables/`, `figures/` and
 `sensitivity_report.pdf` (all the tables and figures below in one PDF, readable without LaTeX; needs pdflatex):
 
 | Result | File | Shows |
@@ -86,11 +88,11 @@ Everything from the economic sensitivity analysis (`config/economics/sensitivity
 | Site ranking | `site_ranking`, `site_ranking.csv` | The 20 most and 20 least profitable sites at 80 NOK/kg with their cheapest strategy, against conventional production at the site; all sites in the CSV |
 | Gain from switching | `switching_gain`, `switching_gain.csv` | The 50 sites that gain most per kg by replacing conventional production with their best alternative; all sites (also those where conventional is cheapest) in the CSV |
 | Switch or stay | `switch_or_stay` | Sites that gain from leaving conventional production (any alternative cheaper, green) and those that do not (red): coast map and shares by region |
-| Factors | `sensitivity_factors.tex` | Each factor's base value, low and high value, and the basis (source or scenario) for each |
-| Sensitivity (RQ2) | `sensitivity.tex`, `tornado_one_system`, `tornado_post_smolt` | Median cost gap per alternative with each factor (discount rate, investments, feed price, treatment price, MTB price) at its low and high value, the two combined scenarios and the submerged removal exponent; the same as tornado charts: submerged and semi-closed in one figure, the four post-smolt strategies in the other |
-| Switching values | `switching_values.tex`, `switching_by_region.tex` | The value of each factor at which an alternative costs the same as conventional, for the sites where it is dearer; share of sites whose ranking changes within the factor's range; by region |
-| Scenarios by region | `scenarios_by_region.tex` | Cheapest of the seven strategies by region in the base case and the favourable and unfavourable scenarios for semi-closed units |
-| Investment × treatment burden | `investment_burden_map` | Share of sites where each semi-closed strategy beats conventional, by semi-closed investment (× base) and synthetic treatment weeks per year |
+| Cases | `sensitivity_factors.tex`, `sensitivity_basis.tex` | One alternative value per main assumption (Section 6.6) and a low and high value per market price, with the basis for each |
+| Sensitivity (RQ2) | `sensitivity_cases.tex`, `sensitivity_cases_staged.tex`, `sensitivity_cases` | Per case, one at a time: share of sites where the strategy is cheaper than conventional and its median break-even burden (submerged and closed; the staged strategies in the second table) |
+| Median gaps | `sensitivity_gaps.tex` | Median site cost gap per case and alternative (appendix) |
+| Switching values | `switching_values.tex` | The closed-unit and submergence investment at which an alternative costs the same as conventional, for the sites where it is dearer |
+| Investment × treatment burden | `investment_burden_map` | Share of sites where each closed strategy beats conventional, by closed investment (× base) and synthetic treatment weeks per year |
 
 Strategy IDs: `conventional` (baseline), `submerged` (Sub), `semi_closed` (SC), and semi-closed nursery
 then open or submerged grow-out with transfer at 1 or 2 kg: `sc_1kg_open`, `sc_2kg_open`,

@@ -1,10 +1,12 @@
-"""Sensitivity analysis on the economic layer: factors, scenarios and switching values.
+"""Sensitivity analysis on the economic layer: main-assumption cases, price factors and switching values.
 
-A factor scales a group of parameters by one multiplier k (config/economics/sensitivity.json):
-k = level value / base value of the factor's reference parameter, or the level's multiplier.
-Each factor has a low and/or a high level (one at a time: the tornado), scenarios combine levels,
-and the switching value is the k (or reference value) at which an alternative costs the same as
-conventional production. Biology is unchanged: every case prices the same economic input rows.
+config/economics/sensitivity.json holds
+  cases    one alternative value for each main assumption of the thesis (Section 6.6), economic (a factor
+           level or parameter overrides; biology unchanged) or biological (run by run_assumption_sensitivity.py),
+  factors  groups of parameters scaled by one multiplier k (k = level value / base value of the factor's
+           reference parameter, or the level's multiplier). A factor with a low and/or high level is a price
+           factor (each level one at a time, biology unchanged); a factor with "switching" also gets its
+           switching value: the k (or reference value) at which an alternative costs the same as conventional.
 """
 from dataclasses import replace
 from fnmatch import fnmatchcase
@@ -21,27 +23,37 @@ KEEP = ["lcop_nok_per_kg_round", "pv_cost_nok", "pv_round_kg", "cycle_weeks", "r
 
 
 def load_spec(path):
-    """Factors and scenarios from the sensitivity file, checked for consistency."""
+    """Cases and factors from the sensitivity file, checked for consistency."""
     spec = json.loads(Path(path).read_text(encoding="utf-8"))
     factors = {f["id"]: f for f in spec["factors"]}
     if len(factors) != len(spec["factors"]):
         raise ValueError("Sensitivity factor IDs must be unique")
     for f in spec["factors"]:
-        if not any(level in f for level in LEVELS):
-            raise ValueError(f"Factor {f['id']}: needs a low or a high level")
+        if not any(level in f for level in LEVELS) and "switching" not in f:
+            raise ValueError(f"Factor {f['id']}: needs a low or high level, or a switching rule")
         for level in LEVELS:
             if level in f and ("multiplier" in f[level]) == ("value" in f[level]):
                 raise ValueError(f"Factor {f['id']} {level}: give either 'multiplier' or 'value'")
         switching = f.get("switching", "linear")
         if switching != "linear" and set(switching) != {"grid"}:
             raise ValueError(f"Factor {f['id']}: switching must be 'linear' or {{'grid': [start, stop, step]}}")
-    scenarios = spec.get("scenarios", [])
-    if len({s["id"] for s in scenarios} | set(factors)) != len(scenarios) + len(factors):
-        raise ValueError("Scenario IDs must be unique and differ from the factor IDs")
-    for s in scenarios:
-        for fid, level in s["levels"].items():
-            if fid not in factors or level not in factors[fid]:
-                raise KeyError(f"Scenario {s['id']}: factor {fid} has no level '{level}'")
+    cases = spec.get("cases", [])
+    if len({c["id"] for c in cases} | set(factors) | {"base"}) != len(cases) + len(factors) + 1:
+        raise ValueError("Case IDs must be unique, differ from the factor IDs and not be 'base'")
+    for c in cases:
+        kinds = [k for k in ("economic", "biology") if k in c]
+        if len(kinds) != 1:
+            raise ValueError(f"Case {c['id']}: give either 'economic' or 'biology'")
+        economic = c.get("economic", {})
+        if "economic" in c and ("factor" in economic) == ("set" in economic):
+            raise ValueError(f"Case {c['id']}: an economic case gives either a factor level or 'set'")
+        if "factor" in economic and (economic["factor"] not in factors or economic.get("level") not in factors[economic["factor"]]):
+            raise KeyError(f"Case {c['id']}: factor {economic['factor']} has no level '{economic.get('level')}'")
+        biology = c.get("biology", {})
+        unknown = set(biology) - {"lice_exposure_power", "closed_mortality"}
+        bad_mortality = biology.get("closed_mortality", 0) != "as_open" and not isinstance(biology.get("closed_mortality", 0), (int, float))
+        if unknown or ("biology" in c and not biology) or any(v is None for v in biology.values()) or bad_mortality:
+            raise ValueError(f"Case {c['id']}: biological changes must be known and given a value ({sorted(biology)})")
     return spec
 
 
@@ -75,16 +87,26 @@ def apply_level(params, factor, level):
 
 
 def cases(params, spec):
-    """[(case_id, params)]: base, every factor level one at a time, then the scenarios."""
+    """[(case_id, params)]: base, then every price-factor level one at a time."""
     out = [("base", params)]
-    factors = {f["id"]: f for f in spec["factors"]}
     for f in spec["factors"]:
         out += [(f"{f['id']}_{level}", apply_level(params, f, level)) for level in LEVELS if level in f]
-    for s in spec.get("scenarios", []):
-        p = params
-        for fid, level in s["levels"].items():
-            p = apply_level(p, factors[fid], level)
-        out.append((s["id"], p))
+    return out
+
+
+def case_parameters(params, spec, case):
+    """Parameters of one main-assumption case (None or a biology case: the base parameters)."""
+    economic = (case or {}).get("economic")
+    if not economic:
+        return params
+    if "factor" in economic:
+        factor = next(f for f in spec["factors"] if f["id"] == economic["factor"])
+        return apply_level(params, factor, economic["level"])
+    out, note = dict(params), f"Sensitivity case {case['id']}: {case['label']}"
+    for name, new in economic["set"].items():
+        if name not in out:
+            raise KeyError(f"Sensitivity case {case['id']}: unknown parameter {name}")
+        out[name] = replace(out[name], value=new, status="scenario", source=note)
     return out
 
 
@@ -138,8 +160,10 @@ def run_cycle(rows, plants, params, spec, production_area):
     base = _gaps(results["base"])
     switching = []
     for f in spec["factors"]:
+        if "switching" not in f:
+            continue
         reference = value(params, f["reference"])
-        rule = f.get("switching", "linear")
+        rule = f["switching"]
         if rule == "linear":
             doubled = _gaps(costs(rows, plants, scaled(params, f["parameters"], 2.0, "switching"), production_area))
             for sid, g in base.items():

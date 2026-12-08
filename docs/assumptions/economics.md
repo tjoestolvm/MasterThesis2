@@ -50,26 +50,30 @@ Every value is `{"value", "unit", "source", "status"}` with status `literature`,
 - Unharvested strategies have no LCOP or EAV.
 - Benchmark: in round weight and 2025 NOK the conventional strategy can be compared item by item with the profitability survey 2025. Approximately, for a median conventional cycle: smolts 6.6 NOK/kg round (survey 6.63), labour 3.0 (3.01), feed about 27 (25.23; the model's feed covers the growth of fish that later die, and FCR 1.25 on live gain is 1.33 per kg round against the survey's economic feed factor 1.31), total without the licence opportunity cost about 59 (61.79). Exact values come from the run outputs.
 
-## Sensitivity (rebuilt with the user 2026-11-09; replaces D16)
+## Sensitivity (rebuilt 2026-12-07; replaces the 2026-11-09 factor set)
 
-`run_sensitivity.py`, from `config/economics/sensitivity.json` (economics only, biology unchanged). A factor scales a group of parameters by one multiplier:
+`config/economics/sensitivity.json` holds one alternative value for each main assumption of the thesis (Section 6.6), a sourced low and high value for each market price, and -20%/+20% on each investment. Every case is run one at a time, on the reported treatments (share of sites cheaper than conventional, median gap) and on the break-even sweep (break-even burden): `run_assumption_sensitivity.py`. Economic cases reprice the base biology; biological cases rerun only the strategies they concern, and the others keep their base result.
 
-| Factor | Low | High |
+| Case | Assumption | Base | Sensitivity value |
+|---|---|---|---|
+| Licence capacity valued at zero | A11 | 270,000 NOK/t MTB | 0 |
+| Submerged removal exponent | A5 | 0.5 | 0.25; 1 |
+| Closed unit mortality | A3 | 2% over 78 weeks | 7.7%, as in open and submerged cages (no mortality advantage) |
+
+| Price or investment | Low | High |
 |---|---|---|
 | Real discount rate | 4% (R-109) | 10% |
-| Semi-closed unit investment | -50% (scenario) | realised Aquatraz cost 79.8 MNOK + mooring 2.94 + net 0.64 |
-| Semi-closed maintenance | 2% of investment | – |
-| Submergence extra investment | – (base is a lower bound) | 3.4 MNOK per position |
-| Open-net cage and site investment | -25% | +25% |
 | Feed price | 15.40 NOK/kg (2020, 2025 NOK) | 20.78 NOK/kg (2023, 2025 NOK) |
-| Price per lice treatment, all methods | x 0.5 | x 2 |
 | Licence (MTB) price | 172,687 NOK/t (2022 auction) | 314,360 NOK/t (2024 auction) |
+| Closed unit investment (70 MNOK) | -20% | +20% |
+| Submergence extra investment (1.31 MNOK per cage) | -20% | +20% |
+| Open-net cage and site investment | -20% | +20% |
 
-The treatment price multiplies every method's price, so the relative prices and each site's mix of methods are kept; the treatment's biological consequences (growth loss, mortality) are in the biology and are not repriced. Preventive lice measures (cleaner fish, skirts) are not scaled. The number of treatments is a biology input and is varied by `run_breakeven.py`.
+The investment range is a user decision (2026-12-07): +-20% on each investment, a modelling choice since no source gives a range. Switching values (`run_sensitivity.py`) are computed for the closed-unit investment and the submergence extra investment only. Dropped 2026-12-07, as they had no source: closed maintenance 2%/8%, closed investment -50%, open-net cage and site investment +-25%, treatment price x0.5/x3, the submergence values 0.8 and 3.4 MNOK, and the two combined scenarios. Replaced by the +-20% investment range: the realised Aquatraz cost case (79.8 MNOK + mooring + net) and the Atlantis submergence budget (3.99 MNOK per cage). Dropped 2026-12-08 by user decision: one freshwater treatment of the closed unit against AGD (A6). Not quantified: 400,000 fish per closed unit (A1) and growth through temperature only (A2).
 
 Strategy accounts (`strategy_accounts.tex`): every cost component per kg and per cycle at 80 NOK/kg. Capital, maintenance and labour are split by installation (site, open-net cages, submergence equipment, semi-closed unit), energy and extra staff by removing one parameter group at a time in the ledger (`src/economics/components.py`; exact, the ledger is linear in them, and checked to add up to the ledger total).
 
-Outputs: each factor's low and high value one at a time (tornado); two combined scenarios, favourable and unfavourable to semi-closed units; the switching value of each factor (the value at which an alternative costs the same as conventional; exact for the linear factors, interpolated on a 0-20% grid for the discount rate); and, with the break-even sweep, the share of sites where each semi-closed strategy beats conventional by investment multiplier and treatment burden (the investment enters linearly, and the semi-closed unit's occupancy is the same at every burden). Results by region. The submerged removal exponent (0.25 and 1) changes the biology and is run by `run_removal_sensitivity.py`. Dropped from the earlier case list: 200,000 fish per semi-closed unit and the 16.94% red-area cut.
+Outputs (`run_results.py`): per case and alternative the share of sites cheaper than conventional, the median site gap and the median break-even burden (`sensitivity_cases.tex`, `sensitivity_cases_staged.tex`, `sensitivity_gaps.tex`, figure `sensitivity_cases`); the switching values (`switching_values.tex`); and, with the break-even sweep, the share of sites where each closed strategy beats conventional by investment multiplier and treatment burden (`investment_burden_map`; the investment enters linearly, and the closed unit's occupancy is the same at every burden).
 
 ## Limitations
 

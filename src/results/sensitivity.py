@@ -1,18 +1,19 @@
-"""Site-level sensitivity results: tornado, switching values, scenarios by region and the
-investment x treatment-burden map.
+"""Site-level sensitivity results: the main-assumption cases and price factors (share of sites cheaper,
+break-even burden, median gap), switching values and the investment x treatment-burden map.
 
-Every value is per site, as in sites.py: a site's cost gap is the mean over its compared cycles.
-A linear factor's switching value is solved from the site's mean gap and mean slope (exact, since
-the mean of linear functions is linear); the discount rate's switching value is the median over the
-site's cycles (inf: no switching value).
+Every value is per site, as in sites.py: a site's cost gap is the mean over its compared cycles and its
+break-even burden the median over its uncensored cycles. In a biological case the strategies that the
+change does not concern keep their base result (they are not run again). A linear factor's switching
+value is solved from the site's mean gap and mean slope (exact, since the mean of linear functions is
+linear); a grid factor's switching value is the median over the site's cycles (inf: no switching value).
 """
 import math
 import numpy as np
 import pandas as pd
 from economics.parameters import value
-from economics.sensitivity import linear_switch, multiplier
+from economics.sensitivity import LEVELS, linear_switch
 from .style import ALTERNATIVES
-from .sites import STRATEGIES
+from .sites import site_breakeven
 
 MAP_FACTOR = "sc_investment"
 MAP_MULTIPLIERS = np.round(np.arange(0.25, 1.501, 0.05), 2)
@@ -20,39 +21,59 @@ MAP_BURDENS = np.arange(0, 20.01, 1.0)  # realised treatment weeks per year with
 SC_STRATEGIES = [s for s in ALTERNATIVES if s != "submerged"]
 
 
-def _sites(frame, cycles):
-    return frame.index.get_level_values("key").map(cycles.locality_id)
+def case_list(spec):
+    """[(case_id, label, group)]: the base, the main-assumption cases and each price-factor level."""
+    out = [("base", "Base case", "base")] + [(c["id"], c["label"], "assumption") for c in spec["cases"]]
+    for f in spec["factors"]:
+        out += [(f"{f['id']}_{lv}", f"{f['label']}: {f[lv]['label']}", "price") for lv in LEVELS if lv in f]
+    return out
 
 
-def site_gaps(runs, cycles):
+def _with_base(frame, keys):
+    """Per case, the rows of `frame` (key, case_id, scenario_id, ...) for the compared cycles, with the base
+    rows of the strategies a case did not run again."""
+    d = frame[frame.key.isin(keys)]
+    base = d[d.case_id.eq("base")]
+    out = []
+    for case_id, g in d.groupby("case_id", sort=False):
+        missing = base[~base.scenario_id.isin(g.scenario_id.unique())]
+        out.append(pd.concat([g, missing.assign(case_id=case_id)], ignore_index=True))
+    return pd.concat(out, ignore_index=True)
+
+
+def site_case_gaps(history, cycles):
     """Per case and site: each alternative's mean cost gap to conventional (NOK/kg round) over the site's cycles."""
-    d = runs[runs.key.isin(cycles.index)]
+    d = _with_base(history, cycles.index)
     wide = d.pivot_table(index=["case_id", "key"], columns="scenario_id", values="lcop_nok_per_kg_round")
     gaps = wide[ALTERNATIVES].sub(wide.conventional, axis=0)
-    return (gaps.groupby([gaps.index.get_level_values("case_id"), _sites(gaps, cycles)]).mean()
-            .rename_axis(["case_id", "locality_id"]))
+    sites = gaps.index.get_level_values("key").map(cycles.locality_id)
+    return gaps.groupby([gaps.index.get_level_values("case_id"), sites]).mean().rename_axis(["case_id", "locality_id"])
 
 
-def site_cheapest(gaps):
-    """Per case and site: the cheapest of all seven strategies."""
-    return gaps.assign(conventional=0.0)[STRATEGIES].idxmin(axis=1)
+def site_case_breakeven(sweep, cycles):
+    """Per case and site: each alternative's break-even burden (sites.site_breakeven: median over the site's
+    uncensored cycles, inf = none within the sweep)."""
+    d = _with_base(sweep, cycles.index).assign(locality_id=lambda x: x.key.map(cycles.locality_id))
+    out = {case_id: site_breakeven(g, cycles.index) for case_id, g in d.groupby("case_id", sort=False)}
+    return pd.concat(out, names=["case_id", "locality_id"])
 
 
-def levels(factor, params):
-    """(low, high) multipliers of a factor; a missing level is the base (1)."""
-    return tuple(multiplier(params, factor, lv) if lv in factor else 1.0 for lv in ("low", "high"))
-
-
-def tornado(gaps, spec):
-    """Median site gap per factor and alternative at the base, low and high level (base where a level is missing)."""
-    median = gaps.groupby(level="case_id").median()
+def case_summary(gaps, breakeven, spec):
+    """Per case and alternative: share of sites cheaper than conventional, median site gap, the rank
+    correlation (Spearman) of the site gaps with the base case (does the case change which sites favour
+    the alternative, or only how many?), median break-even burden across sites (nearest rank, so it is a
+    site's value or inf) and the share of sites without a break-even within the sweep."""
     rows = []
-    for f in spec["factors"]:
+    base = gaps.loc["base"]
+    for case_id, label, group in case_list(spec):
+        g, b = gaps.loc[case_id], breakeven.loc[case_id]
         for sid in ALTERNATIVES:
-            base = median.loc["base", sid]
-            low = median.loc[f"{f['id']}_low", sid] if "low" in f else base
-            high = median.loc[f"{f['id']}_high", sid] if "high" in f else base
-            rows.append(dict(factor=f["id"], scenario_id=sid, base=base, low=low, high=high))
+            be = b[f"breakeven_{sid}"].dropna()
+            rows.append(dict(case_id=case_id, label=label, group=group, scenario_id=sid, sites=len(g),
+                             share_cheaper=(g[sid] < 0).mean(), median_gap=g[sid].median(),
+                             rank_correlation=g[sid].corr(base[sid].reindex(g.index), method="spearman"),
+                             breakeven_median=be.quantile(.5, interpolation="nearest") if len(be) else math.nan,
+                             breakeven_none_share=np.isinf(be).mean() if len(be) else math.nan))
     return pd.DataFrame(rows)
 
 
@@ -61,6 +82,8 @@ def site_switching(switching, cycles, spec, params):
     d = switching[switching.key.isin(cycles.index)].assign(locality_id=lambda x: x.key.map(cycles.locality_id))
     out = []
     for f in spec["factors"]:
+        if "switching" not in f:
+            continue
         reference = value(params, f["reference"])
         g = d[d.factor.eq(f["id"])].groupby(["locality_id", "scenario_id"])
         if f.get("switching", "linear") == "linear":
@@ -75,12 +98,12 @@ def site_switching(switching, cycles, spec, params):
 
 
 def switching_summary(site_sw, spec, params):
-    """Per factor and alternative it affects: share of sites where the alternative is dearer at the base,
-    the switching value those sites need (median and quartiles, as multiplier) and the share of all
-    sites whose ranking against conventional changes within the factor's low-high range."""
+    """Per factor with a switching rule and alternative it affects: share of sites where the alternative is
+    dearer at the base and the switching value those sites need (median and quartiles, as multiplier)."""
     rows = []
     for f in spec["factors"]:
-        lo, hi = sorted(levels(f, params))
+        if "switching" not in f:
+            continue
         for sid in ALTERNATIVES:
             d = site_sw[site_sw.factor.eq(f["id"]) & site_sw.scenario_id.eq(sid)]
             if d.empty or (f.get("switching", "linear") == "linear" and d.slope_nok_per_kg.abs().max() < 1e-9):
@@ -91,8 +114,7 @@ def switching_summary(site_sw, spec, params):
                              needed_median=k.median() if len(k) else math.nan,
                              needed_q25=k.quantile(.25, interpolation="nearest") if len(k) else math.nan,
                              needed_q75=k.quantile(.75, interpolation="nearest") if len(k) else math.nan,
-                             never_share=np.isinf(k).mean() if len(k) else math.nan,
-                             flips_in_range=d.switching_multiplier.between(lo, hi).mean()))
+                             never_share=np.isinf(k).mean() if len(k) else math.nan))
     return pd.DataFrame(rows)
 
 
