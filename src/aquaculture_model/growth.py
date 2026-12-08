@@ -1,42 +1,42 @@
-"""Growth: the Skretting (2012) table, fasting, and the growth loss in the week after a treatment.
+"""Growth: Skretting's growth model, fasting, and the growth loss in the week after a treatment.
 
-Table rates are daily percentage weight increments (reproduced by Havbrukslare, NMBU), bilinearly
-interpolated in weight and temperature. Outside the table the nearest edge is used, and the
-week is flagged.
+Potential growth is Skretting's specific growth rate (SGR, % per day) as a polynomial in ln(weight)
+and temperature (data/growth/skretting_sgr_formula.json; code received from Skretting, December 2026).
+The formula is used between the configured temperature limits; outside them the nearest limit is
+used and the week is flagged.
 """
 from functools import lru_cache
+import json
+import math
 from pathlib import Path
-import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 @lru_cache(maxsize=4)
-def load_growth_table(path):
-    """(weights in g, temperatures 1-20 C, daily growth % with one row per weight)."""
+def load_growth_formula(path):
+    """(temperature offset, value subtracted after squaring, terms as (coefficient, ln W power, T power))."""
     path = Path(path) if Path(path).is_absolute() else ROOT / path
-    table = np.genfromtxt(path, delimiter=",", names=True)
-    rates = np.column_stack([table[f"sgr_{t}c_percent_day"] for t in range(1, 21)])
-    return table["weight_g"], np.arange(1., 21.), rates
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    terms = tuple((t["coefficient"], t["ln_weight_power"], t["temperature_power"]) for t in spec["terms"])
+    return spec["temperature_offset_c"], spec["subtract_after_square"], terms
 
 
 def daily_growth_percent(weight_g, temperature_c, cfg):
-    """Daily growth (% per day) from the growth table, interpolated in weight and temperature (edges outside)."""
-    weights, temps, rates = load_growth_table(cfg.growth_table_path)
-    i = min(max(int(np.searchsorted(weights, weight_g, side="right")) - 1, 0), len(weights) - 2)
-    f = min(max((weight_g - weights[i]) / (weights[i + 1] - weights[i]), 0.), 1.)
-    return float(np.interp(temperature_c, temps, rates[i] * (1 - f) + rates[i + 1] * f))
+    """Skretting SGR (% per day) at a weight (g) and temperature (C), the temperature held within the limits."""
+    offset, subtract, terms = load_growth_formula(cfg.growth_formula_path)
+    lnw = math.log(weight_g)
+    t = min(max(temperature_c, cfg.growth_temperature_min_c), cfg.growth_temperature_max_c) - offset
+    return sum(c * lnw ** i * t ** j for c, i, j in terms) ** 2 - subtract
 
 
 def potential_gain(weight_g, temperature_c, cfg):
-    """Table gain over a week (seven daily updates at the weekly temperature) and boundary flags."""
-    weights, temps, _ = load_growth_table(cfg.growth_table_path)
-    w, outside = float(weight_g), False
+    """Gain over a week (seven daily SGR steps at the weekly temperature) and the temperature flag."""
+    w = float(weight_g)
     for _ in range(7):
-        outside |= not weights[0] <= w <= weights[-1]
-        w *= 1 + daily_growth_percent(w, temperature_c, cfg) / 100
-    return w - weight_g, dict(growth_weight_outside_table=outside,
-                              growth_temperature_outside_table=not temps[0] <= temperature_c <= temps[-1])
+        w *= math.exp(daily_growth_percent(w, temperature_c, cfg) / 100)
+    outside = not cfg.growth_temperature_min_c <= temperature_c <= cfg.growth_temperature_max_c
+    return w - weight_g, dict(growth_temperature_outside_range=outside)
 
 
 def recovery_loss_share(post_delta_tgc, cfg):
@@ -49,7 +49,7 @@ def recovery_loss_share(post_delta_tgc, cfg):
 
 
 def growth_retention(cfg, post_coverage=0., post_delta_tgc=0., coverage=0., fasting_days=0., operation_fasting_days=0.):
-    """Share of the table's potential gain the cohort achieves in a week.
+    """Share of the potential gain the cohort achieves in a week.
 
     The treated share `coverage` fasts `fasting_days` of the seven days. Fasting for an operation
     (splitting, transfer, harvest) applies to all fish; treated fish then fast the longer of the two,

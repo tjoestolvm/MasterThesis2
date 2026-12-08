@@ -1,0 +1,98 @@
+{
+  "confidential": "Skretting model code, received in confidence: do not publish the code, the equation or the coefficients (thesis, Word specification, any public copy of this repository).",
+  "source": "Skretting growth model code (Python method growthMax), from Marat Kaskafutdinov, Skretting, after the meeting of 7 December 2026: SGR per day, weight in grams and temperature in Celsius.",
+  "source_file": "docs/sources/skretting_sgr_model.txt",
+  "source_sha256": "eee69b50cd6c2a9834dcbe2bdda8ffaf26c02934fd54e6e6ab01b37099835007",
+  "status": "Manufacturer's own model, received directly from Skretting; replaces the Skretting (2012) table reproduced by Havbrukslare (user decision 2026-12-08)",
+  "equation": "SGR(W, T) = (sum_k c_k * ln(W)^i_k * (T - temperature_offset_c)^j_k)^2 - subtract_after_square, in percent per day; W in g, T in C",
+  "reading": "Specific growth rate: W(d+1) = W(d) * exp(SGR / 100) (modelling assumption: the standard definition of SGR)",
+  "temperature_offset_c": 13.0,
+  "subtract_after_square": 0.1,
+  "terms": [
+    {
+      "coefficient": 0.44182,
+      "ln_weight_power": 0,
+      "temperature_power": 0
+    },
+    {
+      "coefficient": 0.66751,
+      "ln_weight_power": 1,
+      "temperature_power": 0
+    },
+    {
+      "coefficient": 0.070834,
+      "ln_weight_power": 0,
+      "temperature_power": 1
+    },
+    {
+      "coefficient": -0.12285,
+      "ln_weight_power": 2,
+      "temperature_power": 0
+    },
+    {
+      "coefficient": -0.00759488,
+      "ln_weight_power": 0,
+      "temperature_power": 2
+    },
+    {
+      "coefficient": -0.019954,
+      "ln_weight_power": 1,
+      "temperature_power": 1
+    },
+    {
+      "coefficient": 0.00573185,
+      "ln_weight_power": 3,
+      "temperature_power": 0
+    },
+    {
+      "coefficient": -0.0011906,
+      "ln_weight_power": 0,
+      "temperature_power": 3
+    },
+    {
+      "coefficient": 0.00197481,
+      "ln_weight_power": 2,
+      "temperature_power": 1
+    },
+    {
+      "coefficient": -0.000110195,
+      "ln_weight_power": 1,
+      "temperature_power": 2
+    },
+    {
+      "coefficient": -6.1776e-05,
+      "ln_weight_power": 0,
+      "temperature_power": 4
+    },
+    {
+      "coefficient": -7.80042e-05,
+      "ln_weight_power": 3,
+      "temperature_power": 1
+    },
+    {
+      "coefficient": 0.000105329,
+      "ln_weight_power": 1,
+      "temperature_power": 3
+    },
+    {
+      "coefficient": 6.30593e-05,
+      "ln_weight_power": 2,
+      "temperature_power": 2
+    },
+    {
+      "coefficient": 6.85125e-07,
+      "ln_weight_power": 1,
+      "temperature_power": 4
+    },
+    {
+      "coefficient": 2.37242e-06,
+      "ln_weight_power": 2,
+      "temperature_power": 3
+    },
+    {
+      "coefficient": 7.29985e-07,
+      "ln_weight_power": 2,
+      "temperature_power": 4
+    }
+  ]
+}

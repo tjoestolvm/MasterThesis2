@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from economics.parameters import load_parameters
 from economics.sensitivity import load_spec, run_cycle
 from economics.components import detailed
-from run_all import PARAMETER_FILES, RUNS, complete_cycles, cycle_config, load_all_strategies, plant
+from run_all import PARAMETER_FILES, RUNS, complete_cycles, cut_capacity, cycle_config, load_all_strategies, plant
 
 SENSITIVITY = ROOT / "config/economics/sensitivity.json"
 ECONOMICS = ROOT / "results/simulation/economics"  # everything from the economic sensitivity analysis
@@ -39,12 +39,13 @@ def _inputs(row):
     cfg = cycle_config(row)
     plants = {s.scenario_id: plant(s, cfg) for s in load_all_strategies()}
     rows = pd.read_csv(RUNS / "cycles" / row.key / "economic_input.csv")
-    return rows, plants, load_parameters(*PARAMETER_FILES), int(row.production_area_code)
+    params = load_parameters(*PARAMETER_FILES)
+    return rows, plants, params, cut_capacity(row, params)
 
 
-def _components(row, rows, plants, params, po):
+def _components(row, rows, plants, params, cut):
     return pd.DataFrame([dict(key=row.key, locality_id=int(row.locality_id), scenario_id=sid, **c)
-                         for sid, c in detailed(rows, plants, params, po).items()])
+                         for sid, c in detailed(rows, plants, params, cut).items()])
 
 
 def components(row):

@@ -147,6 +147,25 @@ def _fit(ax, x, y, colour=INK, label=None, logx=False):
     return slope
 
 
+def growth_model(path, weights_g=(200, 1000, 3000, 5000)):
+    """Specific growth rate of the growth model by temperature for a few fish weights (Appendix)."""
+    from aquaculture_model.growth import daily_growth_percent
+    cfg = ModelConfig()
+    temps = np.linspace(cfg.growth_temperature_min_c, cfg.growth_temperature_max_c, 191)
+    greys = ["#000000", "#4d4d4d", "#808080", "#b3b3b3"]
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(WIDTH * .75, 2.6), layout="constrained")
+        for w, colour in zip(weights_g, greys):
+            ax.plot(temps, [daily_growth_percent(w, t, cfg) for t in temps], color=colour, lw=1.4,
+                    label=f"{w:,} g" if w < 1000 else f"{w // 1000} kg")
+        ax.set_xlabel("Temperature (°C)")
+        ax.set_ylabel("Specific growth rate (% per day)")
+        ax.set_xlim(temps[0], temps[-1])
+        ax.set_ylim(bottom=0)
+        ax.legend(loc="upper left", title="Fish weight", title_fontsize=7)
+        save(fig, path)
+
+
 def temperature_growth(site, path):
     """Temperature against days to harvest and against conventional production cost (one point per site)."""
     with plt.rc_context(STYLE):

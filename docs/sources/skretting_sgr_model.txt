@@ -1,0 +1,28 @@
+    def growthMax(self, param_dic:dict):
+        weight = param_dic['inweight']
+        temperature = param_dic['temperature'] 
+        result = None
+        lnw = None
+
+        lnw = math.log(weight)
+        temperature = temperature - 13
+
+        result = math.pow(0.44182
+            + (0.66751 * lnw)
+            + (0.070834 * temperature)
+            - (0.12285 * math.pow(lnw, 2))
+            - (0.00759488 * math.pow(temperature, 2))
+            - (0.019954 * lnw * temperature)
+            + (0.00573185 * math.pow(lnw, 3))
+            - (0.0011906 * math.pow(temperature, 3))
+            + (0.00197481 * math.pow(lnw, 2) * temperature)
+            - (0.000110195 * lnw * math.pow(temperature, 2))
+            - (0.000061776 * math.pow(temperature, 4))
+            - (0.0000780042 * math.pow(lnw, 3) * temperature)
+            + (0.000105329 * lnw * math.pow(temperature, 3))
+            + (0.0000630593 * math.pow(lnw, 2) * math.pow(temperature, 2))
+            + (0.000000685125 * lnw * math.pow(temperature, 4))
+            + (0.00000237242 * math.pow(lnw, 2) * math.pow(temperature, 3))
+            + (0.000000729985 * math.pow(lnw, 2) * math.pow(temperature, 4)), 2) - 0.1
+
+        return result

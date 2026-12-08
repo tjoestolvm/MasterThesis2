@@ -37,7 +37,7 @@ Every value is `{"value", "unit", "source", "status"}` with status `literature`,
 | Semi-closed unit | 60.0 MNOK, 15 yr (C2 budget price 1,000 NOK/m3 in 2025 x 60,000 m3); mooring and inner net assumed included (0) | literature / assumption |
 | Maintenance | 5% of investment per year, all technologies and site | literature |
 | Semi-closed energy; extra staff | 459,900 kWh per unit-year (fixed); +1 FTE per site | assumption / literature |
-| Red-area capacity cut | 6% in PO3 (2026 colours), 0 elsewhere | data |
+| Red-area cut capacity in the closed unit | base case 0; scenario: the holder's cut capacity in PO3-5 (register) | scenario |
 
 ## Modelling choices
 
@@ -45,31 +45,31 @@ Every value is `{"value", "unit", "source", "status"}` with status `literature`,
 - Plant: 4 open or submerged positions, or one semi-closed unit, or one unit then 4 positions. Each component is annuitised over its own life without salvage value. Capital, maintenance and labour are paid in every week the cohort occupies a site, fallow included; energy only while fish are in the unit.
 - Labour: base staffing follows output (harvest in round weight per year of occupancy / 348 t per FTE); extra staff per distinct technology, two thirds per cohort.
 - Staged cohorts use two units at the same site (decision 2026-11-09: the nursery stands at the grow-out site, whose 35 m temperature it uses, and shares its feed barge and workboats): the nursery unit from stocking through its 4-week fallow (its remaining time serves other cohorts) and the grow-out cages from transfer through harvest and the 10-week fallow. Output per year and EAV are per year of grow-out occupancy.
-- Licensed capacity (MTB) is an opportunity cost: start-of-week standing biomass in production weeks x MTB price x discount rate. Fallow weeks are free, since the cap is shared across a holder's sites. In a red area, a qualifying closed unit (semi-closed, by assumption) uses the cut capacity of the licences behind its biomass, φ/(1-φ) of it, without MTB charge (lower bound).
+- Licensed capacity (MTB) is an opportunity cost: start-of-week standing biomass in production weeks x MTB price x discount rate. Fallow weeks are free, since the cap is shared across a holder's sites. Red-area rule (revised 2026-12-08, user decision): capacity cut by the traffic-light system (§ 9) belongs to each licence, accumulates over the rounds and stays cut until the area is green (§§ 11, 13); it may be used only in closed units meeting § 15, within the biomass cap the licence belongs to (§ 14). Each week a qualifying unit (the closed unit and the closed nursery, by assumption) holds min(biomass, K) tonnes without MTB charge, where K is the cut capacity of the site's largest licence holder in its area (licence register, original minus current capacity; `holder_cut_capacity_t` in data/sites/cycles.csv, built by build_site_inputs.holder_cut_capacity from stage1/data/raw/fiskeridir_licences/). One legal entity, no joint caps between companies; the value of the first unit(s); the 2026 cut in PO3 is not yet in the register. Replaces the 2026-colour share (6% in PO3, licences behind the unit only). Base case and scenario (user decision 2026-12-08): the cut capacity in PO3-5 (about 29,000 t held by 51 holders) carries about 36 closed units at their median standing biomass, against 219 compared sites there, so it cannot be credited to every site. The base case therefore uses none (`red_area_cut_capacity_share` = 0, config/economics/production_areas.json; every strategy pays the full licence charge), and run_red_area.py reprices the compared cycles in PO3-5 with the full K as the red-area scenario (the holder's first closed unit).
 - Preventive lice cost applies to open nets and submerged cages, not to semi-closed units; for staged cohorts, to the share of biomass gain made after transfer.
 - Unharvested strategies have no LCOP or EAV.
 - Benchmark: in round weight and 2025 NOK the conventional strategy can be compared item by item with the profitability survey 2025. Approximately, for a median conventional cycle: smolts 6.6 NOK/kg round (survey 6.63), labour 3.0 (3.01), feed about 27 (25.23; the model's feed covers the growth of fish that later die, and FCR 1.25 on live gain is 1.33 per kg round against the survey's economic feed factor 1.31), total without the licence opportunity cost about 59 (61.79). Exact values come from the run outputs.
 
-## Sensitivity (rebuilt 2026-12-07; replaces the 2026-11-09 factor set)
+## Sensitivity (rebuilt 2026-12-07, revised 2026-12-08)
 
-`config/economics/sensitivity.json` holds one alternative value for each main assumption of the thesis (Section 6.6), a sourced low and high value for each market price, and -20%/+20% on each investment. Every case is run one at a time, on the reported treatments (share of sites cheaper than conventional, median gap) and on the break-even sweep (break-even burden): `run_assumption_sensitivity.py`. Economic cases reprice the base biology; biological cases rerun only the strategies they concern, and the others keep their base result.
+`config/economics/sensitivity.json` holds the two main assumptions of the thesis (Section 6.6, A1 and A2), the real discount rate at 4% and 10%, and every cost at -20%/+20%. Every case is run one at a time, on the reported treatments (share of sites cheaper than conventional, median gap) and on the break-even sweep (break-even burden): `run_assumption_sensitivity.py`. Economic cases reprice the base biology; biological cases rerun only the strategies they concern, and the others keep their base result. `--variants base removal_high` simulates only the named variants and keeps the other cases' rows from the existing files.
 
 | Case | Assumption | Base | Sensitivity value |
 |---|---|---|---|
-| Licence capacity valued at zero | A11 | 270,000 NOK/t MTB | 0 |
-| Submerged removal exponent | A5 | 0.5 | 0.25; 1 |
-| Closed unit mortality | A3 | 2% over 78 weeks | 7.7%, as in open and submerged cages (no mortality advantage) |
+| Removal rule exponent | A1 | 0.5 | 0.25; 0.75 |
+| Closed unit mortality | A2 | 2% over 78 weeks | 7.7%, as in open and submerged cages (no mortality advantage) |
 
-| Price or investment | Low | High |
+| Factor | Low | High |
 |---|---|---|
-| Real discount rate | 4% (R-109) | 10% |
-| Feed price | 15.40 NOK/kg (2020, 2025 NOK) | 20.78 NOK/kg (2023, 2025 NOK) |
-| Licence (MTB) price | 172,687 NOK/t (2022 auction) | 314,360 NOK/t (2024 auction) |
+| Real discount rate (7.7%) | 4% | 10% |
+| Feed price | -20% | +20% |
+| Licence (MTB) price | -20% | +20% |
 | Closed unit investment (70 MNOK) | -20% | +20% |
+| Closed unit maintenance (5% of investment per year) | -20% | +20% |
 | Submergence extra investment (1.31 MNOK per cage) | -20% | +20% |
 | Open-net cage and site investment | -20% | +20% |
 
-The investment range is a user decision (2026-12-07): +-20% on each investment, a modelling choice since no source gives a range. Switching values (`run_sensitivity.py`) are computed for the closed-unit investment and the submergence extra investment only. Dropped 2026-12-07, as they had no source: closed maintenance 2%/8%, closed investment -50%, open-net cage and site investment +-25%, treatment price x0.5/x3, the submergence values 0.8 and 3.4 MNOK, and the two combined scenarios. Replaced by the +-20% investment range: the realised Aquatraz cost case (79.8 MNOK + mooring + net) and the Atlantis submergence budget (3.99 MNOK per cage). Dropped 2026-12-08 by user decision: one freshwater treatment of the closed unit against AGD (A6). Not quantified: 400,000 fish per closed unit (A1) and growth through temperature only (A2).
+User decisions 2026-12-08: every cost at +-20% (the sourced feed and auction price extremes dropped), the discount rate at 4% and 10% without source labels, the removal exponent at 0.5 +- 0.25 as one test (exponent 1 dropped), the licence-at-zero case dropped (covered in part by the MTB price at +-20%), and the main assumptions renumbered so that the removal rule is A1 and the closed-unit mortality A2. The thesis gives no source for the sensitivity values. Switching values (`run_sensitivity.py`) are computed for the closed-unit investment and the submergence extra investment only. Dropped 2026-12-07, as they had no source: closed maintenance 2%/8%, closed investment -50%, open-net cage and site investment +-25%, treatment price x0.5/x3, the submergence values 0.8 and 3.4 MNOK, and the two combined scenarios; the realised Aquatraz cost case (79.8 MNOK + mooring + net) and the Atlantis submergence budget (3.99 MNOK per cage). Dropped 2026-12-08: one freshwater treatment of the closed unit against AGD. Not quantified: 400,000 fish per closed unit (A3) and growth through temperature only (A4).
 
 Strategy accounts (`strategy_accounts.tex`): every cost component per kg and per cycle at 80 NOK/kg. Capital, maintenance and labour are split by installation (site, open-net cages, submergence equipment, semi-closed unit), energy and extra staff by removing one parameter group at a time in the ledger (`src/economics/components.py`; exact, the ledger is linear in them, and checked to add up to the ledger total).
 

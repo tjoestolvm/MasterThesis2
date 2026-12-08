@@ -11,7 +11,7 @@ import pytest
 from economics.parameters import load_parameters, value, Parameter
 from economics.metrics import annuity_factor, weekly_from_annual, discount, equivalent_annual, weekly_rate
 from economics.cashflows import ledger, evaluate, annual_plant_costs, annual_site_costs, annual_labour, CATEGORIES, PRICED_AS
-from economics.sensitivity import (load_spec, apply_level, cases, case_parameters, costs, scaled, run_cycle,
+from economics.sensitivity import (load_spec, expand_cases, apply_level, cases, case_parameters, costs, scaled, run_cycle,
                                    linear_switch, grid_switch)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -174,7 +174,6 @@ def test_project_parameter_files_are_valid():
 def _sensitivity_params(tmp_path, r=.05):
     params = write_params(tmp_path, r=r)
     params["fallow_weeks"] = Parameter("fallow_weeks", 4, "weeks", "test", "data")
-    params["red_area_capacity_cut_share.po3"] = Parameter("red_area_capacity_cut_share.po3", 0, "share", "test", "data")
     return params
 
 
@@ -210,6 +209,14 @@ def test_sensitivity_factors_scale_groups_and_combine(tmp_path):
     assert case_parameters(params, spec, by_id["no_licence"])["discount_rate_real_annual"].value == .03
     assert case_parameters(params, spec, by_id["sc_case"])["semi_closed.per_cage.cage.investment_nok"].value == 30_000_000
     assert case_parameters(params, spec, by_id["deep"]) is params and case_parameters(params, spec, None) is params
+    two = {**SPEC, "cases": [{"id": "rule", "label": "Rule", "base": "0.5",
+                              "low": {"label": "0.25", "biology": {"lice_exposure_power": .25}},
+                              "high": {"label": "0.75", "biology": {"lice_exposure_power": .75}}}]}
+    expanded = expand_cases(two)
+    assert [(c["id"], c["label"], c["biology"]["lice_exposure_power"]) for c in expanded] == [
+        ("rule_low", "Rule: 0.25", .25), ("rule_high", "Rule: 0.75", .75)]
+    (tmp_path / "two.json").write_text(json.dumps(two))
+    load_spec(tmp_path / "two.json")
     factors, good = SPEC["factors"], SPEC["cases"][0]
     for bad in ({"factors": [{**factors[2], "high": {"label": "", "multiplier": 2, "value": 1}}]},
                 {"factors": [{"id": "x", "label": "", "parameters": [], "reference": "r"}]},  # neither levels nor switching
@@ -319,15 +326,18 @@ def test_lice_prevention_charged_on_growth_in_open_nets(tmp_path):
 def test_red_area_capacity_is_free_only_in_qualifying_units(tmp_path):
     params = write_params(tmp_path, r=0.07)
     weekly = weekly_from_annual(200_000 * 0.07, 0.07)
-    # The unit uses the cut capacity of the licences behind its own biomass: 6/94 of it.
-    free = 520 * .06 / .94
-    closed = ledger(rows(), [("semi_closed", 1)], params, fallow_weeks=0, red_cut_share=.06)
-    open_ = ledger(rows(), [("conventional", 2)], params, fallow_weeks=0, red_cut_share=.06)
+    # The unit holds up to the holder's cut capacity on cut capacity each week (520 t standing here).
+    free = 200.0
+    closed = ledger(rows(), [("semi_closed", 1)], params, fallow_weeks=0, cut_capacity_t=free)
+    open_ = ledger(rows(), [("conventional", 2)], params, fallow_weeks=0, cut_capacity_t=free)
     assert closed.licence.iloc[1:11].tolist() == pytest.approx([(520 - free) * weekly] * 10)
     assert open_.licence.iloc[1:11].tolist() == pytest.approx([520 * weekly] * 10)
     assert evaluate(closed, params)["protected_mtb_tonne_years"] == pytest.approx(10 * free / 52)
+    # More cut capacity than biomass: the whole unit is free, never more.
+    whole = ledger(rows(), [("semi_closed", 1)], params, fallow_weeks=0, cut_capacity_t=5_000)
+    assert whole.licence.iloc[1:11].sum() == pytest.approx(0)
     staged = rows().assign(stage=["nursery"] * 4 + ["growout"] * 6)
-    book = ledger(staged, [("semi_closed", 1), ("conventional", 2)], params, fallow_weeks=0, red_cut_share=.06)
+    book = ledger(staged, [("semi_closed", 1), ("conventional", 2)], params, fallow_weeks=0, cut_capacity_t=free)
     assert book.protected_mtb_t.iloc[1:11].tolist() == pytest.approx([free] * 4 + [0] * 6)
 
 
@@ -339,3 +349,14 @@ def test_average_treatment_prices_match_treatment_averages_json():
         return sum(w * price(PRICED_AS.get(m, m)) for m, w in weights.items())
     for name in ("nonmedicinal_average", "national_average"):
         assert price(name) == pytest.approx(weighted(averages[name]["weights"]), abs=.001)
+
+
+def test_red_area_cut_capacity_is_a_scenario_not_the_base_case():
+    """Base case: no site uses its holder's cut capacity (decision 2026-12-08); the share scales K."""
+    from run_all import PARAMETER_FILES, cut_capacity
+    params = load_parameters(*PARAMETER_FILES)
+    row = pd.Series({"holder_cut_capacity_t": 1181.0})
+    assert value(params, "red_area_cut_capacity_share") == 0
+    assert cut_capacity(row, params) == 0
+    params["red_area_cut_capacity_share"] = Parameter("red_area_cut_capacity_share", 1.0, "share", "test", "scenario")
+    assert cut_capacity(row, params) == 1181.0

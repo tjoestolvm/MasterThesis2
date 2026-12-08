@@ -13,12 +13,15 @@ the change concerns are simulated again and the others keep their base result.
 
 Writes results/simulation/runs/assumption_cases.csv (per cycle, case and strategy: LCOP and status)
 and assumption_breakeven.csv (per cycle, case and alternative: break-even burden, censored from).
-run_results.py turns them into the site-level tables.
+run_results.py turns them into the site-level tables. With --variants only the named variants are simulated
+("base": the base biology with the economic cases and price-factor levels; or a biology case id) and the
+other cases' rows are kept from the existing files (cases no longer in the sensitivity file are dropped).
 
-    python run_assumption_sensitivity.py [--workers N] [--limit N]
+    python run_assumption_sensitivity.py [--workers N] [--limit N] [--variants base removal_high ...]
 """
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 import argparse
 import sys
@@ -26,8 +29,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from economics.parameters import load_parameters
-from economics.sensitivity import LEVELS, load_spec, case_parameters
-from run_all import PARAMETER_FILES, RUNS, _run, complete_cycles, costs, model_inputs
+from economics.sensitivity import LEVELS, expand_cases, load_spec, case_parameters
+from run_all import PARAMETER_FILES, RUNS, _run, complete_cycles, costs, cut_capacity, model_inputs
 from run_breakeven import BURDENS, breakeven, synthetic, weekly_density
 from run_sensitivity import SENSITIVITY
 
@@ -57,7 +60,7 @@ def variants(spec):
     biology they need, so that the base biology is simulated once for the base, the economic cases and
     the price-factor levels."""
     out = {"base": (None, [("base", None)])}
-    for case in spec["cases"]:
+    for case in expand_cases(spec):
         if "biology" in case:
             out[case["id"]] = (case["biology"], [(case["id"], None)])
         else:
@@ -75,12 +78,13 @@ def _price(rows, strategies, cfg, params, spec, po, economic_cases):
             for case_id, case in economic_cases}
 
 
-def cycle(row):
-    """All cases for one cycle: (historical LCOP frame, break-even frame)."""
+def cycle(row, only=None):
+    """All cases (or the variants in `only`) for one cycle: (historical LCOP frame, break-even frame)."""
     row = pd.Series(row)
     spec = load_spec(SENSITIVITY)
     cfg, strategies, site, profile, cycle_id = model_inputs(row)
-    params, po = load_parameters(*PARAMETER_FILES), int(row.production_area_code)
+    params = load_parameters(*PARAMETER_FILES)
+    po = cut_capacity(row, params)  # po: cut capacity (t)
     conventional = next(s for s in strategies if s.scenario_id == "conventional")
     # Synthetic schedules: the weeks of highest larval density at 1-15 m within the base conventional cycle.
     base_summary, base_weekly, _, _ = _run((cfg, strategies, site, profile, cycle_id), params, po, synthetic([]))
@@ -90,6 +94,8 @@ def cycle(row):
     schedules = [(None, None)] + [(n, synthetic(list(density.index[:round(n * len(window) / 52)]))) for n in BURDENS]
     history, sweep = [], []
     for variant, (change, economic_cases) in variants(spec).items():
+        if only is not None and variant not in only:
+            continue
         if change and change.get("closed_mortality") == "as_open":  # the shared open and submerged cage mortality
             change = {**change, "closed_mortality": cfg.baseline_cycle_mortality}
         run = strategies if change is None else [m for m in (_modify(s, change) for s in strategies) if m is not None]
@@ -111,7 +117,8 @@ def cycle(row):
 
 
 def breakevens(sweep, spec):
-    """Break-even burden per case and alternative; in a biology case the conventional runs are the base ones."""
+    """Break-even burden per case and alternative; in a biology case the conventional runs are the base ones
+    of the same run (so --variants always includes the base)."""
     base_conv = sweep[sweep.case_id.eq("base") & sweep.scenario_id.eq("conventional")].set_index("burden")
     out = []
     for case_id, d in sweep.groupby("case_id", sort=False):
@@ -132,18 +139,36 @@ def breakevens(sweep, spec):
     return pd.DataFrame(out)
 
 
-def main(workers, limit=None):
-    load_spec(SENSITIVITY)  # fail early on a bad file
+def _merge(new, path, valid):
+    """New rows plus the existing rows of the valid cases that were not run again."""
+    if not path.exists():
+        return new
+    old = pd.read_csv(path)
+    return pd.concat([old[old.case_id.isin(valid - set(new.case_id))], new], ignore_index=True)
+
+
+def main(workers, limit=None, only=None):
+    spec = load_spec(SENSITIVITY)  # fail early on a bad file
+    groups = variants(spec)
+    if only is not None:
+        unknown = set(only) - set(groups)
+        if unknown or "base" not in only:
+            raise SystemExit(f"--variants must include 'base' (break-even of a biology case uses the base "
+                             f"conventional runs) and name known variants; unknown: {sorted(unknown)}")
     cycles = complete_cycles()[:limit] if limit else complete_cycles()
     history, sweep = [], []
     with ProcessPoolExecutor(workers) as pool:
-        for i, (h, b) in enumerate(pool.map(cycle, cycles, chunksize=2), 1):
+        for i, (h, b) in enumerate(pool.map(partial(cycle, only=only), cycles, chunksize=2), 1):
             history.append(h)
             sweep.append(b)
             if i % 50 == 0 or i == len(cycles):
                 print(f"{i}/{len(cycles)}", flush=True)
     history = pd.concat(history, ignore_index=True)
     sweep = pd.concat(sweep, ignore_index=True)
+    if only is not None:
+        valid = {case_id for _, cases in groups.values() for case_id, _ in cases}
+        history = _merge(history, RUNS / "assumption_cases.csv", valid)
+        sweep = _merge(sweep, RUNS / "assumption_breakeven.csv", valid)
     history.to_csv(RUNS / "assumption_cases.csv", index=False)
     sweep.to_csv(RUNS / "assumption_breakeven.csv", index=False)
     wide = history.pivot_table(index=["key", "case_id"], columns="scenario_id", values="lcop_nok_per_kg_round")
@@ -161,5 +186,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Main-assumption sensitivity: historical replay and break-even per case.")
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--limit", type=int, help="run only the first N cycles (testing)")
+    parser.add_argument("--variants", nargs="+", help="simulate only these variants (with 'base') and keep the other "
+                        "cases' rows from the existing files")
     args = parser.parse_args()
-    main(args.workers, args.limit)
+    main(args.workers, args.limit, args.variants)

@@ -4,7 +4,7 @@ Run from any directory with Python 3 and the packages in requirements.txt:
     python docs/build_supervisor_model.py
 Numbers are read at build time from ModelConfig, config/scenarios/*.json, config/economics/*.json,
 data/sites/ (cycles.csv, treatment_averages.json), the NYTEK certificates and the aquaculture register
-(build_site_inputs.positions_per_tonne), the growth table, module-level constants of the run scripts
+(build_site_inputs.positions_per_tonne), the growth formula, module-level constants of the run scripts
 and, for the few illustrative run figures, the run outputs in results/simulation/runs/, so they follow
 the code. Prose and equations are written by hand and must be
 updated in the same change as the code they describe (AGENTS.md).
@@ -135,7 +135,10 @@ econ_files = [ROOT / f'config/economics/{n}.json' for n in ('shared', 'technolog
 params = load_parameters(*econ_files)
 val = lambda name: params[name].value
 sensitivity = read_json('config/economics/sensitivity.json')
-BETA_CASES = [c['biology']['lice_exposure_power'] for c in sensitivity['cases'] if 'lice_exposure_power' in c.get('biology', {})]
+sys.path.insert(0, str(ROOT / 'src'))
+from economics.sensitivity import expand_cases
+SENSITIVITY_CASES = expand_cases(sensitivity)
+BETA_CASES = [c['biology']['lice_exposure_power'] for c in SENSITIVITY_CASES if 'lice_exposure_power' in c.get('biology', {})]
 with open(ROOT / 'data/sites/cycles.csv', encoding='utf-8-sig', newline='') as f:
     cycles = list(csv.DictReader(f))
 n_cycles, n_sites = len(cycles), len({r['locality_id'] for r in cycles})
@@ -143,10 +146,6 @@ by_po = {}
 for r in cycles:
     by_po[int(r['production_area_code'])] = by_po.get(int(r['production_area_code']), 0) + 1
 stocked = sorted(r['stocked'] for r in cycles)
-with open(ROOT / c.growth_table_path, encoding='utf-8-sig', newline='') as f:
-    grid = list(csv.reader(f))
-grid_weights = [float(r[0]) for r in grid[1:]]
-grid_temps = [h for h in grid[0] if h.startswith('sgr_')]
 MAX_EXTENSION = const('run_all.py', 'MAX_EXTENSION_WEEKS')
 PLAUSIBLE_EXTENSION = const('run_all.py', 'PLAUSIBLE_EXTENSION_WEEKS')
 MAX_MISSING_DAYS = const('src/production_strategies/base.py', 'MAX_MISSING_DAYS')
@@ -197,7 +196,8 @@ seven_day = lambda rate: -math.expm1(-c.treatment_mortality_days * rate)
 loss_share = lambda delta: min(1.0, max(0.0, -delta / c.tgc_base))
 semi_fish = semi['max_fish_per_cage']
 half = c.cages - c.stocked_cages
-red = {k.rsplit('.', 1)[1].upper(): v.value for k, v in params.items() if k.startswith('red_area_capacity_cut_share.')}
+RED_CAP = __import__('pandas').read_csv(ROOT / 'results/simulation/red_area_capacity.csv')
+HOLDER_CUT = {int(a): float(v) for a, v in __import__('pandas').read_csv(ROOT / 'data/sites/cycles.csv').query('holder_cut_capacity_t > 0').groupby('production_area_code').holder_cut_capacity_t.median().items()}
 transfer_weights = sorted({s['transfer_weight_g'] for s in staged})
 transfer_fasting = sorted({s['transfer_fasting_days'] for s in staged})
 
@@ -239,13 +239,13 @@ table(['Strategy unit', 'Depth band', 'Basis'], [
     ('Submerged cage', f'{subm["depth_min_m"]}–{subm["depth_max_m"]} m', 'Assumption; cages submerged to 15 m as in Warren-Myers et al. (2022) [20]'),
     ('Semi-closed unit', f'{semi["depth_min_m"]} m', 'Pumped intake, 30–40 m in the Aquatraz C2 specification [10]'),
 ], [2600, 1800, 5200])
-p('The band temperature is the fish’s exposure by assumption: fish distribution within the band, depth preference and within-week variation are not modelled. The temperature in the lice reports is not used for growth. There is no temperature cap on growth; the growth table itself holds rates constant outside 1–20 °C (Section 3).')
+p('The band temperature is the fish’s exposure by assumption: fish distribution within the band, depth preference and within-week variation are not modelled. The temperature in the lice reports is not used for growth. Outside the temperature limits of the growth formula the rate at the nearest limit is used (Section 3).')
 
 # ---------------------------------------------------------------- 3 growth
 page('3. Growth and feed')
-p(f'Potential growth follows the Skretting (2012) table of daily growth in percent, as reproduced by Havbrukslare (NMBU) [6]: {len(grid_weights)} weights from {grid_weights[0]:,.0f} to {grid_weights[-1]:,.0f} g and {len(grid_temps)} temperatures from 1 to 20 °C (data/growth/skretting_2012_sgr.csv; provenance in data/growth/skretting_2012_source.json and docs/sources/). Between grid points the rate is interpolated linearly in weight and then in temperature. Outside the grid the nearest edge value is always used and the week is flagged in the output; this is an assumption, not evidence of a flat response. A week is seven daily steps at the weekly temperature:')
-eq('r(W,T) = ',sumop('∑','a = 0','1',sumop('∑','b = 0','1',seq(sub('α','a'),sub('β','b'),sub('r','i+a,k+b')))))
-eq(sub('U','0'),' = W ;   ',sub('U','d+1'),' = ',sub('U','d'),par('1 + ',frac(seq('r',par(sub('U','d'),', ',sub('T','t'))),'100')),' ;   d = 0, …, 6 ;   ',sup('G','0'),' = ',sub('U','7'),' − W')
+p(f'Potential growth follows Skretting’s growth model, received from Skretting in December 2026 [6]: the specific growth rate SGR(W, T) in percent per day from weight W (g) and temperature T (°C). The model is confidential; its code and coefficients are kept in the private repository (data/growth/skretting_sgr_formula.json, docs/sources/skretting_sgr_model.txt) and are not reproduced here. It replaces the Skretting (2012) table reproduced by Havbrukslare (NMBU) used until 8 December 2026. The rate is read by the standard definition of SGR (modelling assumption). The temperature is held within {c.growth_temperature_min_c:g}–{c.growth_temperature_max_c:g} °C (modelling assumption), as the fitted function falls to zero or below under about 1 °C and at about 22 °C; outside the limits the rate at the nearest limit is used and the week is flagged. No weight range was given. A week is seven daily steps at the weekly temperature:')
+eq(sub('T̃','t'),' = min(max(',sub('T','t'),', ' + f'{c.growth_temperature_min_c:g}' + '), ' + f'{c.growth_temperature_max_c:g}' + ')')
+eq(sub('U','0'),' = W ;   ',sub('U','d+1'),' = ',sub('U','d'),' exp',par(frac(seq('SGR',par(sub('U','d'),', ',sub('T̃','t'))),'100')),' ;   d = 0, …, 6 ;   ',sup('G','0'),' = ',sub('U','7'),' − W')
 p(f'Growth after treatment. In the week after a treatment the treated share of the cohort loses a fixed share σ of its growth. Walde et al. (2023, Table 2) [2] report the effect as a change δ in the thermal growth coefficient over the seven days after treatment, against a baseline TGC of γ = {c.tgc_base:g}; the share of a week’s growth lost is −δ/γ (Section 4.2).')
 eq(sub('ρ','t'),' = 1 − ',sub('q','t−1'),sub('σ','t−1'),' ;   ',sub('σ','t−1'),' = min',par('1, max',par('0, ',frac(seq('−',sub('δ','t−1')),'γ'))))
 p('Fasting. Treatment fasting d_t applies to the treated share q_t; operation fasting h_t (split, transfer or harvest) to every fish. The exact days are unknown, so the two overlap as much as possible on the treated share. A day without feed removes one seventh of the week’s growth; weight loss and compensatory growth are not modelled.')
@@ -391,7 +391,7 @@ eq(sub('A','lab'),' = ',sub('P','lab'),par('θ',sumop('∑','k','',sub('z','k'))
 p(f'Base staffing follows output: the cohort’s harvest in round weight (live / {val("live_per_round_weight"):g}) per year of occupancy, divided by the industry’s {val("labour_round_tonnes_per_fte"):g} t round weight per FTE. Extra staffing z_k is counted once per distinct technology. Capital, maintenance and labour are paid as a(A) in every week the cohort occupies a site, fallow included; energy only in the weeks with fish in the unit.')
 p(f'Occupancy. A single-system cohort occupies its site for τ = 1, …, T_p + T_f. A staged cohort uses two units at the same site (the nursery stands at the grow-out site, whose 35 m temperature it uses, and shares its feed barge and workboats, charged once from stocking through the site’s fallow), each unit charged only while this cohort occupies it: the nursery unit (and its staff) from stocking through the nursery fallow, τ = 1, …, T_n + {val("nursery_fallow_weeks"):g}; the grow-out site from transfer through harvest and fallow, τ = T_n + 1, …, T_p + T_f. The nursery’s remaining time is assumed to serve other cohorts. The cohort repeats when its grow-out cages are free, so T_occ = T_p + T_f − T_n for a staged cohort and T_p + T_f otherwise; output per year and EAV are per year of that occupancy.')
 p('Licensed capacity and the red-area cut', 'Heading2')
-p(f'Standing biomass needs licensed capacity (MTB), capped per holder and production area; fish in sea-based semi-closed units count [12]. A perpetual licence costs its forgone return, so each tonne of start-of-week biomass in a production week costs P_MTB r per year, P_MTB = {val("mtb_price_nok_per_tonne"):,} NOK/t (2026 fixed price for capacity growth, taken as 2025 NOK without deflation) [15]. Fallow weeks carry no charge, as the cap is shared across the holder’s sites. In a red production area a share φ of capacity is cut but may be used in units meeting produksjonsområdeforskriften §§ 14–15 [15]; the semi-closed unit is assumed to qualify. A qualifying unit holding biomass B_cl uses the cut capacity of the licences behind it, φ/(1 − φ) of it, with no MTB charge (a lower bound). φ = {", ".join(f"{v:g} in {k}" for k, v in red.items() if v > 0)} under the 2026 colours, otherwise 0.')
+p(f'Standing biomass needs licensed capacity (MTB), capped per holder and production area; fish in sea-based semi-closed units count [12]. A perpetual licence costs its forgone return, so each tonne of start-of-week biomass in a production week costs P_MTB r per year, P_MTB = {val("mtb_price_nok_per_tonne"):,} NOK/t (2026 fixed price for capacity growth, taken as 2025 NOK without deflation) [15]. Fallow weeks carry no charge, as the cap is shared across the holder’s sites. Capacity cut by the traffic-light system (produksjonsområdeforskriften § 9) belongs to each licence, accumulates over the rounds and stays cut until the area is green (§§ 11, 13); it may be used only in units meeting §§ 14–15, within the biomass cap the licence belongs to [15]. The closed unit is assumed to qualify. For each site the model takes the cut capacity K of the largest licence holder with a licence connected to the site, in the site’s area, from the licence register (original minus current capacity; holder_cut_capacity_t in data/sites/cycles.csv): in each production week a qualifying unit holds min(B_cl, K) tonnes on cut capacity, with no MTB charge, and the rest on ordinary capacity. Only PO3, PO4 and PO5 have been cut (register December 2026: 10.2%, 14.9% and 5.9% of the original capacity of commercial grow-out licences; the 2026 cut in PO3 is not yet in force); median K at the compared cycles there: ' + ', '.join(f'PO{a} {v:,.0f} t' for a, v in sorted(HOLDER_CUT.items())) + '. One legal entity is counted; joint biomass caps between companies are not. The value is that of the first unit(s): if all a holder’s sites in the area used closed units, the cut capacity would be shared among them. The cut capacity in PO3–PO5 carries only about ' + f'{RED_CAP.closed_units_carried.sum():.0f}' + ' closed units at their median standing biomass, against ' + f'{RED_CAP.compared_sites.sum():.0f}' + ' compared sites there. The base case therefore gives no site cut capacity (share of K = ' + f'{val("red_area_cut_capacity_share"):g}' + '; every strategy pays the full licence charge), and the red-area scenario reprices the compared cycles in PO3–PO5 with the full K (run_red_area.py).')
 eq(sub('C','lic,τ'),' = ',par(sub('B','τ'),' − ',sub('B','prot,τ')),' a',par(sub('P','MTB'),'r'),' ;   ',sub('B','prot,τ'),' = ',sub('B','cl,τ'),frac('φ','1 − φ'))
 p('Comparison metrics', 'Heading2')
 p('C_τ is the sum of the cost categories smolts, feed, treatments, harvest, other operating (incl. insurance), labour, infrastructure capital, infrastructure operation (maintenance and energy), licence, well-boat and lice prevention. The levelised production cost is price-free and equals the break-even price of a repeating cycle; its categories sum to the total. The equivalent annual value converts one cycle’s NPV at price π to an annual amount over the occupancy, so strategies with different cycle lengths compare:')
@@ -405,24 +405,19 @@ def _fmt(x):
     if isinstance(x, str): return x
     if isinstance(x, float) and x < 1: return f'{x:g}'
     return f'{x:,.0f}' if isinstance(x, (int, float)) and x >= 1000 else f'{x:g}'
-rows, red_done = [], False
+rows = []
 for name, prm in params.items():
-    if name.startswith('red_area_capacity_cut_share.'):
-        if not red_done:
-            rows.append(('red area capacity cut share', '; '.join(f'{k} {v:g}' for k, v in red.items() if v > 0) + '; other areas 0', prm.unit, prm.status))
-            red_done = True
-        continue
     rows.append((name.replace('_', ' '), _fmt(prm.value) if prm.status != 'missing' else '—', prm.unit, prm.status))
 table(['Parameter', 'Value', 'Unit', 'Status'], rows, [3600, 1500, 3300, 1200])
 
 # ---------------------------------------------------------------- 10 sensitivity and break-even
 page('10. Sensitivity analysis and break-even sweep')
 p('10.1 Sensitivity cases, prices and switching values', 'Heading2')
-p('config/economics/sensitivity.json holds one alternative value for each main assumption of the thesis (the cases) and a sourced low and high value for each market price (the price factors). Each is evaluated one at a time by run_assumption_sensitivity.py, on the reported treatments (historical replay) and on the synthetic schedules of the break-even sweep (Section 10.2), so that every case gives each alternative’s LCOP gap to conventional and its break-even burden. An economic case reprices the base biology with parameter overrides; a price factor scales the parameters matching its name patterns by one multiplier k = level value / base value of its reference parameter (a pattern that matches nothing raises an error). A biological case changes a strategy setting and reruns only the strategies it concerns; the others, conventional included, keep their base result. Site values are formed as in the base case: the mean gap over a site’s cycles and the median break-even burden over its uncensored cycles. run_sensitivity.py reprices the price-factor levels for the strategy accounts and computes the switching values of the investment factors.')
+p('config/economics/sensitivity.json holds the two main assumptions of the thesis (the cases: the removal exponent at a low and a high value, and the closed-unit mortality) and the factors: the real discount rate at 4% and 10% and every cost at plus and minus 20% (feed, licence capacity, the closed unit’s investment and maintenance, the submergence extra investment and the open-net cage and site investment), a modelling choice. Each is evaluated one at a time by run_assumption_sensitivity.py, on the reported treatments (historical replay) and on the synthetic schedules of the break-even sweep (Section 10.2), so that every case gives each alternative’s LCOP gap to conventional and its break-even burden. An economic case reprices the base biology with parameter overrides; a price factor scales the parameters matching its name patterns by one multiplier k = level value / base value of its reference parameter (a pattern that matches nothing raises an error). A biological case changes a strategy setting and reruns only the strategies it concerns; the others, conventional included, keep their base result. Site values are formed as in the base case: the mean gap over a site’s cycles and the median break-even burden over its uncensored cycles. run_sensitivity.py reprices the price-factor levels for the strategy accounts and computes the switching values of the investment factors.')
 table(['Case', 'Assumption', 'Change', 'Base', 'Sensitivity value'],
       [(c['label'], c.get('assumption') or '—',
         '; '.join(f'{k} = {_fmt(v)}' for k, v in (c.get('economic', {}).get('set') or c.get('biology')).items()),
-        c['base'], c['alternative']) for c in sensitivity['cases']],
+        c['base'], c.get('alternative') or c['label'].split(': ')[-1]) for c in SENSITIVITY_CASES],
       [2200, 900, 2900, 1700, 1900])
 def level_text(f, level):
     if level not in f:
@@ -433,7 +428,7 @@ def level_text(f, level):
     if lv.get('set'):
         text += '; ' + '; '.join(f'{n} = {_fmt(v)}' for n, v in lv['set'].items())
     return text
-table(['Price factor', 'Parameters scaled', 'Low', 'High'],
+table(['Factor', 'Parameters scaled', 'Low', 'High'],
       [(f['label'], ', '.join(f['parameters']), level_text(f, 'low'), level_text(f, 'high'))
        for f in sensitivity['factors'] if 'low' in f or 'high' in f],
       [2200, 3200, 2100, 2100])
@@ -458,7 +453,7 @@ for text in [
     'Freshwater records are never removed in the submerged cage but always removed in the semi-closed unit. The submerged exposure rests on the lice model to 19 m and on the exponent β.',
     'Oxygen is not modelled and added oxygen is not costed; air supply for the submerged cage and feed-barge energy are not costed. The semi-closed unit is priced at a supplier budget price assumed to include mooring and the inner net.',
     'Background mortality is constant per week; real mortality varies with age and season. Semi-closed mortality (2% over 78 weeks) is an assumption.',
-    'The growth table is a public reproduction attributed to Skretting (2012); growth is held at the grid edges outside 30–5,250 g and 1–20 °C. FCR is shared and provisional.',
+    'The growth formula is Skretting’s own model, received without a stated range of validity; growth is held at the temperature limits outside 1–20 °C. FCR is shared and provisional.',
     f'Extension weeks past observed fallowing (up to {MAX_EXTENSION}; cycles used only if conventional harvests within {PLAUSIBLE_EXTENSION}) are treatment-free in the historical replay; the synthetic break-even schedules may place treatments in them (Section 10.2). The site biomass check uses Naveide’s MTB for every site.',
     'Economics assumes identical repeating cycles, one discount rate, one yield and price for all strategies and no quality difference; the nursery’s idle time is assumed to serve other cohorts; a cohort carries two thirds of a site’s shared costs.',
 ]: p(text)
@@ -469,7 +464,7 @@ table(['Part', 'Repository source'], [
     ('Site inputs, cycle selection, treatment averages', 'build_site_inputs.py → data/sites/site_weeks.csv, cycles.csv, treatment_averages.json; fetch_preventlice.py → data/PreventLice/'),
     ('Shared parameters', 'src/aquaculture_model/config.py (ModelConfig)'),
     ('Site records, cycle detection', 'src/aquaculture_model/io.py, cycles.py'),
-    ('Growth table, fasting, growth loss after treatment', 'src/aquaculture_model/growth.py (potential_gain, growth_retention)'),
+    ('Growth formula, fasting, growth loss after treatment', 'src/aquaculture_model/growth.py (daily_growth_percent, potential_gain, growth_retention)'),
     ('Treatment methods, coverage, weekly aggregation, record editing', 'src/aquaculture_model/treatments.py (METHODS, treatment_events, weekly_treatments, clear_treatments, keep_records)'),
     ('Background and treatment mortality', 'src/aquaculture_model/mortality.py'),
     ('Cohort engine: growth, deaths, split, capacity, harvest', 'src/aquaculture_model/cohort.py (run_cohort, summarise, split_week, check_stocking, CROWDING)'),
@@ -496,7 +491,7 @@ for ref in [
     '[3] Oliveira, V.H.S. et al. (2021). Factors associated with baseline mortality in Norwegian Atlantic salmon farming. Scientific Reports 11:14702, Table 1.',
     '[4] Albretsen, J., Sandvik, A.D., Barrett, L.T. & Oldham, T. (2023). PreventLice environmental and lice-larvae dataset. Zenodo. doi:10.5281/zenodo.7587506.',
     '[5] Myksvoll, M.S. et al. (2018). Evaluation of a national operational salmon lice monitoring system. PLoS ONE 13:e0201338. doi:10.1371/journal.pone.0201338.',
-    '[6] Skretting (2012), growth table reproduced by Havbrukslare (NMBU): https://www.havbrukslare.no/foring-for-a-sikre-en-lonnsom-naering. Accessed 5 October 2026; image and hash in docs/sources.',
+    '[6] Skretting (2026), growth model (specific growth rate per day by weight and temperature), confidential; meeting with Marat Kaskafutdinov, Skretting, 7 December 2026.',
     '[7] Brønnbåtveilederen, section 3.6 (fasting before handling); Sjømat Norge (2020), Tiltaksveileder, section 6.5 (50 degree-days before slaughter).',
     '[8] Fiskeridirektoratet, biomass statistics per county (biostat-total-flk), harvested kg and fish of salmon 2021–2025; own calculation.',
     '[9] Fiskeridirektoratet case 17/11183 and Mattilsynet: dispensation for Aquatraz G1–G4 (one cycle per unit, at most 400,000 fish and 45 kg/m³); Aquatraz G3 report p. 9.',

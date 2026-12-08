@@ -101,13 +101,14 @@ def stage_sites(rows, plant, production, cycle, nursery_fallow):
             ([plant[1]], range(nursery + 1, cycle + 1), range(nursery + 1, production + 1))]
 
 
-def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
+def ledger(rows, plant, params, fallow_weeks, cut_capacity_t=0.0):
     """Weekly costs by category and round-weight harvest for one scenario's repeating cycle.
 
-    red_cut_share: share of licensed capacity cut in a red production area. The cut capacity
-    belongs to each licence and may be used only in units meeting the closed-unit conditions
-    (produksjonsområdeforskriften §§ 14-15). A qualifying unit uses the cut capacity of the
-    licences behind its own biomass, share / (1 - share) of it, with no MTB charge (lower bound).
+    cut_capacity_t: capacity cut by the traffic-light system held by the site's licence holder in
+    its production area (tonnes; data/sites/cycles.csv, from the licence register). The cut capacity
+    may be used only in units meeting the closed-unit conditions, within the holder's biomass cap
+    (produksjonsområdeforskriften §§ 14-15): in each week a qualifying unit holds up to this many
+    tonnes on cut capacity, with no MTB charge, and the rest on ordinary capacity.
     """
     r = value(params, "discount_rate_real_annual")
     rows = rows.sort_values("week_index").reset_index(drop=True)
@@ -149,7 +150,7 @@ def ledger(rows, plant, params, fallow_weeks, red_cut_share=0.0):
     for site_plant, _, site_production in sites:
         if any(value(params, f"{t}.meets_closed_unit_conditions") for t, _ in site_plant):
             in_unit = [w - 1 for w in site_production]
-            protected[in_unit] = standing_t[in_unit] * red_cut_share / (1 - red_cut_share)
+            protected[in_unit] = np.minimum(standing_t[in_unit], cut_capacity_t)
     book["standing_biomass_t"][weeks] = standing_t
     book["protected_mtb_t"][weeks] = protected
     book["licence"][weeks] = (standing_t - protected) * weekly_from_annual(

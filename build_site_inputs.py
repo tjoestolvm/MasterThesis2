@@ -6,6 +6,7 @@ Sources (all national, no manual export):
   stage1/simple/site_year.csv                         Chapter 5 population: conventional salmon grow-out sites
   stage1/data/raw/nytek_certificates.json             NYTEK: production-unit positions per site
   stage1/data/raw/akvakulturregisteret.geojson        site capacity (MTB), to estimate positions without NYTEK
+  stage1/data/raw/fiskeridir_licences/                licence register, PO3-5: capacity cut per licence and holder
   PreventLice site files (see fetch_preventlice.py)   modelled temperature and copepodid density by depth
 
 Writes:
@@ -102,6 +103,40 @@ def site_capacity():
     register = json.loads((RAW / "akvakulturregisteret.geojson").read_text(encoding="utf-8"))
     return pd.Series({f["properties"]["loknr"]: f["properties"]["kapasitet_lok"] for f in register["features"]
                       if f["properties"].get("kapasitet_unittype") == "TN" and f["properties"].get("kapasitet_lok")})
+
+
+def holder_cut_capacity():
+    """Capacity cut by the traffic-light system (t) of each site's largest licence holder in its area.
+
+    produksjonsområdeforskriften § 14: capacity cut under § 9 belongs to each licence and may be used,
+    within the biomass cap the licence belongs to, in closed units meeting § 15. The cut of a licence is
+    its original minus its current capacity in the register (capacity.accumulated - capacity.current).
+    A holder's cut capacity in an area is the sum over its commercial grow-out licences there; a site's
+    value is that of the largest of the holders with a licence connected to it (one legal entity: joint
+    biomass caps between companies are not counted). Areas never cut (all but 3-5) have none.
+    """
+    cut, sites = holder_cuts()
+    return {(site, area): max(cut[h] for h in hs if h[0] == area)
+            for site, hs in sites.items() for area in {h[0] for h in hs}}
+
+
+def holder_cuts():
+    """({(area, holder): cut capacity t}, {site: {(area, holder)}}) from the licence register: commercial
+    grow-out licences, cut = original minus current capacity, sites by active licence connections."""
+    cut, sites = {}, {}
+    for path in sorted((RAW / "fiskeridir_licences").glob("po*_*.json")):
+        if path.name.endswith(".meta.json"):
+            continue
+        area = int(path.name[2:].split("_")[0])
+        for x in json.loads(path.read_text(encoding="utf-8")):
+            if x["type"]["tag"] != "KOMM-MATF" or x["capacity"]["type"] != "MTK":
+                continue
+            holder = (area, x["openLegalEntityNr"])
+            cut[holder] = cut.get(holder, 0.0) + max(0.0, x["capacity"]["accumulated"] - x["capacity"]["current"])
+            for c in x["connections"]:
+                if c.get("active"):
+                    sites.setdefault(int(c["siteNr"]), set()).add(holder)
+    return cut, sites
 
 
 def positions_per_tonne(nytek, mtb):
@@ -239,6 +274,7 @@ def main(cache=None, download=False, out=OUT):
     records = pd.concat(pd.read_csv(RAW / f"barentswatch_treatments_{y}.csv", encoding="utf-8-sig") for y in DETAILED_YEARS)
     positions, per_tonne = site_positions(sorted(conventional), records)
     capacity = site_capacity()  # licensed site capacity (MTB, t); the site limit in the cohort's capacity check
+    holder_cut = holder_cut_capacity()  # cut capacity usable in closed units (red-area rule), by (site, area)
     weeks = weekly_lice().merge(weekly_treatments(), on=["locality_id", "year", "week"], how="left")
     weeks["intervention_count"] = weeks.intervention_count.fillna(0).astype(int)
     weeks = weeks[weeks.locality_id.isin(conventional)].sort_values(["locality_id", "year", "week"])
@@ -262,6 +298,8 @@ def main(cache=None, download=False, out=OUT):
                                observed_fallow_start=r.observed_fallow_start.date(),
                                active_weeks=int(r.active_weeks_observed)))
     cycles = pd.DataFrame(cycles)
+    cycles["holder_cut_capacity_t"] = [holder_cut.get((s, a), 0.0)
+                                       for s, a in zip(cycles.locality_id, cycles.production_area_code)]
     cycles = cycles[cycles.active_weeks.ge(MIN_CYCLE_WEEKS)]
     counts["complete_cycles_from_2020"] = len(cycles)
     ensure(cycles.locality_id, cache=cache, download=download)  # PreventLice files for the candidate sites

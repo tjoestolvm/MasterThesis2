@@ -15,6 +15,7 @@ python run_breakeven.py --workers 6           # synthetic treatment burdens     
 python run_sensitivity.py --workers 6         # economic sensitivity (needs cycles/ from run_all) -> simulation/economics/runs/
 python run_assumption_sensitivity.py --workers 6 # main assumptions and prices -> simulation/runs/
 python run_averages_check.py --workers 6      # pre-2024 fill-in check          -> simulation/runs/
+python run_red_area.py --workers 6           # red-area scenario (needs cycles/) -> simulation/red_area_*.csv, runs/red_area.csv
 python run_results.py                         # site dataset, tables, figures   -> simulation/
 python run_background_figures.py              # Chapter 2                       -> background/
 python run_examples.py                        # gallery of cycle figures by area and year -> simulation/examples/
@@ -88,7 +89,7 @@ are in `simulation/runs/assumption_*.csv` (`run_assumption_sensitivity.py`).
 | Site ranking | `site_ranking`, `site_ranking.csv` | The 20 most and 20 least profitable sites at 80 NOK/kg with their cheapest strategy, against conventional production at the site; all sites in the CSV |
 | Gain from switching | `switching_gain`, `switching_gain.csv` | The 50 sites that gain most per kg by replacing conventional production with their best alternative; all sites (also those where conventional is cheapest) in the CSV |
 | Switch or stay | `switch_or_stay` | Sites that gain from leaving conventional production (any alternative cheaper, green) and those that do not (red): coast map and shares by region |
-| Cases | `sensitivity_factors.tex`, `sensitivity_basis.tex` | One alternative value per main assumption (Section 6.6) and a low and high value per market price, with the basis for each |
+| Cases | `sensitivity_factors.tex` | The two main assumptions (Section 6.6), the discount rate and each cost at a low and a high value |
 | Sensitivity (RQ2) | `sensitivity_cases.tex`, `sensitivity_cases_staged.tex`, `sensitivity_cases` | Per case, one at a time: share of sites where the strategy is cheaper than conventional and its median break-even burden (submerged and closed; the staged strategies in the second table) |
 | Median gaps | `sensitivity_gaps.tex` | Median site cost gap per case and alternative (appendix) |
 | Switching values | `switching_values.tex` | The closed-unit and submergence investment at which an alternative costs the same as conventional, for the sites where it is dearer |

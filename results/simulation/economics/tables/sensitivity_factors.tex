@@ -1,30 +1,32 @@
-% Sensitivity analysis: one alternative value for each main assumption (Section 6.6) and a low and a high value for each market price and investment, evaluated one at a time (2025 NOK).
-\begin{tabular}{>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{5.0cm}}
+% Sensitivity analysis: the two main assumptions (Section 6.6), the discount rate and each cost at a low and a high value, evaluated one at a time (2025 NOK).
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{>{\raggedright\arraybackslash\setlength{\leftskip}{0.2cm}}p{4.5cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.3cm}}
 \toprule
-Case & Base & Sensitivity value \\
+\multicolumn{1}{l}{\textbf{Parameter}} & \textbf{Base case} & \textbf{Low} & \textbf{High} \\
 \midrule
-\multicolumn{3}{l}{\textit{Main assumptions}} \\
-\addlinespace
-\quad Licence capacity valued at zero (A11) & 270,000 NOK per tonne MTB & 0 \\
-\addlinespace
-\quad Submerged removal exponent 0.25 (A5) & 0.5 & 0.25 (weaker effect of depth) \\
-\addlinespace
-\quad Submerged removal exponent 1 (A5) & 0.5 & 1 (treatments proportional to the larval-density ratio) \\
-\addlinespace
-\quad Closed unit mortality as in open cages (A3) & 2\% over 78 weeks & 7.7\% over 78 weeks, as in open and submerged cages \\
-\addlinespace
-\multicolumn{3}{l}{\textit{Prices and investments (low; high)}} \\
-\addlinespace
-\quad Real discount rate & 7.7\% & 4\% (Finance Ministry R-109); 10\% \\
-\addlinespace
-\quad Feed price & 19.33 NOK/kg & 15.40 NOK/kg (2020); 20.78 NOK/kg (2023) \\
-\addlinespace
-\quad Licence (MTB) price & 270,000 NOK/t & 172,700 NOK/t (2022 auction); 314,400 NOK/t (2024 auction) \\
-\addlinespace
-\quad Closed unit investment & 70.0 MNOK per unit & -20\%; +20\% \\
-\addlinespace
-\quad Submergence extra investment & 1.31 MNOK per cage & -20\%; +20\% \\
-\addlinespace
-\quad Open-net cage and site investment & Cage 3.9 MNOK per position; feed barge and workboats 27.3 MNOK per site & -20\%; +20\% \\
+\multicolumn{4}{l}{\textbf{Main assumptions}} \\
+\addlinespace[3pt]
+Removal rule exponent (A1) & 0.5 & 0.25 & 0.75 \\
+\addlinespace[3pt]
+CCS background mortality (A2) & 2\% over 78 weeks & \multicolumn{2}{>{\raggedright\arraybackslash}p{6.95cm}}{7.7\% over 78 weeks, as in open and submerged cages} \\
+\addlinespace[3pt]
+\addlinespace[2pt]
+\midrule
+\multicolumn{4}{l}{\textbf{Discount rate and costs}} \\
+\addlinespace[3pt]
+Real discount rate & 7.7\% & 4\% & 10\% \\
+\addlinespace[3pt]
+Feed price & 19.33 NOK/kg & $-20\%$ & $+20\%$ \\
+\addlinespace[3pt]
+Licence price & 270,000 NOK/t & $-20\%$ & $+20\%$ \\
+\addlinespace[3pt]
+CCS investment & 70.0 MNOK/unit & $-20\%$ & $+20\%$ \\
+\addlinespace[3pt]
+CCS maintenance & 5\% of investment per year & $-20\%$ & $+20\%$ \\
+\addlinespace[3pt]
+Submergence extra investment & 1.31 MNOK/cage & $-20\%$ & $+20\%$ \\
+\addlinespace[3pt]
+Open-net cage and site investment & 3.9 MNOK/position; 27.3 MNOK/site & $-20\%$ & $+20\%$ \\
 \bottomrule
 \end{tabular}

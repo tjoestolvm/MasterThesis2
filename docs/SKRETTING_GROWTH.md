@@ -1,18 +1,22 @@
-# Growth model: Skretting 2012 table
+# Growth model: Skretting SGR formula
 
-The sole growth engine is the online table selected by the user on 5 October 2026.
-Source: [Havbrukslare, NMBU](https://www.havbrukslare.no/foring-for-a-sikre-en-lonnsom-naering), table attributed to Skretting (2012).
-The manufacturer original has not been obtained; a request for an updated table has been sent to Skretting (decision D9 pending). The archived image and its hash are in `docs/sources/`; transcription metadata is in `data/growth/skretting_2012_source.json`; the table is `data/growth/skretting_2012_sgr.csv`.
-
-The CSV has 34 weight rows (30-5,250 g) and 20 temperatures (1-20 C). All 680 growth cells were checked visually against the public image. Source irregularities are preserved, including the unused last-row FCR value 0.12.
+Potential growth is Skretting's own growth model, received as Python code from Marat Kaskafutdinov, Skretting, after the meeting of 7 December 2026 ("SGR per day. Weight in grams and temperature in celcius."). The code is archived unchanged in `docs/sources/skretting_sgr_model.txt` (sha256 in the JSON below); its coefficients are in `data/growth/skretting_sgr_formula.json`. It replaces the Skretting (2012) table reproduced by Havbrukslare (NMBU), used from 5 October 2026 to 8 December 2026 (user decision 2026-12-08); the table files remain in `data/growth/` and `docs/sources/` for provenance and are no longer read by the model.
 
 ## Equations
 
-Interpolate the daily percentage growth rate r linearly in weight, then in temperature. For seven daily steps at the weekly mean temperature T of the strategy's depth band:
+With x = ln W (W in g) and u = T - 13 (T in C), the specific growth rate in percent per day is
 
-`U[0] = W; U[d+1] = U[d] * (1 + r(U[d], T)/100)`; potential weekly gain `G0 = U[7] - W`.
+`SGR(W, T) = (sum_k c_k x^i_k u^j_k)^2 - 0.1`
 
-The entries are read as ordinary daily percentage increments, not log-SGR rates; manufacturer confirmation would strengthen this. Outside the grid the nearest edge rate is always held and the week is flagged in the output (`growth_weight_outside_table`, `growth_temperature_outside_table`). This is an assumption, not evidence of a flat response. The 5 kg harvest week can exceed the last 5.25 kg row. There is no temperature cap on growth.
+with the 17 terms of the JSON file (a polynomial of degree 3 in x and 4 in u). SGR is read by its standard definition (modelling assumption): over seven daily steps at the weekly mean temperature T of the strategy's depth band,
+
+`U[0] = W; U[d+1] = U[d] * exp(SGR(U[d], T)/100)`; potential weekly gain `G0 = U[7] - W`.
+
+Reading the rate as a simple daily percentage instead changes the days from 200 g to 5 kg by about two.
+
+Temperature limits (modelling assumption, `growth_temperature_min_c` = 1, `growth_temperature_max_c` = 20 in ModelConfig, the range of the former table): the polynomial falls to zero or below under about 1 C and at about 22 C and rises again above 22 C, which is a property of the fit, not of the fish. Outside 1-20 C the rate at the nearest limit is used and the week is flagged (`growth_temperature_outside_range`). No weight range was given; the rate falls with weight at every temperature from 2 to 20 C up to at least 7 kg (at 1 C it rises slightly above 4 kg, by less than 0.01 % per day).
+
+Compared with the 2012 table the formula grows fish faster in cold water and much slower above about 16 C: at 200 g, 1.13 against 0.98 % per day at 6 C, 1.82 against 2.07 at 14 C and 1.28 against 2.05 at 18 C. At constant temperature 200 g to 5 kg takes 553 days at 6 C (table 650), 374 at 10 C (390) and 347 at 14 C (320).
 
 Growth after treatment: the treated share q of the previous week loses the share `-delta/2.8` of this week's growth, where delta is the TGC change in the seven days after treatment and 2.8 the baseline TGC of Walde et al. (2023, Table 2):
 
@@ -22,10 +26,10 @@ Fasting: treatment fasting d applies to the treated share q, operation fasting h
 
 `R = (1-q) * max(0, 1-h/7) + q * max(0, 1-max(d,h)/7)`; actual gain `G0 * rho * R`.
 
-Code: `src/aquaculture_model/growth.py` (`potential_gain`, `growth_retention`); full specification in `docs/Naveide_mathematical_model.docx`, Section 3.
+Code: `src/aquaculture_model/growth.py` (`daily_growth_percent`, `potential_gain`, `growth_retention`); full specification in `docs/Naveide_mathematical_model.docx`, Section 3.
 
 ## Feed decision
 
-**FCR = 1.25** for every strategy, a provisional shared assumption. Neither the table's FFbio nor its accumulated FFbio column is used. The published 0.12 is preserved without correction; its meaning is unresolved.
+**FCR = 1.25** for every strategy, a provisional shared assumption. The feed columns (FFbio) of the retired 2012 table were never used.
 
-Feed equals FCR times biomass gain on the fish alive at the start of the week. It does not affect growth, survival or harvest timing. Verify the table's definitions, values and applicability before changing the feed model; do not apply the cumulative column as a weekly factor.
+Feed equals FCR times biomass gain on the fish alive at the start of the week. It does not affect growth, survival or harvest timing.

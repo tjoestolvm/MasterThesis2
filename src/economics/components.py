@@ -20,16 +20,16 @@ COMPONENTS = (["feed", "smolts", "treatments", "lice_prevention", "well_boat", "
               + ["energy", "licence"])
 
 
-def detailed(rows, plants, params, production_area):
+def detailed(rows, plants, params, cut_capacity_t):
     """{scenario_id: {component: present value (NOK), 'pv_round_kg': ...}} for one cycle's economic input."""
     def pv(result, item):
         return result[f"lcop_{item}"] * result["pv_round_kg"]
-    base = costs(rows, plants, params, production_area)
-    without = {g: costs(rows, plants, scaled(params, patterns, 0.0, "component split"), production_area)
+    base = costs(rows, plants, params, cut_capacity_t)
+    without = {g: costs(rows, plants, scaled(params, patterns, 0.0, "component split"), cut_capacity_t)
                for g, patterns in INVESTMENT_GROUPS.items()}
     no_energy = costs(rows, plants, scaled(params, ["electricity_price_nok_per_kwh"], 0.0, "component split"),
-                      production_area)
-    no_extra = costs(rows, plants, scaled(params, ["*.extra_fte_per_site"], 0.0, "component split"), production_area)
+                      cut_capacity_t)
+    no_extra = costs(rows, plants, scaled(params, ["*.extra_fte_per_site"], 0.0, "component split"), cut_capacity_t)
     other, insurance = (value(params, "other_operating_cost_nok_per_kg_round"), value(params, "insurance_nok_per_kg_round"))
     out = {}
     for sid, b in base.items():

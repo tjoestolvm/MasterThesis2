@@ -1,0 +1,25 @@
+{
+  "artefact": "po4_0.json",
+  "source_name": "Fiskeridirektoratet open aquaculture API (pub-aqua), licences",
+  "endpoint_url": "https://api.fiskeridir.no/pub-aqua/api/v1/licenses",
+  "request_params": {
+    "production-area-code": 4,
+    "range": "0-99"
+  },
+  "fetched_at_utc": "2026-12-08T14:27:33+00:00",
+  "git_commit": "25cb82710be5c1571d6fb99eb61e6bb949bf63a7",
+  "sha256": "cef0410e9fec34ad55a45741f5aa73279a39d9c972c6d15066ec2f3e37d1d347",
+  "bytes": 418879,
+  "n_records": 100,
+  "columns": null,
+  "auth_required": false,
+  "script": "src/fetch/fiskeridir_licences.py",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "2.3.3",
+    "requests": "2.33.1",
+    "pyarrow": "25.0.1",
+    "geopandas": "1.2.0"
+  },
+  "note": "capacity.accumulated = original, capacity.current = after cuts"
+}

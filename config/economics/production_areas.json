@@ -1,89 +1,15 @@
 {
-  "_comment": "Parameters by production area (capacity cut in red areas) and the fallow period shared by all sites.",
+  "_comment": "Parameters by production area and the fallow period shared by all sites. The red-area rule (produksjonsområdeforskriften §§ 9, 14-15): holder_cut_capacity_t in data/sites/cycles.csv is the capacity cut by the traffic-light system held by the site's largest licence holder in its area (licence register, original minus current capacity; build_site_inputs.holder_cut_capacity). The cut accumulates over rounds (PO3 2022 and 2024, PO4 2020-2024, PO5 2020), stays until the area is green (§§ 11, 13) and may be pooled within the holder's biomass cap (§ 14 third paragraph). The share of it available to a site's closed unit is red_area_cut_capacity_share below: 0 in the base case, 1 in the red-area scenario (run_red_area.py).",
   "fallow_weeks": {
     "value": 10,
     "unit": "weeks",
     "source": "User decision 2026-10-06: 10 weeks for all sites. Mattilsynet's active driftsplaner (open API, retrieved 2026-10-06): median planned fallow 9.75 weeks (56 periods, data/mattilsynet/driftsplaner_aktive_2026-10-06.json). Legal minimum is two months (akvakulturdriftsforskriften § 40)",
     "status": "assumption"
   },
-  "red_area_capacity_cut_share": {
-    "po1": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po2": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po3": {
-      "value": 0.06,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po4": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po5": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po6": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po7": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po8": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po9": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po10": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po11": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po12": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    },
-    "po13": {
-      "value": 0.0,
-      "unit": "share of licensed capacity cut, usable only in qualifying closed units",
-      "source": "2026 traffic-light decision (regjeringen.no, 19 Jun 2026, https://www.regjeringen.no/no/aktuelt/ny-fargelegging-i-trafikklyssystemet-for-havbruk/id3167021/): PO3 red (capacity reduced by 6%); PO1, PO12 and PO13 green; the others yellow. The cut capacity may be used only in units meeting produksjonsområdeforskriften §§ 14-15 (in force 10 Oct 2025); a qualifying unit uses the cut capacity of the licences behind its own biomass, share/(1-share) of it (lower bound; the accumulated cut is 16.94% in PO3 and PO4, tested as a sensitivity case)",
-      "status": "data"
-    }
+  "red_area_cut_capacity_share": {
+    "value": 0.0,
+    "unit": "share of the holder's cut capacity (holder_cut_capacity_t) usable by the site's closed unit or closed nursery",
+    "source": "User decision 2026-12-08: base case without unused cut capacity, so every strategy pays the full licence charge. The cut capacity in PO3-PO5 (register December 2026: about 29,000 t held by 51 holders) carries about 36 closed units at their mean standing biomass, against 219 compared sites there, so it cannot be credited to every site. The register value (share 1: the holder's first closed unit) is the red-area scenario, run_red_area.py",
+    "status": "scenario"
   }
 }

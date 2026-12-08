@@ -1,55 +1,35 @@
 {
-  "_comment": "Sensitivity analysis. 'cases': one alternative value for each main assumption of the thesis (Section 6.6), economic (parameter overrides 'set'; biology unchanged) or biological (strategy settings; run by run_assumption_sensitivity.py on the historical replay and the break-even sweep). 'factors': market prices with a sourced low and high level and the investments at +-20%, run one at a time by run_sensitivity.py (biology unchanged), and the parameters whose switching value is reported ('switching': 'linear' if LCOP is linear in the multiplier k, or a grid of reference values). Each factor scales the parameters matching its patterns by one k (level value / base value of the reference parameter, or the level's multiplier).",
+  "_comment": "Sensitivity analysis. 'cases': the main assumptions of the thesis (Section 6.6, A1 and A2), biological (strategy settings; run by run_assumption_sensitivity.py on the historical replay and the break-even sweep); a case gives either one alternative or a 'low' and a 'high' alternative (case ids <id>_low, <id>_high). 'factors': the discount rate (4% and 10%) and every cost at plus and minus 20% (user decision 2026-12-08), run one at a time by run_sensitivity.py (biology unchanged), and the parameters whose switching value is reported ('switching': 'linear' if LCOP is linear in the multiplier k, or a grid of reference values). Each factor scales the parameters matching its patterns by one k (level value / base value of the reference parameter, or the level's multiplier).",
   "cases": [
     {
-      "id": "no_licence_value",
-      "label": "Licence capacity valued at zero",
-      "assumption": "A11",
-      "economic": {
-        "set": {
-          "mtb_price_nok_per_tonne": 0
+      "id": "removal",
+      "label": "Removal rule exponent",
+      "assumption": "A1",
+      "base": "0.5",
+      "low": {
+        "label": "0.25",
+        "biology": {
+          "lice_exposure_power": 0.25
         }
       },
-      "base": "270,000 NOK per tonne MTB",
-      "alternative": "0",
-      "source": "Bound: a company with unused licence capacity has no opportunity cost of the capacity a strategy occupies",
-      "basis": "Bound: a company whose licensed biomass does not bind has no use for the capacity a strategy frees (A11)"
-    },
-    {
-      "id": "removal_r025",
-      "label": "Submerged removal exponent 0.25",
-      "assumption": "A5",
-      "biology": {
-        "lice_exposure_power": 0.25
+      "high": {
+        "label": "0.75",
+        "biology": {
+          "lice_exposure_power": 0.75
+        }
       },
-      "base": "0.5",
-      "alternative": "0.25 (weaker effect of depth)",
-      "source": "Modelling assumption: half the base exponent",
-      "basis": "Modelling assumption: half the base exponent (A5)"
-    },
-    {
-      "id": "removal_r1",
-      "label": "Submerged removal exponent 1",
-      "assumption": "A5",
-      "biology": {
-        "lice_exposure_power": 1.0
-      },
-      "base": "0.5",
-      "alternative": "1 (treatments proportional to the larval-density ratio)",
-      "source": "Modelling assumption: twice the base exponent",
-      "basis": "Modelling assumption: twice the base exponent (A5)"
+      "source": "User decision 2026-12-08: base exponent plus and minus 0.25"
     },
     {
       "id": "closed_mortality",
-      "label": "Closed unit mortality as in open cages",
-      "assumption": "A3",
+      "label": "CCS background mortality",
+      "assumption": "A2",
+      "base": "2% over 78 weeks",
+      "alternative": "7.7% over 78 weeks, as in open and submerged cages",
       "biology": {
         "closed_mortality": "as_open"
       },
-      "base": "2% over 78 weeks",
-      "alternative": "7.7% over 78 weeks, as in open and submerged cages",
-      "source": "User decision 2026-12-07: the closed unit with the background mortality of open and submerged cages (ModelConfig.baseline_cycle_mortality, Oliveira et al. 2021), i.e. no mortality advantage",
-      "basis": "The background mortality of open and submerged cages (Oliveira et al. 2021), so the closed unit has no mortality advantage (A3)"
+      "source": "User decision 2026-12-07: the background mortality of open and submerged cages (ModelConfig.baseline_cycle_mortality), i.e. no mortality advantage"
     }
   ],
   "factors": [
@@ -63,14 +43,14 @@
       "show": "value",
       "format": "{:.1%}",
       "low": {
-        "label": "4% (Finance Ministry R-109)",
+        "label": "4%",
         "value": 0.04,
-        "source": "Finance Ministry circular R-109/2021, real rate for public projects"
+        "source": "User decision 2026-12-08"
       },
       "high": {
         "label": "10%",
         "value": 0.1,
-        "source": "Upper end of the industry WACC range (Mowi 10.9% nominal pre-tax, see the base value)"
+        "source": "User decision 2026-12-08"
       },
       "table": {
         "scale": 1,
@@ -84,41 +64,39 @@
         "feed_price_nok_per_kg"
       ],
       "reference": "feed_price_nok_per_kg",
-      "show": "value",
-      "format": "{:.1f}",
+      "show": "multiplier",
       "low": {
-        "label": "15.40 NOK/kg (2020)",
-        "value": 15.4,
-        "source": "Fiskeridirektoratet, Lønnsomhetsundersøkelse 2021: 12.55 NOK/kg in 2020, x 137.7/112.2 (SSB CPI 03014) to 2025 NOK; lowest year 2020-2025"
+        "label": "-20%",
+        "multiplier": 0.8,
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
       },
       "table": {
         "scale": 1,
         "format": "{:.2f} NOK/kg"
       },
       "high": {
-        "label": "20.78 NOK/kg (2023)",
-        "value": 20.78,
-        "source": "Fiskeridirektoratet, Lønnsomhetsundersøkelse 2023: 19.56 NOK/kg in 2023, x 137.7/129.6 (SSB CPI 03014) to 2025 NOK; highest year 2020-2025"
+        "label": "+20%",
+        "multiplier": 1.2,
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
       }
     },
     {
       "id": "mtb_price",
-      "label": "Licence (MTB) price",
+      "label": "Licence price",
       "parameters": [
         "mtb_price_nok_per_tonne"
       ],
       "reference": "mtb_price_nok_per_tonne",
-      "show": "value",
-      "format": "{:,.0f}",
+      "show": "multiplier",
       "low": {
-        "label": "172,700 NOK/t (2022 auction)",
-        "value": 172687,
-        "source": "2022 auction average 154,000 NOK/t (regjeringen.no, høringsnotat om auksjonsinnretning), x 137.7/122.8 (SSB CPI 03014)"
+        "label": "-20%",
+        "multiplier": 0.8,
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
       },
       "high": {
-        "label": "314,400 NOK/t (2024 auction)",
-        "value": 314360,
-        "source": "2024 auction about 305,000 NOK/t (17,330 t for 5.29 bn NOK), x 137.7/133.6 (SSB CPI 03014)"
+        "label": "+20%",
+        "multiplier": 1.2,
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
       },
       "table": {
         "scale": 1,
@@ -127,7 +105,7 @@
     },
     {
       "id": "sc_investment",
-      "label": "Closed unit investment",
+      "label": "CCS investment",
       "parameters": [
         "semi_closed.per_cage.*.investment_nok"
       ],
@@ -136,19 +114,40 @@
       "switching": "linear",
       "table": {
         "scale": 1e-06,
-        "format": "{:.1f} MNOK per unit"
+        "format": "{:.1f} MNOK/unit"
       },
       "low": {
         "label": "-20%",
         "multiplier": 0.8,
-        "source": "User decision 2026-12-07: +-20% on each investment, one at a time (modelling choice)",
-        "basis": "Plus and minus 20%, one investment at a time: a modelling choice, since no source gives a range"
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
       },
       "high": {
         "label": "+20%",
         "multiplier": 1.2,
-        "source": "User decision 2026-12-07: +-20% on each investment, one at a time (modelling choice)",
-        "basis": "Plus and minus 20%, one investment at a time: a modelling choice, since no source gives a range"
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
+      }
+    },
+    {
+      "id": "sc_maintenance",
+      "label": "CCS maintenance",
+      "parameters": [
+        "semi_closed.maintenance_share_of_investment_per_year"
+      ],
+      "reference": "semi_closed.maintenance_share_of_investment_per_year",
+      "show": "multiplier",
+      "table": {
+        "scale": 100,
+        "format": "{:.0f}% of investment per year"
+      },
+      "low": {
+        "label": "-20%",
+        "multiplier": 0.8,
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
+      },
+      "high": {
+        "label": "+20%",
+        "multiplier": 1.2,
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
       }
     },
     {
@@ -162,19 +161,17 @@
       "switching": "linear",
       "table": {
         "scale": 1e-06,
-        "format": "{:.2f} MNOK per cage"
+        "format": "{:.2f} MNOK/cage"
       },
       "low": {
         "label": "-20%",
         "multiplier": 0.8,
-        "source": "User decision 2026-12-07: +-20% on each investment, one at a time (modelling choice)",
-        "basis": "Plus and minus 20%, one investment at a time: a modelling choice, since no source gives a range"
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
       },
       "high": {
         "label": "+20%",
         "multiplier": 1.2,
-        "source": "User decision 2026-12-07: +-20% on each investment, one at a time (modelling choice)",
-        "basis": "Plus and minus 20%, one investment at a time: a modelling choice, since no source gives a range"
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
       }
     },
     {
@@ -189,17 +186,15 @@
       "low": {
         "label": "-20%",
         "multiplier": 0.8,
-        "source": "User decision 2026-12-07: +-20% on each investment, one at a time (modelling choice)",
-        "basis": "Plus and minus 20%, one investment at a time: a modelling choice, since no source gives a range"
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
       },
       "high": {
         "label": "+20%",
         "multiplier": 1.2,
-        "source": "User decision 2026-12-07: +-20% on each investment, one at a time (modelling choice)",
-        "basis": "Plus and minus 20%, one investment at a time: a modelling choice, since no source gives a range"
+        "source": "User decision 2026-12-08: plus and minus 20% on every cost, one at a time (modelling choice)"
       },
       "table": {
-        "base_note": "Cage 3.9 MNOK per position; feed barge and workboats 27.3 MNOK per site"
+        "base_note": "3.9 MNOK/position; 27.3 MNOK/site"
       }
     }
   ]

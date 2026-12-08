@@ -1,8 +1,9 @@
 """Sensitivity analysis on the economic layer: main-assumption cases, price factors and switching values.
 
 config/economics/sensitivity.json holds
-  cases    one alternative value for each main assumption of the thesis (Section 6.6), economic (a factor
-           level or parameter overrides; biology unchanged) or biological (run by run_assumption_sensitivity.py),
+  cases    the main assumptions of the thesis (Section 6.6), economic (a factor level or parameter overrides;
+           biology unchanged) or biological (run by run_assumption_sensitivity.py), each with one alternative or
+           a low and a high alternative (expand_cases),
   factors  groups of parameters scaled by one multiplier k (k = level value / base value of the factor's
            reference parameter, or the level's multiplier). A factor with a low and/or high level is a price
            factor (each level one at a time, biology unchanged); a factor with "switching" also gets its
@@ -37,7 +38,7 @@ def load_spec(path):
         switching = f.get("switching", "linear")
         if switching != "linear" and set(switching) != {"grid"}:
             raise ValueError(f"Factor {f['id']}: switching must be 'linear' or {{'grid': [start, stop, step]}}")
-    cases = spec.get("cases", [])
+    cases = expand_cases(spec)
     if len({c["id"] for c in cases} | set(factors) | {"base"}) != len(cases) + len(factors) + 1:
         raise ValueError("Case IDs must be unique, differ from the factor IDs and not be 'base'")
     for c in cases:
@@ -55,6 +56,21 @@ def load_spec(path):
         if unknown or ("biology" in c and not biology) or any(v is None for v in biology.values()) or bad_mortality:
             raise ValueError(f"Case {c['id']}: biological changes must be known and given a value ({sorted(biology)})")
     return spec
+
+
+def expand_cases(spec):
+    """The cases one at a time: a case with a 'low' and/or 'high' alternative becomes <id>_low and <id>_high
+    (label '<label>: <level label>', with the level's 'economic' or 'biology' change), others are kept."""
+    out = []
+    for c in spec.get("cases", []):
+        levels = [lv for lv in LEVELS if lv in c]
+        if not levels:
+            out.append(c)
+            continue
+        shared = {k: v for k, v in c.items() if k not in LEVELS}
+        out += [dict(shared, **{k: v for k, v in c[lv].items() if k != "label"}, id=f"{c['id']}_{lv}",
+                     label=f"{c['label']}: {c[lv]['label']}", level=lv, case=c["id"]) for lv in levels]
+    return out
 
 
 def scaled(params, patterns, k, note):
@@ -110,11 +126,12 @@ def case_parameters(params, spec, case):
     return out
 
 
-def costs(rows, plants, params, production_area):
-    """{scenario_id: evaluate(...)} for one cycle's economic input rows under params."""
+def costs(rows, plants, params, cut_capacity_t):
+    """{scenario_id: evaluate(...)} for one cycle's economic input rows under params.
+
+    cut_capacity_t: the site's holder cut capacity usable in closed units (t; see ledger)."""
     fallow = value(params, "fallow_weeks")
-    red_cut_share = value(params, f"red_area_capacity_cut_share.po{production_area}")
-    return {sid: evaluate(ledger(g, plants[sid], params, fallow, red_cut_share), params)
+    return {sid: evaluate(ledger(g, plants[sid], params, fallow, cut_capacity_t), params)
             for sid, g in rows.groupby("scenario_id", sort=False)}
 
 
@@ -145,7 +162,7 @@ def grid_switch(values, gaps, base):
     return min(crossings, key=lambda x: abs(x - base)) if crossings else math.inf
 
 
-def run_cycle(rows, plants, params, spec, production_area):
+def run_cycle(rows, plants, params, spec, cut_capacity_t):
     """All cases and switching values for one cycle.
 
     Returns (cases frame: one row per case and strategy; switching frame: one row per factor and
@@ -154,7 +171,7 @@ def run_cycle(rows, plants, params, spec, production_area):
     """
     case_rows, results = [], {}
     for case_id, p in cases(params, spec):
-        results[case_id] = costs(rows, plants, p, production_area)
+        results[case_id] = costs(rows, plants, p, cut_capacity_t)
         case_rows += [dict(case_id=case_id, scenario_id=sid, **{k: r[k] for k in KEEP})
                       for sid, r in results[case_id].items()]
     base = _gaps(results["base"])
@@ -165,7 +182,7 @@ def run_cycle(rows, plants, params, spec, production_area):
         reference = value(params, f["reference"])
         rule = f["switching"]
         if rule == "linear":
-            doubled = _gaps(costs(rows, plants, scaled(params, f["parameters"], 2.0, "switching"), production_area))
+            doubled = _gaps(costs(rows, plants, scaled(params, f["parameters"], 2.0, "switching"), cut_capacity_t))
             for sid, g in base.items():
                 slope = doubled[sid] - g
                 k = linear_switch(g, slope)
@@ -177,7 +194,7 @@ def run_cycle(rows, plants, params, spec, production_area):
             curves = {sid: [] for sid in base}
             for x in grid:
                 for sid, g in _gaps(costs(rows, plants, scaled(params, f["parameters"], x / reference, "switching"),
-                                          production_area)).items():
+                                          cut_capacity_t)).items():
                     curves[sid].append(g)
             for sid, g in base.items():
                 x = grid_switch(grid, curves[sid], reference)

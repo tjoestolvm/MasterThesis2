@@ -30,7 +30,7 @@ from production_strategies.staged import load_staged_strategies
 from scenarios.runner import compare
 from scenarios.economic_input import economic_input
 from scenarios.cycle_report import comparison_table
-from economics.parameters import load_parameters
+from economics.parameters import load_parameters, value
 from economics.sensitivity import costs as economic_costs
 
 SITE_WEEKS = ROOT / "data/sites/site_weeks.csv"
@@ -104,23 +104,31 @@ def plant(strategy, cfg):
     return [(strategy.technology, strategy.model_config(cfg).cages)]
 
 
-def costs(rows, strategies, cfg, params, po):
-    """{scenario_id: LCOP, its items and EAV} for one cycle's economic input rows (production area po)."""
-    return economic_costs(rows, {s.scenario_id: plant(s, cfg) for s in strategies}, params, po)
+def cut_capacity(row, params):
+    """Tonnes of the holder's cut capacity (produksjonsområdeforskriften § 14) usable by the site's closed
+    unit: holder_cut_capacity_t (data/sites/cycles.csv) x red_area_cut_capacity_share (0 in the base case,
+    1 in the red-area scenario, run_red_area.py)."""
+    return float(row.holder_cut_capacity_t) * float(value(params, "red_area_cut_capacity_share"))
 
 
-def _run(inputs, params, po, schedule=None):
+def costs(rows, strategies, cfg, params, cut):
+    """{scenario_id: LCOP, its items and EAV} for one cycle's economic input rows (cut: the site's
+    holder cut capacity in tonnes, usable in closed units; data/sites/cycles.csv)."""
+    return economic_costs(rows, {s.scenario_id: plant(s, cfg) for s in strategies}, params, cut)
+
+
+def _run(inputs, params, cut, schedule=None):
     """Biology, economic input rows and costs per strategy for one cycle: (summary, weekly, rows, costs)."""
     cfg, strategies, site, profile, cycle_id = inputs
     summary, weekly = compare(site, profile, cfg, strategies, cycle_id=cycle_id,
                               max_extension_weeks=MAX_EXTENSION_WEEKS, schedule=schedule)
     rows = economic_input(weekly, summary, strategies)
-    return summary, weekly, rows, costs(rows, strategies, cfg, params, po)
+    return summary, weekly, rows, costs(rows, strategies, cfg, params, cut)
 
 
-def simulate(inputs, params, po, schedule=None):
+def simulate(inputs, params, cut, schedule=None):
     """Biology and costs per strategy for one cycle, with the treatment records set by `schedule`."""
-    summary, weekly, _, cost = _run(inputs, params, po, schedule)
+    summary, weekly, _, cost = _run(inputs, params, cut, schedule)
     status = summary.set_index("scenario_id").policy_status
     result = pd.DataFrame([dict(scenario_id=s.scenario_id, policy_status=status[s.scenario_id],
                                 treatment_weeks=int(weekly.loc[weekly.scenario_id.eq(s.scenario_id)].treatment_count.gt(0).sum()),
@@ -135,7 +143,7 @@ def run_cycle(row):
     strategies = inputs[1]
     params = load_parameters(*PARAMETER_FILES)
     po = int(row.production_area_code)
-    summary, weekly, rows, cost = _run(inputs, params, po)
+    summary, weekly, rows, cost = _run(inputs, params, cut_capacity(row, params))
     table = comparison_table(weekly, summary).set_index("scenario_id")
     results = [dict(scenario_id=s.scenario_id, **table.loc[s.scenario_id].to_dict(), **cost[s.scenario_id])
                for s in strategies]

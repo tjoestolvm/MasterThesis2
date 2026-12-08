@@ -14,7 +14,7 @@ One cohort of 400,000 smolts (200 g) is grown at a real site over a real product
 | `sc_1kg_open`, `sc_2kg_open` | SC 1 kg → Open, SC 2 kg → Open | Semi-closed nursery, then open net |
 | `sc_1kg_submerged`, `sc_2kg_submerged` | SC 1 kg → Sub, SC 2 kg → Sub | Semi-closed nursery, then submerged cage |
 
-All strategies share one biological engine (Skretting 2012 growth table, Walde et al. 2023 treatment effects, constant background mortality, whole-cohort harvest at 5.0 kg). The submerged cage keeps a share `s = R^0.5` of the treatment weeks, with R the copepodid density at 15-19 m relative to 1-15 m; freshwater records are never removed, and of the removed weeks with an average (unknown non-medicinal) method a share f stays as a freshwater treatment. The semi-closed unit keeps no treatments. A separate economic layer prices each run: levelised production cost per kg round weight (LCOP; whole-fish equivalent, the unit of Fiskeridirektoratet's profitability survey) and equivalent annual value (EAV) at 60, 80 and 100 NOK/kg round, all in 2025 NOK.
+All strategies share one biological engine (Skretting SGR growth formula, Walde et al. 2023 treatment effects, constant background mortality, whole-cohort harvest at 5.0 kg). The submerged cage keeps a share `s = R^0.5` of the treatment weeks, with R the copepodid density at 15-19 m relative to 1-15 m; freshwater records are never removed, and of the removed weeks with an average (unknown non-medicinal) method a share f stays as a freshwater treatment. The semi-closed unit keeps no treatments. A separate economic layer prices each run: levelised production cost per kg round weight (LCOP; whole-fish equivalent, the unit of Fiskeridirektoratet's profitability survey) and equivalent annual value (EAV) at 60, 80 and 100 NOK/kg round, all in 2025 NOK.
 
 The full specification, with every equation and parameter, is [docs/Naveide_mathematical_model.docx](docs/Naveide_mathematical_model.docx) (generated; rebuild with `python docs/build_supervisor_model.py`).
 
@@ -28,6 +28,7 @@ python run_breakeven.py --workers 6
 python run_sensitivity.py --workers 6
 python run_assumption_sensitivity.py --workers 6
 python run_averages_check.py --workers 6
+python run_red_area.py --workers 6
 python run_results.py
 python -m pytest -q
 ```

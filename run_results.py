@@ -84,6 +84,7 @@ def main():
                               observed_fallow=c.observed_fallow_start)
     figures.gap_distribution(site, FIGURES / "gap_distribution")
     figures.temperature_growth(site, FIGURES / "temperature_growth")
+    figures.growth_model(FIGURES / "growth_model")
     figures.burden_and_exposure(site, FIGURES / "burden_and_exposure")
     figures.decision_map(site, FIGURES / "decision_map")
     figures.maps(site, FIGURES / "maps")
@@ -153,7 +154,7 @@ def sensitivity_results(site, cycles, national, breakeven_runs, cycle_summary):
     grid.to_csv(ECONOMICS / "sensitivity_investment_burden.csv", index=False)
     components = pd.read_csv(ECONOMICS_RUNS / "cost_components.csv")
     tables.strategy_accounts(components[components.key.isin(cycles.index)], cycle_summary, tables_dir / "strategy_accounts.tex")
-    tables.sensitivity_factors(spec, params, tables_dir / "sensitivity_factors.tex", tables_dir / "sensitivity_basis.tex")
+    tables.sensitivity_factors(spec, params, tables_dir / "sensitivity_factors.tex")
     note = ("Break-even: treatment weeks per year at which the strategy costs the same as conventional production "
             "(median across sites; none = most sites have no break-even within the sweep). Rank: rank correlation "
             "(Spearman) of the sites' cost differences with the base case. In a biological case the strategies the "
@@ -175,7 +176,7 @@ def sensitivity_results(site, cycles, national, breakeven_runs, cycle_summary):
     gain.to_csv(ECONOMICS / "switching_gain.csv")
     figures.switching_gain(gain, figures_dir / "switching_gain")
     figures.switch_or_stay(site, gain, figures_dir / "switch_or_stay")
-    order = ["strategy_accounts", "sensitivity_factors", "sensitivity_basis", "sensitivity_cases", "sensitivity_cases_staged",
+    order = ["strategy_accounts", "sensitivity_factors", "sensitivity_cases", "sensitivity_cases_staged",
              "sensitivity_gaps", "switching_values"]
     report.build("Economic results: strategy accounts and sensitivity analysis", [tables_dir / f"{n}.tex" for n in order],
                  [figures_dir / f"{n}.png" for n in ("site_ranking", "switching_gain", "switch_or_stay", "sensitivity_cases", "investment_burden_map")],

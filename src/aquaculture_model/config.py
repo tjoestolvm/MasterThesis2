@@ -50,8 +50,13 @@ class ModelConfig:
     # (staged.py sets it to the strategy's transfer_fasting_days).
     harvest_fasting_days: float = 3.0
 
-    # Growth: Skretting (2012) table; outside the table the nearest edge is used
-    growth_table_path: str = "data/growth/skretting_2012_sgr.csv"
+    # Growth: Skretting's SGR model (% per day; code received from Skretting, December 2026), read
+    # as W(d+1) = W(d) exp(SGR/100). Used between the temperature limits (the 2012 table's range;
+    # the polynomial turns negative below about 1 C and at 22 C); outside them the nearest limit is
+    # used and the week is flagged (modelling assumption).
+    growth_formula_path: str = "data/growth/skretting_sgr_formula.json"
+    growth_temperature_min_c: float = 1.0
+    growth_temperature_max_c: float = 20.0
     # Baseline TGC against which Walde et al. (2023, Table 2) measure the growth change after
     # treatment; the share of a week's growth lost is -delta / tgc_base (thermal 0.956 / 2.8 = 34%).
     tgc_base: float = 2.8

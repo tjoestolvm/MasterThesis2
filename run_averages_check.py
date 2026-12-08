@@ -20,7 +20,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from economics.parameters import load_parameters
-from run_all import PARAMETER_FILES, RUNS, complete_cycles, model_inputs, simulate
+from run_all import PARAMETER_FILES, RUNS, complete_cycles, cut_capacity, model_inputs, simulate
 
 NONMEDICINAL = ("termisk behandling", "mekanisk behandling", "ferskvannsbehandling", "annen behandling")
 
@@ -40,7 +40,8 @@ def old_format(active):
 def check(row):
     """All strategies of one cycle with the records as reported and in the pre-2024 format."""
     row = pd.Series(row)
-    inputs, params, po = model_inputs(row), load_parameters(*PARAMETER_FILES), int(row.production_area_code)
+    inputs, params = model_inputs(row), load_parameters(*PARAMETER_FILES)
+    po = cut_capacity(row, params)
     out = []
     for name, schedule in (("reported", None), ("pre_2024_format", old_format)):
         result, _ = simulate(inputs, params, po, schedule)

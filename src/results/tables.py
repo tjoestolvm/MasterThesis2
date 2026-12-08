@@ -277,7 +277,7 @@ def _case_rows(summary, strategies, cell):
             if group is not None:
                 body.append(r"\midrule")
             if g != "base":
-                body.append(rf"\multicolumn{{1}}{{l}}{{\textit{{{'Main assumptions' if g == 'assumption' else 'Prices and investments'}}}}} \\")
+                body.append(rf"\multicolumn{{1}}{{l}}{{\textit{{{'Main assumptions' if g == 'assumption' else 'Discount rate and costs'}}}}} \\")
             group = g
         name = _tex(d.label.iloc[0]) if g == "base" else r"\quad " + _tex(d.label.iloc[0])
         body.append(f"{name} & " + " & ".join(cell(d.loc[s]) for s in strategies) + r" \\")
@@ -340,34 +340,39 @@ def _tex(text):
     return text
 
 
-def sensitivity_factors(spec, params, path, basis_path=None):
-    """The cases and price factors of the sensitivity analysis: base and sensitivity value (`path`, Chapter 6)
-    and, if `basis_path` is given, the basis for each sensitivity value (appendix)."""
-    body, basis = [r"\multicolumn{3}{l}{\textit{Main assumptions}} \\"], []
-    rag = r">{\raggedright\arraybackslash}"
+def sensitivity_factors(spec, params, path):
+    """The cases and factors of the sensitivity analysis with their base, low and high values (Chapter 6; the
+    layout of the table as edited in the thesis)."""
+    rag = r"\raggedright\arraybackslash"
+    span = rf"\multicolumn{{2}}{{>{{{rag}}}p{{6.95cm}}}}"
+    body = [r"\multicolumn{4}{l}{\textbf{Main assumptions}} \\", r"\addlinespace[3pt]"]
     for c in spec["cases"]:
-        tag = f" ({c['assumption']})" if c.get("assumption") else ""
-        body.append(rf"\quad {_tex(c['label'])}{tag} & {_tex(c['base'])} & {_tex(c['alternative'])} \\")
-        basis.append(f"{_tex(c['label'])} & {_tex(c.get('basis', c['source']))} \\\\")
-    body.append(r"\multicolumn{3}{l}{\textit{Prices and investments (low; high)}} \\")
+        name = f"{_tex(c['label'])} ({c['assumption']})" if c.get("assumption") else _tex(c["label"])
+        if any(lv in c for lv in LEVELS):
+            values = " & ".join(_tex(c[lv]["label"]) if lv in c else "--" for lv in LEVELS)
+        else:
+            values = f"{span}{{{_tex(c['alternative'])}}}"
+        body += [rf"{name} & {_tex(c['base'])} & {values} \\", r"\addlinespace[3pt]"]
+    body += [r"\addlinespace[2pt]", r"\midrule", r"\multicolumn{4}{l}{\textbf{Discount rate and costs}} \\",
+             r"\addlinespace[3pt]"]
     for f in spec["factors"]:
         if not any(lv in f for lv in LEVELS):
             continue
         t = f.get("table", {})
         base = t["base_note"] if "base_note" in t else t["format"].format(value(params, f["reference"]) * t["scale"])
-        levels = "; ".join(_tex(f[lv]["label"]) for lv in LEVELS if lv in f)
-        body.append(rf"\quad {f['label']} & {_tex(base)} & {levels} \\")
-        texts = {lv: f[lv].get("basis", f[lv]["source"]) for lv in LEVELS if lv in f}
-        if len(set(texts.values())) == 1:  # one basis for both levels (the investments): one row
-            basis.append(f"{f['label']}, {' and '.join(texts)} & {_tex(next(iter(texts.values())))} \\\\")
-        else:
-            basis += [f"{f['label']}, {lv} & {_tex(text)} \\\\" for lv, text in texts.items()]
-    write(path, "Sensitivity analysis: one alternative value for each main assumption (Section 6.6) and a low and a "
-          "high value for each market price and investment, evaluated one at a time (2025 NOK).",
-          f"{rag}p{{5.4cm}}{rag}p{{3.8cm}}{rag}p{{5.0cm}}", [r"Case & Base & Sensitivity value \\"], _spaced(body))
-    if basis_path is not None:
-        write(basis_path, "Basis for each sensitivity value.",
-              f"{rag}p{{4.2cm}}{rag}p{{10.6cm}}", [r"Case & Basis \\"], _spaced(basis))
+        levels = " & ".join((rf"${_tex(f[lv]['label'])}$" if "multiplier" in f[lv] else _tex(f[lv]["label"]))
+                            if lv in f else "--" for lv in LEVELS)
+        body += [rf"{f['label']} & {_tex(base)} & {levels} \\", r"\addlinespace[3pt]"]
+    body = body[:-1]  # no space before the bottom rule
+    lines = ["% Sensitivity analysis: the two main assumptions (Section 6.6), the discount rate and each cost at a low "
+             "and a high value, evaluated one at a time (2025 NOK).",
+             r"\renewcommand{\arraystretch}{1.2}", r"\setlength{\tabcolsep}{5pt}",
+             rf"\begin{{tabular}}{{>{{{rag}\setlength{{\leftskip}}{{0.2cm}}}}p{{4.5cm}}"
+             rf">{{{rag}}}p{{3.3cm}}>{{{rag}}}p{{3.3cm}}>{{{rag}}}p{{3.3cm}}}}",
+             r"\toprule",
+             r"\multicolumn{1}{l}{\textbf{Parameter}} & \textbf{Base case} & \textbf{Low} & \textbf{High} \\",
+             r"\midrule", *body, r"\bottomrule", r"\end{tabular}"]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def _spaced(rows):

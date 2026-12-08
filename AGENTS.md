@@ -87,8 +87,9 @@ Set in src/aquaculture_model/config.py (ModelConfig) and config/scenarios/.
 - Site biomass limit: the site's own licensed capacity (MTB, register snapshot 2026),
   for every strategy including the closed unit (akvakulturdriftsforskriften § 47);
   a cycle in which any strategy breaches it, or at a site without a capacity, is left out
-- Growth model: Skretting 2012 table (user-selected 5 October 2026); outside the
-  table the nearest edge is used and the week is flagged, see docs/SKRETTING_GROWTH.md
+- Growth model: Skretting's SGR formula (code received from Skretting, December 2026;
+  replaces the 2012 table, decision 2026-12-08); used between 1 and 20 C, outside them the
+  nearest limit is used and the week is flagged, see docs/SKRETTING_GROWTH.md
 - Post-treatment growth loss: -delta TGC / 2.8 of the next week's growth
   (Walde et al. 2023, Table 2); TGC is used for nothing else
 - Shared FCR: 1.25, provisional; source-table FCR columns remain inactive

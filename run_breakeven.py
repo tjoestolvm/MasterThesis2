@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from aquaculture_model.treatments import NATIONAL_AVERAGE, clear_treatments
 from economics.parameters import load_parameters
-from run_all import PARAMETER_FILES, RUNS, complete_cycles, model_inputs, simulate
+from run_all import PARAMETER_FILES, RUNS, complete_cycles, cut_capacity, model_inputs, simulate
 
 BURDENS = range(0, 31, 2)
 
@@ -56,14 +56,15 @@ def sweep(row):
     profile = inputs[3]
     conventional = next(s for s in inputs[1] if s.scenario_id == "conventional")
     params, po = load_parameters(*PARAMETER_FILES), int(row.production_area_code)
-    base, weekly = simulate(inputs, params, po, synthetic([]))
+    cut = cut_capacity(row, params)
+    base, weekly = simulate(inputs, params, cut, synthetic([]))
     window = weekly.loc[weekly.scenario_id.eq("conventional"), "date"]
     density = weekly_density(profile, pd.DatetimeIndex(window), conventional.depth_min_m,
                              conventional.depth_max_m).sort_values(ascending=False, kind="stable")
     out = []
     for n in BURDENS:
         k = round(n * len(window) / 52)
-        result = base if n == 0 else simulate(inputs, params, po, synthetic(list(density.index[:k])))[0]
+        result = base if n == 0 else simulate(inputs, params, cut, synthetic(list(density.index[:k])))[0]
         out.append(result.assign(key=row.key, locality_id=int(row.locality_id), production_area_code=po,
                                  burden=n, scheduled_weeks=k, window_weeks=len(window)))
     return pd.concat(out, ignore_index=True)

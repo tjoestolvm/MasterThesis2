@@ -11,7 +11,7 @@ import math
 import numpy as np
 import pandas as pd
 from economics.parameters import value
-from economics.sensitivity import LEVELS, linear_switch
+from economics.sensitivity import LEVELS, expand_cases, linear_switch
 from .style import ALTERNATIVES
 from .sites import site_breakeven
 
@@ -23,7 +23,7 @@ SC_STRATEGIES = [s for s in ALTERNATIVES if s != "submerged"]
 
 def case_list(spec):
     """[(case_id, label, group)]: the base, the main-assumption cases and each price-factor level."""
-    out = [("base", "Base case", "base")] + [(c["id"], c["label"], "assumption") for c in spec["cases"]]
+    out = [("base", "Base case", "base")] + [(c["id"], c["label"], "assumption") for c in expand_cases(spec)]
     for f in spec["factors"]:
         out += [(f"{f['id']}_{lv}", f"{f['label']}: {f[lv]['label']}", "price") for lv in LEVELS if lv in f]
     return out

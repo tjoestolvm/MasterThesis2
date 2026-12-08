@@ -37,6 +37,5 @@ def comparison_table(weekly, summary):
     result = pd.DataFrame(rows)
     result["treatment_weeks_quarantined"] = result.treatment_weeks_quarantined.fillna(0).astype(int)
     by = weekly.groupby("scenario_id")
-    result["temperature_boundary_weeks"] = result.scenario_id.map(by.growth_temperature_outside_table.sum())
-    result["weight_boundary_weeks"] = result.scenario_id.map(by.growth_weight_outside_table.sum())
+    result["temperature_boundary_weeks"] = result.scenario_id.map(by.growth_temperature_outside_range.sum())
     return result

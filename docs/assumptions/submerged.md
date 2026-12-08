@@ -18,7 +18,7 @@ Code: `src/production_strategies/submerged.py`; settings in `config/scenarios/st
 - Treatment weeks fall in two classes, each spread evenly on its own: average-method weeks (a record of unknown non-medicinal method, "ikke-medikamentell" before 2024 or "annen behandling"; or the synthetic break-even treatment) and other weeks. Both are kept with share s.
 - Of the removed average-method weeks, a share f (again spread evenly) keeps its average record relabelled as freshwater, so it takes the freshwater effects and price: f = 15.2% (non-medicinal average) or 11.8% (synthetic average, coverage-weighted). Expected share of average-method weeks keeping a treatment: s + (1 - s) f.
 - In-feed and bath records are thinned with share s like any other non-freshwater record. A removed record loses its fasting, growth loss, mortality and cost together.
-- Sensitivity: exponent 0.25 and 1 (cases in `config/economics/sensitivity.json`, run by `run_assumption_sensitivity.py`).
+- Sensitivity: exponent 0.25 and 0.75 (one case at two levels in `config/economics/sensitivity.json`, run by `run_assumption_sensitivity.py`).
 
 ## Limitations
 
