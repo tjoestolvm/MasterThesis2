@@ -185,18 +185,16 @@ def temperature_growth(site, path):
 
 
 def burden_and_exposure(site, path):
-    """(a) Cost gap against treatment burden, medians in 2-week bins with the 10th-90th percentile band;
-    (b) the submerged gap, adjusted for treatment burden, against R (lice at depth relative to the surface).
+    """Cost gap against treatment burden, medians in 2-week bins with the 10th-90th percentile band.
 
-    R and burden are correlated across sites, so (b) shows the gap net of the linear burden effect
-    (residual plus mean); the slope then matches the regression table.
+    (The panel of the submerged gap against R was dropped from the thesis on 2026-12-09; the R effect is
+    in the site regression table.)
     """
     edges = np.arange(0, 16.1, 2)
     bins = pd.cut(site.treatment_weeks_per_year.clip(upper=15.99), edges, include_lowest=True)  # keeps burden 0
     mid = (edges[:-1] + edges[1:]) / 2
     with plt.rc_context(STYLE):
-        fig, (left, right) = plt.subplots(1, 2, figsize=(WIDTH, 2.9), gridspec_kw=dict(width_ratios=[1.3, 1]),
-                                          layout="constrained")
+        fig, left = plt.subplots(figsize=(WIDTH, 3.2), layout="constrained")
         for sid in SINGLE:
             g = site[f"gap_{sid}"].groupby(bins, observed=False)
             med, lo, hi = g.median(), g.quantile(.1), g.quantile(.9)
@@ -209,17 +207,6 @@ def burden_and_exposure(site, path):
         left.legend(loc="upper right", title="Median, 10th–90th percentile", title_fontsize=7)
         left.set_xticks(edges)
         left.set_xticklabels([f"{e:.0f}" if e < 16 else "16+" for e in edges])
-        d = site.dropna(subset=["lice_exposure_ratio"])
-        slope_b, intercept_b = np.polyfit(d.treatment_weeks_per_year, d.gap_submerged, 1)
-        adjusted = d.gap_submerged - slope_b * (d.treatment_weeks_per_year - d.treatment_weeks_per_year.mean())
-        right.plot(d.lice_exposure_ratio, adjusted, "o", ms=2.6, alpha=.55, **_marker("submerged"))
-        slope = _fit(right, d.lice_exposure_ratio, adjusted, colour=INK, logx=True)
-        right.text(.03, .95, f"{slope * np.log(2):+.2f} NOK/kg per doubling of R", transform=right.transAxes,
-                   ha="left", va="top", fontsize=7.5, color=INK)
-        right.axhline(0, color=MUTED, lw=.8, ls=":")
-        right.set_xscale("log")
-        right.set_xlabel("R: lice at 15–19 m relative to 1–15 m")
-        right.set_ylabel("Submerged minus conventional,\nadjusted for treatment burden")
         save(fig, path)
 
 
