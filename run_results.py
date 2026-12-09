@@ -71,7 +71,6 @@ def main():
           f"from the earlier cycle {pairs.cost_previous.mean():.2f} NOK/kg (fixed best {pairs.cost_fixed.mean():.2f})")
     fits = tables.site_regression(site, TABLES / "site_regression.tex")
     scores = tables.decision_rules(site, thresholds, TABLES / "decision_rules.tex")
-    tables.eav_by_price(site, TABLES / "eav_by_price.tex")
     tables.breakeven_table(site, national, parameters, sites.sweep_reach(breakeven_runs), TABLES / "breakeven.tex")
     sensitivity_results(site, cycles, national, breakeven_runs, summary)
     print("Regression R2:", {a: round(f.rsquared, 2) for a, f in fits.items()})

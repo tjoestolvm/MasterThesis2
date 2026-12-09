@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 from .style import STRATEGIES as STYLE, ALTERNATIVES
-from .sites import SINGLE, PRICES, STRATEGIES as ALL_STRATEGIES, temperature_at
+from .sites import SINGLE, STRATEGIES as ALL_STRATEGIES, temperature_at
 from .context import REGIONS as CONTEXT_REGIONS
 from . import decisions
 from economics.cashflows import CATEGORIES
@@ -126,7 +126,7 @@ def winner_transitions(pairs, path):
 
 
 def cycle_accounts(summary, key, path, strategies=("conventional", "submerged", "semi_closed", "sc_1kg_submerged")):
-    """Cost per kg by item for one cycle, profit at the price scenarios, and the biology behind it."""
+    """Cost per kg by item for one cycle and the biology behind it."""
     s = summary[summary.key.eq(key)].set_index("scenario_id").loc[list(strategies)]
     items = CATEGORIES
     names = {**ITEM_LABEL, "harvest": "Harvest and freight", "other_operating": "Other operating costs and insurance"}
@@ -134,7 +134,6 @@ def cycle_accounts(summary, key, path, strategies=("conventional", "submerged", 
         return f"{name} & " + " & ".join(fmt.format(v) for v in values) + r" \\"
     body = [line(names[i], s[f"lcop_{i}"]) for i in items]
     body += [r"\midrule", line(r"\textbf{Production cost (LCOP)}", s.lcop_nok_per_kg_round)]
-    body += [line(f"Profit at {p} NOK/kg", p - s.lcop_nok_per_kg_round, "{:+.2f}") for p in PRICES]
     body += [r"\midrule", line("Days to harvest", s.days_to_harvest, "{:.0f}"),
              line("Treatment weeks", s.treatment_weeks, "{:.0f}"),
              line(r"Mortality, background (\%)", s.background_deaths_percent, "{:.1f}"),
@@ -143,8 +142,7 @@ def cycle_accounts(summary, key, path, strategies=("conventional", "submerged", 
              line("Harvest per year of site use (t)", s.round_t_per_year, "{:,.0f}")]
     name, stocked = s.locality_name.iloc[0], pd.Timestamp(s.stocked.iloc[0])
     write(path, f"Accounts of one production cycle: {name} ({s.locality_id.iloc[0]}), stocked {stocked:%B %Y}. "
-          "Levelised cost per kg round weight by item (2025 NOK), profit per kg at the price scenarios, and the "
-          "biology behind the numbers.",
+          "Levelised cost per kg round weight by item (2025 NOK) and the biology behind the numbers.",
           "l" + "r" * len(strategies), ["Item & " + " & ".join(LABEL[x] for x in strategies) + r" \\"], body)
 
 
@@ -213,21 +211,6 @@ def decision_rules(site, breakeven_thresholds, path):
           "areas and applied to the area left out; the area majority leaves the site itself out.",
           "lccc", [r"Rule & Right (\%) & Saving & Chosen Conv / Sub / CCS (\%) \\"], body)
     return scores
-
-
-def eav_by_price(site, path):
-    """Equivalent annual value per strategy at the price scenarios, with the share of sites in profit."""
-    strategies = ALL_STRATEGIES
-    body = []
-    for s in strategies:
-        cells = [f"{site[f'eav{p}_{s}'].median():+.1f} & {pct((site[f'eav{p}_{s}'] > 0).mean())}" for p in PRICES]
-        body.append(f"{LABEL[s]} & " + " & ".join(cells) + r" \\")
-    write(path, "Equivalent annual value of a site by strategy at the price scenarios (MNOK per year of site use, "
-          "2025 NOK): median across sites and the share of sites with a positive value (%). Staged strategies "
-          "count output per year of the grow-out site's occupancy, so a shorter grow-out raises their annual value "
-          "even where their cost per kg is higher.",
-          "lcccccc", [r"& \multicolumn{2}{c}{60 NOK/kg} & \multicolumn{2}{c}{80 NOK/kg} & \multicolumn{2}{c}{100 NOK/kg} \\",
-                      r"Strategy & Median & Positive & Median & Positive & Median & Positive \\"], body)
 
 
 def breakeven_table(site, national, parameters, sweep_reach, path):
@@ -400,10 +383,9 @@ ACCOUNT_GROUPS = {
 }
 
 
-def strategy_accounts(components, summary, path, price=80):
-    """Accounts of the seven strategies side by side: revenue at `price`, every cost component and the
-    result, each in NOK per kg round weight with the cycle's present value in MNOK in brackets, and the
-    output and equivalent annual value per year of site use.
+def strategy_accounts(components, summary, path):
+    """Accounts of the seven strategies side by side: every cost component and the total, each in NOK per
+    kg round weight with the cycle's present value in MNOK in brackets, and the output per year of site use.
 
     Values are means across sites (each site the mean over its compared cycles), so the components add
     up to the group subtotals and the total; per kg values are levelised (present value of cost over
@@ -415,17 +397,15 @@ def strategy_accounts(components, summary, path, price=80):
         site = frame.groupby(["scenario_id", "locality_id"])[columns].mean()
         return site.groupby(level="scenario_id").mean().loc[strategies]
     pv = means(components, [*items, "pv_round_kg"])
-    m = means(summary, ["round_t_per_cycle", "round_t_per_year", "cycle_weeks", f"eav_mnok_per_year_at_{price}"])
+    m = means(summary, ["round_t_per_cycle", "round_t_per_year", "cycle_weeks"])
     kg = pv.pop("pv_round_kg")
-    def cells(values_pv, fmt="{:.2f}", sign=False):
-        f = "{:+.2f}" if sign else fmt
-        return " & ".join(f"{f.format(v / k)} ({v / 1e6:{'+' if sign else ''}.1f})" for v, k in zip(values_pv, kg))
-    def line(name, values_pv, bold=False, sign=False):
+    def cells(values_pv):
+        return " & ".join(f"{v / k:.2f} ({v / 1e6:.1f})" for v, k in zip(values_pv, kg))
+    def line(name, values_pv, bold=False):
         name = rf"\textbf{{{name}}}" if bold else name
-        return f"{name} & {cells(values_pv, sign=sign)} \\\\"
+        return f"{name} & {cells(values_pv)} \\\\"
     n = len(strategies) + 1
-    revenue = price * kg
-    body = [line(f"Revenue ({price} NOK/kg)", revenue, bold=True), r"\midrule"]
+    body = []
     for group, rows in ACCOUNT_GROUPS.items():
         body.append(rf"\multicolumn{{{n}}}{{l}}{{\textit{{{group}}}}} \\")
         body += [line(rf"\quad {label}", pv[i]) for i, label in rows]
@@ -433,14 +413,12 @@ def strategy_accounts(components, summary, path, price=80):
             body.append(line(rf"\quad Sum {group.split(' (')[0].lower()}", pv[[i for i, _ in rows]].sum(axis=1)))
     total = pv[items].sum(axis=1)
     body += [r"\midrule", line("Total cost (LCOP)", total, bold=True),
-             line("Result", revenue - total, bold=True, sign=True), r"\midrule",
-             rf"\multicolumn{{{n}}}{{l}}{{\textit{{Output and value}}}} \\",
+             r"\midrule",
+             rf"\multicolumn{{{n}}}{{l}}{{\textit{{Output}}}} \\",
              r"\quad Harvest per cycle (t round weight) & " + " & ".join(f"{v:,.0f}" for v in m.round_t_per_cycle) + r" \\",
              r"\quad Weeks of site use per cycle & " + " & ".join(f"{v:.0f}" for v in m.cycle_weeks) + r" \\",
-             r"\quad Harvest per year of site use (t) & " + " & ".join(f"{v:,.0f}" for v in m.round_t_per_year) + r" \\",
-             rf"\quad \textbf{{Equivalent annual value at {price} NOK/kg (MNOK/yr)}} & "
-             + " & ".join(f"{v:+.1f}" for v in m[f"eav_mnok_per_year_at_{price}"]) + r" \\"]
-    write(path, f"Accounts of the strategies side by side at a salmon price of {price} NOK per kg round weight (2025 NOK). "
+             r"\quad Harvest per year of site use (t) & " + " & ".join(f"{v:,.0f}" for v in m.round_t_per_year) + r" \\"]
+    write(path, "Accounts of the strategies side by side (2025 NOK). "
           "Each cell is NOK per kg round weight (levelised: present value of the cost over the present value of the "
           "output), with the cycle's present value at stocking in MNOK in brackets. Means across sites (each site the "
           "mean over its compared cycles), so the components add up to the subtotals and the total. Capital, "

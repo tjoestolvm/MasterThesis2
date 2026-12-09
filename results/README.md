@@ -69,7 +69,6 @@ Tables (`tables/`, bare `tabular`; the suggested caption is the comment on the f
 | Site conditions (RQ1) | `site_regression.tex`, `decision_map`, `maps` | OLS of the gap on burden, temperature, R, latitude; cheapest system by burden × temperature; coast maps |
 | Break-even and Chapter 5 | `breakeven.tex`, `breakeven`, `breakeven_example` | Break-even burden per strategy across sites; share of sites above it by reported and by predicted burden; national distribution |
 | Choosing from public data (RQ1) | `decision_rules.tex` | How often rules on area, predicted burden or reported burden pick the cheapest system, and what they save |
-| Price (RQ2) | `eav_by_price.tex` | EAV per strategy at 60/80/100 NOK/kg |
 
 ### simulation/economics/ (economic sensitivity analysis)
 
@@ -85,7 +84,7 @@ are in `simulation/runs/assumption_*.csv` (`run_assumption_sensitivity.py`).
 
 | Result | File | Shows |
 |---|---|---|
-| Accounts | `strategy_accounts.tex` | The seven strategies side by side at 80 NOK/kg: revenue, every cost component (capital and maintenance split by installation, energy, labour split into base and extra staff) and the result, in NOK/kg with the cycle's present value in MNOK in brackets; output and EAV per year of site use (means across sites, so the components add up). From `runs/cost_components.csv` |
+| Accounts | `strategy_accounts.tex` | The seven strategies side by side: every cost component (capital and maintenance split by installation, energy, labour split into base and extra staff) and the total, in NOK/kg with the cycle's present value in MNOK in brackets; output per year of site use (means across sites, so the components add up). From `runs/cost_components.csv` |
 | Site ranking | `site_ranking`, `site_ranking.csv` | The 20 most and 20 least profitable sites at 80 NOK/kg with their cheapest strategy, against conventional production at the site; all sites in the CSV |
 | Gain from switching | `switching_gain`, `switching_gain.csv` | The 50 sites that gain most per kg by replacing conventional production with their best alternative; all sites (also those where conventional is cheapest) in the CSV |
 | Switch or stay | `switch_or_stay` | Sites that gain from leaving conventional production (any alternative cheaper, green) and those that do not (red): coast map and shares by region |
