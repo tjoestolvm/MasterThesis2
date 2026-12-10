@@ -1,10 +1,11 @@
 """
 Background figures for Chapter 2 (Norwegian salmon farming), built from public data.
 
-Figure: production cost per kg of salmon by component, and the salmon price, 2008-2025,
-in 2025 NOK (CPI-adjusted). Source: Fiskeridirektoratet, profitability survey for salmon
-and rainbow trout (lon-mat11-kostnad-pr-kg.xlsx, lon-mat02-helelandet.xlsx, updated
-29.10.2026); SSB table 08981 (CPI, annual average). Per kg produced fish, round weight.
+Figure: production cost per kg of salmon by component, 2008-2025, in 2025 NOK (CPI-adjusted).
+The survey's sales price is no longer drawn (2026-12-10): set against costs that include
+financial costs and depreciation it read as if the industry had almost no margin.
+Source: Fiskeridirektoratet, profitability survey for salmon and rainbow trout
+(lon-mat11-kostnad-pr-kg.xlsx, updated 29.10.2026); SSB table 08981 (CPI, annual average). Per kg produced fish, round weight.
 
 Writes:
     results/background/cost_development.pdf|png
@@ -54,12 +55,10 @@ def series(sheet: pd.DataFrame, label: str, header_row: int) -> pd.Series:
 
 def load() -> pd.DataFrame:
     cost = pd.read_excel(RAW / "lon-mat11-kostnad-pr-kg.xlsx", sheet_name="Hele landet 2008-", header=None)
-    whole = pd.read_excel(RAW / "lon-mat02-helelandet.xlsx", sheet_name="Hele landet 2008-", header=None)
     cpi = pd.read_csv(RAW / "ssb_08981_cpi_annual.csv", encoding="latin-1")
     cpi = pd.Series({int(c[-4:]): float(cpi[c].iloc[0]) for c in cpi.columns[1:]})
     d = pd.DataFrame({g: sum(series(cost, item, 10) for item in items) for g, items in GROUPS.items()})
     d["Total cost"] = series(cost, "Sum kostnad pr. kg", 10)
-    d["Salmon price"] = series(whole, "Salgspris pr. kg solgt laks", 9)
     assert (d[list(GROUPS)].sum(axis=1) - d["Total cost"]).abs().max() < 0.01, "groups do not add up"
     real = d.mul(cpi[BASE_YEAR] / cpi.loc[d.index], axis=0)
     real.index.name = "year"
@@ -77,10 +76,6 @@ def figure(d: pd.DataFrame) -> None:
         mid = bottom.iloc[-1] + d[g].iloc[-1] / 2
         ax.text(d.index[-1] + 0.6, mid, g, va="center", ha="left", fontsize=7.5, color=INK)
         bottom += d[g]
-    ax.plot(d.index, d["Salmon price"], color=INK, linewidth=1.6, marker="o", markersize=3.2,
-            label="Salmon price")
-    ax.text(d.index[-1] + 0.6, d["Salmon price"].iloc[-1] + 3, "Salmon price", va="center",
-            ha="left", fontsize=7.5, color=INK, fontweight="bold")
     ax.set_xlim(d.index[0] - 0.7, d.index[-1] + 4.2)
     ax.set_xticks(range(d.index[0], d.index[-1] + 1, 2))
     ax.set_ylabel(f"NOK per kg, {BASE_YEAR} prices", fontsize=8.5, color=INK)
@@ -104,7 +99,7 @@ def main() -> None:
     d.round(2).to_csv(OUT / "cost_development.csv")
     figure(d)
     first, last = d.index[0], d.index[-1]
-    print(d[["Feed", "Total cost", "Salmon price"]].round(2).loc[[first, 2016, 2020, last]].to_string())
+    print(d[["Feed", "Total cost"]].round(2).loc[[first, 2016, 2020, last]].to_string())
     print(f"Real total cost {first}->{last}: {d['Total cost'][last] / d['Total cost'][first] - 1:+.0%}")
     print(f"Wrote {OUT.relative_to(ROOT)}/cost_development.pdf|png|csv")
 
