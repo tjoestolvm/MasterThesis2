@@ -30,6 +30,24 @@
         "closed_mortality": "as_open"
       },
       "source": "User decision 2026-12-07: the background mortality of open and submerged cages (ModelConfig.baseline_cycle_mortality), i.e. no mortality advantage"
+    },
+    {
+      "id": "open_mortality",
+      "label": "Open and submerged cage background mortality",
+      "base": "7.7% over 78 weeks",
+      "low": {
+        "label": "5%",
+        "biology": {
+          "open_mortality": 0.05
+        }
+      },
+      "high": {
+        "label": "11%",
+        "biology": {
+          "open_mortality": 0.11
+        }
+      },
+      "source": "User decision 2026-12-09: background mortality over 78 weeks of open and submerged cages (ModelConfig.baseline_cycle_mortality) at 5% and 11%; closed units keep their own"
     }
   ],
   "factors": [
@@ -195,6 +213,29 @@
       },
       "table": {
         "base_note": "3.9 MNOK/position; 27.3 MNOK/site"
+      }
+    },
+    {
+      "id": "treatment_cost",
+      "label": "Lice treatment cost",
+      "parameters": [
+        "treatment_cost_nok_per_kg_treated.*"
+      ],
+      "reference": "treatment_cost_nok_per_kg_treated.national_average",
+      "show": "multiplier",
+      "low": {
+        "label": "-20%",
+        "multiplier": 0.8,
+        "source": "User decision 2026-12-09: plus and minus 20% on the treatment prices, one at a time"
+      },
+      "high": {
+        "label": "+20%",
+        "multiplier": 1.2,
+        "source": "User decision 2026-12-09: plus and minus 20% on the treatment prices, one at a time"
+      },
+      "table": {
+        "scale": 1,
+        "format": "{:.2f} NOK/kg treated"
       }
     }
   ]

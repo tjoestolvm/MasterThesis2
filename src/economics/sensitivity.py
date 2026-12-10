@@ -51,7 +51,7 @@ def load_spec(path):
         if "factor" in economic and (economic["factor"] not in factors or economic.get("level") not in factors[economic["factor"]]):
             raise KeyError(f"Case {c['id']}: factor {economic['factor']} has no level '{economic.get('level')}'")
         biology = c.get("biology", {})
-        unknown = set(biology) - {"lice_exposure_power", "closed_mortality"}
+        unknown = set(biology) - {"lice_exposure_power", "closed_mortality", "open_mortality"}
         bad_mortality = biology.get("closed_mortality", 0) != "as_open" and not isinstance(biology.get("closed_mortality", 0), (int, float))
         if unknown or ("biology" in c and not biology) or any(v is None for v in biology.values()) or bad_mortality:
             raise ValueError(f"Case {c['id']}: biological changes must be known and given a value ({sorted(biology)})")

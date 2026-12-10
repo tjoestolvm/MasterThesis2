@@ -98,15 +98,21 @@ def cycle(row, only=None):
             continue
         if change and change.get("closed_mortality") == "as_open":  # the shared open and submerged cage mortality
             change = {**change, "closed_mortality": cfg.baseline_cycle_mortality}
-        run = strategies if change is None else [m for m in (_modify(s, change) for s in strategies) if m is not None]
+        if change and "open_mortality" in change:
+            # The shared background mortality (open and submerged cages, and their stages in the staged
+            # strategies); closed units keep their own. Every strategy is simulated again.
+            vcfg, run = replace(cfg, baseline_cycle_mortality=change["open_mortality"]), strategies
+        else:
+            vcfg = cfg
+            run = strategies if change is None else [m for m in (_modify(s, change) for s in strategies) if m is not None]
         for burden, schedule in schedules:
             if schedule is None:  # historical replay: the site's reported treatments
-                summary, weekly, rows, _ = _run((cfg, run, site, profile, cycle_id), params, po)
+                summary, weekly, rows, _ = _run((vcfg, run, site, profile, cycle_id), params, po)
             else:
-                summary, weekly, rows, _ = _run((cfg, run, site, profile, cycle_id), params, po, schedule)
+                summary, weekly, rows, _ = _run((vcfg, run, site, profile, cycle_id), params, po, schedule)
             status = summary.set_index("scenario_id").policy_status
             weeks = weekly.assign(t=weekly.treatment_count.gt(0)).groupby("scenario_id").t.sum()
-            for case_id, result in _price(rows, run, cfg, params, spec, po, economic_cases).items():
+            for case_id, result in _price(rows, run, vcfg, params, spec, po, economic_cases).items():
                 for s in run:
                     r = result[s.scenario_id]
                     record = dict(key=row.key, case_id=case_id, scenario_id=s.scenario_id,
