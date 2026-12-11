@@ -117,7 +117,7 @@ cor_vars <- c(treat_rate = "Treatment weeks per week with fish", lice_mean = "Ad
               nbr_density = "Neighbour density", lat = "Latitude")
 rho <- cor(dd[names(cor_vars)], method = "spearman", use = "pairwise.complete.obs")
 cor_rows <- sapply(seq_along(cor_vars), function(i) {
-  cells <- ifelse(seq_along(cor_vars) < i, sprintf("%.2f", rho[i, ]), "")
+  cells <- ifelse(seq_along(cor_vars) < i, sub("^-", "$-$", sprintf("%.2f", rho[i, ])), "")
   cells[i] <- "1"
   paste0(paste(c(sprintf("(%d) %s", i, cor_vars[[i]]), cells), collapse = " & "), " \\\\")
 })
@@ -167,7 +167,9 @@ print(lh[, c("outcome", "term", "low", "high", "diff_low", "diff_high")], digits
 
 value_label <- function(term, v) switch(term, temp = sprintf("%.1f °C", v), sal = sprintf("%.1f", v),
                                         curr_log2 = sprintf("%.0f cm/s", 100 * 2^v), sprintf("%.1f", v))
-value_tex <- function(term, v) sub("°C", "\\\\textdegree C", value_label(term, v))
+# Tables: thin space before the degree sign, current speed in m/s as in Table 5.2 (the figure keeps cm/s)
+value_tex <- function(term, v) if (term == "curr_log2") sprintf("%.2f m/s", 2^v) else
+  sub(" °C", "\\\\,\\\\textdegree C", value_label(term, v))
 short <- c(temp = "Temperature", sal = "Salinity", curr_log2 = "Current speed", nbr_density = "Neighbour density")
 
 # Table: low vs high with intervals for the difference (appendix)
@@ -178,6 +180,7 @@ rows <- unlist(lapply(levels(lh$outcome), function(o) {
             mapply(value_tex, g$term, g$low_value), mapply(value_tex, g$term, g$high_value),
             g$dec, g$low, g$dec, g$high, g$dec, g$high - g$low, g$dec, g$diff_low, g$dec, g$diff_high))
 }))
+rows <- gsub("([[ ])-([0-9])", "\\1$-$\\2", rows)  # minus sign, not a hyphen
 writeLines(c("\\begin{tabular}{llccc}", "\\toprule",
              "Characteristic & Low $\\rightarrow$ high & Low & High & Difference [95\\% CI] \\\\", "\\midrule",
              rows, "\\bottomrule", "\\end{tabular}"), file.path(tables, "low_high.tex"))

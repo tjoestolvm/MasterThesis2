@@ -2,6 +2,7 @@
 
 All statistics are across sites unless the table says otherwise. Spread = median [10th, 90th percentile].
 """
+import re
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -35,11 +36,23 @@ def pct(share):
     return f"{100 * share:.0f}"
 
 
+def tex_signs(text):
+    """Typeset signs in table text: a minus sign ($-$) instead of a hyphen before a number, and zero
+    without a sign (-0.00, +0.00 and +0 print as 0.00 and 0). Comment lines are left as they are."""
+    out = []
+    for line in text.split("\n"):
+        if not line.lstrip().startswith("%"):
+            line = re.sub(r"(?<![\w.$])[+-]0(\.0+)?(?![\d.])", lambda m: "0" + (m.group(1) or ""), line)
+            line = re.sub(r"(?<=[\s\[(])-(?=\d)|^-(?=\d)", "$-$", line)
+        out.append(line)
+    return "\n".join(out)
+
+
 def write(path, caption, columns, header, body):
     """A booktabs tabular with the suggested caption as a comment on the first line."""
     lines = [f"% {caption}", rf"\begin{{tabular}}{{{columns}}}", r"\toprule", *header, *([r"\midrule"] if header else []),
              *body, r"\bottomrule", r"\end{tabular}"]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    path.write_text(tex_signs("\n".join(lines)) + "\n", encoding="utf-8")
 
 
 def sample_by_area(site, cycles, path):
@@ -355,7 +368,7 @@ def sensitivity_factors(spec, params, path):
              r"\toprule",
              r"\multicolumn{1}{l}{\textbf{Parameter}} & \textbf{Base case} & \textbf{Low} & \textbf{High} \\",
              r"\midrule", *body, r"\bottomrule", r"\end{tabular}"]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    path.write_text(tex_signs("\n".join(lines)) + "\n", encoding="utf-8")
 
 
 def _spaced(rows):
@@ -367,8 +380,8 @@ def _spaced(rows):
 
 
 ACCOUNT_GROUPS = {
-    "Operating costs": [("feed", "Feed"), ("smolts", "Smolts"), ("treatments", "Lice treatments"),
-                        ("lice_prevention", "Preventive lice measures (cleaner fish, skirts)"),
+    "Operating costs": [("feed", "Feed"), ("smolts", "Smolts"), ("treatments", "Treatments"),
+                        ("lice_prevention", "Lice prevention (cleaner fish, skirts)"),
                         ("well_boat", "Well-boat (split, transfer)"), ("harvest", "Harvest and freight"),
                         ("other_operating", "Other operating costs"), ("insurance", "Insurance")],
     "Labour": [("labour_base", "Base staffing (output-based)"), ("labour_extra_staff", "Extra staff, closed unit")],
@@ -379,7 +392,7 @@ ACCOUNT_GROUPS = {
         ("maintenance_site", "Maintenance, feed barge and workboats"), ("maintenance_cages", "Maintenance, open-net cages"),
         ("maintenance_submergence", "Maintenance, submergence equipment"),
         ("maintenance_semi_closed_unit", "Maintenance, closed unit"), ("energy", "Energy (pumping)")],
-    "Licence": [("licence", "Licence (MTB): price x discount rate per tonne-year")],
+    "Licence": [("licence", "Licence (MTB): price $\\times$ discount rate per tonne-year")],
 }
 
 
