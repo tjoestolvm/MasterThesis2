@@ -1,6 +1,6 @@
 {
   "confidential": "Skretting model code, received in confidence: do not publish the code, the equation or the coefficients (thesis, Word specification, any public copy of this repository).",
-  "source": "Skretting growth model code (Python method growthMax), from Marat Kaskafutdinov, Skretting, after the meeting of 7 December 2026: SGR per day, weight in grams and temperature in Celsius.",
+  "source": "Skretting growth model code (Python method growthMax), from Marat Kashafutdinov, Skretting, after the meeting of 7 December 2026: SGR per day, weight in grams and temperature in Celsius.",
   "source_file": "docs/sources/skretting_sgr_model.txt",
   "source_sha256": "eee69b50cd6c2a9834dcbe2bdda8ffaf26c02934fd54e6e6ab01b37099835007",
   "status": "Manufacturer's own model, received directly from Skretting; replaces the Skretting (2012) table reproduced by Havbrukslare (user decision 2026-12-08)",

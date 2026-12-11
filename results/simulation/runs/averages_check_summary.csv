@@ -1,8 +1,8 @@
 scenario_id,cycles,median_lcop_diff,mean_abs_lcop_diff,median_weeks_diff,median_gap_diff,mean_abs_gap_diff
-conventional,146,0.152,0.777,0.0,,
-sc_1kg_open,146,0.147,0.727,0.0,0.032,0.171
-sc_1kg_submerged,146,0.155,0.695,0.0,0.0,0.55
-sc_2kg_open,146,0.057,0.591,0.0,0.007,0.281
-sc_2kg_submerged,146,0.075,0.572,0.0,-0.007,0.599
-semi_closed,146,0.0,0.0,0.0,-0.152,0.777
-submerged,146,0.108,0.701,0.0,0.0,0.531
+conventional,145,0.16,0.782,0.0,,
+sc_1kg_open,145,0.134,0.742,0.0,0.002,0.162
+sc_1kg_submerged,145,0.144,0.671,0.0,-0.004,0.549
+sc_2kg_open,145,0.147,0.606,0.0,0.007,0.265
+sc_2kg_submerged,145,0.074,0.57,0.0,-0.022,0.609
+semi_closed,145,0.0,0.0,0.0,-0.16,0.782
+submerged,145,0.091,0.712,0.0,-0.038,0.544

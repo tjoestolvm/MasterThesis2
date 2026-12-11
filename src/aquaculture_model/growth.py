@@ -34,7 +34,7 @@ def potential_gain(weight_g, temperature_c, cfg):
     """Gain over a week (seven daily SGR steps at the weekly temperature) and the temperature flag."""
     w = float(weight_g)
     for _ in range(7):
-        w *= math.exp(daily_growth_percent(w, temperature_c, cfg) / 100)
+        w *= 1.0 + daily_growth_percent(w, temperature_c, cfg) / 100  # daily compound rate (Skretting's definition)
     outside = not cfg.growth_temperature_min_c <= temperature_c <= cfg.growth_temperature_max_c
     return w - weight_g, dict(growth_temperature_outside_range=outside)
 

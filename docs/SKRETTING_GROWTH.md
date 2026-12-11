@@ -1,6 +1,6 @@
 # Growth model: Skretting SGR formula
 
-Potential growth is Skretting's own growth model, received as Python code from Marat Kaskafutdinov, Skretting, after the meeting of 7 December 2026 ("SGR per day. Weight in grams and temperature in celcius."). The code is archived unchanged in `docs/sources/skretting_sgr_model.txt` (sha256 in the JSON below); its coefficients are in `data/growth/skretting_sgr_formula.json`. It replaces the Skretting (2012) table reproduced by Havbrukslare (NMBU), used from 5 October 2026 to 8 December 2026 (user decision 2026-12-08); the table files remain in `data/growth/` and `docs/sources/` for provenance and are no longer read by the model.
+Potential growth is Skretting's own growth model, received as Python code from Marat Kashafutdinov, Skretting, after the meeting of 7 December 2026 ("SGR per day. Weight in grams and temperature in celcius."). The code is archived unchanged in `docs/sources/skretting_sgr_model.txt` (sha256 in the JSON below); its coefficients are in `data/growth/skretting_sgr_formula.json`. It replaces the Skretting (2012) table reproduced by Havbrukslare (NMBU), used from 5 October 2026 to 8 December 2026 (user decision 2026-12-08); the table files remain in `data/growth/` and `docs/sources/` for provenance and are no longer read by the model.
 
 ## Equations
 
@@ -10,7 +10,7 @@ With x = ln W (W in g) and u = T - 13 (T in C), the specific growth rate in perc
 
 with the 17 terms of the JSON file (a polynomial of degree 3 in x and 4 in u). SGR is read by its standard definition (modelling assumption): over seven daily steps at the weekly mean temperature T of the strategy's depth band,
 
-`U[0] = W; U[d+1] = U[d] * exp(SGR(U[d], T)/100)`; potential weekly gain `G0 = U[7] - W`.
+`U[0] = W; U[d+1] = U[d] * (1 + SGR(U[d], T)/100)` (SGR is a daily compound rate, Skretting's definition); potential weekly gain `G0 = U[7] - W`.
 
 Reading the rate as a simple daily percentage instead changes the days from 200 g to 5 kg by about two.
 

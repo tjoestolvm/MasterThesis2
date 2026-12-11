@@ -33,11 +33,11 @@ def test_rates_positive_and_falling_with_weight_within_limits():
             assert rates == sorted(rates, reverse=True)
 
 
-def test_daily_log_compounding():
+def test_daily_compound_growth():
     c = ModelConfig()
     w = 150.
     for _ in range(7):
-        w *= math.exp(skretting(w, 10) / 100)
+        w *= 1 + skretting(w, 10) / 100
     gain, flags = potential_gain(150, 10, c)
     assert gain == pytest.approx(w - 150)
     assert not flags["growth_temperature_outside_range"]

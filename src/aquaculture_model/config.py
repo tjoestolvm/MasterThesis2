@@ -51,7 +51,7 @@ class ModelConfig:
     harvest_fasting_days: float = 3.0
 
     # Growth: Skretting's SGR model (% per day; code received from Skretting, December 2026), read
-    # as W(d+1) = W(d) exp(SGR/100). Used between the temperature limits (the 2012 table's range;
+    # as a daily compound rate, W(d+1) = W(d) (1 + SGR/100) (Skretting's definition, M. Kashafutdinov 2026-12-11). Used between the temperature limits (the 2012 table's range;
     # the polynomial turns negative below about 1 C and at 22 C); outside them the nearest limit is
     # used and the week is flagged (modelling assumption).
     growth_formula_path: str = "data/growth/skretting_sgr_formula.json"
